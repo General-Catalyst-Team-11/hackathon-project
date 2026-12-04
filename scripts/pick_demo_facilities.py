@@ -81,7 +81,7 @@ def main():
     for _, r, r_rn, notes in out[:15]:
         print(f'{r["cms_certification_number_ccn"]} | {r["countyparish"]:<11} | {r["overall_rating"]} stars | '
               f'RN {r_rn:.2f} | readmit {r["qrp_ppr_vs_national"][:24]:<24} | {", ".join(n for n in notes if n)} | {r["provider_name"][:38]}')
-    print(f"\n{len(out)} candidates. Names are real: use Facility A/B/C on stage.")
+    print(f"\n{len(out)} candidates. Names are real: cite CMS and the measurement period when showing them.")
 
 
 if __name__ == "__main__":

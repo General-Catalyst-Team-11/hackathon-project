@@ -97,7 +97,8 @@ def main():
     a = L.append
     a("# CMS public nursing home (SNF) and home health data: NYC metro\n")
     a("**Real, public, facility-level CMS data (no PHI).** Facility names are real. "
-      "For the on-stage demo, display aliases from `snf_demo_alias.csv` (\"SNF-001\", ...; \"Facility A/B/C\" is reserved for the 3 demo picks) instead of names, addresses, or CCNs.\n")
+      "The demo shows real names, always citing CMS as the source and the measurement period. "
+      "`snf_demo_alias.csv` holds neutral ids (\"SNF-001\", ...) for any screen that should hide names.\n")
     a(f"Pulled: {meta['pulled']} via the CMS Provider Data Catalog datastore API (no login). "
       "Re-run: `python3 scripts/pull_cms.py && python3 scripts/build_readme.py` from the project root.\n")
     a("## Sources\n")
@@ -127,7 +128,7 @@ def main():
     a(f"| snf_nyc_metro_raw.json | {meta['snf_rows']} | All 102 provider-info columns, untouched API strings |")
     a(f"| snf_qrp_nyc_metro_long.csv | {meta['qrp_long_rows']} | All QRP measure rows for these CCNs (long format, includes codes not pivoted) |")
     a(f"| snf_qrp_national.json | {meta['national_rows']} | National benchmark values keyed by measure code |")
-    a(f"| snf_demo_alias.csv | {len(rows)} | CCN -> \"Facility A\"... alias (order: state, county, name) |")
+    a(f"| snf_demo_alias.csv | {len(rows)} | CCN -> \"SNF-001\"... neutral id (order: state, county, name) |")
     a(f"| home_health_nyc_metro.csv | {len(hh)} | NY/NJ home health agencies with office or service area in the metro |")
     a("| _pull_meta.json | - | Pull run metadata |\n")
 

@@ -1,45 +1,52 @@
 {
-  "_synthetic": "SYNTHETIC DATA. Language and capability fields are NOT in public CMS data. They are made up for the 3 demo facilities only and must be labeled synthetic in the app. Real CMS fields come from data/cms/snf_nyc_metro.csv, joined on ccn.",
-  "schema_version": "0.1",
+  "_note": "The 3 demo facilities are real and shown by their real names. Language and capability fields are NOT in public CMS data, so they are left unknown rather than invented: the app shows them as 'Not in public data: confirm with facility', and the engine lists them as missing information. Do not fill them with made-up values while real names are shown. Real CMS fields come from data/cms/snf_nyc_metro.csv, joined on ccn.",
+  "schema_version": "0.2",
   "facilities": [
     {
       "alias": "Facility A",
       "ccn": "335472",
+      "name": "Central Queens Rehab & Nursing Center",
       "location_note": "Maspeth, Queens; about 2.9 miles from Astoria",
-      "role_in_demo": "Planned SNF. Pick a real CMS facility with bottom-quarter adjusted RN hours (below 0.49) and discharge to community worse than national (scripts/pick_demo_facilities.py --role A).",
-      "synthetic_profile": {
-        "staff_languages": ["English"],
-        "dialysis_on_site": false,
-        "iv_therapy": false,
-        "wound_care_program": true,
-        "bed_available_today": true
+      "role_in_demo": "Planned SNF. Flagged for a Tier 1 patient: bottom-quarter adjusted RN hours and discharge to community worse than national.",
+      "not_in_public_data": {
+        "staff_languages": null,
+        "dialysis_on_site": null,
+        "iv_therapy": null,
+        "wound_care_program": null,
+        "bed_available_today": null
       }
     },
     {
       "alias": "Facility B",
       "ccn": "335791",
+      "name": "Queens Boulevard Extended Care Facility",
       "location_note": "Woodside, Queens; about 1.7 miles from Astoria",
-      "role_in_demo": "Recommended alternative. Pick a nearby real CMS facility with no hard flags, above-median RN hours, and preventable readmissions not worse than national (--role BC).",
-      "synthetic_profile": {
-        "staff_languages": ["English", "Spanish"],
-        "dialysis_on_site": false,
-        "iv_therapy": true,
-        "wound_care_program": true,
-        "bed_available_today": true
+      "role_in_demo": "Recommended alternative and where the patient is admitted: no hard flags, RN hours above the metro median, discharge to community better than national.",
+      "not_in_public_data": {
+        "staff_languages": null,
+        "dialysis_on_site": null,
+        "iv_therapy": null,
+        "wound_care_program": null,
+        "bed_available_today": null
       }
     },
     {
       "alias": "Facility C",
       "ccn": "335838",
+      "name": "New York Center For Rehabilitation & Nursing",
       "location_note": "Astoria, Queens; about 0.6 miles from the patient's home",
-      "role_in_demo": "Second alternative. Also strong on CMS data, but no bed today, to show availability matters.",
-      "synthetic_profile": {
-        "staff_languages": ["English", "Spanish", "Mandarin"],
-        "dialysis_on_site": true,
-        "iv_therapy": true,
-        "wound_care_program": true,
-        "bed_available_today": false
+      "role_in_demo": "Second good fit: closest, 5 stars, highest RN hours of the three; discharge to community no different from national.",
+      "not_in_public_data": {
+        "staff_languages": null,
+        "dialysis_on_site": null,
+        "iv_therapy": null,
+        "wound_care_program": null,
+        "bed_available_today": null
       }
     }
+  ],
+  "confirm_before_placement": [
+    "Language access for the caregiver, whose preferred language is Spanish (staff or interpreter)",
+    "Bed available on the discharge date"
   ]
 }

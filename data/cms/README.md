@@ -1,6 +1,6 @@
 # CMS public nursing home (SNF) and home health data: NYC metro
 
-**Real, public, facility-level CMS data (no PHI).** Facility names are real. For the on-stage demo, display aliases from `snf_demo_alias.csv` ("SNF-001", ...; "Facility A/B/C" is reserved for the 3 demo picks) instead of names, addresses, or CCNs.
+**Real, public, facility-level CMS data (no PHI).** Facility names are real. The demo shows real names, always citing CMS as the source and the measurement period. `snf_demo_alias.csv` holds neutral ids ("SNF-001", ...) for any screen that should hide names.
 
 Pulled: 2026-12-04 via the CMS Provider Data Catalog datastore API (no login). Re-run: `python3 scripts/pull_cms.py && python3 scripts/build_readme.py` from the project root.
 
@@ -31,7 +31,7 @@ NY: New York, Kings, Queens, Bronx, Richmond, Nassau, Suffolk, Westchester, Rock
 | snf_nyc_metro_raw.json | 439 | All 102 provider-info columns, untouched API strings |
 | snf_qrp_nyc_metro_long.csv | 25023 | All QRP measure rows for these CCNs (long format, includes codes not pivoted) |
 | snf_qrp_national.json | 27 | National benchmark values keyed by measure code |
-| snf_demo_alias.csv | 439 | CCN -> "SNF-001"... alias (order: state, county, name) |
+| snf_demo_alias.csv | 439 | CCN -> "SNF-001"... neutral id (order: state, county, name) |
 | home_health_nyc_metro.csv | 80 | NY/NJ home health agencies with office or service area in the metro |
 | _pull_meta.json | - | Pull run metadata |
 

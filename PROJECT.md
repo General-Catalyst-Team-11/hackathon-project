@@ -16,11 +16,11 @@ We demo one synthetic patient moving from hospital to a skilled nursing facility
 
 ## Demo story (3 minutes)
 
-1. **0:00 to 0:25, the patient.** Synthetic patient, 74, lives alone in Astoria, Queens; hip fracture repair; being discharged to Facility A. Care timeline with three risk lanes.
+1. **0:00 to 0:25, the patient.** Synthetic patient, 74, lives alone in Astoria, Queens; hip fracture repair; planned discharge to Central Queens Rehab & Nursing Center. Care timeline with three risk lanes.
 2. **0:25 to 1:05, discharge.** The engine fills all three lanes:
     - Medications: 3 discrepancies with source quotes; the intentional lisinopril hold becomes a task, not an error.
     - Monitoring: Tier 1 (nurse every 12 hours): blood thinner and opioid, cannot walk unassisted, lives alone.
-    - Facility: Facility A has 3 stars, so ratings alone look fine, but it has bottom-quarter RN hours (0.36 per resident day) and sends 30.9% of patients home, worse than national. Its staff speak English only; the daughter prefers Spanish (synthetic profile). Facility B, 1.7 miles from home, has twice the RN hours, sends 62.4% home, and has Spanish-speaking staff. Facility C is closest and best staffed but has no bed today. The care manager approves and picks Facility B.
+    - Facility: Central Queens Rehab & Nursing Center (Maspeth) has 3 stars, so ratings alone look fine, but its adjusted RN hours are in the bottom quarter (0.36 per resident day) and it sends 30.9% of patients home, which CMS rates worse than national. Two good fits are shown: Queens Boulevard Extended Care Facility (Woodside, 1.7 miles; 0.75 RN hours; 62.4% home, better than national) and New York Center For Rehabilitation & Nursing (Astoria, 0.6 miles; 5 stars; 1.30 RN hours). The engine names what public data cannot answer: language access for the Spanish-speaking daughter and bed availability, to confirm by phone. The care manager approves and picks Queens Boulevard. All facility values cite CMS and the measurement period.
 3. **1:05 to 1:35, handoff.** 20 seconds of the SNF nurse audio briefing.
 4. **1:35 to 2:25, SNF day 4.** Bleeding-risk alert (ibuprofen on top of enoxaparin); re-score to Tier 2 with the caregiver question named as missing; communication gap (daughter not told of any day 4 change), which blocks the move home; lisinopril task overdue.
 5. **2:25 to 3:00, how it works and why it is safe.** Architecture, eval scores, human approval, synthetic patients, public facility data. Close on the vision.
@@ -52,7 +52,7 @@ A communication gap blocks a move down to Tier 2.
 - Hard flags: special focus facility, abuse warning icon, 1-star overall.
 - Fit flags for a Tier 1 patient: adjusted RN hours in the bottom quarter of NYC metro (below 0.49 per resident day); short-stay outcomes worse than national.
 - Context shown, not flagged: star ratings, turnover, fines, distance from family.
-- On stage, facilities are Facility A, B and C only.
+- Facilities are shown by real name, with CMS cited as the source and the measurement period. The app shows evidence, not a verdict.
 
 ### Matching parameters
 
@@ -64,7 +64,7 @@ A communication gap blocks a move down to Tier 2.
 | Safety signals | Star ratings, abuse icon, special focus status, fines, infection control citations | CMS, real |
 | Practical | Location, beds, ownership, chain, inside a hospital | CMS, real |
 | Home health | Star rating, services offered, outcomes, ZIPs served | CMS, real |
-| Language and capabilities | Staff languages, dialysis, IV therapy, wound care, bed available | **Synthetic**, demo facilities only |
+| Language and capabilities | Staff languages, dialysis, IV therapy, wound care, bed available | **Not in public data.** Shown as "confirm with facility" and listed as missing information; never invented for a real, named facility |
 
 Not in public data: staff languages, specialty capabilities, insurance accepted, bed availability. Pitch line: ratings are public; capabilities, language and beds come from facility intake systems, the next integration.
 
@@ -80,7 +80,7 @@ Not in public data: staff languages, specialty capabilities, insurance accepted,
 ## Shared data contract
 
 - `data/synthetic/patient_record.json`: patient profile, source documents with ids, 5 medication lists (each item cites its document), monitoring factors by stage, communication events.
-- `facilities.json` (to build at kickoff): Facilities A, B and C with CMS fields from `data/cms/snf_nyc_metro.csv` plus the synthetic profile from `data/synthetic/facility_profiles_synthetic.json`, and the metro and national benchmarks.
+- `facilities.json` (to build at kickoff): the 3 demo facilities (CCNs 335472, 335791, 335838) with CMS fields from `data/cms/snf_nyc_metro.csv`, the unknown capability fields from `data/synthetic/facility_profiles_synthetic.json`, and the metro and national benchmarks.
 - `findings.json`: one format for all vectors. Fields: `id`, `vector` (medication, monitoring, facility), `subtype` (optional, e.g. communication), `type`, `concerns`, `stages`, `severity`, `explanation`, `evidence` (source id + exact quote), `missing_information`, `review_status`. See `data/synthetic/expected_findings.json`, which is both the answer key and the starter file for workstreams 1 and 4.
 
 ## Safety, privacy and evaluation
@@ -90,7 +90,7 @@ Not in public data: staff languages, specialty capabilities, insurance accepted,
 - Missing information is named, never guessed.
 - The care manager approves or dismisses every finding and makes the placement decision. The platform never changes a medication or a placement.
 - Patient-facing outputs only restate approved findings.
-- Synthetic patients, labeled on every screen. Real public CMS facility data, shown under aliases on stage.
+- Synthetic patients, labeled on every screen. Real public CMS facility data, shown by real name and cited to CMS.
 - Evaluation: 7 patients with planted answers (demo patient plus 6). Report "caught X of Y" for discrepancies, intentional changes wrongly flagged, tier matches, and communication gaps.
 
 ## Timeline
@@ -105,10 +105,10 @@ Not in public data: staff languages, specialty capabilities, insurance accepted,
 
 ## Open decisions for kickoff
 
-- Accept the cuts (caregiver page stretch; video, full search, home transition pitch only)?
-- ~~Which NYC area?~~ **Decided: Astoria, Queens (ZIP 11105).** Facility A = CCN 335472 (Maspeth, 3 stars, RN 0.36, discharge to community 30.9%, worse than national). Facility B = CCN 335791 (Woodside, 4 stars, RN 0.75, discharge to community 62.4%, better than national). Facility C = CCN 335838 (Astoria, 5 stars, RN 1.30; synthetic profile: no bed today).
+- ~~Accept the cuts?~~ **Decided: accepted.** Caregiver page is stretch; video, full search and home transition are pitch only. Add functionality if time allows.
+- ~~Which NYC area?~~ **Decided: Astoria, Queens (ZIP 11105).** Planned: Central Queens Rehab & Nursing Center (CCN 335472; Maspeth; 3 stars; RN 0.36; discharge to community 30.9%, worse than national). Admitted to: Queens Boulevard Extended Care Facility (CCN 335791; Woodside; 4 stars; RN 0.75; 62.4%, better than national). Other fit: New York Center For Rehabilitation & Nursing (CCN 335838; Astoria; 5 stars; RN 1.30). Real names are shown, citing CMS.
 - Who checks tier rules and facility thresholds (clinician on team or mentor)?
-- Model: frontier model API or open-weight model on Modal?
+- Model: **leaning open-weight model on Modal** (privacy story); a teammate is evaluating. Not final.
 - App framework?
 - Owners for workstreams 1, 3, 4.
 
