@@ -108,6 +108,7 @@ Not in public data: staff languages, specialty capabilities, insurance accepted,
 - ~~Accept the cuts?~~ **Decided: accepted.** Caregiver page is stretch; video, full search and home transition are pitch only. Add functionality if time allows.
 - ~~Which NYC area?~~ **Decided: Astoria, Queens (ZIP 11105).** Planned: Central Queens Rehab & Nursing Center (CCN 335472; Maspeth; 3 stars; RN 0.36; discharge to community 30.9%, worse than national). Admitted to: Queens Boulevard Extended Care Facility (CCN 335791; Woodside; 4 stars; RN 0.75; 62.4%, better than national). Other fit: New York Center For Rehabilitation & Nursing (CCN 335838; Astoria; 5 stars; RN 1.30). Real names are shown, citing CMS.
 - Who checks tier rules and facility thresholds (clinician on team or mentor)?
+- **Open: facility capability data (language, dialysis, IV therapy, wound care, beds).** A teammate may have this for SNFs and is checking. Until then the fields stay unknown and show as "confirm with facility". If it comes in: confirm its source and that we can use it in a public demo, and cite it on screen like CMS. With it, Spanish language access could become part of why the care manager picks Queens Boulevard.
 - Model: **leaning open-weight model on Modal** (privacy story); a teammate is evaluating. Not final.
 - App framework?
 - Owners for workstreams 1, 3, 4.
