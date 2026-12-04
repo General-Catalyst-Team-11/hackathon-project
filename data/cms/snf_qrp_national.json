@@ -1,0 +1,168 @@
+{
+ "source": "https://data.cms.gov/provider-data/api/1/datastore/query/5sqm-2qku/0",
+ "pulled": "2026-12-04",
+ "measures": {
+  "S_004_01_PPR_PD_NAT_UNADJUST_AVG": {
+   "score": "10.93",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_004_01_PPR_PD_N_BETTER_NAT": {
+   "score": "93",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_004_01_PPR_PD_N_NO_DIFF_NAT": {
+   "score": "12539",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_004_01_PPR_PD_N_TOO_SMALL": {
+   "score": "1799",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_004_01_PPR_PD_N_WORSE_NAT": {
+   "score": "257",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_005_02_DTC_NAT_OBS_RATE": {
+   "score": "50.61",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_005_02_DTC_N_BETTER_NAT": {
+   "score": "2711",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_005_02_DTC_N_NO_DIFF_NAT": {
+   "score": "7705",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_005_02_DTC_N_TOO_SMALL": {
+   "score": "3009",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_005_02_DTC_N_WORSE_NAT": {
+   "score": "1165",
+   "footnote": "-",
+   "start_date": "10/01/2023",
+   "end_date": "09/30/2025"
+  },
+  "S_006_01_MSPB_SCORE_NATL": {
+   "score": "1.02",
+   "footnote": "-",
+   "start_date": "10/01/2022",
+   "end_date": "09/30/2024"
+  },
+  "S_007_02_NATL_OBS_RATE": {
+   "score": "95.45",
+   "footnote": "-",
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_013_02_NATL_OBS_RATE": {
+   "score": "0.78",
+   "footnote": "-",
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_024_07_NATL_OBS_RATE": {
+   "score": "55.56",
+   "footnote": "-",
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_025_07_NATL_OBS_RATE": {
+   "score": "52.98",
+   "footnote": "-",
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_038_02_NATL_OBS_RATE": {
+   "score": "2.18",
+   "footnote": "-",
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_039_01_HAI_NAT_OBS_RATE": {
+   "score": "7.22",
+   "footnote": "-",
+   "start_date": "10/01/2024",
+   "end_date": "09/30/2025"
+  },
+  "S_039_01_HAI_N_BETTER_NAT": {
+   "score": "124",
+   "footnote": "-",
+   "start_date": "10/01/2024",
+   "end_date": "09/30/2025"
+  },
+  "S_039_01_HAI_N_NO_DIFF_NAT": {
+   "score": "10584",
+   "footnote": "-",
+   "start_date": "10/01/2024",
+   "end_date": "09/30/2025"
+  },
+  "S_039_01_HAI_N_WORSE_NAT": {
+   "score": "212",
+   "footnote": "-",
+   "start_date": "10/01/2024",
+   "end_date": "09/30/2025"
+  },
+  "S_039_01_HAI_N_TOO_SMALL": {
+   "score": "3529",
+   "footnote": "-",
+   "start_date": "10/01/2024",
+   "end_date": "09/30/2025"
+  },
+  "S_040_02_NATL_OBS_RATE": {
+   "score": "7.20",
+   "footnote": "-",
+   "start_date": "10/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_041_01_NATL_OBS_RATE": {
+   "score": "40.10",
+   "footnote": "-",
+   "start_date": "10/01/2025",
+   "end_date": "03/31/2026"
+  },
+  "S_042_03_NATL_OBS_RATE": {
+   "score": "58.99",
+   "footnote": "-",
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_043_02_NATL_OBS_RATE": {
+   "score": "96.76",
+   "footnote": "-",
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_044_02_NATL_OBS_RATE": {
+   "score": "96.55",
+   "footnote": "-",
+   "start_date": "01/01/2025",
+   "end_date": "12/31/2025"
+  },
+  "S_045_01_NATL_OBS_RATE": {
+   "score": "22.29",
+   "footnote": "-",
+   "start_date": "10/01/2025",
+   "end_date": "12/31/2025"
+  }
+ }
+}
