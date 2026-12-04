@@ -77,7 +77,7 @@ These are not in public data, so the team decided to manufacture them for the de
 | 3. Model on Modal, monitoring and facility engines | Engineer | Open-weight model served on Modal; one extraction call (facts with exact quotes) shared by all three vectors; tier, communication and facility fit rules coded from the clinician's table; pipeline that writes `findings.json` for any patient |
 | 4. App, audio briefing and pitch | Product manager | Care manager app (timeline with three risk lanes, approve and dismiss, day 4 alert view, "Synthetic" labels), ElevenLabs SNF nurse briefing, pitch script, timekeeping, rehearsals and backup recording, README disclosure |
 
-Why this split: the clinician is the only person who can make the rules and test cases credible, so they write rules and patients, not code. The engineer owns the model and the pipeline that everything depends on. The product manager owns what judges see and hear. Handoffs: clinician rules table to engineer by 7:00 PM Friday; engineer's extraction call to Eshan by 7:00 PM; `findings.json` from both engines to the app by 9:00 PM.
+Why this split: the clinician is the only person who can make the rules and test cases credible, so they write rules and patients, not code. The engineer owns the model and the pipeline that everything depends on. The product manager owns what judges see and hear. Handoffs: clinician rules table to engineer by 8:00 PM Friday; engineer's extraction call to Eshan by 8:00 PM; `findings.json` from both engines to the app by 10:30 PM.
 
 ## Shared data contract
 
@@ -97,13 +97,17 @@ Why this split: the clinician is the only person who can make the rules and test
 
 ## Timeline
 
-1. Fri 5:00 to 5:30 PM: confirm roles and the JSON files. Engineer starts the Modal model; clinician starts the rules table.
-2. Fri 5:30 to 8:00 PM: one real finding per vector; app shows three lanes; audio plays once.
-3. Fri evening: all 8 planted findings found on the demo patient; clinician finishes the 4 test patient episodes; app reads real `findings.json`.
-4. Sat 8:00 to 10:00 AM: wire real engine output; eval scores. 9:00 AM: decide on caregiver page.
-5. Sat 10:00 AM to 12:00 PM: polish, README disclosure, safety answers.
-6. Sat 12:00 to 12:45 PM: 3 rehearsals and a recorded backup.
-7. Sat 1:00 PM: submit. 1:15 PM: demo.
+1. Fri 5:00 to 6:40 PM (done): kickoff, roles confirmed, prep merged to main, Devin connecting to GitHub, ElevenLabs accounts ready. Building started about 1 hour 40 minutes behind plan, so Friday checkpoints move about an hour. Saturday does not move.
+2. Fri 6:45 to 8:00 PM: clinician writes the rules table; engineer gets the model serving on Modal and the extraction call working; Devin builds the app's first version for the product manager, who writes the briefing script; Eshan builds the rules-only medication pass.
+3. Fri 8:00 PM, handoffs: clinician's rules table to the engineer; engineer's extraction call to Eshan.
+4. Fri 9:00 PM: go or no-go on Modal. If serving is not stable, switch the demo to a hosted model API and keep Modal in the pitch.
+5. Fri 9:30 PM, checkpoint: one real finding per vector (atorvastatin omission, Tier 1 at discharge, Central Queens flagged); app shows three lanes from findings; audio briefing plays once.
+6. Fri 10:30 PM: both engines feed the app.
+7. Fri late evening, remote: all 8 planted findings found on the demo patient; clinician finishes the 4 test patient episodes.
+8. Sat 8:00 to 10:00 AM: wire real engine output; eval scores. 9:00 AM: decide on caregiver page.
+9. Sat 10:00 AM to 12:00 PM: polish, README disclosure, safety answers.
+10. Sat 12:00 to 12:45 PM: 3 rehearsals and a recorded backup.
+11. Sat 1:00 PM: submit. 1:15 PM: demo.
 
 ## Open decisions for kickoff
 
@@ -111,7 +115,7 @@ Why this split: the clinician is the only person who can make the rules and test
 - ~~Which NYC area?~~ **Decided: Astoria, Queens (ZIP 11105).** Planned: Central Queens Rehab & Nursing Center (CCN 335472; Maspeth; 3 stars; RN 0.36; discharge to community 30.9%, worse than national). Admitted to: Queens Boulevard Extended Care Facility (CCN 335791; Woodside; 4 stars; RN 0.75; 62.4%, better than national). Other fit: New York Center For Rehabilitation & Nursing (CCN 335838; Astoria; 5 stars; RN 1.30). Real names are shown, citing CMS.
 - ~~Who checks tier rules and facility thresholds?~~ **Decided: the team's clinician.** Ask a mentor for a second look on Saturday morning if time allows.
 - ~~Facility capability data?~~ **Decided: manufacture it, labeled "Synthetic, for demonstration".** `data/synthetic/snf_capabilities_synthetic.csv` covers all 439 facilities; the 3 demo facilities have fixed values. If a teammate's real source turns up and can be shown publicly, swap it in and cite it.
-- ~~Model?~~ **Decided: open-weight model on Modal.** Each teammate has $200 in Modal credits. Fallback if serving is not stable by 8:00 PM Friday: a hosted model API for the demo, keeping the Modal path in the pitch.
+- ~~Model?~~ **Decided: open-weight model on Modal.** Each teammate has $200 in Modal credits. Fallback if serving is not stable by 9:00 PM Friday: a hosted model API for the demo, keeping the Modal path in the pitch.
 - App framework?
 - Owners: proposed by role above (clinician 1, Eshan 2, engineer 3, product manager 4). Confirm at kickoff.
 
