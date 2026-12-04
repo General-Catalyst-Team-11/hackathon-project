@@ -1,0 +1,208 @@
+{
+  "_synthetic": "SYNTHETIC DATA from the Synthetic Hospital benchmark. Not a real patient.",
+  "source": {
+    "dataset": "Synthetic Hospital v1.3 (benchmark_v1.3.db)",
+    "repo": "https://github.com/sparkcpark/synthetic_hospital",
+    "commit": "911f34c4ac65a508543c4b3b90c373a0cd16534d",
+    "license": "MIT, Copyright (c) 2026 sparkcpark",
+    "citation": "Park, Chen, Dettmers. Synthetic Hospital: An Open, Verifiable, Physician-Validated Longitudinal EHR Benchmark. Preprint, 2026.",
+    "note": "Fully synthetic, generated from medical education material. Not for clinical use."
+  },
+  "source_patient_id": "2304",
+  "age": 72,
+  "sex": "M",
+  "race_ethnicity": "Non-Hispanic White",
+  "insurance": "Medicare",
+  "primary_diagnoses": [
+    "Acute-on-chronic respiratory failure secondary to COPD exacerbation with superimposed bacterial pneumonia",
+    "Opportunistic pulmonary infection requiring diagnostic sampling",
+    "Post-obstructive atelectasis",
+    "Post-embolization syndrome",
+    "Cor pulmonale (chronic right-sided heart failure secondary to pulmonary disease)"
+  ],
+  "comorbidities": [
+    "Chronic obstructive pulmonary disease"
+  ],
+  "profile": {
+    "sex": "M",
+    "allergies": [
+      "NKDA"
+    ],
+    "insurance": "Medicare",
+    "occupation": "Retired construction foreman",
+    "alcohol_use": "None",
+    "family_history": [
+      "Father: Severe emphysema, deceased at 74",
+      "Mother: Alzheimer disease, deceased at 81",
+      "Sibling: Hypertension"
+    ],
+    "race_ethnicity": "Non-Hispanic White",
+    "smoking_status": "Former smoker, 60 pack-years, quit 4 years ago",
+    "home_medications": [
+      {
+        "dose": "18 mcg inhaled daily",
+        "name": "Tiotropium"
+      },
+      {
+        "dose": "250/50 mcg inhaled twice daily",
+        "name": "Fluticasone/salmeterol"
+      },
+      {
+        "dose": "90 mcg inhaled every 4 hours as needed for wheezing or shortness of breath",
+        "name": "Albuterol"
+      },
+      {
+        "dose": "40 mg oral daily",
+        "name": "Furosemide"
+      },
+      {
+        "dose": "5 mg oral daily",
+        "name": "Lisinopril"
+      },
+      {
+        "dose": "25 mg oral daily",
+        "name": "Metoprolol succinate"
+      },
+      {
+        "dose": "5 mg oral twice daily",
+        "name": "Apixaban"
+      },
+      {
+        "dose": "40 mg oral daily",
+        "name": "Atorvastatin"
+      },
+      {
+        "dose": "10 mg oral at bedtime",
+        "name": "Donepezil"
+      },
+      {
+        "dose": "2 L/min via nasal cannula at nighttime",
+        "name": "Oxygen"
+      }
+    ],
+    "surgical_history": [
+      "Cataract extraction, right eye (2021)",
+      "Open reduction and internal fixation of right femoral neck fracture (2019)"
+    ],
+    "chronic_conditions": [
+      "Chronic obstructive pulmonary disease (COPD), severe (GOLD Stage IV)",
+      "Heart failure with reduced ejection fraction (HFrEF)",
+      "Cor pulmonale (chronic right-sided heart failure secondary to pulmonary hypertension)",
+      "Advanced dementia (vascular type)",
+      "Cerebrovascular accident with residual left hemiparesis",
+      "Home oxygen dependence (nocturnal)"
+    ],
+    "age_at_first_encounter": 72
+  },
+  "encounters": [
+    {
+      "encounter_id": 9877,
+      "order": 0,
+      "type": "ed",
+      "date": "2020-01-15",
+      "chief_complaint": "Worsening leg swelling, increasing shortness of breath, and difficulty sleeping while lying flat.",
+      "department": "Emergency Medicine",
+      "attending": "Dr. Sarah Chen",
+      "sections": {
+        "chief_complaint": "Worsening leg swelling, increasing shortness of breath, and difficulty sleeping while lying flat.",
+        "pmh": "Active Problem List:\n- Chronic obstructive pulmonary disease (COPD), severe (GOLD Stage IV)\n- Heart failure with reduced ejection fraction (HFrEF)\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary hypertension)\n- Advanced dementia (vascular type)\n- Cerebrovascular accident with residual left hemiparesis\n- Home oxygen dependence (nocturnal)\n\nHe has a long history of chronic obstructive pulmonary disease and has required multiple hospitalizations for respiratory exacerbations. He reports using home oxygen at night.",
+        "psh": "- Cataract extraction, right eye (2021)\n- Open reduction and internal fixation of right femoral neck fracture (2019)",
+        "medications": "Home Medications:\n- Tiotropium 18 mcg inhaled daily\n- Fluticasone/salmeterol 250/50 mcg inhaled twice daily\n- Albuterol 90 mcg inhaled every 4 hours as needed for wheezing or shortness of breath\n- Furosemide 40 mg oral daily\n- Lisinopril 5 mg oral daily\n- Metoprolol succinate 25 mg oral daily\n- Apixaban 5 mg oral twice daily\n- Atorvastatin 40 mg oral daily\n- Donepezil 10 mg oral at bedtime\n- Oxygen 2 L/min via nasal cannula at nighttime",
+        "allergies": "NKDA",
+        "family_history": "- Father: Severe emphysema, deceased at 74\n- Mother: Alzheimer disease, deceased at 81\n- Sibling: Hypertension",
+        "social_history": "Smoking: Former smoker, 60 pack-years, quit 4 years ago. Alcohol: None. Occupation: Retired construction foreman.",
+        "vitals": "His temperature is 36.6\u00b0C (97.9\u00b0F), blood pressure is 112/68 mm Hg, pulse is 92/min, and respirations are 20/min.",
+        "physical_exam": "Jugular venous distension is noted, and there is bilateral lower extremity pitting edema. Pulmonary auscultation reveals wheezing and prolonged expiration.",
+        "other_studies": "ECG findings are shown below."
+      }
+    },
+    {
+      "encounter_id": 9875,
+      "order": 1,
+      "type": "ed",
+      "date": "2020-10-15",
+      "chief_complaint": "Increased shortness of breath and productive cough with decreased exercise tolerance over the last 48 hours.",
+      "department": "Emergency Medicine",
+      "attending": "Dr. Michael Okafor",
+      "sections": {
+        "chief_complaint": "Increased shortness of breath and productive cough with decreased exercise tolerance over the last 48 hours.",
+        "hpi": "The patient with severe chronic obstructive pulmonary disease and cor pulmonale, evaluated in January for leg swelling and orthopnea, returns with a 2-day history of increased shortness of breath and productive cough. He reports a decrease in his exercise tolerance over the last 48 hours.",
+        "pmh": "Active Problem List:\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary disease) (diagnosed 2020-01-15)\n- Chronic obstructive pulmonary disease (COPD), severe (GOLD Stage IV)\n- Heart failure with reduced ejection fraction (HFrEF)\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary hypertension)\n- Advanced dementia (vascular type)\n- Cerebrovascular accident with residual left hemiparesis\n- Home oxygen dependence (nocturnal)",
+        "psh": "- Cataract extraction, right eye (2021)\n- Open reduction and internal fixation of right femoral neck fracture (2019)",
+        "medications": "He takes tiotropium, salbutamol as needed, and a fluticasone/salmeterol inhaler.\n\nHome Medications:\n- Albuterol 90 mcg inhaled every 4 hours as needed for wheezing or shortness of breath\n- Furosemide 40 mg oral daily\n- Lisinopril 5 mg oral daily\n- Metoprolol succinate 25 mg oral daily\n- Apixaban 5 mg oral twice daily\n- Atorvastatin 40 mg oral daily\n- Donepezil 10 mg oral at bedtime\n- Oxygen 2 L/min via nasal cannula at nighttime",
+        "allergies": "NKDA",
+        "family_history": "- Father: Severe emphysema, deceased at 74\n- Mother: Alzheimer disease, deceased at 81\n- Sibling: Hypertension",
+        "social_history": "Smoking: Former smoker, 60 pack-years, quit 4 years ago. Alcohol: None. Occupation: Retired construction foreman.",
+        "vitals": "Temperature is 37.8\u00b0C, blood pressure is 145/85 mmHg, heart rate is 102 beats per minute, respiratory rate is 26 breaths per minute, and oxygen saturation is 89% on room air",
+        "physical_exam": "Chest examination reveals decreased breath sounds and dullness to percussion at the right base. The remainder of the examination is unremarkable.",
+        "imaging": "Chest X-ray shows an opacity in the right lower lobe with a slight shift of the mediastinum towards the right."
+      }
+    },
+    {
+      "encounter_id": 9874,
+      "order": 2,
+      "type": "inpatient",
+      "date": "2022-01-15",
+      "chief_complaint": "Pneumonia with hypoxemia and tachypnea despite broad-spectrum antibiotics.",
+      "department": "Internal Medicine",
+      "attending": "Dr. Emily Rodriguez",
+      "sections": {
+        "chief_complaint": "Pneumonia with hypoxemia and tachypnea despite broad-spectrum antibiotics.",
+        "hpi": "The patient is a 74-year-old male with severe COPD (GOLD Stage IV) and cor pulmonale who has required prior emergency care for respiratory decompensation and right heart failure exacerbations. He is admitted to the hospital with pneumonia. Despite broad-spectrum antibiotics and supportive care, his condition deteriorates over the next week. He is now hypoxic with an oxygen saturation of 88% on 4 L/min of oxygen via nasal cannula, tachypneic with a respiratory rate of 28 breaths/min, and increasingly lethargic.",
+        "pmh": "Active Problem List:\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary disease) (diagnosed 2020-01-15)\n- Post-obstructive atelectasis (diagnosed 2020-10-15)\n- Chronic obstructive pulmonary disease (COPD), severe (GOLD Stage IV)\n- Heart failure with reduced ejection fraction (HFrEF)\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary hypertension)\n- Advanced dementia (vascular type)\n- Cerebrovascular accident with residual left hemiparesis\n- Home oxygen dependence (nocturnal)",
+        "psh": "- Cataract extraction, right eye (2021)\n- Open reduction and internal fixation of right femoral neck fracture (2019)",
+        "medications": "Home Medications:\n- Tiotropium 18 mcg inhaled daily\n- Fluticasone/salmeterol 250/50 mcg inhaled twice daily\n- Albuterol 90 mcg inhaled every 4 hours as needed for wheezing or shortness of breath\n- Furosemide 40 mg oral daily\n- Lisinopril 5 mg oral daily\n- Metoprolol succinate 25 mg oral daily\n- Apixaban 5 mg oral twice daily\n- Atorvastatin 40 mg oral daily\n- Donepezil 10 mg oral at bedtime\n- Oxygen 2 L/min via nasal cannula at nighttime",
+        "allergies": "NKDA",
+        "family_history": "- Father: Severe emphysema, deceased at 74\n- Mother: Alzheimer disease, deceased at 81\n- Sibling: Hypertension",
+        "social_history": "His family is distressed and insists on \"doing everything,\" but they are also concerned about causing him suffering. The patient has a documented advance directive stating he would not want invasive procedures or life-sustaining treatment if there is no reasonable expectation of recovery.",
+        "vitals": "Oxygen saturation of 88% on 4 L/min of oxygen via nasal cannula, tachypneic with a respiratory rate of 28 breaths/min, blood pressure is 90/60 mmHg, heart rate is 110 beats/min",
+        "physical_exam": "Bilateral crackles on lung auscultation",
+        "plan": "The care team suggests a No Escalation of Treatment (NEOT) order to honor the patient's wishes and to focus on comfort measures."
+      }
+    },
+    {
+      "encounter_id": 9873,
+      "order": 3,
+      "type": "icu",
+      "date": "2023-01-15",
+      "chief_complaint": "Acute respiratory distress and worsening hypoxemia requiring transfer from medical floor to intensive care unit.",
+      "department": "Pulmonary & Critical Care",
+      "attending": "Dr. James Thompson",
+      "sections": {
+        "chief_complaint": "Acute respiratory distress and worsening hypoxemia requiring transfer from medical floor to intensive care unit.",
+        "hpi": "This 75-year-old male with severe COPD, cor pulmonale, and history of atelectasis and opportunistic infection presents with acute respiratory distress requiring ICU transfer. He was initially admitted for a COPD exacerbation and treated with nebulizers, systemic corticosteroids, and antibiotics.",
+        "pmh": "Active Problem List:\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary disease) (diagnosed 2020-01-15)\n- Post-obstructive atelectasis (diagnosed 2020-10-15)\n- Opportunistic pulmonary infection requiring diagnostic sampling (diagnosed 2022-01-15)\n- Chronic obstructive pulmonary disease (COPD), severe (GOLD Stage IV)\n- Heart failure with reduced ejection fraction (HFrEF)\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary hypertension)\n- Advanced dementia (vascular type)\n- Cerebrovascular accident with residual left hemiparesis\n- Home oxygen dependence (nocturnal)",
+        "psh": "- Cataract extraction, right eye (2021)\n- Open reduction and internal fixation of right femoral neck fracture (2019)",
+        "medications": "Home Medications:\n- Tiotropium 18 mcg inhaled daily\n- Fluticasone/salmeterol 250/50 mcg inhaled twice daily\n- Albuterol 90 mcg inhaled every 4 hours as needed for wheezing or shortness of breath\n- Furosemide 40 mg oral daily\n- Lisinopril 5 mg oral daily\n- Metoprolol succinate 25 mg oral daily\n- Apixaban 5 mg oral twice daily\n- Atorvastatin 40 mg oral daily\n- Donepezil 10 mg oral at bedtime\n- Oxygen 2 L/min via nasal cannula at nighttime",
+        "allergies": "NKDA",
+        "family_history": "- Father: Severe emphysema, deceased at 74\n- Mother: Alzheimer disease, deceased at 81\n- Sibling: Hypertension",
+        "social_history": "Smoking: Former smoker, 60 pack-years, quit 4 years ago. Alcohol: None. Occupation: Retired construction foreman.",
+        "vitals": "His blood pressure is 150/90 mmHg, heart rate is 110 beats per minute, and oxygen saturation is 88% on 4 liters of oxygen via nasal cannula.",
+        "physical_exam": "On examination, he is tachypneic with a respiratory rate of 28 breaths per minute, uses accessory muscles to breathe, and has bilateral wheezes on auscultation.",
+        "labs": "Arterial blood gas shows pH 7.32, PaCO2 60 mmHg, PaO2 55 mmHg, and HCO3- 28 mEq/L."
+      }
+    },
+    {
+      "encounter_id": 9876,
+      "order": 4,
+      "type": "icu",
+      "date": "2024-01-15",
+      "chief_complaint": "Acute respiratory failure requiring endotracheal intubation.",
+      "department": "Pulmonary & Critical Care",
+      "attending": "Dr. Aisha Patel",
+      "sections": {
+        "chief_complaint": "Acute respiratory failure requiring endotracheal intubation.",
+        "hpi": "The patient with severe COPD, heart failure, and dementia returns with acute respiratory failure requiring admission to the intensive care unit and undergoes endotracheal intubation due to hypoxemia and altered mental status.",
+        "pmh": "Active Problem List:\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary disease) (diagnosed 2020-01-15)\n- Post-obstructive atelectasis (diagnosed 2020-10-15)\n- Opportunistic pulmonary infection requiring diagnostic sampling (diagnosed 2022-01-15)\n- Acute-on-chronic respiratory failure secondary to COPD exacerbation with superimposed bacterial pneumonia (diagnosed 2023-01-15)\n- Chronic obstructive pulmonary disease (COPD), severe (GOLD Stage IV)\n- Heart failure with reduced ejection fraction (HFrEF)\n- Cor pulmonale (chronic right-sided heart failure secondary to pulmonary hypertension)\n- Advanced dementia (vascular type)\n- Cerebrovascular accident with residual left hemiparesis\n- Home oxygen dependence (nocturnal)",
+        "psh": "- Cataract extraction, right eye (2021)\n- Open reduction and internal fixation of right femoral neck fracture (2019)",
+        "medications": "Home Medications:\n- Tiotropium 18 mcg inhaled daily\n- Fluticasone/salmeterol 250/50 mcg inhaled twice daily\n- Albuterol 90 mcg inhaled every 4 hours as needed for wheezing or shortness of breath\n- Furosemide 40 mg oral daily\n- Lisinopril 5 mg oral daily\n- Metoprolol succinate 25 mg oral daily\n- Apixaban 5 mg oral twice daily\n- Atorvastatin 40 mg oral daily\n- Donepezil 10 mg oral at bedtime\n- Oxygen 2 L/min via nasal cannula at nighttime",
+        "allergies": "NKDA",
+        "family_history": "- Father: Severe emphysema, deceased at 74\n- Mother: Alzheimer disease, deceased at 81\n- Sibling: Hypertension",
+        "social_history": "Smoking: Former smoker, 60 pack-years, quit 4 years ago. Alcohol: None. Occupation: Retired construction foreman.",
+        "vitals": "The patient's oxygen saturation improves to 92% on mechanical ventilation with a FiO2 of 60%.",
+        "physical_exam": "After intubation, the nurse reports that the patient has asymmetric chest expansion, with the right side appearing more prominent during inspiration. On auscultation, breath sounds are markedly decreased on the left side, and there is no adventitious sound noted.",
+        "other_studies": "The capnography shows a normal waveform."
+      }
+    }
+  ]
+}

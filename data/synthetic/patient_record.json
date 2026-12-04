@@ -7,7 +7,7 @@
     "age": 74,
     "sex": "F",
     "languages": ["English", "Spanish"],
-    "home_area": "TBD at kickoff (NYC metro county)",
+    "home_area": "Astoria, Queens, NY (ZIP 11105)",
     "lives_with": "Alone",
     "caregivers": [
       {
@@ -29,8 +29,8 @@
     "stages": [
       {"stage": "home", "label": "Before admission", "date": "2026-11-01"},
       {"stage": "inpatient", "label": "Hospital, including 1 ICU day", "start": "2026-11-02", "end": "2026-11-06"},
-      {"stage": "hospital_discharge", "label": "Hospital discharge to SNF", "date": "2026-11-06"},
-      {"stage": "snf_admission", "label": "SNF admission (SNF day 1)", "date": "2026-11-06", "facility": "Facility A (alias; CMS facility chosen at kickoff)"},
+      {"stage": "hospital_discharge", "label": "Hospital discharge to SNF", "date": "2026-11-06", "planned_facility": {"ccn": "335472", "name": "Central Queens Rehab & Nursing Center"}, "note": "Planned facility before the facility fit check; the care manager switches to Queens Boulevard Extended Care Facility."},
+      {"stage": "snf_admission", "label": "SNF admission (SNF day 1)", "date": "2026-11-06", "facility": {"ccn": "335791", "name": "Queens Boulevard Extended Care Facility"}},
       {"stage": "snf_day4", "label": "SNF day 4", "date": "2026-11-09", "facility": "Same as SNF admission"}
     ]
   },

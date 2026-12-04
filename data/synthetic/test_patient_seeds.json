@@ -1,0 +1,84 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Seeds for 4 evaluation patients. Clinical history comes from the Synthetic Hospital benchmark (data/synthetic/source_patients/, MIT, fully synthetic). Everything under 'overlay' and 'transition_plan' is our own synthetic addition for demonstration. Planted findings are team-set test cases, not clinical guidance; a clinician mentor should check them.",
+  "schema_version": "0.1",
+  "how_to_build": "At the event, for each seed: write a hospital-to-SNF episode dated November 2026 (admission note, discharge summary, discharge med list, SNF admission orders, one SNF day-4 note) on top of the source history, then plant the findings below and add them to an answer key in the same format as expected_findings.json.",
+  "patients": [
+    {
+      "id": "SYN-002",
+      "source": "sh_2275.json",
+      "summary": "68M, heart failure exacerbation, hypertension, obesity. Lives alone (source note).",
+      "overlay": {
+        "name": "Walter Brandt (synthetic)",
+        "home_area": "Ridgewood, Queens, NY",
+        "preferred_language": "English",
+        "caregiver": "None nearby; nephew by phone (synthetic)"
+      },
+      "transition_plan": "Admitted for decompensated heart failure, IV diuresis, discharged to SNF for strengthening.",
+      "facility_needs": ["daily weights and fluid restriction", "cardiac monitoring capacity"],
+      "planted_findings": [
+        {"vector": "medication", "type": "omission", "what": "Hospital switched hydrochlorothiazide to furosemide 40 mg; SNF orders drop the furosemide (diuretic omission in heart failure)."},
+        {"vector": "monitoring", "type": "tier", "what": "Tier 1 at discharge: new heart failure regimen, lives alone."},
+        {"vector": "monitoring", "subtype": "communication", "type": "communication_gap", "what": "Weight up 2.5 kg on SNF day 3; no documented call to the patient or nephew."}
+      ],
+      "must_not_flag": [{"what": "Hydrochlorothiazide stopped at discharge, documented as replaced by furosemide."}]
+    },
+    {
+      "id": "SYN-003",
+      "source": "sh_2304.json",
+      "summary": "72M, COPD with recurrent respiratory failure and pneumonia, cor pulmonale, on apixaban.",
+      "overlay": {
+        "name": "Frank Kowalski (synthetic)",
+        "home_area": "Greenpoint, Brooklyn, NY",
+        "preferred_language": "Polish",
+        "caregiver": "Wife, Halina Kowalski (synthetic), prefers Polish"
+      },
+      "transition_plan": "Admitted for COPD exacerbation with pneumonia; discharged on home oxygen and a steroid taper to SNF.",
+      "facility_needs": ["respiratory therapy", "continuous oxygen", "Polish-speaking staff or interpreter for the caregiver"],
+      "planted_findings": [
+        {"vector": "medication", "type": "duration", "what": "Prednisone taper ends on day 5 at the hospital; SNF orders continue prednisone 40 mg daily with no stop date."},
+        {"vector": "medication", "type": "omission", "what": "Apixaban held for a procedure and not resumed on SNF orders (patient has atrial fibrillation)."},
+        {"vector": "facility", "type": "fit", "what": "Planned SNF has no respiratory therapy program (synthetic capability data)."}
+      ],
+      "must_not_flag": [{"what": "Azithromycin stopped after a completed 5-day course, documented."}]
+    },
+    {
+      "id": "SYN-004",
+      "source": "sh_2841.json",
+      "summary": "72F, prior ischemic stroke, chronic atrial fibrillation on dabigatran, heparin-induced thrombocytopenia history. Allergies list heparin, enoxaparin and dalteparin.",
+      "overlay": {
+        "name": "Irina Sokolova (synthetic)",
+        "home_area": "Brighton Beach, Brooklyn, NY",
+        "preferred_language": "Russian",
+        "caregiver": "Son, Dmitri Sokolov (synthetic), English and Russian"
+      },
+      "transition_plan": "Admitted for a new small stroke with right-sided weakness; discharged to SNF for stroke rehab.",
+      "facility_needs": ["stroke rehab program", "Russian-speaking staff or interpreter for the patient"],
+      "planted_findings": [
+        {"vector": "medication", "type": "allergy_conflict", "what": "SNF admission orders include enoxaparin 40 mg daily for clot prevention; enoxaparin is a documented allergy (heparin-induced thrombocytopenia). Highest-severity test case."},
+        {"vector": "medication", "type": "duplication", "what": "Dabigatran resumed and enoxaparin added: two anticoagulants at once."},
+        {"vector": "monitoring", "subtype": "communication", "type": "communication_gap", "what": "No teach-back in Russian on stroke warning signs; patient's preferred language not documented on SNF intake."}
+      ],
+      "must_not_flag": [{"what": "Dabigatran held 2 days around the stroke, then resumed with a documented plan."}]
+    },
+    {
+      "id": "SYN-005",
+      "source": "sh_2855.json",
+      "summary": "75F, type 2 diabetes on insulin, stage III sacral pressure ulcer, prior prosthetic knee infection, recurrent hypoglycemia. Source history includes an adult physical abuse diagnosis.",
+      "overlay": {
+        "name": "Dolores Reyes (synthetic)",
+        "home_area": "Jackson Heights, Queens, NY",
+        "preferred_language": "Spanish",
+        "caregiver": "Niece, Ana Reyes (synthetic), prefers Spanish"
+      },
+      "transition_plan": "Admitted for urinary tract infection with weakness and a worsening sacral ulcer; discharged to SNF.",
+      "facility_needs": ["wound care program", "diabetes management", "Spanish-speaking staff or interpreter"],
+      "planted_findings": [
+        {"vector": "medication", "type": "dose", "what": "Hospital reduced insulin glargine to 12 units after hypoglycemia; SNF orders use the old home dose of 24 units."},
+        {"vector": "facility", "type": "fit", "what": "Planned SNF has no wound care program (synthetic capability data)."},
+        {"vector": "monitoring", "type": "tier", "what": "Tier 1: stage III ulcer, insulin with recent hypoglycemia."}
+      ],
+      "must_not_flag": [{"what": "Metformin held during the infection, documented, resume when eating normally."}],
+      "sensitivity_note": "The source history includes an adult physical abuse diagnosis. Keep it out of the demo screens; the caregiver overlay is a niece, not the person involved in the source history."
+    }
+  ]
+}
