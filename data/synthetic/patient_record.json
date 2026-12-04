@@ -1,0 +1,163 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Fictional patient written for the Health Frontier NYC hackathon. Not a real person, not clinical guidance. Clinical plausibility to be checked by a clinician mentor before the demo.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-001",
+    "display_name": "Elena Ruiz (synthetic)",
+    "age": 74,
+    "sex": "F",
+    "languages": ["English", "Spanish"],
+    "home_area": "TBD at kickoff (NYC metro county)",
+    "lives_with": "Alone",
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Daughter",
+        "name": "Lucia Ruiz (synthetic)",
+        "preferred_language": "Spanish",
+        "distance": "40 minutes away",
+        "availability": "Works weekdays; availability to stay with patient after discharge not documented",
+        "contact_on_file": true
+      }
+    ],
+    "history": ["Hypertension", "Type 2 diabetes", "Hyperlipidemia"],
+    "allergies": ["No known drug allergies"]
+  },
+  "episode": {
+    "reason": "Fall at home with left femoral neck fracture",
+    "procedure": "Left hip hemiarthroplasty",
+    "stages": [
+      {"stage": "home", "label": "Before admission", "date": "2026-11-01"},
+      {"stage": "inpatient", "label": "Hospital, including 1 ICU day", "start": "2026-11-02", "end": "2026-11-06"},
+      {"stage": "hospital_discharge", "label": "Hospital discharge to SNF", "date": "2026-11-06"},
+      {"stage": "snf_admission", "label": "SNF admission (SNF day 1)", "date": "2026-11-06", "facility": "Facility A (alias; CMS facility chosen at kickoff)"},
+      {"stage": "snf_day4", "label": "SNF day 4", "date": "2026-11-09", "facility": "Same as SNF admission"}
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list (pharmacy fill history)",
+      "date": "2026-11-01",
+      "text": "Active fills: lisinopril 20 mg tablet, 1 daily. Metformin 1000 mg tablet, 1 twice daily. Atorvastatin 40 mg tablet, 1 at bedtime. Metoprolol tartrate 25 mg tablet, 1 twice daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Emergency department and admission note",
+      "date": "2026-11-02",
+      "text": "74F, lives alone, found on floor by daughter after a fall at home. Left hip pain, shortened and externally rotated leg. X-ray: displaced left femoral neck fracture. PMH hypertension, type 2 diabetes, hyperlipidemia. Home meds reviewed with daughter and match pharmacy list. Plan: orthopedics for hemiarthroplasty today. NPO."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Operative note",
+      "date": "2026-11-02",
+      "text": "Left hip hemiarthroplasty. Estimated blood loss 600 mL. Intraoperative hypotension requiring vasopressor. Transferred to ICU for monitoring. Weight bearing as tolerated. VTE prophylaxis: enoxaparin 40 mg subcutaneous daily starting postoperative day 1, planned total duration 28 days."
+    },
+    {
+      "id": "DOC-04",
+      "type": "ICU progress note",
+      "date": "2026-11-03",
+      "text": "POD1. Off vasopressor overnight. BP 98/56. Holding lisinopril for low blood pressure. Holding metformin while NPO; insulin lispro sliding scale. Atorvastatin held while NPO. Metoprolol tartrate 25 mg twice daily converted to metoprolol succinate 50 mg daily for once-daily dosing. Enoxaparin 40 mg daily started. Oxycodone 5 mg every 6 hours as needed for pain. Transient confusion overnight, likely delirium; reoriented. Transfer to floor today."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Physical therapy note",
+      "date": "2026-11-05",
+      "text": "Requires assist of 2 for bed-to-chair transfer. Unable to ambulate today; stood 30 seconds with walker. Recommend post-acute rehab at SNF. Patient lives alone, home has 3 steps to enter."
+    },
+    {
+      "id": "DOC-06",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-06",
+      "text": "Discharge to skilled nursing facility for rehab. Cognition: oriented, delirium resolved by POD2. Vitals stable, BP 124/72. Incision clean, staples in place, remove at 14 days. Discharge medications: metformin 1000 mg twice daily (resumed, insulin stopped). Metoprolol succinate 50 mg daily. Enoxaparin 40 mg subcutaneous daily, continue through 2026-11-30 to complete 28 days. Oxycodone 5 mg every 6 hours as needed, 5-day supply. HOLD lisinopril: resume at 10 mg daily when systolic BP is consistently above 130; SNF physician to reassess. Patient and daughter (by phone) taught enoxaparin injection and bleeding warning signs; patient demonstrated teach-back."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission orders",
+      "date": "2026-11-06",
+      "text": "Admission medication orders, transcribed from hospital discharge summary and home medication list: metformin 1000 mg twice daily. Metoprolol succinate 50 mg daily. Metoprolol tartrate 25 mg twice daily. Enoxaparin 40 mg subcutaneous daily. Oxycodone 5 mg every 6 hours as needed. Lisinopril on hold. Fall precautions. PT and OT 5 days per week."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF admission nursing note",
+      "date": "2026-11-06",
+      "text": "Arrived by ambulance at 16:20. Alert and oriented. Daughter called at 18:00 and updated on arrival and room number. Daughter asked whether her mother will be able to go home; told the care team will discuss at care conference."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF physical therapy note",
+      "date": "2026-11-09",
+      "text": "Ambulated 150 feet with rolling walker, standby assist. Transfers with supervision. Climbed 3 steps with rail and contact guard. Good progress; home discharge possible if supervision is available for the first 1 to 2 weeks."
+    },
+    {
+      "id": "DOC-10",
+      "type": "SNF day 4 nursing note",
+      "date": "2026-11-09",
+      "text": "Pain 6/10 with therapy. Oxycodone discontinued per patient request (constipation). New order: ibuprofen 400 mg every 8 hours as needed for pain. BP 158/92 this morning, 154/90 last evening. Lisinopril remains on hold. Incision healing, no drainage. Oriented. No family contact today."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {"drug": "lisinopril", "dose": "20 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "metoprolol tartrate", "dose": "25 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-01"}
+    ],
+    "inpatient": [
+      {"drug": "lisinopril", "dose": "20 mg", "route": "oral", "frequency": "daily", "status": "held", "reason": "Low blood pressure", "source": "DOC-04"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "held", "reason": "NPO", "source": "DOC-04"},
+      {"drug": "insulin lispro", "dose": "sliding scale", "route": "subcutaneous", "frequency": "with meals", "status": "active", "source": "DOC-04"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "at bedtime", "status": "held", "reason": "NPO", "source": "DOC-04"},
+      {"drug": "metoprolol tartrate", "dose": "25 mg", "route": "oral", "frequency": "twice daily", "status": "stopped", "reason": "Converted to metoprolol succinate", "source": "DOC-04"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "source": "DOC-04"},
+      {"drug": "enoxaparin", "dose": "40 mg", "route": "subcutaneous", "frequency": "daily", "status": "active", "source": "DOC-03"},
+      {"drug": "oxycodone", "dose": "5 mg", "route": "oral", "frequency": "every 6 hours as needed", "status": "active", "source": "DOC-04"}
+    ],
+    "hospital_discharge": [
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "held", "reason": "Resume when systolic BP consistently above 130; SNF physician to reassess", "source": "DOC-06"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "enoxaparin", "dose": "40 mg", "route": "subcutaneous", "frequency": "daily", "status": "active", "stop_date": "2026-11-30", "source": "DOC-06"},
+      {"drug": "oxycodone", "dose": "5 mg", "route": "oral", "frequency": "every 6 hours as needed", "status": "active", "stop_date": "2026-11-11", "source": "DOC-06"}
+    ],
+    "snf_admission": [
+      {"drug": "lisinopril", "dose": null, "route": "oral", "frequency": null, "status": "held", "reason": null, "source": "DOC-07"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "metoprolol tartrate", "dose": "25 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "enoxaparin", "dose": "40 mg", "route": "subcutaneous", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "oxycodone", "dose": "5 mg", "route": "oral", "frequency": "every 6 hours as needed", "status": "active", "stop_date": null, "source": "DOC-07"}
+    ],
+    "snf_day4": [
+      {"drug": "lisinopril", "dose": null, "route": "oral", "frequency": null, "status": "held", "reason": null, "source": "DOC-10"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "metoprolol tartrate", "dose": "25 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "enoxaparin", "dose": "40 mg", "route": "subcutaneous", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "oxycodone", "dose": "5 mg", "route": "oral", "frequency": "every 6 hours as needed", "status": "stopped", "reason": "Patient request, constipation", "source": "DOC-10"},
+      {"drug": "ibuprofen", "dose": "400 mg", "route": "oral", "frequency": "every 8 hours as needed", "status": "active", "stop_date": null, "source": "DOC-10"}
+    ]
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {"value": "Assist of 2 for transfers; not ambulating", "source": "DOC-05"},
+      "cognition": {"value": "Delirium POD1, resolved by POD2; oriented", "source": "DOC-06"},
+      "caregiver": {"value": "Lives alone; daughter 40 minutes away, works weekdays", "source": "DOC-02"},
+      "high_risk_medications": {"value": ["enoxaparin", "oxycodone"], "source": "DOC-06"},
+      "wound": {"value": "Incision with staples, clean", "source": "DOC-06"},
+      "vitals": {"value": "Stable, BP 124/72", "source": "DOC-06"}
+    },
+    "snf_day4": {
+      "mobility": {"value": "Ambulates 150 feet with walker, standby assist; 3 steps with contact guard", "source": "DOC-09"},
+      "cognition": {"value": "Oriented", "source": "DOC-10"},
+      "caregiver": {"value": "Not documented whether daughter can provide supervision for 1 to 2 weeks", "source": null},
+      "high_risk_medications": {"value": ["enoxaparin", "ibuprofen"], "source": "DOC-10"},
+      "wound": {"value": "Healing, no drainage", "source": "DOC-10"},
+      "vitals": {"value": "BP elevated, 158/92 and 154/90", "source": "DOC-10"}
+    }
+  },
+  "communication_events": [
+    {"date": "2026-11-06", "who": "Hospital nurse", "with": ["patient", "CG-1"], "channel": "In person and phone", "topics": ["enoxaparin injection", "bleeding warning signs"], "teach_back": true, "source": "DOC-06"},
+    {"date": "2026-11-06", "who": "SNF nurse", "with": ["CG-1"], "channel": "Phone", "topics": ["arrival", "room number"], "teach_back": false, "source": "DOC-08"}
+  ]
+}

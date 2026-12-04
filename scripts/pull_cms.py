@@ -165,12 +165,8 @@ def write_csv(path, rows, cols):
 
 
 def alias(i):
-    s, i = "", i
-    while True:
-        s = chr(65 + i % 26) + s
-        i = i // 26 - 1
-        if i < 0:
-            return "Facility " + s
+    # Neutral ids; "Facility A/B/C" is reserved for the 3 demo picks.
+    return f"SNF-{i + 1:03d}"
 
 
 def main():

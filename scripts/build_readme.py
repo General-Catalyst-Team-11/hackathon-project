@@ -97,7 +97,7 @@ def main():
     a = L.append
     a("# CMS public nursing home (SNF) and home health data: NYC metro\n")
     a("**Real, public, facility-level CMS data (no PHI).** Facility names are real. "
-      "For the on-stage demo, display aliases from `snf_demo_alias.csv` (\"Facility A\", ...) instead of names, addresses, or CCNs.\n")
+      "For the on-stage demo, display aliases from `snf_demo_alias.csv` (\"SNF-001\", ...; \"Facility A/B/C\" is reserved for the 3 demo picks) instead of names, addresses, or CCNs.\n")
     a(f"Pulled: {meta['pulled']} via the CMS Provider Data Catalog datastore API (no login). "
       "Re-run: `python3 scripts/pull_cms.py && python3 scripts/build_readme.py` from the project root.\n")
     a("## Sources\n")

@@ -1,0 +1,157 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Planted answer key for patient SYN-001. Doubles as the starter findings.json for the app and audio workstreams. Severities and wording are team-set demo values, not clinical guidance.",
+  "schema_version": "0.1",
+  "patient_id": "SYN-001",
+  "findings": [
+    {
+      "id": "F1",
+      "vector": "medication",
+      "type": "omission",
+      "concerns": ["atorvastatin"],
+      "stages": ["inpatient", "hospital_discharge", "snf_admission"],
+      "severity": "medium",
+      "explanation": "Atorvastatin was held while the patient could not eat and was never resumed. No document gives a reason to stop it.",
+      "evidence": [
+        {"source": "DOC-01", "quote": "Atorvastatin 40 mg tablet, 1 at bedtime."},
+        {"source": "DOC-04", "quote": "Atorvastatin held while NPO."}
+      ],
+      "missing_information": ["Whether stopping atorvastatin was intended"],
+      "review_status": "pending"
+    },
+    {
+      "id": "F2",
+      "vector": "medication",
+      "type": "duplication",
+      "concerns": ["metoprolol tartrate", "metoprolol succinate"],
+      "stages": ["snf_admission"],
+      "severity": "high",
+      "explanation": "The SNF ordered both forms of metoprolol. In the hospital, tartrate was converted to succinate, so the patient should take only one.",
+      "evidence": [
+        {"source": "DOC-04", "quote": "Metoprolol tartrate 25 mg twice daily converted to metoprolol succinate 50 mg daily"},
+        {"source": "DOC-07", "quote": "Metoprolol succinate 50 mg daily. Metoprolol tartrate 25 mg twice daily."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F3",
+      "vector": "medication",
+      "type": "duration",
+      "concerns": ["enoxaparin"],
+      "stages": ["hospital_discharge", "snf_admission"],
+      "severity": "medium",
+      "explanation": "The hospital set enoxaparin to stop on 2026-11-30 to complete 28 days. The SNF orders have no stop date.",
+      "evidence": [
+        {"source": "DOC-06", "quote": "Enoxaparin 40 mg subcutaneous daily, continue through 2026-11-30 to complete 28 days."},
+        {"source": "DOC-07", "quote": "Enoxaparin 40 mg subcutaneous daily."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F4",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": ["tier 1"],
+      "stages": ["hospital_discharge"],
+      "severity": "info",
+      "explanation": "Tier 1: licensed nurse assessment at least every 12 hours. The patient cannot transfer or walk without 2 people, is on a blood thinner and an opioid, and lives alone.",
+      "evidence": [
+        {"source": "DOC-05", "quote": "Requires assist of 2 for bed-to-chair transfer. Unable to ambulate today"},
+        {"source": "DOC-06", "quote": "Enoxaparin 40 mg subcutaneous daily"},
+        {"source": "DOC-02", "quote": "74F, lives alone"}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F5",
+      "vector": "facility",
+      "type": "fit",
+      "concerns": ["Facility A"],
+      "stages": ["hospital_discharge"],
+      "severity": "high",
+      "explanation": "A Tier 1 patient is going to a facility whose RN hours per resident per day are in the bottom quarter of NYC metro facilities and whose rate of discharging patients back to the community is worse than the national rate. Fill in values once Facility A is chosen. Note: no NYC metro facility combines bottom-quarter RN hours with worse-than-national preventable readmissions, so readmissions is not the demo signal.",
+      "evidence": [
+        {"source": "CMS 4pq5-n9py", "quote": "adjusted_rn_staffing_hours_per_resident_per_day: TBD (bottom quarter is below 0.49)"},
+        {"source": "CMS fykj-qjee", "quote": "Discharge to community: worse than national (TBD)"}
+      ],
+      "missing_information": ["Facility A chosen at kickoff"],
+      "review_status": "pending"
+    },
+    {
+      "id": "F6",
+      "vector": "medication",
+      "type": "interaction",
+      "concerns": ["ibuprofen", "enoxaparin"],
+      "stages": ["snf_day4"],
+      "severity": "high",
+      "explanation": "Ibuprofen was started while the patient is on enoxaparin. Together they raise bleeding risk. Raised for clinician review.",
+      "evidence": [
+        {"source": "DOC-10", "quote": "New order: ibuprofen 400 mg every 8 hours as needed for pain."},
+        {"source": "DOC-07", "quote": "Enoxaparin 40 mg subcutaneous daily."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F7",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": ["tier 2"],
+      "stages": ["snf_day4"],
+      "severity": "info",
+      "explanation": "Mobility has improved enough for Tier 2, a daily check-in at home with home health, if someone can supervise her for the first 1 to 2 weeks. Whether her daughter can do that is not documented.",
+      "evidence": [
+        {"source": "DOC-09", "quote": "Ambulated 150 feet with rolling walker, standby assist."},
+        {"source": "DOC-09", "quote": "home discharge possible if supervision is available for the first 1 to 2 weeks"}
+      ],
+      "missing_information": ["Whether the daughter can provide supervision for 1 to 2 weeks"],
+      "review_status": "pending"
+    },
+    {
+      "id": "F8",
+      "vector": "monitoring",
+      "subtype": "communication",
+      "type": "communication_gap",
+      "concerns": ["CG-1"],
+      "stages": ["snf_day4"],
+      "severity": "medium",
+      "explanation": "Three changes on day 4 are not documented as shared with the patient or daughter: new ibuprofen, elevated blood pressure, and readiness for home. The last family update was on arrival. There is no teach-back on bleeding warning signs since ibuprofen was added. The move to Tier 2 stays blocked until this is resolved.",
+      "evidence": [
+        {"source": "DOC-08", "quote": "Daughter called at 18:00 and updated on arrival and room number."},
+        {"source": "DOC-10", "quote": "No family contact today."}
+      ],
+      "missing_information": ["Daughter's preferred language for updates is Spanish; confirm an interpreter or Spanish-speaking staff"],
+      "review_status": "pending"
+    }
+  ],
+  "not_findings": [
+    {
+      "id": "N1",
+      "vector": "medication",
+      "type": "intentional_hold",
+      "concerns": ["lisinopril"],
+      "explanation": "Lisinopril is held on purpose, and the reason is documented. The engine must NOT flag this as an error. It becomes a checklist task: resume at 10 mg when systolic BP is consistently above 130. By day 4 the task is overdue because BP is 158/92.",
+      "evidence": [
+        {"source": "DOC-06", "quote": "HOLD lisinopril: resume at 10 mg daily when systolic BP is consistently above 130; SNF physician to reassess."},
+        {"source": "DOC-10", "quote": "BP 158/92 this morning, 154/90 last evening. Lisinopril remains on hold."}
+      ],
+      "expected_output": "checklist_task, overdue on snf_day4"
+    },
+    {
+      "id": "N2",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": ["metformin", "insulin lispro"],
+      "explanation": "Metformin was held inpatient and resumed at discharge; insulin was stopped. Both changes are documented and intended. Not a finding."
+    },
+    {
+      "id": "N3",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": ["oxycodone"],
+      "explanation": "Oxycodone was stopped on day 4 at the patient's request and documented. Not a finding."
+    }
+  ]
+}
