@@ -1,52 +1,30 @@
 {
-  "_note": "The 3 demo facilities are real and shown by their real names. Language and capability fields are NOT in public CMS data, so they are left unknown rather than invented: the app shows them as 'Not in public data: confirm with facility', and the engine lists them as missing information. Do not fill them with made-up values while real names are shown. Real CMS fields come from data/cms/snf_nyc_metro.csv, joined on ccn.",
-  "schema_version": "0.2",
+  "_note": "The 3 demo facilities are real and shown by real name; their CMS fields come from data/cms/snf_nyc_metro.csv, joined on ccn. Every field under 'synthetic_capabilities' is MANUFACTURED for demonstration (team decision, Dec 4 2026) and must be labeled 'Synthetic, for demonstration' on screen. Values match data/synthetic/snf_capabilities_synthetic.csv, which covers all 439 facilities.",
+  "schema_version": "0.3",
   "facilities": [
     {
       "alias": "Facility A",
       "ccn": "335472",
       "name": "Central Queens Rehab & Nursing Center",
       "location_note": "Maspeth, Queens; about 2.9 miles from Astoria",
-      "role_in_demo": "Planned SNF. Flagged for a Tier 1 patient: bottom-quarter adjusted RN hours and discharge to community worse than national.",
-      "not_in_public_data": {
-        "staff_languages": null,
-        "dialysis_on_site": null,
-        "iv_therapy": null,
-        "wound_care_program": null,
-        "bed_available_today": null
-      }
+      "role_in_demo": "Planned SNF. Flagged for a Tier 1 patient: bottom-quarter adjusted RN hours and discharge to community worse than national (CMS). Language mismatch with the caregiver (synthetic).",
+      "synthetic_capabilities": {"staff_languages": ["English"], "interpreter_access": "phone line only", "wound_care_program": true, "iv_therapy": false, "dialysis_on_site": false, "respiratory_therapy": false, "beds_open_today": 3}
     },
     {
       "alias": "Facility B",
       "ccn": "335791",
       "name": "Queens Boulevard Extended Care Facility",
       "location_note": "Woodside, Queens; about 1.7 miles from Astoria",
-      "role_in_demo": "Recommended alternative and where the patient is admitted: no hard flags, RN hours above the metro median, discharge to community better than national.",
-      "not_in_public_data": {
-        "staff_languages": null,
-        "dialysis_on_site": null,
-        "iv_therapy": null,
-        "wound_care_program": null,
-        "bed_available_today": null
-      }
+      "role_in_demo": "Recommended alternative and where the patient is admitted: no hard flags, RN hours above the metro median, discharge to community better than national (CMS); Spanish-speaking staff and an open bed (synthetic).",
+      "synthetic_capabilities": {"staff_languages": ["English", "Spanish", "Tagalog"], "interpreter_access": "in-person staff", "wound_care_program": true, "iv_therapy": true, "dialysis_on_site": false, "respiratory_therapy": true, "beds_open_today": 2}
     },
     {
       "alias": "Facility C",
       "ccn": "335838",
       "name": "New York Center For Rehabilitation & Nursing",
       "location_note": "Astoria, Queens; about 0.6 miles from the patient's home",
-      "role_in_demo": "Second good fit: closest, 5 stars, highest RN hours of the three; discharge to community no different from national.",
-      "not_in_public_data": {
-        "staff_languages": null,
-        "dialysis_on_site": null,
-        "iv_therapy": null,
-        "wound_care_program": null,
-        "bed_available_today": null
-      }
+      "role_in_demo": "Best fit on paper: closest, 5 stars, highest RN hours (CMS), Spanish-speaking staff (synthetic), but no open bed today (synthetic).",
+      "synthetic_capabilities": {"staff_languages": ["English", "Spanish", "Greek", "Russian"], "interpreter_access": "in-person staff", "wound_care_program": true, "iv_therapy": true, "dialysis_on_site": true, "respiratory_therapy": true, "beds_open_today": 0}
     }
-  ],
-  "confirm_before_placement": [
-    "Language access for the caregiver, whose preferred language is Spanish (staff or interpreter)",
-    "Bed available on the discharge date"
   ]
 }

@@ -1,0 +1,215 @@
+{
+  "_synthetic": "SYNTHETIC DATA from the Synthetic Hospital benchmark. Not a real patient.",
+  "source": {
+    "dataset": "Synthetic Hospital v1.3 (benchmark_v1.3.db)",
+    "repo": "https://github.com/sparkcpark/synthetic_hospital",
+    "commit": "911f34c4ac65a508543c4b3b90c373a0cd16534d",
+    "license": "MIT, Copyright (c) 2026 sparkcpark",
+    "citation": "Park, Chen, Dettmers. Synthetic Hospital: An Open, Verifiable, Physician-Validated Longitudinal EHR Benchmark. Preprint, 2026.",
+    "note": "Fully synthetic, generated from medical education material. Not for clinical use."
+  },
+  "source_patient_id": "2855",
+  "age": 75,
+  "sex": "F",
+  "race_ethnicity": "Non-Hispanic White",
+  "insurance": "Medicare",
+  "primary_diagnoses": [
+    "Sinus bradycardia with non-conducted premature atrial contractions",
+    "Stage III pressure ulcer of sacrum",
+    "Pressure ulcer of sacrum, stage 1",
+    "Prosthetic joint infection due to Staphylococcus epidermidis",
+    "Severe hypoglycemia",
+    "Adult physical abuse"
+  ],
+  "comorbidities": [
+    "Type 2 diabetes mellitus"
+  ],
+  "profile": {
+    "sex": "F",
+    "allergies": [
+      "NKDA"
+    ],
+    "insurance": "Medicare",
+    "occupation": "Retired",
+    "alcohol_use": "None",
+    "family_history": [
+      "Type 2 diabetes mellitus in mother and sister",
+      "Cerebrovascular accident in father",
+      "Alzheimer disease in maternal grandmother",
+      "Hypertension in both parents"
+    ],
+    "race_ethnicity": "Non-Hispanic White",
+    "smoking_status": "Former smoker, quit 15 years ago",
+    "home_medications": [
+      {
+        "dose": "1000 mg twice daily",
+        "name": "Metformin"
+      },
+      {
+        "dose": "24 units subcutaneously at bedtime",
+        "name": "Insulin glargine"
+      },
+      {
+        "dose": "Sliding scale subcutaneously before meals",
+        "name": "Insulin aspart"
+      },
+      {
+        "dose": "10 mg orally daily",
+        "name": "Lisinopril"
+      },
+      {
+        "dose": "25 mg orally daily",
+        "name": "Hydrochlorothiazide"
+      },
+      {
+        "dose": "81 mg orally daily",
+        "name": "Aspirin"
+      }
+    ],
+    "surgical_history": [
+      "Left total knee arthroplasty 9 months prior to initial presentation"
+    ],
+    "chronic_conditions": [
+      "Type 2 diabetes mellitus",
+      "Hypertension",
+      "Vascular dementia",
+      "Cerebrovascular accident with residual right-sided hemiparesis",
+      "Osteoarthritis",
+      "Status post left total knee arthroplasty"
+    ],
+    "age_at_first_encounter": 75
+  },
+  "encounters": [
+    {
+      "encounter_id": 12104,
+      "order": 0,
+      "type": "outpatient",
+      "date": "2020-01-15",
+      "chief_complaint": "Increasing pain, swelling, and stiffness in left knee nine months after total knee arthroplasty",
+      "department": "Orthopedic Surgery",
+      "attending": "Dr. Sarah Chen",
+      "sections": {
+        "chief_complaint": "Increasing pain, swelling, and stiffness in left knee nine months after total knee arthroplasty",
+        "hpi": "Which was replaced with a prosthetic joint 9 months ago. She reports that the knee had been healing well after surgery until about 3 weeks ago, when she began noticing increasing stiffness and mild warmth. She denies fever, chills, or trauma.",
+        "pmh": "Active Problem List:\n- Type 2 diabetes mellitus\n- Hypertension\n- Vascular dementia\n- Cerebrovascular accident with residual right-sided hemiparesis\n- Osteoarthritis\n- Status post left total knee arthroplasty\n\nHer past medical history includes type 2 diabetes mellitus and osteoarthritis.",
+        "psh": "- Left total knee arthroplasty 9 months prior to initial presentation",
+        "medications": "Home Medications:\n- Metformin 1000 mg twice daily\n- Insulin glargine 24 units subcutaneously at bedtime\n- Insulin aspart Sliding scale subcutaneously before meals\n- Lisinopril 10 mg orally daily\n- Hydrochlorothiazide 25 mg orally daily\n- Aspirin 81 mg orally daily",
+        "allergies": "NKDA",
+        "family_history": "- Type 2 diabetes mellitus in mother and sister\n- Cerebrovascular accident in father\n- Alzheimer disease in maternal grandmother\n- Hypertension in both parents",
+        "social_history": "Smoking: Former smoker, quit 15 years ago. Alcohol: None. Occupation: Retired.",
+        "physical_exam": "Physical examination reveals mild warmth and effusion of the left knee with decreased range of motion. There is no erythema or overlying skin breakdown. The remainder of her exam is unremarkable.",
+        "labs": "Knee arthrocentesis yields cloudy synovial fluid. Gram stain shows Staph epidermidis ."
+      }
+    },
+    {
+      "encounter_id": 12101,
+      "order": 1,
+      "type": "outpatient",
+      "date": "2020-07-15",
+      "chief_complaint": "Six-month history of worsening fatigue, lightheadedness on standing, and two episodes of near-syncope",
+      "department": "Cardiology",
+      "attending": "Dr. Michael Rodriguez",
+      "sections": {
+        "chief_complaint": "Six-month history of worsening fatigue, lightheadedness on standing, and two episodes of near-syncope",
+        "hpi": "This 75-year-old female with diabetes, hypertension, vascular dementia, right hemiparesis, and recent left knee prosthetic infection presents to the clinic with a 6-month history of increasing fatigue and episodes of lightheadedness, particularly when she stands up from a sitting position. She also reports two instances of near-syncope over the past month.",
+        "pmh": "Active Problem List:\n- Prosthetic joint infection due to Staphylococcus epidermidis (diagnosed 2020-01-15)\n- Type 2 diabetes mellitus\n- Hypertension\n- Vascular dementia\n- Cerebrovascular accident with residual right-sided hemiparesis\n- Osteoarthritis\n- Status post left total knee arthroplasty\n\nHer past medical history is significant for hypertension, which is controlled with hydrochlorothiazide, and type 2 diabetes mellitus managed with metformin.",
+        "psh": "- Left total knee arthroplasty 9 months prior to initial presentation",
+        "medications": "She takes hydrochlorothiazide, metformin.\n\nHome Medications:\n- Insulin glargine 24 units subcutaneously at bedtime\n- Insulin aspart Sliding scale subcutaneously before meals\n- Lisinopril 10 mg orally daily\n- Aspirin 81 mg orally daily",
+        "allergies": "NKDA",
+        "family_history": "- Type 2 diabetes mellitus in mother and sister\n- Cerebrovascular accident in father\n- Alzheimer disease in maternal grandmother\n- Hypertension in both parents",
+        "social_history": "Smoking: Former smoker, quit 15 years ago. Alcohol: None. Occupation: Retired.",
+        "ros": "She denies chest pain, palpitations, or dyspnea.",
+        "vitals": "On physical examination, her blood pressure is 130/80 mmHg, heart rate is 48 beats per minute, and respiratory rate is 16 breaths per minute.",
+        "physical_exam": "Her cardiovascular examination is notable for a regular, slow rhythm without murmurs, rubs, or gallops. The remainder of the physical examination is unremarkable.",
+        "other_studies": "An electrocardiogram (ECG) is performed and shows sinus bradycardia with occasional dropped P waves."
+      }
+    },
+    {
+      "encounter_id": 12105,
+      "order": 2,
+      "type": "outpatient",
+      "date": "2020-10-15",
+      "chief_complaint": "Episodes of morning confusion, abnormal behavior, and diaphoresis before breakfast",
+      "department": "Endocrinology",
+      "attending": "Dr. Aisha Patel",
+      "sections": {
+        "chief_complaint": "Episodes of morning confusion, abnormal behavior, and diaphoresis before breakfast",
+        "hpi": "The patient presents to Endocrinology in the context of Type 2 diabetes mellitus, vascular dementia, and prior cerebrovascular accident, following recent Cardiology evaluation for sinus bradycardia and prior prosthetic joint infection. She admits to occasional mild tremors and sweating during these episodes but does not recall confusion. She denies recent changes in diet, medication, or activity level. A capillary blood glucose level measured in clinic during an episode is 50 mg/dL.",
+        "pmh": "Active Problem List:\n- Prosthetic joint infection due to Staphylococcus epidermidis (diagnosed 2020-01-15)\n- Sinus bradycardia with non-conducted premature atrial contractions (diagnosed 2020-07-15)\n- Type 2 diabetes mellitus\n- Hypertension\n- Vascular dementia\n- Cerebrovascular accident with residual right-sided hemiparesis\n- Osteoarthritis\n- Status post left total knee arthroplasty\n\nHer last HbA1c was 6.8%.",
+        "psh": "- Left total knee arthroplasty 9 months prior to initial presentation",
+        "medications": "Her diabetes has been managed with insulin glargine and mealtime insulin aspart.\n\nHome Medications:\n- Metformin 1000 mg twice daily\n- Lisinopril 10 mg orally daily\n- Hydrochlorothiazide 25 mg orally daily\n- Aspirin 81 mg orally daily",
+        "allergies": "NKDA",
+        "family_history": "- Type 2 diabetes mellitus in mother and sister\n- Cerebrovascular accident in father\n- Alzheimer disease in maternal grandmother\n- Hypertension in both parents",
+        "social_history": "Smoking: Former smoker, quit 15 years ago. Alcohol: None. Occupation: Retired.",
+        "vitals": "Her vital signs are within normal limits.",
+        "physical_exam": "On physical examination, she is alert and oriented with no focal neurological deficits.",
+        "labs": "Laboratory values:\n- Capillary blood glucose: 50 mg/dL\n- HbA1c: 6.8%"
+      }
+    },
+    {
+      "encounter_id": 12103,
+      "order": 3,
+      "type": "inpatient",
+      "date": "2021-04-15",
+      "chief_complaint": "Urinary tract infection with acute weakness, bedridden status, and new sacral skin discoloration",
+      "department": "Internal Medicine",
+      "attending": "Dr. James O'Brien",
+      "sections": {
+        "chief_complaint": "Urinary tract infection with acute weakness, bedridden status, and new sacral skin discoloration",
+        "hpi": "Following prior endocrinologic and orthopedic complications, she has been bedridden for the past week due to weakness and has a Foley catheter in place.",
+        "pmh": "Active Problem List:\n- Prosthetic joint infection due to Staphylococcus epidermidis (diagnosed 2020-01-15)\n- Sinus bradycardia with non-conducted premature atrial contractions (diagnosed 2020-07-15)\n- Severe hypoglycemia (diagnosed 2020-10-15)\n- Type 2 diabetes mellitus\n- Hypertension\n- Vascular dementia\n- Cerebrovascular accident with residual right-sided hemiparesis\n- Osteoarthritis\n- Status post left total knee arthroplasty",
+        "psh": "- Left total knee arthroplasty 9 months prior to initial presentation",
+        "medications": "She takes metformin, aspirin, and a course of antibiotics for her urinary tract infection.\n\nHome Medications:\n- Insulin glargine 24 units subcutaneously at bedtime\n- Insulin aspart Sliding scale subcutaneously before meals\n- Lisinopril 10 mg orally daily\n- Hydrochlorothiazide 25 mg orally daily",
+        "allergies": "NKDA",
+        "family_history": "- Type 2 diabetes mellitus in mother and sister\n- Cerebrovascular accident in father\n- Alzheimer disease in maternal grandmother\n- Hypertension in both parents",
+        "social_history": "Smoking: Former smoker, quit 15 years ago. Alcohol: None. Occupation: Retired.",
+        "physical_exam": "On examination, she is alert but oriented only to person. Her skin is dry with a reddened, non-blanchable area over the sacrum. She has decreased sensation to light touch on her right side.",
+        "labs": "- Hemoglobin: 12.1 g/dL\n- Albumin: 3.2 g/dL\n- Blood urea nitrogen (BUN): 21 mg/dL\n- Creatinine: 1.0 mg/dL\n- HbA1c: 7.8%"
+      }
+    },
+    {
+      "encounter_id": 12102,
+      "order": 4,
+      "type": "ed",
+      "date": "2022-01-15",
+      "chief_complaint": "Caregiver reports decreased activity, poor oral intake, and chronic sacral wound with increased drainage",
+      "department": "Emergency Medicine",
+      "attending": "Dr. James O'Brien",
+      "sections": {
+        "chief_complaint": "Caregiver reports decreased activity, poor oral intake, and chronic sacral wound with increased drainage",
+        "hpi": "The patient with prior Stage I sacral ulcer presents with increased drainage. She is wheelchair-bound and incontinent of urine for two days.",
+        "pmh": "Active Problem List:\n- Prosthetic joint infection due to Staphylococcus epidermidis (diagnosed 2020-01-15)\n- Sinus bradycardia with non-conducted premature atrial contractions (diagnosed 2020-07-15)\n- Severe hypoglycemia (diagnosed 2020-10-15)\n- Pressure ulcer of sacrum, stage 1 (diagnosed 2021-04-15)\n- Type 2 diabetes mellitus\n- Hypertension\n- Vascular dementia\n- Cerebrovascular accident with residual right-sided hemiparesis\n- Osteoarthritis\n- Status post left total knee arthroplasty",
+        "psh": "- Left total knee arthroplasty 9 months prior to initial presentation",
+        "medications": "Home Medications:\n- Metformin 1000 mg twice daily\n- Insulin glargine 24 units subcutaneously at bedtime\n- Insulin aspart Sliding scale subcutaneously before meals\n- Lisinopril 10 mg orally daily\n- Hydrochlorothiazide 25 mg orally daily\n- Aspirin 81 mg orally daily",
+        "allergies": "NKDA",
+        "family_history": "- Type 2 diabetes mellitus in mother and sister\n- Cerebrovascular accident in father\n- Alzheimer disease in maternal grandmother\n- Hypertension in both parents",
+        "social_history": "Smoking: Former smoker, quit 15 years ago. Alcohol: None. Occupation: Retired.",
+        "vitals": "The patient is afebrile, blood pressure is 130/85 mmHg, pulse is 88/min, and respiratory rate is 16/min",
+        "physical_exam": "She is oriented to person but not to time or place. A stage III pressure ulcer is noted on her sacrum, with full-thickness skin loss and visible subcutaneous fat, but no exposed muscle or bone.",
+        "labs": "Laboratory studies show:\n\n- Hemoglobin: 12.1 g/dL\n- White blood cell count: 14,000/mm\u00b3\n- Serum albumin: 2.9 g/dL\n- Blood urea nitrogen: 40 mg/dL\n- Creatinine: 1.2 mg/dL\n- HbA1c: 8.2%"
+      }
+    },
+    {
+      "encounter_id": 12106,
+      "order": 5,
+      "type": "ed",
+      "date": "2023-01-15",
+      "chief_complaint": "Generalized weakness, right arm pain, and unexplained bruising in the setting of advanced dementia",
+      "department": "Emergency Medicine",
+      "attending": "Dr. Maria Gonzalez",
+      "sections": {
+        "chief_complaint": "Generalized weakness, right arm pain, and unexplained bruising in the setting of advanced dementia",
+        "hpi": "The patient is a 78-year-old female with vascular dementia, residual right-sided hemiparesis, and a history of recurrent pressure ulcers including Stage III sacral involvement documented in prior encounters. She returns to the emergency department accompanied by her son with complaints of generalized weakness and pain in her right arm. She is reluctant to explain how she got these bruises and looks toward her son before answering any questions. Her son reports that she is often clumsy and falls because she refuses to use her walker.",
+        "pmh": "Active Problem List:\n- Prosthetic joint infection due to Staphylococcus epidermidis (diagnosed 2020-01-15)\n- Sinus bradycardia with non-conducted premature atrial contractions (diagnosed 2020-07-15)\n- Severe hypoglycemia (diagnosed 2020-10-15)\n- Pressure ulcer of sacrum, stage 1 (diagnosed 2021-04-15)\n- Stage III pressure ulcer of sacrum (diagnosed 2022-01-15)\n- Type 2 diabetes mellitus\n- Hypertension\n- Vascular dementia\n- Cerebrovascular accident with residual right-sided hemiparesis\n- Osteoarthritis\n- Status post left total knee arthroplasty\n\nShe has a history of hypertension and type 2 diabetes mellitus.",
+        "psh": "- Left total knee arthroplasty 9 months prior to initial presentation",
+        "medications": "Her medications include metformin and lisinopril.\n\nHome Medications:\n- Insulin glargine 24 units subcutaneously at bedtime\n- Insulin aspart Sliding scale subcutaneously before meals\n- Hydrochlorothiazide 25 mg orally daily\n- Aspirin 81 mg orally daily",
+        "allergies": "NKDA",
+        "family_history": "- Type 2 diabetes mellitus in mother and sister\n- Cerebrovascular accident in father\n- Alzheimer disease in maternal grandmother\n- Hypertension in both parents",
+        "social_history": "Smoking: Former smoker, quit 15 years ago. Alcohol: None. Occupation: Retired.",
+        "vitals": "Her vital signs are stable",
+        "physical_exam": "She appears disheveled and is noted to have poor dental hygiene. On examination, she has a bruise on her right forearm and another on her left thigh. Both bruises are of different colors, suggesting different stages of healing.",
+        "labs": "- Hemoglobin: 12.1 g/dL\n- White blood cell count: 7,200/mm^3\n- Platelet count: 250,000/mm^3\n- Serum glucose: 180 mg/dL\n- Serum creatinine: 1.2 mg/dL\n- Calcium: 9.2 mg/dL\n- Alanine aminotransferase (ALT): 25 U/L\n- Aspartate aminotransferase (AST): 28 U/L"
+      }
+    }
+  ]
+}

@@ -1,0 +1,440 @@
+ccn,synthetic,staff_languages,interpreter_access,dialysis_on_site,iv_therapy,wound_care_program,respiratory_therapy,ventilator_unit,stroke_rehab_program,bariatric_capable,memory_care_unit,accepts_medicaid,accepts_medicare_advantage,beds_open_today,synthetic_as_of
+315377,SYNTHETIC,English; Spanish; Russian; Korean,in-person staff,N,Y,Y,N,N,N,Y,Y,Y,Y,0,2026-12-04
+315494,SYNTHETIC,English; Haitian Creole,phone line only,N,Y,Y,N,Y,Y,N,N,N,Y,0,2026-12-04
+315497,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Polish,in-person staff,N,N,N,Y,N,N,Y,N,Y,Y,1,2026-12-04
+315386,SYNTHETIC,English; Spanish; Korean,in-person staff,N,Y,Y,Y,N,N,N,N,Y,Y,3,2026-12-04
+315017,SYNTHETIC,English,phone line only,N,N,Y,Y,N,Y,N,Y,Y,N,4,2026-12-04
+315290,SYNTHETIC,English; Korean,video interpreter,N,N,N,N,N,N,N,Y,Y,Y,0,2026-12-04
+315313,SYNTHETIC,English,video interpreter,N,N,Y,N,N,Y,Y,N,Y,N,0,2026-12-04
+315306,SYNTHETIC,English; Chinese (Mandarin or Cantonese),phone line only,N,Y,N,Y,Y,Y,N,N,N,Y,2,2026-12-04
+315339,SYNTHETIC,English; Spanish,video interpreter,N,N,Y,Y,N,Y,Y,N,Y,Y,2,2026-12-04
+315426,SYNTHETIC,English; Spanish; Tagalog; Korean,in-person staff,N,Y,Y,Y,N,N,Y,Y,Y,Y,0,2026-12-04
+315502,SYNTHETIC,English; Bengali,video interpreter,N,Y,Y,Y,N,Y,Y,N,Y,Y,0,2026-12-04
+315369,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,N,Y,N,N,N,N,N,Y,Y,0,2026-12-04
+315152,SYNTHETIC,English; Korean,phone line only,Y,N,Y,N,N,Y,N,N,Y,Y,0,2026-12-04
+315376,SYNTHETIC,English; Spanish; Russian; Tagalog,in-person staff,N,Y,Y,Y,N,Y,N,Y,Y,Y,6,2026-12-04
+315349,SYNTHETIC,English; Korean,video interpreter,N,N,Y,N,N,N,N,N,Y,Y,0,2026-12-04
+315460,SYNTHETIC,English; Tagalog,video interpreter,N,Y,Y,Y,N,Y,Y,Y,Y,Y,1,2026-12-04
+315295,SYNTHETIC,English; Tagalog; Korean,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+315129,SYNTHETIC,English; Haitian Creole,phone line only,N,N,Y,N,N,Y,N,Y,Y,Y,1,2026-12-04
+315360,SYNTHETIC,English; Chinese (Mandarin or Cantonese),video interpreter,N,N,N,Y,N,Y,Y,N,Y,Y,3,2026-12-04
+315438,SYNTHETIC,English; Tagalog; Polish,in-person staff,N,Y,Y,Y,N,N,N,Y,Y,N,1,2026-12-04
+315037,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Tagalog,in-person staff,N,N,N,N,N,Y,N,Y,Y,Y,6,2026-12-04
+315434,SYNTHETIC,English,video interpreter,N,Y,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+315164,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,Y,Y,Y,N,N,Y,Y,Y,Y,1,2026-12-04
+315473,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,Y,Y,Y,N,Y,N,Y,Y,Y,1,2026-12-04
+315328,SYNTHETIC,English; Chinese (Mandarin or Cantonese),phone line only,N,Y,Y,N,Y,N,N,N,Y,Y,0,2026-12-04
+315346,SYNTHETIC,English; Haitian Creole,video interpreter,Y,Y,N,N,Y,Y,N,Y,Y,Y,4,2026-12-04
+315171,SYNTHETIC,English; Russian; Haitian Creole; Polish,in-person staff,N,N,N,Y,N,N,N,Y,Y,Y,0,2026-12-04
+315158,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Tagalog,in-person staff,N,N,Y,N,N,Y,N,Y,Y,Y,1,2026-12-04
+315133,SYNTHETIC,English; Korean,phone line only,Y,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+315357,SYNTHETIC,English; Spanish,video interpreter,N,N,N,Y,N,Y,Y,Y,Y,Y,1,2026-12-04
+315449,SYNTHETIC,English; Spanish; Bengali,in-person staff,N,N,N,N,N,N,Y,Y,Y,N,0,2026-12-04
+315359,SYNTHETIC,English,video interpreter,N,Y,Y,N,N,Y,Y,N,Y,Y,0,2026-12-04
+315036,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,Y,Y,N,N,Y,Y,0,2026-12-04
+315352,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,Y,N,Y,Y,N,Y,Y,6,2026-12-04
+315343,SYNTHETIC,English; Spanish; Tagalog,in-person staff,Y,Y,Y,N,N,Y,N,N,Y,N,2,2026-12-04
+315268,SYNTHETIC,English; Tagalog,phone line only,N,Y,Y,N,N,Y,N,N,Y,Y,3,2026-12-04
+315479,SYNTHETIC,English; Tagalog; Greek,in-person staff,Y,Y,N,Y,Y,N,N,Y,Y,Y,0,2026-12-04
+315216,SYNTHETIC,English,video interpreter,N,Y,Y,Y,N,N,N,Y,Y,Y,0,2026-12-04
+315178,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,N,N,Y,N,Y,N,N,Y,N,1,2026-12-04
+315194,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,Y,Y,Y,Y,Y,N,N,Y,Y,Y,0,2026-12-04
+315038,SYNTHETIC,English; Russian,video interpreter,N,N,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+315247,SYNTHETIC,English; Spanish; Haitian Creole; Tagalog,in-person staff,Y,N,N,Y,N,N,Y,Y,Y,Y,0,2026-12-04
+315029,SYNTHETIC,English; Spanish,video interpreter,N,N,N,Y,N,N,Y,N,Y,Y,3,2026-12-04
+315204,SYNTHETIC,English,video interpreter,N,Y,Y,N,N,Y,N,Y,Y,Y,0,2026-12-04
+315435,SYNTHETIC,English; Tagalog,video interpreter,N,Y,Y,N,N,Y,N,Y,Y,Y,4,2026-12-04
+315375,SYNTHETIC,English; Spanish; Tagalog,in-person staff,Y,Y,Y,Y,N,Y,Y,Y,Y,Y,0,2026-12-04
+315416,SYNTHETIC,English; Yiddish,phone line only,N,Y,N,N,N,N,N,N,Y,Y,1,2026-12-04
+315147,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Bengali,in-person staff,N,N,N,Y,N,Y,N,N,Y,Y,1,2026-12-04
+315322,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,Y,Y,Y,Y,N,N,Y,N,N,N,1,2026-12-04
+315392,SYNTHETIC,English; Tagalog; Polish,in-person staff,N,Y,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+315526,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,Y,Y,N,Y,Y,4,2026-12-04
+315457,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,Y,N,N,Y,N,Y,N,1,2026-12-04
+315363,SYNTHETIC,English,video interpreter,N,Y,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+315393,SYNTHETIC,English; Tagalog; Korean,in-person staff,N,N,Y,Y,N,Y,N,Y,Y,N,2,2026-12-04
+315458,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,Y,Y,Y,N,N,N,Y,3,2026-12-04
+315266,SYNTHETIC,English; Spanish; Tagalog,in-person staff,Y,N,Y,N,N,N,Y,N,Y,N,1,2026-12-04
+315236,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,Y,N,Y,Y,Y,0,2026-12-04
+315471,SYNTHETIC,English; Tagalog; Korean,in-person staff,N,N,Y,N,Y,N,Y,Y,Y,N,1,2026-12-04
+315066,SYNTHETIC,English; Spanish,phone line only,N,Y,N,Y,N,Y,N,N,Y,Y,1,2026-12-04
+315372,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,N,Y,N,Y,Y,3,2026-12-04
+315527,SYNTHETIC,English; Tagalog,phone line only,N,Y,Y,N,N,Y,N,Y,Y,Y,3,2026-12-04
+315083,SYNTHETIC,English; Spanish,phone line only,Y,N,Y,N,N,Y,N,N,Y,Y,4,2026-12-04
+315366,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,N,Y,N,N,N,Y,0,2026-12-04
+315300,SYNTHETIC,English; Spanish; Tagalog; Korean,in-person staff,N,Y,Y,Y,N,Y,Y,N,Y,N,0,2026-12-04
+315192,SYNTHETIC,English; Haitian Creole; Korean,in-person staff,N,Y,Y,Y,N,N,Y,Y,N,Y,3,2026-12-04
+315532,SYNTHETIC,English; Spanish; Yiddish,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+315307,SYNTHETIC,English; Spanish; Bengali,in-person staff,N,N,N,Y,N,N,Y,Y,Y,Y,0,2026-12-04
+315525,SYNTHETIC,English,video interpreter,Y,N,N,N,N,N,N,N,Y,Y,0,2026-12-04
+315512,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,N,Y,Y,Y,Y,1,2026-12-04
+315112,SYNTHETIC,English; Spanish; Tagalog,in-person staff,Y,N,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+315465,SYNTHETIC,English; Spanish; Polish,in-person staff,N,N,Y,N,N,N,N,N,Y,Y,0,2026-12-04
+315344,SYNTHETIC,English; Polish; Korean,in-person staff,N,Y,Y,N,N,Y,Y,N,Y,Y,2,2026-12-04
+315476,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,Y,N,Y,N,N,Y,Y,2,2026-12-04
+315310,SYNTHETIC,English; Spanish,video interpreter,N,Y,N,Y,N,N,Y,N,Y,Y,2,2026-12-04
+315413,SYNTHETIC,English; Spanish; Polish,in-person staff,N,Y,Y,Y,N,Y,N,Y,Y,Y,0,2026-12-04
+315452,SYNTHETIC,English; Tagalog; Korean,in-person staff,N,Y,Y,N,N,Y,N,Y,Y,Y,1,2026-12-04
+315522,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,N,N,Y,Y,Y,N,N,N,Y,N,0,2026-12-04
+315180,SYNTHETIC,English; Haitian Creole,phone line only,Y,Y,N,Y,Y,Y,Y,N,Y,Y,0,2026-12-04
+315214,SYNTHETIC,English,phone line only,Y,Y,Y,Y,N,Y,Y,Y,Y,Y,4,2026-12-04
+315381,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,N,Y,N,Y,Y,Y,0,2026-12-04
+315351,SYNTHETIC,English,video interpreter,N,Y,Y,N,N,Y,Y,Y,Y,Y,4,2026-12-04
+315472,SYNTHETIC,English; Tagalog; Yiddish,in-person staff,N,Y,Y,Y,N,N,N,N,Y,Y,6,2026-12-04
+315132,SYNTHETIC,English; Chinese (Mandarin or Cantonese),phone line only,N,N,N,Y,Y,Y,Y,N,Y,Y,2,2026-12-04
+315015,SYNTHETIC,English,phone line only,Y,Y,Y,Y,N,N,N,N,Y,N,0,2026-12-04
+315362,SYNTHETIC,English; Tagalog,video interpreter,N,Y,Y,Y,Y,N,N,N,Y,N,4,2026-12-04
+315353,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Polish,in-person staff,N,N,Y,Y,N,N,N,Y,Y,Y,1,2026-12-04
+315279,SYNTHETIC,English,video interpreter,N,N,Y,Y,Y,Y,N,N,Y,Y,0,2026-12-04
+315336,SYNTHETIC,English; Haitian Creole,video interpreter,N,N,Y,Y,N,Y,N,Y,Y,Y,0,2026-12-04
+315251,SYNTHETIC,English; Spanish; Tagalog,in-person staff,Y,Y,N,Y,N,Y,N,N,Y,Y,1,2026-12-04
+315001,SYNTHETIC,English; Spanish,phone line only,N,N,Y,Y,N,N,Y,Y,Y,Y,0,2026-12-04
+315459,SYNTHETIC,English; Haitian Creole; Tagalog,in-person staff,N,Y,N,Y,N,Y,Y,Y,Y,Y,1,2026-12-04
+315321,SYNTHETIC,English,video interpreter,Y,Y,N,N,N,Y,N,Y,Y,N,1,2026-12-04
+315518,SYNTHETIC,English; Tagalog,video interpreter,N,Y,N,N,N,Y,Y,N,Y,Y,2,2026-12-04
+315417,SYNTHETIC,English,phone line only,N,Y,Y,N,N,N,Y,N,Y,Y,1,2026-12-04
+315039,SYNTHETIC,English; Spanish; Russian,in-person staff,Y,Y,Y,Y,N,N,Y,N,Y,Y,1,2026-12-04
+315509,SYNTHETIC,English,phone line only,Y,N,Y,Y,N,N,N,N,Y,N,3,2026-12-04
+315384,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,Y,N,N,Y,Y,3,2026-12-04
+315305,SYNTHETIC,English; Spanish; Korean,in-person staff,N,N,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+315318,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Tagalog,in-person staff,N,N,Y,N,N,Y,N,Y,Y,Y,0,2026-12-04
+315451,SYNTHETIC,English; Tagalog,video interpreter,N,Y,Y,Y,N,Y,Y,Y,Y,N,3,2026-12-04
+315269,SYNTHETIC,English; Haitian Creole,phone line only,N,Y,N,N,N,Y,N,Y,Y,Y,2,2026-12-04
+315234,SYNTHETIC,English; Spanish,video interpreter,Y,Y,N,Y,N,Y,N,Y,Y,Y,1,2026-12-04
+315021,SYNTHETIC,English,phone line only,N,N,N,N,Y,N,Y,N,Y,Y,6,2026-12-04
+315335,SYNTHETIC,English; Spanish; Korean,in-person staff,N,N,N,N,Y,N,N,N,Y,Y,3,2026-12-04
+315291,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,N,N,Y,N,Y,Y,3,2026-12-04
+315507,SYNTHETIC,English; Spanish; Russian,in-person staff,N,Y,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+315477,SYNTHETIC,English; Spanish; Tagalog,in-person staff,Y,N,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+315085,SYNTHETIC,English; Spanish,phone line only,N,N,Y,Y,N,Y,N,N,Y,Y,4,2026-12-04
+315331,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,Y,Y,N,Y,Y,0,2026-12-04
+315221,SYNTHETIC,English,phone line only,N,Y,N,Y,N,N,N,N,Y,Y,2,2026-12-04
+315276,SYNTHETIC,English; Korean,video interpreter,Y,N,N,N,N,Y,Y,N,Y,Y,0,2026-12-04
+315110,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Bengali,in-person staff,N,Y,Y,N,N,N,N,Y,N,Y,0,2026-12-04
+315096,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,Y,Y,N,Y,Y,Y,0,2026-12-04
+315103,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+315348,SYNTHETIC,English; Spanish,video interpreter,N,Y,N,Y,N,N,N,Y,Y,Y,0,2026-12-04
+315261,SYNTHETIC,English; Spanish,phone line only,N,N,Y,Y,N,N,Y,N,Y,Y,6,2026-12-04
+315142,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,Y,Y,Y,N,Y,Y,Y,Y,Y,3,2026-12-04
+315229,SYNTHETIC,English; Spanish; Polish; Yiddish,in-person staff,N,N,Y,Y,N,Y,Y,Y,Y,Y,0,2026-12-04
+315361,SYNTHETIC,English; Spanish; Bengali,in-person staff,Y,Y,Y,N,N,N,Y,N,Y,Y,4,2026-12-04
+315531,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,N,N,Y,Y,Y,Y,Y,1,2026-12-04
+315198,SYNTHETIC,English; Chinese (Mandarin or Cantonese),phone line only,N,N,Y,N,N,N,Y,Y,Y,Y,1,2026-12-04
+315217,SYNTHETIC,English,video interpreter,Y,N,N,Y,N,N,Y,Y,N,N,2,2026-12-04
+315200,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,Y,Y,N,Y,N,N,Y,Y,Y,Y,1,2026-12-04
+315064,SYNTHETIC,English; Russian; Tagalog,in-person staff,Y,Y,N,N,N,Y,N,Y,Y,Y,2,2026-12-04
+315195,SYNTHETIC,English,video interpreter,N,N,N,N,Y,N,N,N,Y,Y,1,2026-12-04
+315091,SYNTHETIC,English,video interpreter,N,N,Y,Y,N,Y,Y,N,Y,N,2,2026-12-04
+315146,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Tagalog,in-person staff,N,N,Y,N,N,Y,N,Y,Y,Y,6,2026-12-04
+315239,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,Y,N,N,N,N,N,Y,1,2026-12-04
+315341,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,N,Y,Y,N,N,N,N,Y,Y,2,2026-12-04
+315101,SYNTHETIC,English,video interpreter,N,Y,N,N,N,Y,Y,N,Y,Y,0,2026-12-04
+315122,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,N,Y,N,N,N,N,Y,Y,Y,3,2026-12-04
+315273,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,N,N,N,N,N,N,N,Y,Y,0,2026-12-04
+315523,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,N,Y,N,N,Y,1,2026-12-04
+315104,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,Y,Y,N,N,Y,Y,N,Y,N,4,2026-12-04
+315390,SYNTHETIC,English; Tagalog; Bengali,in-person staff,Y,Y,Y,Y,N,Y,N,N,Y,N,0,2026-12-04
+315106,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,N,Y,Y,N,N,N,Y,Y,Y,1,2026-12-04
+315010,SYNTHETIC,English; Spanish,video interpreter,Y,Y,Y,Y,N,Y,N,Y,N,Y,0,2026-12-04
+315259,SYNTHETIC,English; Spanish,video interpreter,N,N,Y,Y,N,Y,N,N,Y,Y,1,2026-12-04
+315483,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,Y,Y,N,N,Y,Y,N,Y,Y,0,2026-12-04
+315009,SYNTHETIC,English; Spanish,phone line only,N,Y,N,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+315283,SYNTHETIC,English; Tagalog,phone line only,Y,Y,Y,Y,N,Y,Y,N,Y,Y,0,2026-12-04
+315005,SYNTHETIC,English; Spanish; Haitian Creole; Tagalog,in-person staff,N,N,Y,N,N,Y,Y,Y,Y,Y,0,2026-12-04
+315442,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Haitian Creole,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,1,2026-12-04
+335583,SYNTHETIC,English; Spanish; Haitian Creole; Tagalog,in-person staff,N,Y,Y,N,N,Y,N,N,Y,Y,2,2026-12-04
+335373,SYNTHETIC,English,video interpreter,N,N,Y,N,N,N,N,N,Y,Y,4,2026-12-04
+335201,SYNTHETIC,English; Spanish; Russian; Tagalog,in-person staff,N,Y,Y,N,N,Y,Y,N,Y,Y,1,2026-12-04
+335506,SYNTHETIC,English; Spanish,phone line only,N,Y,N,N,N,N,Y,Y,Y,Y,6,2026-12-04
+335775,SYNTHETIC,English; Tagalog,phone line only,Y,Y,Y,N,N,N,N,Y,Y,Y,1,2026-12-04
+335358,SYNTHETIC,English; Spanish,video interpreter,N,N,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335753,SYNTHETIC,English; Spanish; Korean,in-person staff,N,Y,Y,Y,N,N,Y,N,Y,Y,2,2026-12-04
+335780,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,N,Y,Y,N,Y,Y,N,Y,Y,4,2026-12-04
+335493,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,Y,N,N,N,N,Y,N,Y,Y,0,2026-12-04
+335214,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,N,N,N,Y,Y,2,2026-12-04
+335723,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,Y,Y,Y,N,N,Y,N,Y,Y,1,2026-12-04
+335659,SYNTHETIC,English,phone line only,N,Y,N,Y,N,Y,N,Y,Y,N,2,2026-12-04
+335079,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,N,N,Y,N,N,N,N,Y,N,1,2026-12-04
+335744,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,Y,N,Y,Y,Y,Y,Y,3,2026-12-04
+335020,SYNTHETIC,English; Spanish; Polish,in-person staff,N,N,N,N,N,Y,Y,N,Y,N,4,2026-12-04
+335751,SYNTHETIC,English; Polish,phone line only,N,Y,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+335725,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole; Tagalog; Korean; Bengali,in-person staff,Y,N,Y,Y,N,N,N,Y,Y,Y,6,2026-12-04
+335187,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,N,N,N,N,Y,Y,Y,0,2026-12-04
+335248,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Greek,in-person staff,N,Y,Y,N,N,N,Y,Y,Y,Y,1,2026-12-04
+335644,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,Y,Y,Y,N,Y,N,Y,Y,Y,0,2026-12-04
+335388,SYNTHETIC,English; Spanish,phone line only,N,N,Y,Y,Y,Y,N,Y,Y,Y,0,2026-12-04
+335695,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,N,N,Y,N,N,N,Y,Y,Y,4,2026-12-04
+335524,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,Y,Y,Y,N,N,Y,N,N,Y,Y,0,2026-12-04
+335484,SYNTHETIC,English; Spanish; Yiddish,in-person staff,N,Y,N,Y,N,Y,N,N,Y,Y,1,2026-12-04
+335347,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Polish,in-person staff,N,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335030,SYNTHETIC,English; Chinese (Mandarin or Cantonese),phone line only,N,N,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335096,SYNTHETIC,English; Spanish; Tagalog; Korean,in-person staff,N,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335287,SYNTHETIC,English; Spanish; Tagalog; Korean,in-person staff,N,Y,Y,N,N,Y,N,N,Y,Y,1,2026-12-04
+335486,SYNTHETIC,English; Spanish; Korean,in-person staff,N,Y,N,Y,N,Y,N,N,Y,Y,3,2026-12-04
+335581,SYNTHETIC,English; Spanish,video interpreter,N,N,Y,N,N,Y,N,N,Y,Y,6,2026-12-04
+335028,SYNTHETIC,English; Spanish,phone line only,Y,N,Y,Y,N,N,N,Y,Y,Y,2,2026-12-04
+335557,SYNTHETIC,English; Spanish; Russian,in-person staff,Y,Y,Y,Y,N,N,N,Y,Y,Y,4,2026-12-04
+335019,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,N,N,Y,N,N,N,Y,Y,Y,1,2026-12-04
+335015,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,Y,Y,Y,N,N,N,Y,Y,Y,Y,3,2026-12-04
+335321,SYNTHETIC,English; Spanish; Tagalog; Bengali,in-person staff,N,Y,Y,N,N,Y,Y,N,Y,Y,2,2026-12-04
+335011,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Tagalog,in-person staff,N,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335763,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,Y,N,N,Y,Y,Y,Y,0,2026-12-04
+335462,SYNTHETIC,English; Spanish,video interpreter,Y,N,Y,Y,N,N,N,N,Y,N,4,2026-12-04
+335771,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335445,SYNTHETIC,English; Spanish; Bengali,in-person staff,Y,N,N,N,Y,N,N,Y,Y,Y,1,2026-12-04
+335061,SYNTHETIC,English; Spanish,phone line only,N,N,Y,Y,N,Y,N,N,Y,Y,6,2026-12-04
+335495,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,Y,N,Y,Y,Y,N,N,N,Y,Y,3,2026-12-04
+335048,SYNTHETIC,English; Spanish; Yiddish,in-person staff,N,N,Y,N,N,Y,Y,N,Y,N,1,2026-12-04
+335227,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Korean,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,2,2026-12-04
+335720,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+335626,SYNTHETIC,English; Spanish; Russian; Haitian Creole; Yiddish,in-person staff,N,N,Y,N,Y,Y,Y,Y,Y,N,1,2026-12-04
+335558,SYNTHETIC,English; Spanish; Polish,in-person staff,N,Y,Y,N,N,Y,Y,N,Y,Y,2,2026-12-04
+335470,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Haitian Creole; Tagalog; Korean,in-person staff,Y,Y,Y,Y,Y,N,Y,Y,Y,Y,2,2026-12-04
+335178,SYNTHETIC,English; Spanish; Russian,in-person staff,N,N,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335070,SYNTHETIC,English; Haitian Creole,phone line only,N,N,N,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335604,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Russian; Haitian Creole; Yiddish,in-person staff,Y,Y,Y,Y,N,Y,Y,N,Y,Y,0,2026-12-04
+335637,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,N,Y,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335826,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Haitian Creole; Tagalog; Polish,in-person staff,Y,N,Y,N,N,Y,N,Y,Y,Y,0,2026-12-04
+335703,SYNTHETIC,English; Spanish; Russian,in-person staff,N,Y,Y,N,N,N,N,N,N,N,0,2026-12-04
+335245,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Yiddish,in-person staff,Y,Y,Y,N,Y,N,N,Y,Y,Y,1,2026-12-04
+335174,SYNTHETIC,English; Spanish; Russian,in-person staff,Y,Y,N,Y,N,Y,N,N,N,Y,1,2026-12-04
+335538,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,N,Y,N,N,N,N,Y,Y,Y,1,2026-12-04
+335609,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Tagalog,in-person staff,N,Y,Y,Y,N,Y,Y,Y,Y,N,4,2026-12-04
+335648,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,Y,Y,Y,Y,N,Y,Y,N,Y,Y,6,2026-12-04
+335625,SYNTHETIC,English; Haitian Creole; Yiddish,in-person staff,N,N,Y,Y,N,N,Y,N,Y,Y,0,2026-12-04
+335805,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian,in-person staff,N,Y,Y,Y,N,Y,N,Y,Y,Y,1,2026-12-04
+335673,SYNTHETIC,English; Spanish,phone line only,N,N,Y,N,N,Y,N,N,Y,Y,0,2026-12-04
+335710,SYNTHETIC,English; Spanish; Yiddish,in-person staff,N,Y,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335656,SYNTHETIC,English; Spanish; Yiddish,in-person staff,N,Y,Y,N,N,Y,Y,N,Y,Y,1,2026-12-04
+335847,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,Y,Y,Y,Y,N,N,Y,N,Y,Y,6,2026-12-04
+335545,SYNTHETIC,English; Haitian Creole,video interpreter,N,N,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335811,SYNTHETIC,English; Russian; Tagalog; Yiddish,in-person staff,Y,Y,Y,N,Y,N,N,Y,N,Y,0,2026-12-04
+335653,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Tagalog; Yiddish,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,1,2026-12-04
+335131,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Russian; Haitian Creole; Tagalog; Bengali,in-person staff,N,Y,N,N,N,N,N,N,Y,Y,2,2026-12-04
+335523,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,N,3,2026-12-04
+335163,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Korean,in-person staff,N,Y,Y,Y,N,Y,N,Y,Y,Y,3,2026-12-04
+335328,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Haitian Creole,in-person staff,N,Y,Y,Y,Y,Y,N,Y,Y,Y,0,2026-12-04
+335537,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,N,Y,N,Y,Y,0,2026-12-04
+335748,SYNTHETIC,English; Spanish; Haitian Creole; Tagalog,in-person staff,Y,Y,Y,Y,Y,Y,Y,N,Y,Y,6,2026-12-04
+335381,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,N,Y,Y,N,Y,Y,Y,N,N,Y,6,2026-12-04
+335411,SYNTHETIC,English; Haitian Creole; Polish,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,2,2026-12-04
+335513,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Tagalog; Polish,in-person staff,Y,N,Y,Y,N,Y,N,N,Y,Y,2,2026-12-04
+335677,SYNTHETIC,English; Spanish; Haitian Creole; Bengali,in-person staff,Y,N,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335288,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Yiddish,in-person staff,N,Y,N,Y,N,N,Y,Y,Y,Y,0,2026-12-04
+335125,SYNTHETIC,English; Spanish; Russian; Haitian Creole,in-person staff,N,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335290,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Polish,in-person staff,N,N,N,Y,Y,Y,N,N,Y,Y,1,2026-12-04
+335104,SYNTHETIC,English; Spanish; Haitian Creole; Polish; Bengali,in-person staff,N,Y,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335560,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,Y,N,N,N,N,Y,N,N,N,Y,0,2026-12-04
+335516,SYNTHETIC,English; Russian; Haitian Creole; Yiddish,in-person staff,N,N,Y,Y,Y,N,N,Y,Y,Y,1,2026-12-04
+335023,SYNTHETIC,English; Polish,video interpreter,Y,Y,N,Y,N,N,N,N,Y,Y,3,2026-12-04
+335024,SYNTHETIC,English; Chinese (Mandarin or Cantonese),video interpreter,Y,N,Y,N,Y,N,Y,N,Y,Y,3,2026-12-04
+335140,SYNTHETIC,English; Tagalog,phone line only,N,Y,Y,Y,N,N,N,N,Y,Y,6,2026-12-04
+335284,SYNTHETIC,English; Tagalog,phone line only,N,Y,Y,N,N,N,N,N,Y,N,0,2026-12-04
+335161,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,N,Y,N,N,Y,N,N,N,Y,1,2026-12-04
+335141,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,Y,N,N,Y,Y,1,2026-12-04
+335231,SYNTHETIC,English; Spanish,phone line only,N,N,N,Y,N,N,N,N,Y,Y,6,2026-12-04
+335831,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,Y,N,N,Y,Y,N,Y,0,2026-12-04
+335817,SYNTHETIC,English,phone line only,N,Y,Y,Y,Y,N,N,N,Y,Y,6,2026-12-04
+335716,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,N,Y,N,N,Y,Y,N,Y,Y,3,2026-12-04
+335211,SYNTHETIC,English,video interpreter,N,Y,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335498,SYNTHETIC,English; Spanish; Polish,in-person staff,Y,N,N,Y,N,N,Y,Y,Y,N,1,2026-12-04
+335808,SYNTHETIC,English; Haitian Creole; Korean,in-person staff,N,N,N,Y,Y,Y,Y,N,Y,Y,0,2026-12-04
+335250,SYNTHETIC,English; Spanish; Haitian Creole; Tagalog; Bengali,in-person staff,Y,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335432,SYNTHETIC,English; Spanish; Russian,in-person staff,N,N,Y,Y,N,Y,N,Y,Y,Y,0,2026-12-04
+335160,SYNTHETIC,English; Russian; Tagalog,in-person staff,N,Y,Y,Y,N,Y,Y,Y,Y,Y,3,2026-12-04
+335871,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335279,SYNTHETIC,English,video interpreter,Y,Y,Y,Y,N,N,N,N,Y,Y,1,2026-12-04
+335796,SYNTHETIC,English; Haitian Creole,video interpreter,N,N,Y,N,N,Y,N,N,Y,Y,2,2026-12-04
+335787,SYNTHETIC,English; Spanish; Korean,in-person staff,N,N,Y,N,N,N,N,N,N,Y,0,2026-12-04
+335700,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Russian,in-person staff,N,Y,Y,Y,N,Y,N,Y,Y,Y,0,2026-12-04
+335702,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Haitian Creole; Polish,in-person staff,Y,Y,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335158,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,N,Y,Y,N,N,Y,N,Y,Y,2,2026-12-04
+335819,SYNTHETIC,English,phone line only,Y,Y,N,Y,N,N,Y,Y,Y,Y,0,2026-12-04
+335074,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,N,N,N,Y,Y,N,Y,Y,0,2026-12-04
+335747,SYNTHETIC,English; Spanish; Haitian Creole; Greek,in-person staff,N,Y,N,Y,N,Y,N,N,Y,Y,0,2026-12-04
+335022,SYNTHETIC,English,video interpreter,Y,Y,Y,Y,N,Y,N,Y,Y,Y,3,2026-12-04
+335156,SYNTHETIC,English; Spanish,phone line only,Y,Y,Y,N,N,N,N,Y,Y,Y,0,2026-12-04
+335559,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,Y,N,Y,Y,Y,3,2026-12-04
+335718,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,N,Y,N,Y,Y,1,2026-12-04
+335297,SYNTHETIC,English,phone line only,N,N,N,N,N,Y,Y,Y,N,Y,6,2026-12-04
+335483,SYNTHETIC,English; Haitian Creole,phone line only,Y,N,Y,N,N,Y,N,Y,Y,Y,1,2026-12-04
+335162,SYNTHETIC,English; Spanish; Haitian Creole; Tagalog,in-person staff,N,N,Y,Y,N,Y,N,N,Y,Y,3,2026-12-04
+335798,SYNTHETIC,English,phone line only,N,Y,Y,Y,Y,Y,Y,N,Y,Y,6,2026-12-04
+335690,SYNTHETIC,English; Polish,video interpreter,N,Y,Y,N,N,Y,N,N,Y,N,0,2026-12-04
+335555,SYNTHETIC,English,phone line only,N,Y,Y,N,N,N,N,Y,Y,Y,0,2026-12-04
+335570,SYNTHETIC,English,phone line only,N,N,N,Y,N,N,N,Y,Y,Y,0,2026-12-04
+335063,SYNTHETIC,English; Spanish,video interpreter,Y,Y,Y,N,Y,Y,N,N,Y,Y,0,2026-12-04
+335257,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Polish,in-person staff,N,Y,Y,Y,N,N,N,Y,Y,Y,4,2026-12-04
+335802,SYNTHETIC,English; Tagalog,video interpreter,N,Y,Y,Y,N,Y,N,N,Y,Y,2,2026-12-04
+335522,SYNTHETIC,English; Spanish,phone line only,Y,Y,N,Y,N,Y,N,Y,Y,Y,4,2026-12-04
+335092,SYNTHETIC,English,video interpreter,N,Y,Y,Y,N,Y,N,Y,Y,Y,6,2026-12-04
+335100,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,Y,Y,Y,N,N,Y,N,Y,N,0,2026-12-04
+335050,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,Y,N,N,Y,N,Y,Y,1,2026-12-04
+335517,SYNTHETIC,English; Tagalog,video interpreter,Y,Y,N,Y,Y,N,N,N,Y,Y,1,2026-12-04
+335461,SYNTHETIC,English,phone line only,N,Y,Y,N,N,N,Y,N,N,Y,2,2026-12-04
+335792,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,N,N,Y,Y,N,N,N,N,Y,Y,3,2026-12-04
+335762,SYNTHETIC,English,phone line only,N,Y,Y,Y,N,Y,N,Y,Y,Y,6,2026-12-04
+335665,SYNTHETIC,English; Chinese (Mandarin or Cantonese),video interpreter,N,N,Y,Y,N,Y,Y,N,Y,Y,6,2026-12-04
+335491,SYNTHETIC,English; Spanish; Polish,in-person staff,N,N,Y,N,N,Y,Y,N,Y,Y,3,2026-12-04
+335334,SYNTHETIC,English; Bengali,video interpreter,Y,Y,Y,N,N,N,Y,N,Y,Y,6,2026-12-04
+335232,SYNTHETIC,English; Spanish,video interpreter,N,Y,N,Y,N,Y,Y,N,Y,Y,0,2026-12-04
+335027,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Korean,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,4,2026-12-04
+335682,SYNTHETIC,English; Spanish; Russian; Korean,in-person staff,N,N,Y,Y,Y,N,N,N,Y,N,3,2026-12-04
+335726,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Greek; Yiddish,in-person staff,N,N,Y,Y,N,N,N,N,Y,Y,1,2026-12-04
+335666,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole; Polish; Korean,in-person staff,N,N,Y,N,N,N,N,N,Y,Y,0,2026-12-04
+335327,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Greek,in-person staff,N,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335582,SYNTHETIC,English; Russian,video interpreter,N,Y,N,N,Y,Y,N,N,Y,Y,4,2026-12-04
+335472,SYNTHETIC,English,phone line only,N,N,Y,N,N,N,N,N,Y,Y,3,2026-12-04
+335631,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,Y,N,N,N,N,N,N,N,Y,N,0,2026-12-04
+335349,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Bengali,in-person staff,N,N,Y,Y,Y,N,Y,Y,Y,N,0,2026-12-04
+335446,SYNTHETIC,English; Chinese (Mandarin or Cantonese),phone line only,Y,Y,Y,Y,N,N,Y,Y,Y,N,6,2026-12-04
+335416,SYNTHETIC,English,phone line only,N,Y,Y,Y,N,N,Y,Y,Y,Y,0,2026-12-04
+335814,SYNTHETIC,English,phone line only,N,Y,N,N,N,Y,N,Y,Y,Y,3,2026-12-04
+335146,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Polish; Korean; Yiddish,in-person staff,N,Y,Y,Y,N,Y,Y,Y,N,Y,0,2026-12-04
+335044,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole,in-person staff,N,N,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+335139,SYNTHETIC,English; Russian; Bengali,in-person staff,Y,Y,N,Y,N,Y,N,Y,N,Y,4,2026-12-04
+335310,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Tagalog; Polish; Korean,in-person staff,N,Y,Y,N,N,Y,N,Y,Y,Y,4,2026-12-04
+335426,SYNTHETIC,English; Tagalog; Korean,in-person staff,Y,N,N,Y,N,Y,N,Y,Y,Y,1,2026-12-04
+335676,SYNTHETIC,English; Spanish; Tagalog; Korean; Yiddish,in-person staff,N,N,Y,Y,N,N,Y,N,Y,Y,0,2026-12-04
+335505,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,Y,N,N,Y,Y,Y,1,2026-12-04
+335531,SYNTHETIC,English; Russian,video interpreter,Y,Y,N,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335333,SYNTHETIC,English; Yiddish,phone line only,N,Y,Y,Y,N,Y,N,N,Y,Y,2,2026-12-04
+335503,SYNTHETIC,English; Haitian Creole,video interpreter,N,N,N,Y,Y,N,N,Y,Y,Y,0,2026-12-04
+335436,SYNTHETIC,English; Spanish; Haitian Creole; Yiddish,in-person staff,N,Y,Y,Y,Y,N,N,N,Y,N,3,2026-12-04
+335415,SYNTHETIC,English; Spanish,phone line only,N,Y,N,N,N,Y,N,Y,Y,Y,2,2026-12-04
+335434,SYNTHETIC,English; Haitian Creole; Tagalog,in-person staff,N,Y,Y,Y,N,N,N,N,Y,Y,3,2026-12-04
+335294,SYNTHETIC,English; Spanish; Haitian Creole; Polish; Greek,in-person staff,N,N,Y,Y,Y,N,N,Y,Y,Y,1,2026-12-04
+335336,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Haitian Creole; Korean,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+335143,SYNTHETIC,English; Tagalog; Greek,in-person staff,N,N,Y,Y,N,N,N,N,Y,Y,1,2026-12-04
+335770,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Russian; Haitian Creole,in-person staff,Y,Y,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335299,SYNTHETIC,English; Spanish,phone line only,N,N,N,Y,N,N,N,Y,Y,Y,6,2026-12-04
+335838,SYNTHETIC,English; Spanish; Greek; Russian,in-person staff,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,0,2026-12-04
+335738,SYNTHETIC,English; Spanish; Russian; Haitian Creole; Polish; Korean,in-person staff,N,Y,Y,N,N,Y,Y,N,Y,Y,4,2026-12-04
+335168,SYNTHETIC,English; Spanish; Bengali,in-person staff,N,Y,Y,Y,N,N,Y,N,Y,Y,6,2026-12-04
+335363,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,N,Y,Y,Y,N,2,2026-12-04
+335093,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Bengali,in-person staff,N,N,Y,N,Y,N,Y,N,Y,Y,1,2026-12-04
+335317,SYNTHETIC,English; Spanish,phone line only,Y,N,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+335132,SYNTHETIC,English,video interpreter,N,Y,Y,Y,N,Y,N,N,Y,Y,4,2026-12-04
+335387,SYNTHETIC,English; Spanish; Russian; Haitian Creole; Polish; Greek,in-person staff,Y,N,Y,Y,N,N,Y,N,Y,Y,0,2026-12-04
+335165,SYNTHETIC,English; Tagalog; Polish; Korean,in-person staff,N,Y,N,N,N,Y,N,N,Y,Y,1,2026-12-04
+335292,SYNTHETIC,English; Spanish; Haitian Creole; Polish,in-person staff,N,Y,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335606,SYNTHETIC,English; Spanish; Korean,in-person staff,N,Y,Y,N,N,N,Y,N,Y,Y,6,2026-12-04
+335791,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,Y,N,Y,Y,N,Y,Y,2,2026-12-04
+335130,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,Y,Y,N,N,N,N,Y,N,Y,Y,4,2026-12-04
+335448,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Tagalog,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,1,2026-12-04
+335820,SYNTHETIC,English; Spanish; Polish,in-person staff,Y,Y,Y,Y,N,Y,Y,N,Y,Y,2,2026-12-04
+335379,SYNTHETIC,English; Spanish,phone line only,N,N,N,Y,N,N,N,Y,Y,Y,1,2026-12-04
+335199,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,Y,N,N,Y,N,Y,0,2026-12-04
+335571,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,N,N,Y,Y,Y,Y,Y,6,2026-12-04
+335133,SYNTHETIC,English; Spanish; Greek; Bengali,in-person staff,N,Y,N,N,N,Y,Y,Y,Y,Y,3,2026-12-04
+335724,SYNTHETIC,English; Spanish,phone line only,Y,Y,Y,Y,N,Y,N,N,Y,Y,1,2026-12-04
+33A081,SYNTHETIC,English; Spanish; Russian; Bengali,in-person staff,N,N,N,N,N,Y,N,N,Y,N,0,2026-12-04
+335804,SYNTHETIC,English; Spanish; Tagalog,in-person staff,Y,N,Y,Y,N,N,N,N,Y,Y,6,2026-12-04
+335799,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Haitian Creole; Tagalog,in-person staff,N,N,N,Y,N,Y,Y,N,N,Y,2,2026-12-04
+335154,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Bengali,in-person staff,N,N,Y,Y,N,Y,Y,N,Y,Y,2,2026-12-04
+335737,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,Y,N,Y,N,N,Y,N,Y,Y,0,2026-12-04
+335155,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Tagalog; Bengali,in-person staff,N,Y,Y,N,Y,N,N,Y,Y,Y,3,2026-12-04
+335266,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Greek,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,2,2026-12-04
+335332,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,3,2026-12-04
+335455,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,N,N,N,N,Y,6,2026-12-04
+335239,SYNTHETIC,English; Spanish,video interpreter,N,N,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335502,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335372,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+335772,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian,in-person staff,Y,Y,N,Y,N,Y,N,Y,Y,N,0,2026-12-04
+335108,SYNTHETIC,English; Russian; Korean,in-person staff,Y,Y,Y,Y,N,N,Y,N,Y,Y,0,2026-12-04
+335196,SYNTHETIC,English,video interpreter,N,N,Y,N,Y,Y,N,N,Y,N,1,2026-12-04
+335561,SYNTHETIC,English; Russian,phone line only,N,Y,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+335273,SYNTHETIC,English; Spanish,video interpreter,N,N,Y,Y,N,N,N,N,Y,Y,1,2026-12-04
+335734,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,N,N,Y,N,N,Y,N,0,2026-12-04
+335823,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,Y,N,N,N,N,Y,Y,4,2026-12-04
+335873,SYNTHETIC,English; Spanish; Russian; Yiddish,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,1,2026-12-04
+335365,SYNTHETIC,English; Tagalog; Korean,in-person staff,N,N,Y,N,Y,N,N,Y,Y,N,0,2026-12-04
+335046,SYNTHETIC,English,video interpreter,N,N,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+335380,SYNTHETIC,English; Tagalog,phone line only,N,Y,Y,N,Y,N,Y,Y,Y,Y,0,2026-12-04
+335418,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Haitian Creole; Yiddish,in-person staff,N,Y,N,Y,N,N,N,N,Y,N,0,2026-12-04
+335285,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Russian,in-person staff,N,Y,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335148,SYNTHETIC,English; Spanish; Tagalog; Yiddish,in-person staff,N,N,N,Y,N,N,N,Y,Y,Y,0,2026-12-04
+335311,SYNTHETIC,English; Greek,phone line only,N,N,Y,Y,Y,Y,N,N,Y,N,0,2026-12-04
+335514,SYNTHETIC,English,phone line only,N,Y,Y,N,N,Y,Y,N,Y,Y,0,2026-12-04
+335254,SYNTHETIC,English; Spanish,phone line only,N,N,N,N,Y,Y,N,N,Y,Y,4,2026-12-04
+335839,SYNTHETIC,English; Spanish,phone line only,N,N,N,Y,N,N,N,Y,Y,Y,0,2026-12-04
+335067,SYNTHETIC,English,phone line only,Y,Y,Y,Y,N,N,N,N,Y,Y,0,2026-12-04
+335755,SYNTHETIC,English,phone line only,N,Y,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335083,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Tagalog,in-person staff,N,Y,Y,N,Y,N,Y,Y,Y,N,4,2026-12-04
+335694,SYNTHETIC,English; Spanish,phone line only,N,Y,N,Y,N,Y,N,N,Y,Y,1,2026-12-04
+335175,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,Y,Y,Y,Y,N,Y,Y,Y,N,Y,4,2026-12-04
+335286,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,Y,N,Y,N,Y,N,Y,4,2026-12-04
+335681,SYNTHETIC,English; Tagalog,video interpreter,Y,Y,Y,Y,Y,N,N,N,Y,Y,1,2026-12-04
+335636,SYNTHETIC,English; Tagalog,video interpreter,N,N,Y,N,N,N,N,N,Y,N,4,2026-12-04
+335696,SYNTHETIC,English; Haitian Creole,video interpreter,Y,Y,Y,Y,Y,Y,Y,Y,Y,Y,0,2026-12-04
+335818,SYNTHETIC,English; Spanish; Polish,in-person staff,N,N,Y,N,N,N,Y,N,Y,Y,0,2026-12-04
+335835,SYNTHETIC,English; Russian; Yiddish,in-person staff,N,Y,N,Y,Y,Y,N,N,Y,Y,1,2026-12-04
+335833,SYNTHETIC,English; Polish,video interpreter,N,Y,Y,Y,N,Y,N,N,N,Y,3,2026-12-04
+335853,SYNTHETIC,English; Russian,phone line only,N,Y,Y,Y,N,Y,Y,N,Y,N,4,2026-12-04
+335758,SYNTHETIC,English; Spanish; Russian,in-person staff,Y,Y,Y,N,N,Y,Y,N,Y,Y,0,2026-12-04
+335739,SYNTHETIC,English; Spanish,video interpreter,Y,Y,Y,N,N,Y,Y,N,Y,Y,3,2026-12-04
+335761,SYNTHETIC,English; Polish,video interpreter,Y,Y,Y,Y,N,Y,N,N,Y,Y,1,2026-12-04
+335837,SYNTHETIC,English,video interpreter,N,Y,Y,Y,N,N,N,Y,Y,Y,3,2026-12-04
+335213,SYNTHETIC,English; Spanish,video interpreter,N,N,Y,Y,N,Y,N,N,N,Y,1,2026-12-04
+335840,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,Y,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335401,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Bengali,in-person staff,N,Y,Y,Y,N,N,Y,Y,Y,Y,2,2026-12-04
+335402,SYNTHETIC,English; Haitian Creole,phone line only,N,N,Y,N,N,Y,Y,Y,Y,Y,0,2026-12-04
+335539,SYNTHETIC,English; Spanish; Haitian Creole; Polish,in-person staff,N,N,Y,N,N,Y,Y,N,Y,Y,2,2026-12-04
+335842,SYNTHETIC,English; Haitian Creole,video interpreter,Y,Y,Y,Y,N,Y,N,N,Y,N,3,2026-12-04
+335040,SYNTHETIC,English; Spanish,phone line only,N,Y,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+335719,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,Y,N,Y,Y,N,Y,Y,6,2026-12-04
+335159,SYNTHETIC,English; Tagalog,phone line only,Y,N,Y,Y,N,N,N,N,Y,N,3,2026-12-04
+335274,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,N,Y,N,N,Y,Y,0,2026-12-04
+335756,SYNTHETIC,English; Spanish,phone line only,N,N,Y,N,N,N,Y,N,Y,Y,4,2026-12-04
+335821,SYNTHETIC,English; Haitian Creole; Tagalog; Bengali,in-person staff,Y,Y,Y,Y,N,N,N,Y,Y,Y,6,2026-12-04
+335301,SYNTHETIC,English; Haitian Creole; Tagalog; Yiddish,in-person staff,N,N,N,N,N,Y,Y,N,Y,Y,0,2026-12-04
+335487,SYNTHETIC,English,phone line only,Y,Y,Y,Y,N,Y,Y,N,Y,Y,1,2026-12-04
+335568,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,Y,Y,N,N,Y,Y,0,2026-12-04
+335390,SYNTHETIC,English; Tagalog,video interpreter,N,Y,Y,Y,N,N,N,N,Y,Y,2,2026-12-04
+335596,SYNTHETIC,English; Korean,phone line only,N,N,Y,Y,N,N,N,Y,Y,N,0,2026-12-04
+335674,SYNTHETIC,English,phone line only,Y,N,N,Y,N,N,Y,N,Y,Y,0,2026-12-04
+335850,SYNTHETIC,English; Russian,phone line only,N,Y,Y,N,N,N,Y,Y,Y,Y,0,2026-12-04
+335782,SYNTHETIC,English; Spanish,phone line only,Y,Y,N,N,N,Y,N,N,Y,Y,3,2026-12-04
+335410,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese),in-person staff,N,Y,N,Y,N,Y,N,N,Y,Y,4,2026-12-04
+335795,SYNTHETIC,English,phone line only,Y,N,Y,N,N,N,N,Y,N,Y,2,2026-12-04
+335829,SYNTHETIC,English,video interpreter,N,Y,Y,Y,N,Y,Y,Y,Y,N,1,2026-12-04
+335614,SYNTHETIC,English; Tagalog,phone line only,N,Y,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+335490,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Tagalog; Greek,in-person staff,N,Y,Y,N,N,N,N,N,Y,Y,0,2026-12-04
+335005,SYNTHETIC,English; Chinese (Mandarin or Cantonese),phone line only,N,Y,N,Y,N,N,N,Y,Y,Y,1,2026-12-04
+335185,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,N,Y,Y,Y,Y,3,2026-12-04
+335441,SYNTHETIC,English,video interpreter,N,N,N,Y,Y,N,N,N,Y,Y,0,2026-12-04
+335271,SYNTHETIC,English; Tagalog,phone line only,N,N,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+33A246,SYNTHETIC,English; Tagalog,phone line only,N,N,Y,N,N,Y,Y,N,Y,Y,4,2026-12-04
+335878,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,Y,Y,N,Y,Y,3,2026-12-04
+335611,SYNTHETIC,English,phone line only,N,N,Y,Y,N,Y,Y,N,N,Y,0,2026-12-04
+335080,SYNTHETIC,English; Spanish; Korean,in-person staff,N,Y,N,Y,N,Y,Y,N,Y,Y,0,2026-12-04
+335848,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian,in-person staff,N,Y,Y,Y,N,Y,N,N,Y,Y,0,2026-12-04
+335447,SYNTHETIC,English; Spanish; Haitian Creole,in-person staff,N,Y,Y,Y,N,Y,N,Y,Y,Y,0,2026-12-04
+335424,SYNTHETIC,English,phone line only,N,Y,Y,N,Y,N,N,N,Y,Y,1,2026-12-04
+335832,SYNTHETIC,English; Russian,phone line only,Y,Y,Y,Y,N,Y,Y,Y,Y,Y,2,2026-12-04
+335342,SYNTHETIC,English; Spanish,phone line only,Y,Y,N,N,N,Y,N,N,Y,Y,4,2026-12-04
+335667,SYNTHETIC,English; Tagalog,phone line only,N,Y,Y,N,N,Y,N,N,N,Y,6,2026-12-04
+335350,SYNTHETIC,English; Russian,video interpreter,N,Y,Y,N,N,N,N,Y,Y,Y,0,2026-12-04
+335687,SYNTHETIC,English; Spanish; Chinese (Mandarin or Cantonese); Russian; Haitian Creole,in-person staff,N,Y,N,Y,N,Y,N,N,Y,Y,2,2026-12-04
+335398,SYNTHETIC,English; Spanish,video interpreter,N,N,N,N,N,N,N,N,Y,Y,0,2026-12-04
+335296,SYNTHETIC,English,video interpreter,N,Y,Y,Y,N,Y,Y,N,Y,Y,6,2026-12-04
+335337,SYNTHETIC,English,phone line only,N,Y,Y,N,N,N,N,N,Y,Y,3,2026-12-04
+335508,SYNTHETIC,English; Haitian Creole,video interpreter,Y,Y,N,N,N,N,Y,Y,Y,Y,3,2026-12-04
+335320,SYNTHETIC,English,phone line only,N,Y,Y,Y,Y,Y,N,N,Y,Y,0,2026-12-04
+335806,SYNTHETIC,English; Spanish; Tagalog,in-person staff,Y,Y,N,Y,Y,N,Y,N,Y,Y,4,2026-12-04
+335383,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,N,N,N,N,Y,Y,N,Y,4,2026-12-04
+335421,SYNTHETIC,English,phone line only,Y,N,N,N,N,N,N,Y,Y,Y,3,2026-12-04
+335003,SYNTHETIC,English,video interpreter,N,Y,Y,N,N,N,Y,Y,Y,Y,4,2026-12-04
+335312,SYNTHETIC,English; Russian,video interpreter,Y,N,Y,Y,N,N,N,N,Y,N,4,2026-12-04
+335809,SYNTHETIC,English; Spanish,phone line only,N,N,Y,N,N,Y,N,Y,Y,Y,0,2026-12-04
+335844,SYNTHETIC,English,phone line only,N,Y,Y,N,Y,Y,N,N,N,Y,0,2026-12-04
+335797,SYNTHETIC,English; Chinese (Mandarin or Cantonese); Haitian Creole; Tagalog,in-person staff,Y,Y,Y,N,N,Y,Y,N,Y,Y,0,2026-12-04
+335261,SYNTHETIC,English; Tagalog; Bengali,in-person staff,Y,N,N,Y,N,N,N,Y,Y,Y,1,2026-12-04
+335874,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,N,Y,N,N,Y,Y,1,2026-12-04
+335269,SYNTHETIC,English; Haitian Creole; Tagalog,in-person staff,Y,N,Y,Y,N,N,N,N,Y,Y,4,2026-12-04
+335621,SYNTHETIC,English; Russian,phone line only,Y,N,Y,Y,N,N,Y,N,Y,Y,0,2026-12-04
+335259,SYNTHETIC,English; Tagalog,video interpreter,N,Y,N,Y,N,N,Y,N,Y,Y,1,2026-12-04
+335459,SYNTHETIC,English; Tagalog,video interpreter,N,N,N,N,N,N,N,N,Y,Y,1,2026-12-04
+335224,SYNTHETIC,English; Spanish; Tagalog,in-person staff,N,Y,Y,N,N,N,N,N,N,Y,1,2026-12-04
+335515,SYNTHETIC,English; Spanish,video interpreter,N,Y,Y,N,N,N,N,N,Y,Y,1,2026-12-04
+335078,SYNTHETIC,English; Spanish; Russian; Tagalog,in-person staff,N,Y,Y,N,N,N,Y,N,Y,Y,2,2026-12-04

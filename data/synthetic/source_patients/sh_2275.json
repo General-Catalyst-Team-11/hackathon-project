@@ -1,0 +1,143 @@
+{
+  "_synthetic": "SYNTHETIC DATA from the Synthetic Hospital benchmark. Not a real patient.",
+  "source": {
+    "dataset": "Synthetic Hospital v1.3 (benchmark_v1.3.db)",
+    "repo": "https://github.com/sparkcpark/synthetic_hospital",
+    "commit": "911f34c4ac65a508543c4b3b90c373a0cd16534d",
+    "license": "MIT, Copyright (c) 2026 sparkcpark",
+    "citation": "Park, Chen, Dettmers. Synthetic Hospital: An Open, Verifiable, Physician-Validated Longitudinal EHR Benchmark. Preprint, 2026.",
+    "note": "Fully synthetic, generated from medical education material. Not for clinical use."
+  },
+  "source_patient_id": "2275",
+  "age": 68,
+  "sex": "M",
+  "race_ethnicity": "Non-Hispanic White",
+  "insurance": "Medicare",
+  "primary_diagnoses": [
+    "Obesity",
+    "Acute hypertensive heart failure",
+    "Acute decompensated heart failure"
+  ],
+  "comorbidities": [
+    "Essential hypertension"
+  ],
+  "profile": {
+    "sex": "M",
+    "allergies": [
+      "NKDA"
+    ],
+    "insurance": "Medicare",
+    "occupation": "Retired long-haul truck driver",
+    "alcohol_use": "Regular alcohol consumption, 2-3 beers nightly",
+    "family_history": [
+      "Father: Myocardial infarction at age 64",
+      "Mother: Hypertension and stroke",
+      "Brother: Type 2 diabetes mellitus"
+    ],
+    "race_ethnicity": "Non-Hispanic White",
+    "smoking_status": "Former smoker, 40 pack-years, quit 1 year ago",
+    "home_medications": [
+      {
+        "dose": "10 mg PO daily",
+        "name": "Lisinopril"
+      },
+      {
+        "dose": "25 mg PO daily",
+        "name": "Hydrochlorothiazide"
+      },
+      {
+        "dose": "50 mg PO daily",
+        "name": "Metoprolol succinate"
+      },
+      {
+        "dose": "81 mg PO daily",
+        "name": "Aspirin"
+      },
+      {
+        "dose": "40 mg PO daily",
+        "name": "Atorvastatin"
+      },
+      {
+        "dose": "0.4 mg SL PRN chest pain",
+        "name": "Nitroglycerin"
+      }
+    ],
+    "surgical_history": [
+      "Appendectomy, age 25"
+    ],
+    "chronic_conditions": [
+      "Hypertension",
+      "Chronic stable angina",
+      "Obesity",
+      "Coronary artery disease"
+    ],
+    "age_at_first_encounter": 68
+  },
+  "encounters": [
+    {
+      "encounter_id": 9736,
+      "order": 0,
+      "type": "outpatient",
+      "date": "2020-01-15",
+      "chief_complaint": "presents for routine follow-up",
+      "department": "Internal Medicine",
+      "attending": "Dr. Sarah Chen",
+      "sections": {
+        "chief_complaint": "He presents for routine follow-up",
+        "hpi": "He states he wants to \u201cdo something natural\u201d to help his blood pressure.",
+        "pmh": "Active Problem List:\n- Hypertension\n- Chronic stable angina\n- Obesity\n- Coronary artery disease\n\nHe was recently diagnosed with hypertension.",
+        "psh": "- Appendectomy, age 25",
+        "medications": "He takes currently takes lisinopril.\n\nHome Medications:\n- Hydrochlorothiazide 25 mg PO daily\n- Metoprolol succinate 50 mg PO daily\n- Aspirin 81 mg PO daily\n- Atorvastatin 40 mg PO daily\n- Nitroglycerin 0.4 mg SL PRN chest pain",
+        "allergies": "NKDA",
+        "family_history": "- Father: Myocardial infarction at age 64\n- Mother: Hypertension and stroke\n- Brother: Type 2 diabetes mellitus",
+        "social_history": "He has a 40-pack-year smoking history and consumes alcohol regularly. He lives alone and prepares most of his meals, which are rich in processed foods and meats.",
+        "ros": "He does not experience chest pain, headaches, or dizziness.",
+        "vitals": "His BMI is 33 kg/m\u00b2. His blood pressure today is 150/92 mm Hg, pulse is 82/min, respiratory rate is 16/min, and temperature is 98.7\u00b0F (37.1\u00b0C)."
+      }
+    },
+    {
+      "encounter_id": 9737,
+      "order": 1,
+      "type": "inpatient",
+      "date": "2020-09-15",
+      "chief_complaint": "worsening exertional dyspnea and occasional nocturnal dyspnea",
+      "department": "Cardiology",
+      "attending": "Dr. Marcus Johnson",
+      "sections": {
+        "chief_complaint": "Worsening exertional dyspnea and occasional nocturnal dyspnea",
+        "hpi": "This 68-year-old male with hypertension, chronic stable angina, obesity, and coronary artery disease returns with worsening exertional dyspnea and occasional nocturnal dyspnea over the past few months. He has been treated with hydrochlorothiazide for his hypertension but admits to inconsistent medication adherence.",
+        "pmh": "Active Problem List:\n- Obesity (diagnosed 2020-01-15)\n- Hypertension\n- Chronic stable angina\n- Coronary artery disease",
+        "psh": "- Appendectomy, age 25",
+        "medications": "He takes hydrochlorothiazide.\n\nHome Medications:\n- Lisinopril 10 mg PO daily\n- Metoprolol succinate 50 mg PO daily\n- Aspirin 81 mg PO daily\n- Atorvastatin 40 mg PO daily\n- Nitroglycerin 0.4 mg SL PRN chest pain",
+        "allergies": "NKDA",
+        "family_history": "- Father: Myocardial infarction at age 64\n- Mother: Hypertension and stroke\n- Brother: Type 2 diabetes mellitus",
+        "social_history": "Smoking: Former smoker, 40 pack-years, quit 1 year ago. Alcohol: Regular alcohol consumption, 2-3 beers nightly. Occupation: Retired long-haul truck driver.",
+        "vitals": "Blood pressure is 160/90 mmHg, heart rate is 78 bpm, and BMI is 32 kg/m^2",
+        "physical_exam": "Cardiac auscultation reveals a low-frequency sound heard at the apex immediately before the first heart sound, which is more pronounced when the patient is in the left lateral decubitus position. His lungs are clear to auscultation, and there is no peripheral edema.",
+        "labs": "Serum sodium: 140 mEq/L\n- Serum potassium: 4.2 mEq/L\n- Serum creatinine: 1.1 mg/dL\n- Fasting glucose: 98 mg/dL\n- Total cholesterol: 210 mg/dL\n- LDL cholesterol: 140 mg/dL\n- HDL cholesterol: 40 mg/dL",
+        "other_studies": "An electrocardiogram shows left ventricular hypertrophy."
+      }
+    },
+    {
+      "encounter_id": 9738,
+      "order": 2,
+      "type": "ed",
+      "date": "2021-09-15",
+      "chief_complaint": "gradually worsening difficulty breathing over the past week",
+      "department": "Emergency Medicine",
+      "attending": "Dr. Aisha Patel",
+      "sections": {
+        "chief_complaint": "Gradually worsening difficulty breathing over the past week",
+        "hpi": "This 69-year-old male with hypertension, chronic stable angina, obesity, and coronary artery disease returns following hospitalization for heart failure. He is brought to the emergency department by his daughter. He has also been increasingly tired and says he sometimes needs to sleep sitting upright in a chair. His appetite has declined, but he denies chest pain, cough, or recent infections.",
+        "pmh": "Active Problem List:\n- Obesity (diagnosed 2020-01-15)\n- Acute hypertensive heart failure (diagnosed 2020-09-15)\n- Hypertension\n- Chronic stable angina\n- Coronary artery disease\n\nHis medical history includes hypertension and chronic stable angina.",
+        "psh": "- Appendectomy, age 25",
+        "medications": "Home Medications:\n- Lisinopril 10 mg PO daily\n- Hydrochlorothiazide 25 mg PO daily\n- Metoprolol succinate 50 mg PO daily\n- Aspirin 81 mg PO daily\n- Atorvastatin 40 mg PO daily\n- Nitroglycerin 0.4 mg SL PRN chest pain",
+        "allergies": "NKDA",
+        "family_history": "- Father: Myocardial infarction at age 64\n- Mother: Hypertension and stroke\n- Brother: Type 2 diabetes mellitus",
+        "social_history": "He lives alone and has not followed up with a physician in several months.",
+        "physical_exam": "On exam, he appears fatigued and has mild respiratory distress while speaking in short sentences. Cardiovascular exam reveals a regular rate and rhythm with a displaced apical impulse. Bibasilar breath sounds are diminished with crackles at the bases. No wheezing is noted. There is no leg swelling or jugular venous distension.",
+        "imaging": "A chest x-ray is obtained and shows a prominent cardiac silhouette with pulmonary vascular markings and subtle perihilar haziness."
+      }
+    }
+  ]
+}

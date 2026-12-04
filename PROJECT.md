@@ -20,14 +20,14 @@ We demo one synthetic patient moving from hospital to a skilled nursing facility
 2. **0:25 to 1:05, discharge.** The engine fills all three lanes:
     - Medications: 3 discrepancies with source quotes; the intentional lisinopril hold becomes a task, not an error.
     - Monitoring: Tier 1 (nurse every 12 hours): blood thinner and opioid, cannot walk unassisted, lives alone.
-    - Facility: Central Queens Rehab & Nursing Center (Maspeth) has 3 stars, so ratings alone look fine, but its adjusted RN hours are in the bottom quarter (0.36 per resident day) and it sends 30.9% of patients home, which CMS rates worse than national. Two good fits are shown: Queens Boulevard Extended Care Facility (Woodside, 1.7 miles; 0.75 RN hours; 62.4% home, better than national) and New York Center For Rehabilitation & Nursing (Astoria, 0.6 miles; 5 stars; 1.30 RN hours). The engine names what public data cannot answer: language access for the Spanish-speaking daughter and bed availability, to confirm by phone. The care manager approves and picks Queens Boulevard. All facility values cite CMS and the measurement period.
+    - Facility: Central Queens Rehab & Nursing Center (Maspeth) has 3 stars, so ratings alone look fine, but its adjusted RN hours are in the bottom quarter (0.36 per resident day) and it sends 30.9% of patients home, which CMS rates worse than national. Its staff speak English only, with a phone interpreter line, and the daughter prefers Spanish (synthetic). Two good fits are shown: Queens Boulevard Extended Care Facility (Woodside, 1.7 miles; 0.75 RN hours; 62.4% home, better than national; Spanish-speaking staff, synthetic) and New York Center For Rehabilitation & Nursing (Astoria, 0.6 miles; 5 stars; 1.30 RN hours; no open bed today, synthetic). The care manager approves and picks Queens Boulevard. CMS values cite CMS and the measurement period; synthetic values carry a "Synthetic, for demonstration" label on screen.
 3. **1:05 to 1:35, handoff.** 20 seconds of the SNF nurse audio briefing.
 4. **1:35 to 2:25, SNF day 4.** Bleeding-risk alert (ibuprofen on top of enoxaparin); re-score to Tier 2 with the caregiver question named as missing; communication gap (daughter not told of any day 4 change), which blocks the move home; lisinopril task overdue.
 5. **2:25 to 3:00, how it works and why it is safe.** Architecture, eval scores, human approval, synthetic patients, public facility data. Close on the vision.
 
 ## Three risk vectors
 
-All three follow one pattern: **AI extracts facts from documents with citations, plain rules make the call, AI explains it and names what is missing.** Every threshold is a team-set demo value, labeled in the app, and checked by a clinician mentor.
+All three follow one pattern: **AI extracts facts from documents with citations, plain rules make the call, AI explains it and names what is missing.** Every threshold is a team-set demo value, labeled in the app, and checked by the team's clinician.
 
 **1. Medications.** Omissions, duplications, lost durations, interactions; intentional holds become checklist tasks.
 
@@ -64,23 +64,25 @@ A communication gap blocks a move down to Tier 2.
 | Safety signals | Star ratings, abuse icon, special focus status, fines, infection control citations | CMS, real |
 | Practical | Location, beds, ownership, chain, inside a hospital | CMS, real |
 | Home health | Star rating, services offered, outcomes, ZIPs served | CMS, real |
-| Language and capabilities | Staff languages, dialysis, IV therapy, wound care, bed available | **Not in public data.** Shown as "confirm with facility" and listed as missing information; never invented for a real, named facility |
+| Language and capabilities | Staff languages, interpreter access, dialysis, IV therapy, wound care, respiratory therapy, ventilator, stroke rehab, bariatric, memory care, payers, open beds | **Synthetic, for demonstration.** Generated for all 439 facilities (`data/synthetic/snf_capabilities_synthetic.csv`), fixed values for the 3 demo facilities. Labeled synthetic on every screen |
 
-Not in public data: staff languages, specialty capabilities, insurance accepted, bed availability. Pitch line: ratings are public; capabilities, language and beds come from facility intake systems, the next integration.
+These are not in public data, so the team decided to manufacture them for the demo and label them synthetic. Pitch line: ratings are public; capabilities, language and beds come from facility intake systems, the next integration.
 
 ## Workstreams
 
 | Workstream | Owner | Delivers |
 | --- | --- | --- |
-| 1. Data and audio | TBD | Patient record, CMS facility data (done), RxNorm drug matching, 6 more test patients, then the ElevenLabs audio briefing |
-| 2. Medication engine and findings format | Eshan | List alignment rules, AI intent judgment with evidence, day 4 medication alert, findings format, eval scoring |
-| 3. Monitoring tier and facility fit | TBD | Factor extraction, tier rules, communication gap checks, facility fit rules, day 4 re-score |
-| 4. Care manager app and pitch | TBD | Timeline with three risk lanes, approve buttons, alert view, pitch and backup recording |
+| 1. Clinical rules and test patients | Clinician | Tier rules, facility fit thresholds and communication flags as one rules table the engineer codes from; severities for every finding type; the 4 test patient episodes (SYN-002 to SYN-005) written from the seeds, with Claude drafting and the clinician correcting; final check of every planted finding and "must not flag" item. Presents the patient story and the safety close |
+| 2. Medication engine, findings format and evaluation | Eshan | List alignment rules, AI intent judgment with evidence, day 4 medication alert, `findings.json` format, eval harness that scores all 5 patients ("caught X of Y") |
+| 3. Model on Modal, monitoring and facility engines | Engineer | Open-weight model served on Modal; one extraction call (facts with exact quotes) shared by all three vectors; tier, communication and facility fit rules coded from the clinician's table; pipeline that writes `findings.json` for any patient |
+| 4. App, audio briefing and pitch | Product manager | Care manager app (timeline with three risk lanes, approve and dismiss, day 4 alert view, "Synthetic" labels), ElevenLabs SNF nurse briefing, pitch script, timekeeping, rehearsals and backup recording, README disclosure |
+
+Why this split: the clinician is the only person who can make the rules and test cases credible, so they write rules and patients, not code. The engineer owns the model and the pipeline that everything depends on. The product manager owns what judges see and hear. Handoffs: clinician rules table to engineer by 7:00 PM Friday; engineer's extraction call to Eshan by 7:00 PM; `findings.json` from both engines to the app by 9:00 PM.
 
 ## Shared data contract
 
 - `data/synthetic/patient_record.json`: patient profile, source documents with ids, 5 medication lists (each item cites its document), monitoring factors by stage, communication events.
-- `facilities.json` (to build at kickoff): the 3 demo facilities (CCNs 335472, 335791, 335838) with CMS fields from `data/cms/snf_nyc_metro.csv`, the unknown capability fields from `data/synthetic/facility_profiles_synthetic.json`, and the metro and national benchmarks.
+- `facilities.json` (to build at kickoff): the 3 demo facilities (CCNs 335472, 335791, 335838) with CMS fields from `data/cms/snf_nyc_metro.csv`, synthetic capability fields from `data/synthetic/snf_capabilities_synthetic.csv`, and the metro and national benchmarks.
 - `findings.json`: one format for all vectors. Fields: `id`, `vector` (medication, monitoring, facility), `subtype` (optional, e.g. communication), `type`, `concerns`, `stages`, `severity`, `explanation`, `evidence` (source id + exact quote), `missing_information`, `review_status`. See `data/synthetic/expected_findings.json`, which is both the answer key and the starter file for workstreams 1 and 4.
 
 ## Safety, privacy and evaluation
@@ -90,14 +92,14 @@ Not in public data: staff languages, specialty capabilities, insurance accepted,
 - Missing information is named, never guessed.
 - The care manager approves or dismisses every finding and makes the placement decision. The platform never changes a medication or a placement.
 - Patient-facing outputs only restate approved findings.
-- Synthetic patients, labeled on every screen. Real public CMS facility data, shown by real name and cited to CMS.
-- Evaluation: 7 patients with planted answers (demo patient plus 6). Report "caught X of Y" for discrepancies, intentional changes wrongly flagged, tier matches, and communication gaps.
+- Synthetic patients and synthetic facility capability data, labeled on every screen. Real public CMS facility data, shown by real name and cited to CMS.
+- Evaluation: 5 patients with planted answers (demo patient plus SYN-002 to SYN-005, built from the Synthetic Hospital benchmark; see `data/synthetic/test_patient_seeds.json`). Report "caught X of Y" for discrepancies, intentional changes wrongly flagged, tier matches, communication gaps and facility fit.
 
 ## Timeline
 
-1. Fri 5:00 to 5:30 PM: agree the JSON files, roles, demo area; pick Facilities A, B, C.
+1. Fri 5:00 to 5:30 PM: confirm roles and the JSON files. Engineer starts the Modal model; clinician starts the rules table.
 2. Fri 5:30 to 8:00 PM: one real finding per vector; app shows three lanes; audio plays once.
-3. Fri evening: all 8 planted findings found; 6 test patients written.
+3. Fri evening: all 8 planted findings found on the demo patient; clinician finishes the 4 test patient episodes; app reads real `findings.json`.
 4. Sat 8:00 to 10:00 AM: wire real engine output; eval scores. 9:00 AM: decide on caregiver page.
 5. Sat 10:00 AM to 12:00 PM: polish, README disclosure, safety answers.
 6. Sat 12:00 to 12:45 PM: 3 rehearsals and a recorded backup.
@@ -107,11 +109,11 @@ Not in public data: staff languages, specialty capabilities, insurance accepted,
 
 - ~~Accept the cuts?~~ **Decided: accepted.** Caregiver page is stretch; video, full search and home transition are pitch only. Add functionality if time allows.
 - ~~Which NYC area?~~ **Decided: Astoria, Queens (ZIP 11105).** Planned: Central Queens Rehab & Nursing Center (CCN 335472; Maspeth; 3 stars; RN 0.36; discharge to community 30.9%, worse than national). Admitted to: Queens Boulevard Extended Care Facility (CCN 335791; Woodside; 4 stars; RN 0.75; 62.4%, better than national). Other fit: New York Center For Rehabilitation & Nursing (CCN 335838; Astoria; 5 stars; RN 1.30). Real names are shown, citing CMS.
-- Who checks tier rules and facility thresholds (clinician on team or mentor)?
-- **Open: facility capability data (language, dialysis, IV therapy, wound care, beds).** A teammate may have this for SNFs and is checking. Until then the fields stay unknown and show as "confirm with facility". If it comes in: confirm its source and that we can use it in a public demo, and cite it on screen like CMS. With it, Spanish language access could become part of why the care manager picks Queens Boulevard.
-- Model: **leaning open-weight model on Modal** (privacy story); a teammate is evaluating. Not final.
+- ~~Who checks tier rules and facility thresholds?~~ **Decided: the team's clinician.** Ask a mentor for a second look on Saturday morning if time allows.
+- ~~Facility capability data?~~ **Decided: manufacture it, labeled "Synthetic, for demonstration".** `data/synthetic/snf_capabilities_synthetic.csv` covers all 439 facilities; the 3 demo facilities have fixed values. If a teammate's real source turns up and can be shown publicly, swap it in and cite it.
+- ~~Model?~~ **Decided: open-weight model on Modal.** Each teammate has $200 in Modal credits. Fallback if serving is not stable by 8:00 PM Friday: a hosted model API for the demo, keeping the Modal path in the pitch.
 - App framework?
-- Owners for workstreams 1, 3, 4.
+- Owners: proposed by role above (clinician 1, Eshan 2, engineer 3, product manager 4). Confirm at kickoff.
 
 ## Judging criteria (from the event guide)
 

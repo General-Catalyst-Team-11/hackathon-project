@@ -71,14 +71,16 @@
       "concerns": ["Central Queens Rehab & Nursing Center (CCN 335472)"],
       "stages": ["hospital_discharge"],
       "severity": "high",
-      "explanation": "A Tier 1 patient is going to a facility whose RN hours per resident per day are in the bottom quarter of NYC metro facilities and whose rate of discharging patients back to the community is worse than the national rate. Central Queens Rehab & Nursing Center has 3 stars overall, so star ratings alone would not raise this; it has about half the RN hours and half the discharge-to-community rate of Queens Boulevard Extended Care Facility. Note: no NYC metro facility combines bottom-quarter RN hours with worse-than-national preventable readmissions, so readmissions is not the demo signal.",
+      "explanation": "A Tier 1 patient is going to a facility whose RN hours per resident per day are in the bottom quarter of NYC metro facilities and whose rate of discharging patients back to the community is worse than the national rate. Central Queens Rehab & Nursing Center has 3 stars overall, so star ratings alone would not raise this; it has about half the RN hours and half the discharge-to-community rate of Queens Boulevard Extended Care Facility. Its staff speak English only, with a phone interpreter line, while the daughter prefers Spanish (synthetic capability data). Note: no NYC metro facility combines bottom-quarter RN hours with worse-than-national preventable readmissions, so readmissions is not the demo signal.",
       "evidence": [
         {"source": "CMS 4pq5-n9py, CCN 335472", "quote": "adjusted_rn_staffing_hours_per_resident_per_day: 0.36 (NYC metro bottom quarter is below 0.49; median 0.65)"},
         {"source": "CMS 4pq5-n9py, CCN 335472", "quote": "overall_rating: 3; staffing_rating: 2"},
         {"source": "CMS fykj-qjee, CCN 335472", "quote": "Discharge to community, risk-standardized: 30.86%; Worse than the National Rate"},
-        {"source": "CMS fykj-qjee, CCN 335791 (Queens Boulevard Extended Care Facility)", "quote": "Discharge to community, risk-standardized: 62.41%; Better than the National Rate; adjusted RN hours 0.75"}
+        {"source": "CMS fykj-qjee, CCN 335791 (Queens Boulevard Extended Care Facility)", "quote": "Discharge to community, risk-standardized: 62.41%; Better than the National Rate; adjusted RN hours 0.75"},
+        {"source": "SYNTHETIC snf_capabilities_synthetic.csv, CCN 335472", "quote": "staff_languages: English; interpreter_access: phone line only"},
+        {"source": "patient_record.json, CG-1", "quote": "CG-1 preferred_language: Spanish"}
       ],
-      "missing_information": ["For the alternatives, language access for a Spanish-speaking caregiver and bed availability are not in public data; confirm with the facility before placement"],
+      "missing_information": [],
       "review_status": "pending"
     },
     {
@@ -124,7 +126,7 @@
         {"source": "DOC-08", "quote": "Daughter called at 18:00 and updated on arrival and room number."},
         {"source": "DOC-10", "quote": "No family contact today."}
       ],
-      "missing_information": ["Daughter's preferred language for updates is Spanish; confirm an interpreter or Spanish-speaking staff"],
+      "missing_information": ["Whether day 4 updates to the daughter are given in Spanish; Queens Boulevard has Spanish-speaking staff (synthetic)"],
       "review_status": "pending"
     }
   ],
