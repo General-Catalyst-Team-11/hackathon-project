@@ -25,5 +25,5 @@ Must not flag: lisinopril hold (becomes an overdue task on day 4), metformin/ins
 
 ## To do at the event
 
-- Pick Facilities A, B and C (`scripts/pick_demo_facilities.py`), fill in their `ccn`, and update F5 with real values.
+- Done: patient lives in Astoria, Queens. Facilities A, B, C are CCNs 335472, 335791, 335838, and F5 carries their real CMS values.
 - Write 6 more test patients in the same format, each with its own answer key.

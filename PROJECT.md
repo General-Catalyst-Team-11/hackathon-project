@@ -16,11 +16,11 @@ We demo one synthetic patient moving from hospital to a skilled nursing facility
 
 ## Demo story (3 minutes)
 
-1. **0:00 to 0:25, the patient.** Synthetic patient, 74, hip fracture repair in NYC, being discharged to Facility A. Care timeline with three risk lanes.
+1. **0:00 to 0:25, the patient.** Synthetic patient, 74, lives alone in Astoria, Queens; hip fracture repair; being discharged to Facility A. Care timeline with three risk lanes.
 2. **0:25 to 1:05, discharge.** The engine fills all three lanes:
     - Medications: 3 discrepancies with source quotes; the intentional lisinopril hold becomes a task, not an error.
     - Monitoring: Tier 1 (nurse every 12 hours): blood thinner and opioid, cannot walk unassisted, lives alone.
-    - Facility: Facility A has bottom-quarter RN hours and a worse-than-national discharge-to-community rate. Two nearby alternatives shown with reasons. The care manager approves and picks Facility B.
+    - Facility: Facility A has 3 stars, so ratings alone look fine, but it has bottom-quarter RN hours (0.36 per resident day) and sends 30.9% of patients home, worse than national. Its staff speak English only; the daughter prefers Spanish (synthetic profile). Facility B, 1.7 miles from home, has twice the RN hours, sends 62.4% home, and has Spanish-speaking staff. Facility C is closest and best staffed but has no bed today. The care manager approves and picks Facility B.
 3. **1:05 to 1:35, handoff.** 20 seconds of the SNF nurse audio briefing.
 4. **1:35 to 2:25, SNF day 4.** Bleeding-risk alert (ibuprofen on top of enoxaparin); re-score to Tier 2 with the caregiver question named as missing; communication gap (daughter not told of any day 4 change), which blocks the move home; lisinopril task overdue.
 5. **2:25 to 3:00, how it works and why it is safe.** Architecture, eval scores, human approval, synthetic patients, public facility data. Close on the vision.
@@ -106,7 +106,7 @@ Not in public data: staff languages, specialty capabilities, insurance accepted,
 ## Open decisions for kickoff
 
 - Accept the cuts (caregiver page stretch; video, full search, home transition pitch only)?
-- Which NYC area does the patient's family live in? Run `scripts/pick_demo_facilities.py` to pick Facilities A, B, C.
+- ~~Which NYC area?~~ **Decided: Astoria, Queens (ZIP 11105).** Facility A = CCN 335472 (Maspeth, 3 stars, RN 0.36, discharge to community 30.9%, worse than national). Facility B = CCN 335791 (Woodside, 4 stars, RN 0.75, discharge to community 62.4%, better than national). Facility C = CCN 335838 (Astoria, 5 stars, RN 1.30; synthetic profile: no bed today).
 - Who checks tier rules and facility thresholds (clinician on team or mentor)?
 - Model: frontier model API or open-weight model on Modal?
 - App framework?

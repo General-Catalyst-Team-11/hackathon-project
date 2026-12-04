@@ -4,7 +4,8 @@
   "facilities": [
     {
       "alias": "Facility A",
-      "ccn": null,
+      "ccn": "335472",
+      "location_note": "Maspeth, Queens; about 2.9 miles from Astoria",
       "role_in_demo": "Planned SNF. Pick a real CMS facility with bottom-quarter adjusted RN hours (below 0.49) and discharge to community worse than national (scripts/pick_demo_facilities.py --role A).",
       "synthetic_profile": {
         "staff_languages": ["English"],
@@ -16,7 +17,8 @@
     },
     {
       "alias": "Facility B",
-      "ccn": null,
+      "ccn": "335791",
+      "location_note": "Woodside, Queens; about 1.7 miles from Astoria",
       "role_in_demo": "Recommended alternative. Pick a nearby real CMS facility with no hard flags, above-median RN hours, and preventable readmissions not worse than national (--role BC).",
       "synthetic_profile": {
         "staff_languages": ["English", "Spanish"],
@@ -28,7 +30,8 @@
     },
     {
       "alias": "Facility C",
-      "ccn": null,
+      "ccn": "335838",
+      "location_note": "Astoria, Queens; about 0.6 miles from the patient's home",
       "role_in_demo": "Second alternative. Also strong on CMS data, but no bed today, to show availability matters.",
       "synthetic_profile": {
         "staff_languages": ["English", "Spanish", "Mandarin"],
