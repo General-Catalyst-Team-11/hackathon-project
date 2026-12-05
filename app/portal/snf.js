@@ -262,7 +262,7 @@ export function createSnf(portal) {
         <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${market && !accepted && !provisional ? "Can we take " : ""}${esc(patientName(profile))}${market && !accepted && !provisional ? "?" : ""}</h2><p>${esc(facilityName(facility))}</p></div>
           ${portal.legacy ? "" : `<a class="button ${provisional && !market ? "button-default" : "button-ghost"}" href="#patient/${encodeURIComponent(profile.id)}">View placement profile</a>`}</header>
         ${market ? evaluation(profile, evalToggle) : ""}
-        ${assessmentNotice(profile)}
+        ${!market || profile.assessment.limits.length ? assessmentNotice(profile) : ""}
         ${market ? riskProfile(profile, accepted, section, true) : ""}
         ${section("placement", "SNF Placement")}${placementTier(profile, accepted, true)}</details>
         ${profile.receipt?.status === "pending" ? wrap("snf-offer-actions", "Review plan, send offer or decline", snfReview(profile)) : ""}

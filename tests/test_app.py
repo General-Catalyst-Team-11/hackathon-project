@@ -177,6 +177,7 @@ const ready = new MutationObserver(() => {
     if (sections.length < 6 || sections.some(section => section.open
         || section.querySelector("summary").getAttribute("aria-expanded") !== "false")
         || !document.querySelector(".snf-offer-actions [data-action=reject-transfer]")
+        || document.querySelector("#profile").innerText.includes("Findings use verified source quotes.")
         || [...document.querySelectorAll("#workspace .button-default")].filter(el => el.getClientRects().length).length !== 1) {
       document.body.dataset.snfDefault = "invalid collapsed evaluation";
       return;
