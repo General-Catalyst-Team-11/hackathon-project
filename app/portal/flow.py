@@ -311,6 +311,15 @@ def view(profile, receiving_ccn=None):
         if offer and offer["status"] in ("pending", "provisional"):
             result.update(receipt=offer, seen=offer.get("seen", False), marketplace_receipt=True)
     if not receiving_ccn:
+        if marketplace:
+            private_keys = ("draft_plan", "draft_reason", "draft_context_version", "draft_id")
+            result["marketplace"] = {
+                **marketplace,
+                "offers": {
+                    offer_ccn: {k: v for k, v in offer_data.items() if k not in private_keys}
+                    for offer_ccn, offer_data in marketplace["offers"].items()
+                },
+            }
         patient = RECORDS.get(profile["patient_id"], {}).get("patient", {})
         result["summary"] = {key: patient.get(key) for key in ("age", "home_area", "lives_with", "languages", "history")}
     return result

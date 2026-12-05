@@ -789,10 +789,13 @@ class PortalTest(unittest.TestCase):
                                            "facility": "335472", "offer": offer, "reason": "RN assigned."})
                 self.assertEqual(drafted["receipt"]["status"], "pending")
                 self.assertEqual(drafted["receipt"]["draft_plan"]["source"], "llm")
-                # Hospital does not see provisional draft yet while SNF is still reviewing.
+                # Hospital does not see provisional draft or SNF-private draft fields while SNF is still reviewing.
                 hospital_before = next(p for p in request()["profiles"] if p["id"] == "SYN-001")
                 self.assertEqual(hospital_before["discharge_status"], "tasks_pending_from_snf_nurse")
-                self.assertEqual(hospital_before["marketplace"]["offers"]["335472"]["status"], "pending")
+                hospital_offer = hospital_before["marketplace"]["offers"]["335472"]
+                self.assertEqual(hospital_offer["status"], "pending")
+                for private_key in ("draft_plan", "draft_reason", "draft_context_version", "draft_id"):
+                    self.assertNotIn(private_key, hospital_offer)
 
                 # Discarding clears the draft and prevents use_draft send.
                 discarded = request(payload={"action": "discard-draft", "id": "SYN-001", "role": "snf",
