@@ -121,6 +121,23 @@ class MonitoringTest(unittest.TestCase):
                      "notified_event_time": "2026-11-04T05:30"})
         self.assertNotIn("C-4", self.compute()[2].get(stage, {}).get("rule_ids", []))
 
+    def test_c4_hypoglycemia_notification_matches_episode_to_the_minute(self):
+        stage = "snf_day4"
+        for episode, reference, update, as_of in (
+            ("2026-11-04T05:30:30.123", "2026-11-04T05:30", "2026-11-04T10:00", "2026-11-05T12:00"),
+            ("2026-11-04T05:30:30-05:00", "2026-11-04T10:30Z", "2026-11-04T15:00Z", "2026-11-05T17:00Z"),
+        ):
+            with self.subTest(episode=episode, reference=reference):
+                self.setUp()
+                self.stages[-1]["date"] = as_of
+                self.fact(stage, "change", "Fingerstick glucose 66 at 05:30:30 yesterday; treated with juice.",
+                          category="hypoglycemia", description="low blood sugar", event_time=episode)
+                self.assertIn("C-4", self.compute()[2][stage]["rule_ids"])
+                self.fact(stage, "communication", "Patient updated about yesterday's 05:30 hypoglycemia.",
+                          **{"with": ["patient"], "topics": ["hypoglycemia"], "event_time": update,
+                             "notified_event_time": reference})
+                self.assertNotIn("C-4", self.compute()[2].get(stage, {}).get("rule_ids", []))
+
     def test_c4_two_high_readings_wait_until_notification_window_expires(self):
         stage = "snf_admission"
         self.fact(stage, "measure", "SBP 150 at 10:00", metric="systolic_bp", number=150,

@@ -4,7 +4,7 @@ AI extracted the facts (engine/extract.py); these rules make every call. Thresho
 """
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from engine import facilities as fac
@@ -414,7 +414,13 @@ def _addresses_event(comm, label, event):
     if not _mentions(comm, _keywords(label)):
         return False
     if event.get("category") == "hypoglycemia":
-        return _elapsed_hours(_time(event), comm.get("notified_event_time")) == 0
+        episode = _timestamp(_time(event))
+        notified = _timestamp(comm.get("notified_event_time"))
+        if episode is None or notified is None or (episode.utcoffset() is None) != (notified.utcoffset() is None):
+            return False
+        if episode.utcoffset() is not None:
+            episode, notified = episode.astimezone(timezone.utc), notified.astimezone(timezone.utc)
+        return episode.replace(second=0, microsecond=0) == notified.replace(second=0, microsecond=0)
     return True
 
 
