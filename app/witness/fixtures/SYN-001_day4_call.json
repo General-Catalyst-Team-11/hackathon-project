@@ -1,0 +1,22 @@
+{
+  "_synthetic": "SYNTHETIC call script for patient SYN-001, SNF day 4. Fictional people. Spanish wording is a draft and needs review by a fluent speaker before the demo.",
+  "patient_id": "SYN-001",
+  "stage": "snf_day4",
+  "date": "2026-11-09",
+  "language": "es-US",
+  "speakers": {
+    "nurse": {"label": "Ana Torres, SNF nurse (synthetic)", "voice_hint": "es_MX female"},
+    "caregiver": {"label": "Lucia Ruiz, daughter, CG-1 (synthetic)", "caregiver_id": "CG-1", "voice_hint": "es_MX female"}
+  },
+  "turns": [
+    {"speaker": "nurse", "text": "Hola Lucía, le habla Ana, la enfermera de su mamá en Queens Boulevard. ¿Tiene unos minutos? Quiero contarle lo que cambió hoy."},
+    {"speaker": "caregiver", "text": "Sí, claro. ¿Está bien mi mamá?"},
+    {"speaker": "nurse", "text": "Está mejor: hoy caminó unos 150 pies con el andador, con alguien a su lado. Para el dolor le empezamos ibuprofeno. Como también recibe la inyección para no formar coágulos, el ibuprofeno puede aumentar el riesgo de sangrado, y el médico lo va a revisar."},
+    {"speaker": "nurse", "text": "¿Me puede decir con sus palabras qué señales de sangrado la harían llamarnos?"},
+    {"speaker": "caregiver", "text": "Si veo heces negras, sangre en la orina o moretones nuevos, las llamo enseguida."},
+    {"speaker": "nurse", "text": "Exacto. Otra cosa: según la nota de terapia, podría volver a casa si alguien puede acompañarla las primeras una o dos semanas."},
+    {"speaker": "caregiver", "text": "Yo puedo quedarme con ella esas dos semanas. Ya hablé con mi trabajo."},
+    {"speaker": "nurse", "text": "Gracias. Una cosa más: hoy su presión arterial estuvo alta, 158 sobre 92 esta mañana y 154 sobre 90 anoche. Todavía no le damos el lisinopril; el médico decide cuándo reiniciarlo."},
+    {"speaker": "caregiver", "text": "Entendido. Gracias por llamarme, Ana."}
+  ]
+}
