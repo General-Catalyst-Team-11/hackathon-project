@@ -132,6 +132,25 @@ class SharedExtractionTest(unittest.TestCase):
         self.assertFalse(any(f["type"] == "omission" and f["concerns"] == ["insulin lispro"]
                              for f in output["findings"]))
 
+    def test_shared_additive_switch_is_affirmative_with_or_without_explicit_stop(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")
+        for adverb in ("merely", "simply", "only", "just"):
+            for linked_stop in ("", " after insulin was stopped"):
+                with self.subTest(adverb=adverb, linked_stop=bool(linked_stop)):
+                    quote = (f"Patient was not {adverb} switched from insulin to insulin glargine"
+                             f"{linked_stop}, but also received counseling.")
+                    doc["text"] += "\n" + quote
+                    base = {"kind": "medication", "document": doc["id"], "quote": quote}
+                    order = {**base, "drug": "insulin glargine", "action": "new"}
+                    stop = {**base, "drug": "insulin", "action": "stop"}
+                    _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, order, stop]})
+                    self.assertEqual(rejected, [])
+                    output = pipeline.run(self.record, {"facts": facts, "rejected": rejected})
+                    self.assertFalse(any(f["type"] == "omission" and f["concerns"] == ["insulin lispro"]
+                                         for f in output["findings"]))
+                    self.assertEqual(output["tiers"]["hospital_discharge"]["tier"], 2)
+
     def test_shared_imperative_stop_distinguishes_dosage_from_formulation(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
         raw_facts = [f for f in self.raw["facts"] if not (f.get("drug") == "insulin" and f.get("action") == "stop")]

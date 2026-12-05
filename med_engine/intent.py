@@ -108,7 +108,7 @@ def _switch_is_negated(prefix):
     return bool(re.search(
         r"\b(?:never|not|no\s+longer|\w+n['’]t)\s+"
         r"(?:(?:am|is|are|was|were|to|be|been|being|has|have|had|get|gets|got|gotten"
-        r"|ever|yet|(?!only\b)\w+ly)\s+)*\Z",
+        r"|ever|yet|ultimately|actually|formally|immediately|previously|recently|subsequently|officially)\s+)*\Z",
         prefix, re.I
     ))
 
