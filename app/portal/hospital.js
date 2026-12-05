@@ -109,8 +109,8 @@ export function createHospital(portal) {
       ${drafts.map(([ccn, offer], index) => planCard(offer.plan, facilityName(ccn), `<div class="plan-decisions">
         <label for="denial-${esc(ccn)}">Reason for denial (required to deny)</label>
         <textarea id="denial-${esc(ccn)}" class="textarea" maxlength="2000" rows="2"></textarea>
-        <div class="agent-actions"><button class="button ${index ? "button-outline" : "button-default"}" type="button" data-action="approve-plan" data-ccn="${esc(ccn)}" data-offer="${esc(offer.offer)}">Approve plan</button>
-        <button class="button button-outline" type="button" data-action="deny-plan" data-ccn="${esc(ccn)}" data-offer="${esc(offer.offer)}">Deny plan</button></div></div>`)).join("")}
+        <div class="agent-actions"><button class="button ${index ? "button-outline" : "button-default"}" type="button" data-action="approve-plan" data-ccn="${esc(ccn)}" data-offer="${esc(offer.offer)}"${offer.revision ? ` data-revision="${esc(offer.revision)}"` : ""}>Approve plan</button>
+        <button class="button button-outline" type="button" data-action="deny-plan" data-ccn="${esc(ccn)}" data-offer="${esc(offer.offer)}"${offer.revision ? ` data-revision="${esc(offer.revision)}"` : ""}>Deny plan</button></div></div>`)).join("")}
       ${profile.receipt?.plan ? planCard(profile.receipt.plan, facilityName(profile.assigned)) : ""}
       ${placementLog(profile, facilityName)}
       ${riskProfile(profile, false, sectionToggle)}
@@ -237,8 +237,8 @@ export function createHospital(portal) {
         return "Demo reset. Sample referrals restored.";
       }
       if (action === "approve-plan" || action === "deny-plan") {
-        const {ccn, offer} = button.dataset;
-        await mutate(action, {ccn, offer, note: action === "deny-plan" ? $(`denial-${ccn}`).value : undefined});
+        const {ccn, offer, revision} = button.dataset;
+        await mutate(action, {ccn, offer, revision, note: action === "deny-plan" ? $(`denial-${ccn}`).value : undefined});
         await refresh();
         return action === "approve-plan" ? "Plan approved. Placement recorded." : "Plan denied. Other offers remain open.";
       }

@@ -135,6 +135,8 @@ def next_actions(profile, personas):
         if offer["status"] != "provisional" or not match or match["hard"]:
             continue
         target = {"ccn": ccn, "offer": offer["offer"]}
+        if "revision" in offer:
+            target["revision"] = offer["revision"]
         proof = [source("Placement marketplace", "Offer status: provisional"), *match["evidence"]]
         if not match["evidence"]:
             proof.append(source("snf_capabilities_synthetic.csv",

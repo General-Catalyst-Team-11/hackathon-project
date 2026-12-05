@@ -361,12 +361,14 @@ class Handler(BaseHTTPRequestHandler):
             ccn, index = request["ccn"], request.get("adjustment")
             offer = flow.marketplace_offer(profile, ccn) if isinstance(ccn, str) else None
             if (not offer or offer["status"] != "provisional" or offer["offer"] != request.get("offer")
+                    or offer.get("revision") != request.get("revision")
                     or type(index) is not int or not 0 <= index < len(offer["plan"]["adjustments"])):
                 raise StaleProfile("This proposed adjustment is no longer open.")
             adjustment = offer["plan"]["adjustments"][index]
             if adjustment.get("hospital_note", adjustment["proposal"]) != request.get("previous"):
                 raise StaleProfile("Another nurse changed this adjustment. Review the latest plan.")
             adjustment["hospital_note"] = note
+            offer["revision"] = uuid4().hex
             Handler.placement_message(profile, ccn, "hospital", "A hospital nurse reviewed a proposed plan adjustment.")
         else:
             task = next((t for t in profile["assessment"]["findings"]["tasks"] if t["status"] == "open"
@@ -442,6 +444,7 @@ class Handler(BaseHTTPRequestHandler):
         ccn = request.get("ccn")
         offer = flow.marketplace_offer(profile, ccn) if isinstance(ccn, str) else None
         if (profile["assigned"] or not offer or offer["offer"] != request.get("offer")
+                or offer.get("revision") != request.get("revision")
                 or offer["status"] != "provisional"):
             raise StaleProfile("This draft is no longer awaiting approval. Review the current offers.")
         if action == "deny-plan":

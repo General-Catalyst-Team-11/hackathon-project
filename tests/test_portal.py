@@ -42,7 +42,14 @@ class PortalTest(unittest.TestCase):
             self.assertIn("hospital_note", revised["marketplace"]["offers"]["335472"]["plan"]["adjustments"][0])
             act("update-plan", ccn="335472", offer=version, adjustment=0, previous=adjustment["proposal"],
                 note="Obsolete plan note.", expect=409)
-            placed = act("approve-plan", ccn="335472", offer=version, nurse="Demo nurse")
+            act("approve-plan", ccn="335472", offer=version, nurse="Demo nurse", expect=409)
+            revision = revised["marketplace"]["offers"]["335472"]["revision"]
+            self.assertEqual(revised["next_actions"][0]["target"]["revision"], revision)
+            revised_again = act("update-plan", ccn="335472", offer=version, revision=revision, adjustment=0,
+                                previous="Confirm interpreter coverage before teach-back.", note="Verify interpreter before the call.")
+            act("approve-plan", ccn="335472", offer=version, revision=revision, nurse="Demo nurse", expect=409)
+            placed = act("approve-plan", ccn="335472", offer=version, nurse="Demo nurse",
+                         revision=revised_again["marketplace"]["offers"]["335472"]["revision"])
             self.assertEqual(placed["next_actions"], [])
             self.assertEqual(placed["marketplace"]["offers"]["335472"]["approved_by"], "Demo nurse")
         self.run_marketplace(exercise)

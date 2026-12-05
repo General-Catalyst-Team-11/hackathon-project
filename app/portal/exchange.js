@@ -356,7 +356,7 @@ export function createExchange(portal) {
         '<label class="field">Approving nurse name<input class="input" name="nurse" required maxlength="120"></label>' :
         noteField("Reason for declining (required)")}`, approve ? "Approve plan" : "Decline plan",
       async (fields) => {
-        await portal.mutate(approve ? "approve-plan" : "deny-plan", {id: current.id, ccn: id, offer: offer.offer,
+        await portal.mutate(approve ? "approve-plan" : "deny-plan", {id: current.id, ccn: id, offer: offer.offer, revision: offer.revision,
           nurse: fields.get("nurse") ?? undefined, note: fields.get("note") ?? undefined});
         return approve ? "Plan approved. Placement recorded." : "Plan denied. Other offers remain open.";
       });
