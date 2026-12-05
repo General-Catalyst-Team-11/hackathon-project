@@ -17,7 +17,8 @@
     {"kind":"monitoring","document":"DOC-08","quote":"Sacral ulcer stage III, 4 cm x 3 cm, moderate serous drainage, foam dressing applied.","factor":"wound","level":"complex"},
     {"kind":"communication","document":"DOC-08","quote":"Spanish-speaking nurse called niece at 18:30 and updated her on arrival, room number and wound care plan.","with":["CG-1"],"topics":["arrival","wound care"],"event_time":"2026-11-15T18:30","interpreter":"unknown"},
     {"kind":"monitoring","document":"DOC-09","quote":"Sacral ulcer stage III, 3.8 cm x 3 cm x 0.4 cm, red granulation tissue at base, small serous drainage, no odor, periwound intact.","factor":"wound","level":"complex"},
-    {"kind":"change","document":"DOC-10","quote":"Fingerstick glucose 61 at 06:00 today and 66 at 05:30 yesterday; both treated with 4 oz juice, recheck above 100.","category":"condition","description":"recurrent hypoglycemia","event_time":"2026-11-18T06:00"},
+    {"kind":"change","document":"DOC-10","quote":"Fingerstick glucose 61 at 06:00 today and 66 at 05:30 yesterday; both treated with 4 oz juice, recheck above 100.","category":"hypoglycemia","description":"low blood sugar (66)","event_time":"2026-11-17T05:30"},
+    {"kind":"change","document":"DOC-10","quote":"Fingerstick glucose 61 at 06:00 today and 66 at 05:30 yesterday; both treated with 4 oz juice, recheck above 100.","category":"hypoglycemia","description":"low blood sugar (61)","event_time":"2026-11-18T06:00"},
     {"kind":"medication","document":"DOC-10","quote":"Cefpodoxime course completed yesterday as ordered.","drug":"cefpodoxime","action":"stop"},
     {"kind":"communication","document":"DOC-10","quote":"No family contact today.","with":["CG-1"],"no_contact":true}
   ]

@@ -50,6 +50,15 @@ class OfflinePatientTest(unittest.TestCase):
                     meds = score_medication(key, output, "medication", record)
                 self.assertEqual(meds["caught"], meds["total"])
                 self.assertEqual((meds["extras"], meds["false_flags"], meds["bad_quotes"]), (0, 0, 0))
+                if pid in ("SYN-003", "SYN-005"):
+                    expected_id = "F3" if pid == "SYN-003" else "F5"
+                    matched, _, _ = score.score(output, key, ["monitoring", "facility"])
+                    expected_finding, actual = next((e, f) for e, f in matched if e["id"] == expected_id)
+                    self.assertIsNotNone(actual, f"Unmatched finding {expected_id}")
+                    self.assertEqual(actual["severity"], expected_finding["severity"])
+                    if pid == "SYN-005":
+                        self.assertIn("C-4", actual["rule_ids"])
+                        self.assertIn("Low blood sugar:", actual["explanation"])
 
                 for stage, (calculated, allowed) in zip(("hospital_discharge", "snf_day4"), expected):
                     tier = output["tiers"][stage]
