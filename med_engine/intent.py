@@ -105,8 +105,12 @@ def _switch_includes_stop(quote, switch, start, end):
 
 
 def _switch_is_negated(prefix):
-    clause = re.split(r"[,;:.!?\n]|\bbut\b", prefix, flags=re.I)[-1]
-    return bool(re.search(r"\b(?:never|not|no|\w+n['’]t)\b", clause, re.I))
+    return bool(re.search(
+        r"\b(?:never|not|no\s+longer|\w+n['’]t)\s+"
+        r"(?:(?:am|is|are|was|were|be|been|being|has|have|had|get|gets|got|gotten"
+        r"|ever|yet|actually|formally|immediately|previously|recently)\s+)*\Z",
+        prefix, re.I
+    ))
 
 
 def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):

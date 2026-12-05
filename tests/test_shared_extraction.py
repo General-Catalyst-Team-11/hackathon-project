@@ -120,6 +120,18 @@ class SharedExtractionTest(unittest.TestCase):
         self.assertFalse(any(f["type"] == "omission" and f["concerns"] == ["atorvastatin"]
                              for f in output["findings"]))
 
+    def test_shared_switch_is_stop_evidence_despite_unrelated_negative_symptom(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        quote = "Patient had no further hypoglycemia and was switched from insulin to insulin glargine"
+        doc["text"] += "\n" + quote
+        stop = {"kind": "medication", "document": doc["id"], "quote": quote,
+                "drug": "insulin", "action": "stop"}
+        _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [stop]})
+        self.assertEqual(rejected, [])
+        output = pipeline.run(self.record, {"facts": facts, "rejected": rejected})
+        self.assertFalse(any(f["type"] == "omission" and f["concerns"] == ["insulin lispro"]
+                             for f in output["findings"]))
+
     def test_shared_imperative_stop_distinguishes_dosage_from_formulation(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
         raw_facts = [f for f in self.raw["facts"] if not (f.get("drug") == "insulin" and f.get("action") == "stop")]
@@ -187,6 +199,7 @@ class SharedExtractionTest(unittest.TestCase):
             "Switched from insulin to insulin glargine 10 units nightly following discontinuing insulin.",
             "After insulin was stopped for hypoglycemia, switched from insulin to insulin glargine.",
             "No dizziness reported; switched from insulin to insulin glargine after insulin was stopped.",
+            "Patient had no further hypoglycemia and insulin stopped and was replaced by insulin glargine",
         )
         original_text = doc["text"]
         base = {"kind": "medication", "document": doc["id"]}
@@ -216,7 +229,8 @@ class SharedExtractionTest(unittest.TestCase):
         prior_doc = next(d for d in self.record["documents"] if d["id"] == prior["document"])
         prior = {**prior, "quote": "Continue insulin glargine.", "drug": "insulin glargine", "action": "continue"}
         prior_doc["text"] += "\n" + prior["quote"]
-        for prefix in ("Patient was never", "Patient was not", "Patient wasn't", "Patient didn’t get", "No patient was"):
+        for prefix in ("Patient was never", "Patient was not", "Patient wasn't", "Patient didn’t get",
+                       "Patient was no longer", "Patient had not ever been"):
             with self.subTest(prefix=prefix):
                 quote = f"{prefix} switched from insulin to insulin glargine after insulin was stopped for hypoglycemia."
                 doc["text"] += "\n" + quote
