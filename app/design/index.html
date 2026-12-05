@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Design Language</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="app-bar">
+    <div class="container">
+      <span class="title"><span class="mark" data-icon="sparkle"></span>Design language</span>
+      <span class="badge-synthetic">Reference</span>
+    </div>
+  </header>
+  <div class="glance chrome">
+    <div class="container">
+      <fieldset class="segmented" id="theme"><legend>Appearance</legend>
+        <label><input type="radio" name="theme" value="" checked><span>System</span></label>
+        <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+      </fieldset>
+      <label class="cluster t-subhead"><input type="checkbox" class="switch" id="g-contrast">Increase contrast</label>
+      <label class="cluster t-subhead"><input type="checkbox" class="switch" id="g-transparency">Reduce transparency</label>
+      <label class="cluster t-subhead"><input type="checkbox" class="switch" id="g-motion">Reduce motion</label>
+    </div>
+  </div>
+
+  <main id="main" class="container gallery">
+    <section class="intro">
+      <p class="eyebrow">Clinical design language · v1</p>
+      <h1 class="t-large-title">Calm, legible, accountable</h1>
+      <p class="t-callout secondary">One system for the caregiver call, the care manager timeline and the transfer portal. Inspired by platform conventions for hierarchy, harmony and consistency; built from open parts. Read <code>app/design/README.md</code> for the rules behind every token.</p>
+    </section>
+
+    <section>
+      <h2 class="section-title">Principles</h2>
+      <div class="principles">
+        <div class="card"><h3 class="t-headline">One primary action</h3><p class="t-subhead secondary">Each view has at most one filled button. It names the consequence: "Save to chart", not "Submit".</p></div>
+        <div class="card"><h3 class="t-headline">Content is solid</h3><p class="t-subhead secondary">Translucency only on the two chrome bars. Clinical text always sits on an opaque surface.</p></div>
+        <div class="card"><h3 class="t-headline">Icon, word and color</h3><p class="t-subhead secondary">Status is never color alone. Every state has a shape, a word and a color that pass contrast.</p></div>
+        <div class="card"><h3 class="t-headline">AI suggests, people confirm</h3><p class="t-subhead secondary">Model output looks different from confirmed facts, shows its source quote, and needs a person to commit it.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Color</h2>
+      <p class="t-subhead secondary">Ratios are computed live in the current appearance against the surface named. Switch appearance above to check dark and increased contrast.</p>
+      <div class="swatches" id="swatches"></div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Type</h2>
+      <div class="group" id="type-scale"></div>
+      <p class="group-footer">rem-based, so browser text size and zoom scale everything. Nothing below 12px; anything a nurse must verify is 15px or larger.</p>
+    </section>
+
+    <section>
+      <h2 class="section-title">Shape and space</h2>
+      <div class="shapes">
+        <div class="shape r-control"><span>control · 10</span></div>
+        <div class="shape r-group"><span>group · 12</span></div>
+        <div class="shape r-card"><span>card · 16</span></div>
+        <div class="shape r-sheet"><span>sheet · 20</span></div>
+        <div class="shape r-capsule"><span>capsule</span></div>
+      </div>
+      <p class="group-footer">Spacing steps: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 48. Every control is at least 44 × 44.</p>
+    </section>
+
+    <section>
+      <h2 class="section-title">Buttons</h2>
+      <div class="card stack">
+        <div class="cluster">
+          <button class="btn btn-filled btn-capsule btn-large" type="button"><span data-icon="doc"></span>Save to chart</button>
+          <button class="btn btn-filled" type="button">Filled</button>
+          <button class="btn btn-tinted" type="button"><span data-icon="sparkle"></span>Tinted</button>
+          <button class="btn btn-gray" type="button">Gray</button>
+          <button class="btn btn-plain" type="button">Plain</button>
+          <button class="btn btn-critical" type="button">Remove</button>
+          <button class="btn btn-filled" type="button" disabled>Disabled</button>
+          <button class="btn btn-filled" type="button" disabled><span class="spinner"></span>Saving…</button>
+        </div>
+        <p class="t-footnote secondary">Filled: the one primary action. Tinted: secondary actions that start something. Gray: neutral. Plain: Cancel, Reset, links. Critical styling only for destructive actions the person did not deliberately choose, never for Save.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">States</h2>
+      <div class="group" id="states"></div>
+      <p class="group-footer">One vocabulary everywhere: the call checklist, timeline findings and portal tasks. The AI never produces "Confirmed".</p>
+      <div class="cluster pills-row">
+        <span class="pill suggested"><span data-icon="ring-dashed"></span>Suggested</span>
+        <span class="pill review"><span data-icon="dot-fill"></span>Needs review</span>
+        <span class="pill confirmed"><span data-icon="check-circle-fill"></span>Confirmed</span>
+        <span class="pill critical"><span data-icon="alert"></span>High</span>
+        <span class="pill"><span data-icon="dash"></span>Not discussed</span>
+        <span class="pill live"><span class="dot"></span>Live · Spanish</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Lists and controls</h2>
+      <p class="group-header">Grouped list</p>
+      <div class="group">
+        <button class="row" type="button"><span data-icon="person"></span><span class="row-main"><span class="row-title block">Lucia Ruiz (synthetic)</span><span class="row-sub block">Daughter · prefers Spanish</span></span><span class="row-trail">Caregiver</span><span data-icon="chevron-right"></span></button>
+        <div class="row"><label class="row-main row-title" for="g-switch">Speak scripted call aloud</label><input type="checkbox" class="switch" id="g-switch" checked></div>
+        <div class="row"><span class="row-main"><span class="row-title block">Rules version</span></span><span class="row-trail tabular">1.0</span></div>
+      </div>
+      <p class="group-header">Segmented control</p>
+      <fieldset class="segmented"><legend>Language access</legend>
+        <label><input type="radio" name="g-seg" checked><span>Qualified interpreter</span></label>
+        <label><input type="radio" name="g-seg"><span>Bilingual staff</span></label>
+        <label><input type="radio" name="g-seg"><span>Neither</span></label>
+      </fieldset>
+      <p class="group-header">Field</p>
+      <div class="field narrow"><label for="g-name">Your name</label><input id="g-name" class="input" placeholder="Ana Torres (synthetic)"></div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Feedback</h2>
+      <div class="stack">
+        <div class="banner info"><span data-icon="info"></span><span>Drafting talking points on this machine. This takes about 8 seconds.</span></div>
+        <div class="banner review"><span data-icon="alert"></span><span><strong>1 item needs your review.</strong> The model quoted another sentence; the rule used the one that names the point.</span></div>
+        <div class="banner critical"><span data-icon="alert"></span><span><strong>Couldn't save.</strong> The chart service did not respond. Try again; nothing was saved twice.</span></div>
+        <div class="card"><div class="progress" role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="5" aria-valuetext="3 of 5 covered"><div class="progress-track"><div class="progress-bar" data-value="0.6"></div></div><span class="progress-label">3 of 5 covered</span></div></div>
+        <div class="card empty"><span data-icon="phone"></span><h3>No call yet</h3><p class="t-subhead">Empty states say what will appear here and how to start.</p><button class="btn btn-tinted" type="button">Start</button></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Clinical patterns</h2>
+      <p class="group-header">Checklist (do-confirm)</p>
+      <ul class="group checklist">
+        <li class="check-item" data-state="suggested"><span class="state-icon" data-icon="ring-dashed"></span><div><p class="label">New ibuprofen</p><p class="state">Suggested by AI, quote verified</p></div><p class="quote" lang="es">“Para el dolor le empezamos ibuprofeno.”</p></li>
+        <li class="check-item" data-state="next"><span class="state-icon" data-icon="ring"></span><div><p class="label">Blood pressure elevated</p><p class="state">Next to discuss</p></div></li>
+        <li class="check-item" data-state="needs_review"><span class="state-icon" data-icon="dot-fill"></span><div><p class="label">Ready for home if supervised</p><p class="state">Needs your review</p></div></li>
+        <li class="check-item" data-state="confirmed"><span class="state-icon" data-icon="check-circle-fill"></span><div><p class="label">Teach-back on bleeding signs</p><p class="state">Confirmed by nurse</p></div></li>
+      </ul>
+      <p class="group-header">Transcript line</p>
+      <div class="card"><ol class="transcript">
+        <li class="line nurse"><p class="meta"><span class="who">Nurse</span><span>Ana Torres</span><span class="tabular">checked in 2.4 s</span></p><p class="bubble" lang="es">Para el dolor <mark>le empezamos ibuprofeno.</mark></p><p class="translation" lang="en"><span class="tag">EN</span>Machine translation, unreviewed: We started ibuprofen for pain.</p></li>
+        <li class="line caregiver"><p class="meta"><span class="who">Caregiver</span><span>Lucia Ruiz</span></p><p class="bubble" lang="es">Si veo heces negras, las llamo enseguida.</p></li>
+      </ol></div>
+      <p class="group-header">Evidence row (review sheet)</p>
+      <div class="group"><div class="evidence" data-state="needs_review">
+        <div class="spread"><p class="t-headline">Blood pressure elevated</p><span class="pill review"><span data-icon="dot-fill"></span>Needs your review</span></div>
+        <p class="q" lang="es">“Hoy su presión arterial estuvo alta, 158 sobre 92.”</p>
+        <p class="tr" lang="en"><span class="tag">EN</span> Machine translation: Her blood pressure was high today, 158 over 92.</p>
+        <p class="src">Nurse · line 8 · The rule used the sentence that names this point. Check it.</p>
+        <div class="actions"><button class="btn btn-small btn-tinted" type="button"><span data-icon="check"></span>Accept</button><button class="btn btn-small btn-gray" type="button">Mark not discussed</button></div>
+      </div></div>
+      <p class="group-header">Stat tiles</p>
+      <div class="stats">
+        <div class="stat"><span class="n">4</span><span class="k"><span data-icon="ring-dashed"></span>Ready to confirm</span></div>
+        <div class="stat review"><span class="n">1</span><span class="k"><span data-icon="dot-fill"></span>Needs your review</span></div>
+        <div class="stat confirmed"><span class="n">5</span><span class="k"><span data-icon="check-circle-fill"></span>Confirmed</span></div>
+      </div>
+      <p class="group-header">Timeline row (care manager timeline, transfer portal)</p>
+      <div class="group">
+        <div class="row timeline-row"><span class="pill critical"><span data-icon="alert"></span>High</span><span class="row-main"><span class="row-title block">Ibuprofen with enoxaparin</span><span class="row-sub block">SNF day 4 · Medication · DOC-10</span></span><span class="row-trail">Nov 9</span></div>
+        <div class="row timeline-row"><span class="pill review"><span data-icon="dot-fill"></span>Review</span><span class="row-main"><span class="row-title block">Lisinopril resume check overdue</span><span class="row-sub block">SNF day 4 · Task · BP 158/92</span></span><span class="row-trail">Nov 9</span></div>
+        <div class="row timeline-row"><span class="pill confirmed"><span data-icon="check-circle-fill"></span>Done</span><span class="row-main"><span class="row-title block">Caregiver updated in Spanish</span><span class="row-sub block">SNF day 4 · Call · DOC-11</span></span><span class="row-trail">Nov 9</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Sheet</h2>
+      <div class="card stack"><p class="t-subhead secondary">Sheets hold one decision. Cancel leads, the primary action trails, there is no default button, and progress, errors and success stay inside the sheet.</p>
+        <div><button class="btn btn-tinted" type="button" id="open-sheet">Open example sheet</button></div></div>
+      <dialog class="sheet" id="demo-sheet" aria-labelledby="demo-title">
+        <div class="sheet-bar"><button class="btn btn-plain" type="button" data-close>Cancel</button><h2 id="demo-title">Review before saving</h2><span></span></div>
+        <div class="sheet-body"><p class="sheet-summary">Example only. Nothing is saved.</p>
+          <div class="stats"><div class="stat"><span class="n">4</span><span class="k">Ready to confirm</span></div><div class="stat review"><span class="n">0</span><span class="k">Needs your review</span></div></div>
+          <div class="field"><label for="demo-name">Your name</label><input id="demo-name" class="input"></div>
+          <p class="t-callout">You are the author of record. Suggestions aren't chart content until you save.</p></div>
+        <div class="sheet-foot"><button class="btn btn-filled btn-large" type="button" data-close><span data-icon="doc"></span>Save to chart</button><p class="why">Example sheet.</p></div>
+      </dialog>
+    </section>
+
+    <section>
+      <h2 class="section-title">Icons</h2>
+      <div class="icon-grid" id="icons"></div>
+      <p class="group-footer">Original 24px stroke glyphs, 1.75 stroke, drawn for this project. Do not substitute platform symbol fonts on the web.</p>
+    </section>
+  </main>
+</body>
+</html>

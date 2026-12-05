@@ -1,3 +1,6 @@
+import {icon} from "./design/icons.js";
+import {renderReviewStatus, reviewPill, severityPill} from "./design/finding-pills.js";
+
 const stageLabels = {
   home: "Before admission",
   inpatient: "Inpatient",
@@ -114,7 +117,7 @@ function show(data, tierRules, distances) {
       .filter(({ source }) => source.startsWith("CMS fykj-qjee"))
       .map(({ quote }) => quote.match(/\(([^()]+)\)$/)?.[1] ?? "Not provided"))];
     return `<article class="card finding">
-      <div class="card-meta"><span class="badge ${esc(severity)}">${esc(severity)}</span><span>${esc(id)} · ${esc(words(subtype === "communication" ? type : (subtype ?? type)))}</span></div>
+      <div class="card-meta">${severityPill(severity)}<span>${esc(id)} · ${esc(words(subtype === "communication" ? type : (subtype ?? type)))}</span></div>
       <h4>${esc(type === "communication_gap" ? "Caregiver update missing" : concerns.join(", ") || words(type))}</h4>
       <p>${esc(explanation)}</p>
       ${providerEvidence ? `<p class="source">${providerCitation(periods)}</p>` : ""}
@@ -124,7 +127,7 @@ function show(data, tierRules, distances) {
       ${(item.risk_factors || []).length ? `<div class="missing"><strong>Risk factors</strong>${list(item.risk_factors.map(({ reason }) => reason))}</div>` : ""}
       ${evidence([...item.evidence, ...(item.risk_factors || []).map((factor) => factor.evidence).filter(Boolean)], periods)}
       <div class="review">
-        <span class="review-status" aria-live="polite">${esc(status)}</span>
+        ${reviewPill(status)}
         <div class="actions">${[["approved", "Approve"], ["dismissed", "Dismiss"]].map(([value, label]) =>
           `<button type="button" data-id="${esc(id)}" data-review="${value}" aria-pressed="${status === value}" aria-label="${label} ${esc(id)}">${label}</button>`).join("")}</div>
       </div>
@@ -140,7 +143,7 @@ function show(data, tierRules, distances) {
       <div class="tier-main"><span class="badge tier-badge">Tier ${esc(tier.tier)}</span>
         ${rule ? `<div><strong>${esc(rule.cadence)}</strong><p>Setting considered: ${esc(rule.setting)}</p></div>` : ""}
       </div>
-      ${blocks.length ? `<p class="blocked"><strong>Step-down blocked:</strong> ${esc(blocks.join(", "))} must be resolved.</p>` : ""}
+      ${blocks.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blocks.join(", "))} must be resolved.</p></div>` : ""}
       ${tier.missing.length ? `<div><strong>Missing information</strong>${list(tier.missing)}</div>` : ""}
     </aside>`;
   }
@@ -246,7 +249,7 @@ function show(data, tierRules, distances) {
       reviews[id] = reviews[id] === review ? "pending" : review;
       save();
       const card = button.closest(".finding");
-      card.querySelector(".review-status").textContent = reviews[id];
+      renderReviewStatus(card.querySelector(".review-status"), reviews[id]);
       for (const action of card.querySelectorAll("[data-review]")) {
         action.setAttribute("aria-pressed", String(action.dataset.review === reviews[id]));
       }
