@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pitch · Transfer Portal</title>
+  <title>Accord — Pitch</title>
   <link rel="stylesheet" href="/design/tokens.css">
   <link rel="stylesheet" href="/design/components.css">
   <style>
@@ -19,6 +19,8 @@
       background: var(--accent-tint);
     }
     .pitch-hero > div > * + * { margin-top: var(--space-4); }
+    .pitch-hero .wordmark { font: var(--type-title1); color: var(--primary); }
+    .pitch-hero .eyebrow { margin-top: var(--space-2); }
     .pitch-hero h1 {
       font: var(--type-large-title);
       font-size: clamp(2rem, 4vw, 3.75rem);
@@ -38,7 +40,7 @@
 <body>
   <header class="app-bar">
     <div class="container">
-      <span class="title">Transfer Portal</span>
+      <span class="title">Accord</span>
       <nav aria-label="Portal navigation">
         <a class="button button-ghost" href="/">Workspace</a>
         <a class="button button-outline" href="/pitch" aria-current="page">Pitch</a>
@@ -48,9 +50,10 @@
   <main>
     <section class="container card pitch-hero" aria-labelledby="pitch-title">
       <div>
-        <p class="eyebrow">Health Frontier NYC · Hackathon</p>
-        <h1 id="pitch-title">Match the patient.<br>Agree on the plan.</h1>
-        <p class="secondary">An AI-assisted marketplace for hospital-to-SNF transfers. A placement is final only when both care teams agree on what the receiving facility can deliver.</p>
+        <p class="wordmark">Accord</p>
+        <p class="eyebrow">Hospital-to-SNF smart matching &amp; safe transition platform</p>
+        <h1 id="pitch-title">Smart matching.<br>Safe transitions.</h1>
+        <p class="secondary">One AI agent helps match each patient to the right skilled nursing facility, then adapts the care plan to what that facility can deliver, helping teams make faster, safer handoffs.</p>
         <a class="button button-default" href="/">Open live demo</a>
       </div>
       <svg class="pitch-illustration" viewBox="0 0 360 150" fill="none" aria-hidden="true">
