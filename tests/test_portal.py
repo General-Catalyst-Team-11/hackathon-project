@@ -1043,6 +1043,22 @@ class PortalTest(unittest.TestCase):
 
         self.run_marketplace(exercise)
 
+    def test_plan_change_cites_monitoring_limit_without_staffing_quotes(self):
+        profile = flow.create("SYN-001", "Test")
+        Handler.update_marketplace(profile, "send-marketplace", {})
+        ccn = "335791"
+        match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
+        self.assertFalse(match["evidence"])
+        plan = placement_agent.adapt(match, profile=profile, use_llm=False, snf_profile={"max_monitoring_tier": 2})
+        profile["marketplace"]["offers"][ccn].update(status="provisional", plan=plan)
+        update = next(item for item in flow.view(profile)["next_actions"] if item["kind"] == "update_plan")
+        self.assertEqual(update["evidence"], [{"source": "SNF-managed facility profile, CCN 335791",
+                                               "quote": "max_monitoring_tier: 2"}])
+        plan["adjustments"][0]["evidence"] = []
+        update = next(item for item in flow.view(profile)["next_actions"] if item["kind"] == "update_plan")
+        self.assertEqual(update["evidence"], [])
+        self.assertIn("Source evidence for this adjustment is missing.", update["reason"])
+
     def test_snf_managed_profile_and_case_mix_evaluation(self):
         # Real CMS Case-Mix Ratio (reported / adjusted nurse hours) distinguishes facility acuity profiles.
         cq = flow.facilities.facility("335472")

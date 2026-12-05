@@ -245,9 +245,11 @@ def next_actions(profile, personas):
         approvals.append(action("approve_plan", ccn, f"Review {match['name']}'s plan",
                                 "; ".join(fit(match)["reasons"]), target, proof))
         for index, adjustment in enumerate(offer["plan"]["adjustments"]):
+            evidence = adjustment["evidence"]
             updates.append(action("update_plan", f"{ccn}-{index}", "Review proposed plan change",
-                                  adjustment["proposal"], {**target, "adjustment": index},
-                                  adjustment["evidence"] or proof))
+                                  adjustment["proposal"] if evidence else
+                                  f"{adjustment['proposal']} Source evidence for this adjustment is missing.",
+                                  {**target, "adjustment": index}, evidence))
     if profile["discharge_status"] == "placed_in_snf":
         return []
     patient = {item["key"]: item for item in personas["patient"]["parameters"]}
@@ -373,6 +375,11 @@ def _evaluate_case_mix(match, profile=None, risks=None, snf_profile=None):
 def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profile=None):
     managed = sanitize_snf_profile(match["ccn"], snf_profile)
     cmi_eval = _evaluate_case_mix(match, profile=profile, risks=risks, snf_profile=managed)
+
+    def managed_evidence(field):
+        return {"source": f"SNF-managed facility profile, CCN {match['ccn']}",
+                "quote": f"{field}: {managed[field]}"}
+
     adjustments = []
     for gap in match.get("other", []):
         if gap.startswith("staff speak "):
@@ -394,7 +401,7 @@ def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profil
                 f"Case Mix / acuity gap: Tier {patient_tier} monitoring exceeds facility SNF-managed target "
                 f"(Tier {managed['max_monitoring_tier']}+, {managed['target_cmi_band']}; synthetic profile)"
             ),
-            "evidence": rn_evidence,
+            "evidence": [managed_evidence("max_monitoring_tier"), *rn_evidence],
             "proposal": (
                 f"Propose hospital sign-off on an RN/LPN co-signed monitoring cadence aligned to "
                 f"{managed['rn_to_patient_ratio']} staffing with explicit physician escalation triggers and "
@@ -404,7 +411,7 @@ def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profil
     if any(t.get("type") in ("overdue", "lab", "monitoring") for t in (tasks or [])) and "daily" not in managed["lab_draw_cadence"].lower():
         adjustments.append({
             "gap": f"Lab draw cadence constraint ({managed['lab_draw_cadence']}; synthetic SNF-managed profile)",
-            "evidence": [],
+            "evidence": [managed_evidence("lab_draw_cadence")],
             "proposal": (
                 f"Confirm whether pending monitoring labs can be drawn prior to hospital discharge or scheduled "
                 f"with stat courier notice to match facility cadence ({managed['lab_draw_cadence']})."
@@ -414,7 +421,7 @@ def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profil
         if any(r.get("vector") == "medication" and r.get("severity") == "high" for r in _scoped_risks(risks, match["ccn"])):
             adjustments.append({
                 "gap": f"Pharmacy turnaround constraint ({managed['pharmacy_turnaround']}; synthetic SNF-managed profile)",
-                "evidence": [],
+                "evidence": [managed_evidence("pharmacy_turnaround")],
                 "proposal": (
                     "Request hospital confirmation of oral equivalents, explicit stop dates, and a bridge supply "
                     f"prior to transport to fit facility pharmacy turnaround ({managed['pharmacy_turnaround']})."
@@ -572,7 +579,7 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
         if isinstance(raw_cmi.get("rationale"), str) and raw_cmi["rationale"].strip():
             base_cmi["rationale"] = raw_cmi["rationale"].strip()
     adjustments = []
-    seen_gaps = set()
+    seen_gaps = {}
     for item in raw.get("adjustments", []):
         if not isinstance(item, dict):
             continue
@@ -584,9 +591,12 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
                 "proposal": proposal,
                 "evidence": _verify_evidence(item.get("evidence"), allowed_set),
             })
-            seen_gaps.add(gap.lower())
+            seen_gaps[gap.lower()] = adjustments[-1]
     for det in fallback["adjustments"]:
-        if det["gap"].lower() not in seen_gaps:
+        matching = seen_gaps.get(det["gap"].lower())
+        if matching:
+            matching["evidence"].extend(item for item in det["evidence"] if item not in matching["evidence"])
+        else:
             adjustments.append(det)
     care_plan_items = []
     valid_areas = {"medication", "monitoring", "communication", "facility"}
