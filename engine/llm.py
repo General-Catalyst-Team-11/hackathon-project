@@ -26,14 +26,15 @@ def chat_json(system, user, schema=None, max_tokens=8000):
     kwargs = dict(model=model_name(), messages=messages, temperature=0, max_tokens=max_tokens)
     if os.environ.get("LLM_DISABLE_THINKING") == "1":
         kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
+    r = None
     if schema is not None:
         try:
             r = c.chat.completions.create(
                 response_format={"type": "json_schema", "json_schema": {"name": "output", "schema": schema, "strict": True}}, **kwargs)
-            if r.choices[0].finish_reason == "length":
-                raise ValueError(f"output truncated at max_tokens={max_tokens}; raise LLM_MAX_TOKENS")
-            return json.loads(r.choices[0].message.content), r.model
         except Exception as e:  # provider without json_schema support
             print(f"json_schema request failed ({e}); retrying with json_object")
-    r = c.chat.completions.create(response_format={"type": "json_object"}, **kwargs)
+    if r is None:
+        r = c.chat.completions.create(response_format={"type": "json_object"}, **kwargs)
+    if r.choices[0].finish_reason == "length":
+        raise ValueError(f"output truncated at max_tokens={max_tokens}; raise LLM_MAX_TOKENS")
     return json.loads(r.choices[0].message.content), r.model
