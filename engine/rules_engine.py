@@ -29,8 +29,12 @@ def _d(s):
 _GENERIC = {"new", "medication", "medications", "order", "started", "stopped", "change", "changes", "with", "from", "that", "this", "patient"}
 
 
+_ABBREV = {"bp": "pressure", "hr": "heart", "o2": "oxygen", "pt": "therapy", "ot": "therapy", "meds": "medication"}
+
+
 def _keywords(text):
-    return {w for w in re.findall(r"[a-z]+", (text or "").lower()) if len(w) >= 4 and w not in _GENERIC}
+    words = re.findall(r"[a-z0-9]+", (text or "").lower())
+    return {_ABBREV.get(w, w) for w in words if w in _ABBREV or (len(w) >= 4 and w.isalpha() and w not in _GENERIC)}
 
 
 def _mentions(comm, words):
