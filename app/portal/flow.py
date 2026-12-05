@@ -1,6 +1,8 @@
 import hashlib
 import json
 import os
+import subprocess
+import sys
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,7 +18,9 @@ DATA = ROOT / "data/synthetic"
 STAGES = ("hospital_discharge", "snf_admission", "snf_day4")
 SAMPLES = Path(__file__).with_name("samples")
 EPIC_PATIENT = "SYN-001"
-DEMO_PATIENTS = (EPIC_PATIENT, "SYN-002")
+ORIGINAL_PATIENTS = (EPIC_PATIENT, "SYN-002")
+EXISTING_PACKETS = ("SYN-003", "SYN-004", "SYN-005")
+DEMO_PATIENTS = (*ORIGINAL_PATIENTS, *EXISTING_PACKETS, *(f"SYN-{n}" for n in range(101, 111)))
 FOLLOWUPS = {
     "interaction": (
         "Verify both orders and the last doses in the medication administration record.",
@@ -62,14 +66,15 @@ def read(path):
     return json.loads(path.read_text())
 
 
-RECORDS = {pid: read(SAMPLES / f"{pid}-discharge-packet.json") for pid in DEMO_PATIENTS}
+RECORDS = {pid: read(DATA / "patients" / pid / "patient_record.json" if pid in EXISTING_PACKETS else
+                     SAMPLES / f"{pid}-discharge-packet.json") for pid in DEMO_PATIENTS}
 
 
 def record_for(upload):
     patient = upload.get("patient") if isinstance(upload, dict) else None
     pid = patient.get("id") if isinstance(patient, dict) else None
     if pid not in DEMO_PATIENTS or upload != RECORDS[pid]:
-        raise ValueError("Upload an unmodified SYN-001 or SYN-002 demo packet.")
+        raise ValueError("Upload an unmodified bundled synthetic demo packet.")
     return pid
 
 
@@ -97,7 +102,7 @@ def assess(pid, stage, selected=None, progress=lambda *_: None):
             scoped = {**raw, "facts": [f for f in raw["facts"] if f.get("document") in docs]}
             _, facts, rejected = extract.clean_facts(record, scoped)
             extraction = {"facts": facts, "rejected": rejected, "model": "Saved, verified extraction"}
-        elif os.getenv("LLM_BASE_URL"):
+        elif pid in ORIGINAL_PATIENTS and os.getenv("LLM_BASE_URL"):
             try:
                 extraction = extract.extract(record)
             except Exception:
@@ -105,7 +110,12 @@ def assess(pid, stage, selected=None, progress=lambda *_: None):
         progress("extraction", "done" if extraction["facts"] else "not assessed")
         progress("medication", "running")
         progress("interactions", "running")
-        med = medication(path)
+        if pid in ORIGINAL_PATIENTS:
+            med = medication(path)
+        else:
+            subprocess.run([sys.executable, "-m", "med_engine.run", str(path), "--out", tmp],
+                           cwd=ROOT, env={**os.environ, "JUDGE": "stub"}, stdout=subprocess.DEVNULL, check=True)
+            med = read(Path(tmp) / f"{pid}.medication.json")
         path.write_text(json.dumps(med))
         progress("medication", "done")
         progress("interactions", "done")
@@ -193,7 +203,8 @@ def create(pid, source):
 
 def advance(profile):
     idx = STAGES.index(profile["stage"])
-    if idx + 1 == len(STAGES):
+    if idx + 1 == len(STAGES) or not any(
+            item["stage"] == STAGES[idx + 1] for item in RECORDS[profile["patient_id"]]["episode"]["stages"]):
         raise ValueError("No later documents are bundled for this patient.")
     stage = STAGES[idx + 1]
     current = assess(profile["patient_id"], stage, profile["assigned"])

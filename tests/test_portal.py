@@ -147,8 +147,35 @@ class PortalTest(unittest.TestCase):
             act("send-marketplace", offer=second, expect=400)
         self.run_marketplace(exercise)
 
-    def run_marketplace(self, exercise):
+    def test_expanded_demo_seed_and_reset(self):
+        def exercise(request):
+            profiles = {p["id"]: p for p in request()["profiles"]}
+            self.assertEqual(set(profiles), {
+                "SYN-001", "SYN-002", "SYN-003", "SYN-004", "SYN-005",
+                *(f"SYN-{n}" for n in range(101, 111)),
+            })
+            for pid in ("SYN-001", "SYN-002"):
+                self.assertEqual(profiles[pid]["discharge_status"], "needs_new_discharge")
+                self.assertNotIn("marketplace", profiles[pid])
+            self.assertEqual({p["discharge_status"] for p in profiles.values()}, {
+                "needs_new_discharge", "tasks_pending_from_snf_nurse", "awaiting_snf_placement", "placed_in_snf",
+            })
+            for pid, p in profiles.items():
+                if pid not in ("SYN-001", "SYN-002"):
+                    self.assertEqual(p["assessment"]["tiers"], {})
+                    self.assertIn("not scored", " ".join(p["assessment"]["limits"]))
+                    self.assertTrue(all(r["tier"] is None for r in p["assessment"]["recommendations"]))
+                    self.assertTrue(all(f["vector"] == "medication" for f in p["assessment"]["findings"]["findings"]))
+            self.assertTrue(profiles["SYN-108"]["assessment"]["findings"]["findings"])
+            request(payload={"role": "hospital", "action": "send-marketplace", "id": "SYN-001"})
+            request(payload={"role": "hospital", "action": "reset-demo"})
+            self.assertEqual({p["id"]: p["discharge_status"] for p in request()["profiles"]},
+                             {pid: p["discharge_status"] for pid, p in profiles.items()})
+        self.run_marketplace(exercise, flow.DEMO_PATIENTS)
+
+    def run_marketplace(self, exercise, patients=flow.ORIGINAL_PATIENTS):
         with (tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"}),
+              patch.object(flow, "DEMO_PATIENTS", patients),
               Portal(("127.0.0.1", 0), Path(directory) / "transfers.json") as server,
               patch.object(Handler, "log_message")):
             def request(path="/api/portal", payload=None, expect=200):
@@ -253,7 +280,7 @@ class PortalTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             store = Path(directory) / "transfers.json"
             with Portal(("127.0.0.1", 0), store) as server:
-                self.assertEqual(set(server.profiles), {"SYN-001", "SYN-002"})
+                self.assertEqual(set(server.profiles), set(flow.DEMO_PATIENTS))
                 original = flow.read(store)
                 self.assertEqual(server.profiles, original)
             original["SYN-002"].pop("reviews")
@@ -261,10 +288,10 @@ class PortalTest(unittest.TestCase):
             flow.advance(original["SYN-002"])
             flow.advance(original["SYN-002"])
             original["duplicate"] = {**original["SYN-001"], "id": "duplicate"}
-            original["outside-demo"] = {"id": "outside-demo", "patient_id": "SYN-003"}
+            original["outside-demo"] = {"id": "outside-demo", "patient_id": "SYN-999"}
             store.write_text(json.dumps(original))
             with Portal(("127.0.0.1", 0), store) as server:
-                self.assertEqual(set(flow.read(store)), {"SYN-001", "SYN-002"})
+                self.assertEqual(set(flow.read(store)), set(flow.DEMO_PATIENTS))
                 self.assertEqual(server.profiles["SYN-002"]["reviews"], {})
                 handler = Handler.__new__(Handler)
                 handler.server = server
@@ -273,7 +300,7 @@ class PortalTest(unittest.TestCase):
                     profile, reused = handler.update({"role": "hospital", "action": action, "record": packet})
                     self.assertTrue(reused)
                     self.assertEqual(profile, original["SYN-001"])
-                with self.assertRaisesRegex(ValueError, "SYN-001 or SYN-002"):
+                with self.assertRaisesRegex(ValueError, "bundled synthetic demo packet"):
                     handler.update({"role": "hospital", "action": "upload", "record": {"patient": {"id": "SYN-003"}}})
                 legacy = flow.view(server.profiles["SYN-002"])["assessment"]
                 self.assertTrue(legacy["followups"])

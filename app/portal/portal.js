@@ -619,7 +619,7 @@ $("workspace").onclick = ({target}) => {
         snfGuides.clear();
         snfDrafts.clear();
         await refresh();
-        return "Demo reset. Both patients need a new discharge.";
+        return "Demo reset. Sample referrals restored.";
       }
       if (action === "approve-plan" || action === "deny-plan") {
         const {ccn, offer} = button.dataset;
