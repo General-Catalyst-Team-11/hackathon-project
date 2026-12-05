@@ -104,6 +104,11 @@ def _switch_includes_stop(quote, switch, start, end):
     )
 
 
+def _switch_is_negated(prefix):
+    clause = re.split(r"[,;:.!?\n]|\bbut\b", prefix, flags=re.I)[-1]
+    return bool(re.search(r"\b(?:never|not|no|\w+n['’]t)\b", clause, re.I))
+
+
 def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
     stop_span = None
     stop_actions = []
@@ -117,12 +122,14 @@ def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
     for candidate in dict.fromkeys((outgoing, outgoing.split()[0])):
         name = rf"(?P<outgoing>\b{re.escape(candidate)}\b)"
         for pattern in (
-            rf"{name}\s+(?:{STOP_TERM}\s+and\s+)?(?:was\s+)?replaced\s+by\s+{replacement}",
-            rf"\b(?:switched|changed)\s+(?:from\s+)?{name}\s+to\s+{replacement}",
-            rf"\breplaced\s+{name}\s+with\s+{replacement}",
-            rf"{STOP_TERM}\s+{name}\s+and\s+replaced\s+(?:it\s+)?with\s+{replacement}",
+            rf"{name}\s+(?:{STOP_TERM}\s+and\s+)?(?:was\s+)?(?P<verb>replaced)\s+by\s+{replacement}",
+            rf"\b(?P<verb>switched|changed)\s+(?:from\s+)?{name}\s+to\s+{replacement}",
+            rf"\b(?P<verb>replaced)\s+{name}\s+with\s+{replacement}",
+            rf"{STOP_TERM}\s+{name}\s+and\s+(?P<verb>replaced)\s+(?:it\s+)?with\s+{replacement}",
         ):
             for match in re.finditer(pattern, quote, re.I):
+                if _switch_is_negated(quote[:match.start("verb")]):
+                    continue
                 if stop_actions:
                     if all(_switch_includes_stop(quote, match, start, end) for start, end in stop_actions):
                         return True

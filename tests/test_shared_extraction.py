@@ -186,6 +186,7 @@ class SharedExtractionTest(unittest.TestCase):
             "Switched from insulin to insulin glargine 10 units nightly after insulin was stopped for hypoglycemia.",
             "Switched from insulin to insulin glargine 10 units nightly following discontinuing insulin.",
             "After insulin was stopped for hypoglycemia, switched from insulin to insulin glargine.",
+            "No dizziness reported; switched from insulin to insulin glargine after insulin was stopped.",
         )
         original_text = doc["text"]
         base = {"kind": "medication", "document": doc["id"]}
@@ -208,6 +209,23 @@ class SharedExtractionTest(unittest.TestCase):
                                      ["insulin glargine"] if new_quote else [])
                     self.assertEqual(pipeline.run(self.record, extraction)["tiers"][stage]["tier"],
                                      2 if new_quote else 3)
+
+    def test_monitoring_does_not_protect_a_negated_switch_from_a_verified_stop(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")
+        prior_doc = next(d for d in self.record["documents"] if d["id"] == prior["document"])
+        prior = {**prior, "quote": "Continue insulin glargine.", "drug": "insulin glargine", "action": "continue"}
+        prior_doc["text"] += "\n" + prior["quote"]
+        for prefix in ("Patient was never", "Patient was not", "Patient wasn't", "Patient didn’t get", "No patient was"):
+            with self.subTest(prefix=prefix):
+                quote = f"{prefix} switched from insulin to insulin glargine after insulin was stopped for hypoglycemia."
+                doc["text"] += "\n" + quote
+                stop = {"kind": "medication", "document": doc["id"], "quote": quote,
+                        "drug": "insulin", "action": "stop"}
+                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, stop]})
+                self.assertEqual(rejected, [])
+                extraction = {"facts": facts, "rejected": rejected}
+                self.assertEqual(pipeline.run(self.record, extraction)["tiers"]["hospital_discharge"]["tier"], 3)
 
     def test_monitoring_stops_replacement_after_a_separate_later_stop_in_the_same_note(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
