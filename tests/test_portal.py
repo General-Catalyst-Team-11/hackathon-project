@@ -742,5 +742,21 @@ class PortalTest(unittest.TestCase):
                     accepted = fut.result(timeout=5)
             self.assertEqual(accepted["receipt"]["plan"]["summary"], "Async drafted plan.")
 
+            # If a hospital nurse updates a mitigation note while drafting, the stale draft is rejected (409).
+            started.clear()
+            release.clear()
+            hold = next(r for r in sent["assessment"]["risks"] if r["type"] == "hold_handoff")
+            with patch("app.portal.server.placement_agent.adapt", side_effect=slow_adapt):
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    fut = pool.submit(request, payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                                        "facility": "335472", "offer": offer, "reason": "RN ready."},
+                                      expect=409)
+                    self.assertTrue(started.wait(timeout=5))
+                    request(payload={"action": "hospital-agent", "id": "SYN-001", "role": "hospital",
+                                     "key": hold["key"], "decision": "adjust", "note": "Updated BP threshold."})
+                    release.set()
+                    stale = fut.result(timeout=5)
+            self.assertIn("changed while drafting", stale["error"])
+
         self.run_marketplace(check_nonblocking)
 
