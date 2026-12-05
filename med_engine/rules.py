@@ -153,6 +153,15 @@ def dose(rec, g):
     return out
 
 
+def _hold_status(rec, last_item, threshold):
+    bp = find_quote(rec, last_item["source"], "BP")
+    if threshold and bp:
+        readings = [int(x) for x in re.findall(r"(\d{2,3})/\d{2,3}", bp["quote"])]
+        if readings and all(r > int(threshold.group(1)) for r in readings):
+            return "overdue", bp, readings
+    return "open", None, []
+
+
 def hold_tasks(rec, g):
     """Intentional holds with a resume condition become checklist tasks, never findings."""
     tasks, st = [], rec["_stages"]
@@ -167,26 +176,33 @@ def hold_tasks(rec, g):
             continue
         ev = [item_quote(rec, item)]
         notes = []
-        for s in st[st.index(s0) + 1:]:
-            for i in by_stage.get(s, []):
-                if i["status"] == "held" and not i.get("reason"):
-                    notes.append(f"The {LABEL[s]} orders record the hold without the resume condition.")
-                    ev.append(item_quote(rec, i))
-        status = "open"
-        m = re.search(r"above (\d+)", item["reason"])
-        last_item = by_stage[latest][0]
-        bp = find_quote(rec, last_item["source"], "BP")
-        if m and bp:
-            readings = [int(x) for x in re.findall(r"(\d{2,3})/\d{2,3}", bp["quote"])]
-            if readings and all(r > int(m.group(1)) for r in readings):
-                status = "overdue"
-                ev.append(bp)
-                notes.append(f"Systolic BP {', '.join(map(str, readings))} is above {m.group(1)}, so the resume condition looks met.")
-        tasks.append({"concerns": [item["drug"]], "type": "resume_check", "status": status,
+        threshold = re.search(r"above (\d+)", item["reason"])
+        stage_statuses, stage_details = {}, {}
+        instruction = f"Reassess {item['drug']}: {item['reason'][:1].lower() + item['reason'][1:]}. "
+        for s in st[st.index(s0):]:
+            items = by_stage.get(s, [])
+            if s != s0:
+                for i in items:
+                    if i["status"] == "held" and not i.get("reason"):
+                        notes.append(f"The {LABEL[s]} orders record the hold without the resume condition.")
+                        ev.append(item_quote(rec, i))
+            if not items or items[0]["status"] != "held":
+                continue
+            status, bp, readings = _hold_status(rec, items[0], threshold)
+            stage_statuses[s] = status
+            stage_notes = notes
+            stage_evidence = ev
+            if bp:
+                stage_notes = [*notes, f"Systolic BP {', '.join(map(str, readings))} is above {threshold.group(1)}, so the resume condition looks met."]
+                stage_evidence = [*ev, bp]
+            stage_details[s] = {
+                "description": instruction + " ".join(dict.fromkeys(stage_notes)),
+                "evidence": list({e["source"] + e["quote"]: e for e in stage_evidence if e}.values()),
+            }
+        tasks.append({"concerns": [item["drug"]], "type": "resume_check", "status": stage_statuses[latest],
+                      "stage_statuses": stage_statuses, "stage_details": stage_details,
                       "due_stage": latest, "condition": item["reason"],
-                      "description": f"Reassess {item['drug']}: {item['reason'][:1].lower() + item['reason'][1:]}. "
-                                     + " ".join(dict.fromkeys(notes)),
-                      "evidence": [e for e in dict((e["source"] + e["quote"], e) for e in ev if e).values()],
+                      **stage_details[latest],
                       "review_status": "pending"})
     return tasks
 

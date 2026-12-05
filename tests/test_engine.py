@@ -99,6 +99,11 @@ class TestSYN001(Base, unittest.TestCase):
         t = [t for t in self.res["tasks"] if ings(t["concerns"]) == ings(["lisinopril"])]
         self.assertEqual(len(t), 1)
         self.assertEqual(t[0]["status"], "overdue")
+        self.assertEqual(t[0]["stage_statuses"], {
+            "hospital_discharge": "open",
+            "snf_admission": "open",
+            "snf_day4": "overdue",
+        })
 
     def test_must_not_flag(self):
         for d in ("metformin", "insulin lispro", "lisinopril"):
