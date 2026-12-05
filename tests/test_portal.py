@@ -75,6 +75,10 @@ class PortalTest(unittest.TestCase):
             act("send-marketplace", expect=409)
             second = act("send-marketplace", offer=first)["marketplace"]["offer"]
             self.assertNotEqual(first, second)
+            reopened = act("open", "335791", offer=second)
+            self.assertEqual(len(reopened["placement_messages"]), 3)
+            self.assertEqual({msg["offer"] for msg in reopened["placement_messages"]}, {second})
+            self.assertTrue(any(msg["offer"] == first for msg in hospital()["placement_messages"]))
             act("reject-transfer", "335791", offer=first, note="Stale.", expect=409)
             act("reject-transfer", "335791", offer=second, note="No monitoring staff.")
             self.assertEqual(hospital()["discharge_status"], "tasks_pending_from_snf_nurse")
