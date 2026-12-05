@@ -5,10 +5,10 @@ Env: LLM_BASE_URL (e.g. https://<ws>--team11-llm-serve.modal.run/v1), LLM_API_KE
 import json
 import os
 
-from openai import OpenAI
-
 
 def client():
+    from openai import OpenAI
+
     return OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ.get("LLM_API_KEY", "none"), timeout=900, max_retries=2)
 
 
