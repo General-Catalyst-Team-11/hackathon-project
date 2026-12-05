@@ -30,8 +30,9 @@ If a task seems to need one of these, stop and say so in the pull request instea
 | `engine/` | John | Model on Modal, extraction with verified quotes, monitoring and facility rules, pipeline that merges all findings |
 | `scoring/` | Eshan | Scorers against answer keys |
 | `tests/` | Eshan | Fixture tests |
-| `app/` | Shiv | Care manager app v1 (PR #9) |
+| `app/` | Shiv | Care manager app v1 (`app/`) and two-role transfer portal (`app/portal/`, run `python3 -m app.portal.server --port 8877`) |
 | `docs/clinical_rules.md`, `data/synthetic/` | Rex | Clinical rules, patients, answer keys, synthetic capabilities |
+| `docs/market_research.md` | Eshan | One-page market research brief (to create) |
 | `data/cms/` | | Real public CMS data; do not edit by hand, re-pull with `scripts/pull_cms.py` |
 
 Oscar joins Saturday and owns demo reliability and QA across the repo.
@@ -60,9 +61,10 @@ Plain operational language. Lead with the point. Exact numbers. No em dashes, no
 
 ## 7. Open items (as of Fri Dec 4, 8:45 PM)
 
-- PR #9 (app v1): under review by Eshan and Shiv. Reads `out/<id>/findings.json`.
+- App v1 and transfer portal merged (PR #9, PR #13). Portal draft follow-ups in `app/portal/flow.py` need Rex's sign-off before the demo.
 - Clinical rules: Rex's rules table merged in PR #10, including the reconciled test cases from PR #7. The shared decisions are recorded in `data/synthetic/patients/CLINICIAN_REVIEW.md`. Rex still needs to answer the per-patient plausibility questions before the team quotes those cases on stage.
 - Modal: John is deciding and will record the go or no-go here by Friday wrap. Fallback is any OpenAI-compatible hosted endpoint (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; for the medication judge `JUDGE=openai JUDGE_URL JUDGE_MODEL`).
+- Market research: Eshan leads the one-page brief in the existing market analysis session, due Sat 10:00 AM. Cite a source for every number.
 
 ### Handoff status
 

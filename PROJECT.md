@@ -77,6 +77,7 @@ These are not in public data, so the team decided to manufacture them for the de
 | 3. Model on Modal, monitoring and facility engines | Engineer (John) | Open-weight model served on Modal; one extraction call (facts with exact quotes) shared by all three vectors; tier, communication and facility fit rules coded from the clinician's table; pipeline that writes `findings.json` for any patient |
 | 4. App, audio briefing and pitch | Product manager (Shiv) | Care manager app (timeline with three risk lanes, approve and dismiss, day 4 alert view, "Synthetic" labels), ElevenLabs SNF nurse briefing, pitch script, rehearsals, README disclosure |
 | 5. Demo reliability and QA | Oscar (joins Saturday) | Run the full demo on a clean machine, record a backup, check synthetic labels and CMS citations on every screen, run the eval, and time the rehearsals. Pair with another workstream instead if his skills fit it better |
+| 6. Market research | Eshan | Size and cost of the problem: SNF transitions, readmissions, and medication errors at transitions. Who pays and who buys: hospitals, health systems, accountable care organizations (ACOs), and payers. Competitors, current tools, and why now. One-page brief for the pitch's impact section and the Percepta Transformation Prize case. Cite a source for every number |
 
 Why this split: Rex owns the clinical rules and test cases. John owns the model and pipeline. Shiv owns what judges see and hear. Handoffs: Rex's rules table is on main in `docs/clinical_rules.md`. John records the model path Friday. Live `findings.json` goes to the app Saturday morning.
 
@@ -99,21 +100,23 @@ Why this split: Rex owns the clinical rules and test cases. John owns the model 
 ## Timeline
 
 1. Fri 5:00 to 6:40 PM (done): kickoff, roles confirmed, prep merged to main, Devin connecting to GitHub. Building started about 1 hour 40 minutes behind plan, so Friday checkpoints move about an hour. Saturday does not move.
-2. Fri 6:45 to 8:00 PM, build status: Eshan's rules-only medication pass is on main. App v1 is in PR #9. Rex's rules table and the reconciled test cases are on main via PR #10, which includes PR #7.
+2. Fri 6:45 to 8:00 PM, build status: Eshan's rules-only medication pass is on main. App v1 and the transfer portal are on main via PR #9 and PR #13. Rex's rules table and the reconciled test cases are on main via PR #10, which includes PR #7.
 3. Fri 8:00 PM, handoff status: the rules table is available to John. The live extraction path is still pending John's model decision.
 4. Fri 9:00 PM, Modal go or no-go (in progress): John is deciding. If serving is not stable, use a hosted model API for the demo and keep Modal in the pitch.
 5. Fri by about 9:45 PM, wrap:
-   - Eshan and Shiv finish reviewing PR #9 (app v1) and merge it if it passes review.
+   - Eshan and Shiv's review of PR #9 (app v1) is done, and the PR has merged.
    - John records the Modal go or no-go in `DEVIN.md` section 7.
    - Rex's clinical rules review and merge are done. PR #10 also merged the reconciled SYN-002 to SYN-005 from PR #7.
    - Shiv and Eshan set up ElevenLabs accounts.
    - Everyone working Friday pushes their branches and leaves a one-line status in `DEVIN.md` section 7.
 6. Fri late night, optional: pick any task. Use a pull request for any changes. None of this work blocks Saturday.
    - Rex can answer the remaining plausibility questions for SYN-002 to SYN-005 in `data/synthetic/patients/CLINICIAN_REVIEW.md` and send any corrections in a follow-up PR.
+   - Rex can review the portal draft follow-ups in `app/portal/flow.py`. If he skips the late-night review, get his sign-off Saturday before the demo.
    - John can run SYN-001 live on Modal or the fallback, pass the gate with 0 unverifiable quotes, and save the raw output as a fixture.
+   - Eshan can continue the market research brief in the existing market analysis session and find sources for the numbers.
    - Anyone can start a Devin session for the README safety disclosure, the architecture slide, or a follow-up to `scoring/score_all.py`. The existing scorer is on main and covers medication for all 5 patients.
 7. Sat 8:00 to 8:30 AM: standup, read the handoff in `DEVIN.md` section 7, and onboard Oscar.
-8. Sat 8:30 to 10:00 AM: wire live engine output into the app and report the 5-patient eval scores ("caught X of Y"). PR #7 is already on main. Shiv writes the SNF nurse briefing script (about 120 words), generates the ElevenLabs audio, and adds a play button at the handoff stage. At 9:00 AM, decide on the caregiver page.
+8. Sat 8:30 to 10:00 AM: wire live engine output into the app and report the 5-patient eval scores ("caught X of Y"). PR #7 is already on main. Shiv writes the SNF nurse briefing script (about 120 words), generates the ElevenLabs audio, and adds a play button at the handoff stage. Eshan finishes the one-page market research brief by 10:00 AM, and Shiv uses its cited numbers in the pitch. At 9:00 AM, decide on the caregiver page.
 9. Sat 10:00 AM to 12:00 PM: polish, README disclosure, safety answers.
 10. Sat 12:00 to 12:45 PM: 3 rehearsals and a recorded backup.
 11. Sat 1:00 PM: submit. 1:15 PM: demo.
@@ -126,7 +129,7 @@ Why this split: Rex owns the clinical rules and test cases. John owns the model 
 - ~~Facility capability data?~~ **Decided: manufacture it, labeled "Synthetic, for demonstration".** `data/synthetic/snf_capabilities_synthetic.csv` covers all 439 facilities; the 3 demo facilities have fixed values. If a teammate's real source turns up and can be shown publicly, swap it in and cite it.
 - Model: John will record the Friday go or no-go at wrap. Each teammate has $200 in Modal credits. If the open-weight model is not stable on Modal, use a hosted model API for the demo and keep the Modal path in the pitch.
 - App framework?
-- ~~Owners?~~ **Decided:** Rex owns clinical rules and test patients, Eshan owns the medication engine and eval, John owns the model and pipeline, Shiv owns the app and pitch, and Oscar joins Saturday for demo reliability and QA.
+- ~~Owners?~~ **Decided:** Rex owns clinical rules and test patients, Eshan owns the medication engine, eval, and market research, John owns the model and pipeline, Shiv owns the app and pitch, and Oscar joins Saturday for demo reliability and QA.
 
 ## Judging criteria (from the event guide)
 
