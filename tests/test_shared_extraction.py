@@ -230,6 +230,7 @@ class SharedExtractionTest(unittest.TestCase):
             "After insulin was stopped for hypoglycemia, switched from insulin to insulin glargine.",
             "No dizziness reported; switched from insulin to insulin glargine after insulin was stopped.",
             "Patient had no further hypoglycemia and insulin stopped and was replaced by insulin glargine",
+            "Patient was not only switched from insulin to insulin glargine but also received counseling",
             "Patient was not only switched from insulin to insulin glargine after insulin was stopped "
             "but also received counseling.",
         )

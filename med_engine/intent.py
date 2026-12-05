@@ -78,7 +78,7 @@ _MEDICATION_SUFFIX = (
     r"(?:\s+\d+(?:\.\d+)?\s*(?:mcg|mg|g|ml|units?|iu|u)\b)?"
     r"(?:\s+(?:daily|nightly|weekly|once daily|twice daily|three times daily|"
     r"every \d+ hours?|bid|tid|qid|qhs|prn)\b)?"
-    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|at|on|now|today|before|after|following|because|due to)\b"
+    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|but|at|on|now|today|before|after|following|because|due to)\b"
     rf"|\s+per\b(?!\s+{_CONCENTRATION_DENOMINATOR}))"
 )
 
