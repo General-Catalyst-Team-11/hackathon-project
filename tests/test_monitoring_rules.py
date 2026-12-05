@@ -110,8 +110,15 @@ class MonitoringTest(unittest.TestCase):
         self.assertIn("C-4", flag["rule_ids"])
         self.assertEqual(flag["severity"], "medium")
         self.assertIn(quote, [e["quote"] for e in flag["evidence"]])
-        self.fact(stage, "communication", "Patient updated about hypoglycemia",
-                  **{"with": ["patient"], "topics": ["hypoglycemia"], "event_time": "2026-11-04T10:00"})
+        self.fact(stage, "communication", "Reviewed signs of hypoglycemia and how to treat it.",
+                  **{"with": ["patient"], "topics": ["hypoglycemia"], "event_time": "2026-11-04T09:15"})
+        self.fact(stage, "communication", "Patient updated about hypoglycemia on Nov. 4 at 03:30.",
+                  **{"with": ["patient"], "topics": ["hypoglycemia"], "event_time": "2026-11-04T09:30",
+                     "notified_event_time": "2026-11-04T03:30"})
+        self.assertIn("C-4", self.compute()[2][stage]["rule_ids"])
+        self.fact(stage, "communication", "Patient updated about hypoglycemia on Nov. 4 at 05:30.",
+                  **{"with": ["patient"], "topics": ["hypoglycemia"], "event_time": "2026-11-04T10:00",
+                     "notified_event_time": "2026-11-04T05:30"})
         self.assertNotIn("C-4", self.compute()[2].get(stage, {}).get("rule_ids", []))
 
     def test_c4_two_high_readings_wait_until_notification_window_expires(self):

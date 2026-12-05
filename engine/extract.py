@@ -13,7 +13,7 @@ from pathlib import Path
 
 from engine import llm
 
-PROMPT_VERSION = "extract-v7"
+PROMPT_VERSION = "extract-v8"
 
 MED_ACTIONS = ["new", "continue", "hold", "stop", "resume", "change", "listed"]
 FACTORS = {
@@ -58,6 +58,7 @@ Fact kinds:
    Also set "value": a short plain-language summary of the fact.
 3. "communication": a documented update, teaching or conversation with the patient or family/caregiver, OR an explicit statement that no such contact happened (no_contact=true). Fields: with (list of "patient" and/or caregiver ids such as "CG-1"), topics (list of short strings; name drugs by the same generic name used in medication facts, e.g. "warfarin" not "Coumadin"; spell out abbreviations, e.g. "blood pressure" not "BP"), teach_back (true only if teach-back/return demonstration is documented), no_contact.
    Also extract interpreter (qualified, in_person_staff, family, unqualified, none, unknown), and transfer_notification (true only if the caregiver was told of the transfer).
+   For an update about a specific episode of hypoglycemia, set notified_event_time to that episode's time (not the time of the update) only if the quoted text identifies the episode and its date and clock time are documented or directly recoverable in context. Do not set it for general teaching or an update that does not identify the episode.
 4. "change": a significant event; category is one of {", ".join(CHANGE_CATEGORIES)}. Field: description. For a fall, distinguish falls with documented injury. Use hypoglycemia for a documented episode of low blood sugar, not a history or risk of hypoglycemia. Separate episodes into separate facts with their documented event times.
 5. "care_need": a care capability the receiving facility must provide: {", ".join(NEEDS)}. Field: need.
 6. "caregiver_supervision": whether a caregiver is confirmed able to provide supervision/help after discharge. status: confirmed, not_available, unknown (when a document says it is needed or undetermined). Field: value.
@@ -100,6 +101,7 @@ def _schema(stage_ids, doc_ids):
             "need": nullable("string", NEEDS),
             "status": nullable("string", ["confirmed", "not_available", "unknown"]),
             "event_time": nullable("string"),
+            "notified_event_time": nullable("string"),
             "interpreter": nullable("string", ["qualified", "in_person_staff", "family", "unqualified", "none", "unknown"]),
             "transfer_notification": nullable("boolean"),
             "metric": nullable("string", MEASURES),
@@ -109,7 +111,7 @@ def _schema(stage_ids, doc_ids):
         },
         "required": ["kind", "document", "quote", "drug", "dose", "route", "frequency", "action", "stop_date", "reason", "factor", "level",
                      "value", "with", "topics", "teach_back", "no_contact", "category", "description", "need", "status",
-                     "event_time", "interpreter", "transfer_notification", "metric", "number", "handoff_item", "recipient"],
+                     "event_time", "notified_event_time", "interpreter", "transfer_notification", "metric", "number", "handoff_item", "recipient"],
     }
     return {
         "type": "object",
@@ -180,11 +182,12 @@ def _fact_error(fact, properties):
         return "invalid level for factor"
     if kind == "measure" and fact.get("number") is None:
         return "missing number"
-    if fact.get("event_time"):
-        try:
-            datetime.fromisoformat(fact["event_time"].replace("Z", "+00:00"))
-        except ValueError:
-            return "invalid event_time"
+    for field in ("event_time", "notified_event_time"):
+        if fact.get(field):
+            try:
+                datetime.fromisoformat(fact[field].replace("Z", "+00:00"))
+            except ValueError:
+                return f"invalid {field}"
     return None
 
 

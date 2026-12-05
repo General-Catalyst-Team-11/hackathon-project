@@ -410,6 +410,14 @@ def _snf_events(ctx, snf_stages, starts, tier_evidence):
         yield "monitoring tier", {**tier_evidence[0], "date": when, "event_time": when}, "medium"
 
 
+def _addresses_event(comm, label, event):
+    if not _mentions(comm, _keywords(label)):
+        return False
+    if event.get("category") == "hypoglycemia":
+        return _elapsed_hours(_time(event), comm.get("notified_event_time")) == 0
+    return True
+
+
 def communication_findings(ctx, tiers, medication):
     rules = ctx.rules
     window = rules["communication"]["significant_change_update_window_hours"]
@@ -478,7 +486,7 @@ def communication_findings(ctx, tiers, medication):
                 if key in seen:
                     continue
                 seen.add(key)
-                updates = [c for c in current if _d(_time(c)) >= _d(_time(f)) and _mentions(c, _keywords(label))]
+                updates = [c for c in current if _d(_time(c)) >= _d(_time(f)) and _addresses_event(c, label, f)]
                 delays = [_elapsed_hours(_time(f), _time(c)) for c in updates]
                 if any(h is not None and 0 <= h <= window for h in delays):
                     continue
