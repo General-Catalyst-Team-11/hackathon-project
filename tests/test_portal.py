@@ -301,7 +301,7 @@ class PortalTest(unittest.TestCase):
                     connection.request("GET", "/")
                     workspace = connection.getresponse().read()
                     self.assertIn(b'href="/pitch">Pitch</a>', workspace)
-                    self.assertIn(b'<span class="title">Accord</span>', workspace)
+                    self.assertIn(b'<span class="title">Enlace</span>', workspace)
                     assets = (
                         ("design/tokens.css", "text/css"), ("design/components.css", "text/css"),
                         ("design/icons.js", "text/javascript"), ("design/finding-pills.js", "text/javascript"),
@@ -322,8 +322,8 @@ class PortalTest(unittest.TestCase):
                     self.assertEqual(response.status, 200)
                     self.assertEqual(response.getheader("Content-Type"), "text/html; charset=utf-8")
                     pitch = response.read()
-                    self.assertIn("<title>Accord — Pitch</title>".encode(), pitch)
-                    self.assertIn(b'<p class="wordmark">Accord</p>', pitch)
+                    self.assertIn("<title>Enlace — Pitch</title>".encode(), pitch)
+                    self.assertIn(b'<p class="wordmark">Enlace</p>', pitch)
                     self.assertIn(b'href="/">Workspace</a>', pitch)
                     self.assertIn(b'<img src="/pitch.png"', pitch)
                     self.assertIn(b'href="/">Open live demo</a>', pitch)
