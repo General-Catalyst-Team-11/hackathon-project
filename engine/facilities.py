@@ -62,11 +62,27 @@ def demo_distances(patient_id):
     return distances
 
 
+def cms_case_mix_ratio(row):
+    """Implied CMS Case Mix Index ratio (reported / case-mix-adjusted nurse hours; 1.00 = national avg)."""
+    for rep_key, adj_key in (
+        ("reported_total_nurse_staffing_hours_per_resident_per_day",
+         "adjusted_total_nurse_staffing_hours_per_resident_per_day"),
+        ("reported_rn_staffing_hours_per_resident_per_day",
+         "adjusted_rn_staffing_hours_per_resident_per_day"),
+    ):
+        rep, adj = _num(row.get(rep_key)), _num(row.get(adj_key))
+        if rep is not None and adj is not None and adj > 0:
+            return round(rep / adj, 2)
+    return None
+
+
 @lru_cache(maxsize=1)
 def benchmarks():
-    rows = _cms_rows().values()
+    rows = list(_cms_rows().values())
     rn = sorted(x for x in (_num(r["adjusted_rn_staffing_hours_per_resident_per_day"]) for r in rows) if x is not None)
     q = statistics.quantiles(rn, n=4)
+    cmi = sorted(x for x in (cms_case_mix_ratio(r) for r in rows) if x is not None)
+    cmi_q = statistics.quantiles(cmi, n=4) if len(cmi) >= 4 else [1.0, 1.0, 1.0]
     nat = json.load(open(NATIONAL)).get("measures", {})
     return {
         "metro": {
@@ -74,6 +90,9 @@ def benchmarks():
             "adjusted_rn_hours_p25": round(q[0], 2),
             "adjusted_rn_hours_median": round(q[1], 2),
             "adjusted_rn_hours_p75": round(q[2], 2),
+            "case_mix_ratio_p25": round(cmi_q[0], 2),
+            "case_mix_ratio_median": round(cmi_q[1], 2),
+            "case_mix_ratio_p75": round(cmi_q[2], 2),
             "source": f"{CMS_SOURCE}, NYC metro ({len(rn)} facilities)",
         },
         "national": {k: v.get("score") for k, v in nat.items()},
@@ -93,6 +112,7 @@ def facility(ccn):
         "lat": _num(r["latitude"]),
         "lon": _num(r["longitude"]),
         "cms": r,
+        "cms_case_mix_ratio": cms_case_mix_ratio(r),
         "synthetic_capabilities": _caps().get(ccn),
         "periods": {k: v.format(processing_date=r.get("processing_date", "")) for k, v in PERIODS.items()},
     }

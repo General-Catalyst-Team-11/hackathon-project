@@ -89,6 +89,39 @@ export function createSnf(portal) {
     }).join("")}</div>`;
   }
 
+  function snfProfileCard() {
+    const sp = portal.snfProfile;
+    if (!sp) return "";
+    return `<details class="panel card" data-section-toggle="snf:facility-profile">
+      <summary><strong>Facility profile &amp; Case Mix settings · ${esc(sp.facility_name)}</strong>
+        (CMS Case-Mix Ratio: ${sp.cms_case_mix_ratio != null ? esc(sp.cms_case_mix_ratio) : "n/a"}, NYC metro median ${esc(sp.metro_cmi_median)})</summary>
+      <p class="citation">Real CMS staffing data (CMS 4pq5-n9py · ${esc(sp.cms_period || "Release date not provided")} · Adjusted RN hours/resident/day: ${esc(sp.adjusted_rn_hours ?? "n/a")}). Editable fields below are SNF-managed operational preferences (Synthetic, for demonstration) used by the placement assistant to evaluate patient fit and care-plan alterations.</p>
+      <div class="stack">
+        <label class="field">Target Case Mix band
+          <input class="input" id="snf-target-cmi" maxlength="1000" value="${esc(sp.target_cmi_band || "")}"></label>
+        <label class="field">Routine monitoring tier capability (1 = highest acuity q12h, 2 = q24h, 3 = stable)
+          <select class="input" id="snf-max-tier">
+            <option value="1" ${Number(sp.max_monitoring_tier) === 1 ? "selected" : ""}>Tier 1 (q12h RN monitoring)</option>
+            <option value="2" ${Number(sp.max_monitoring_tier) === 2 ? "selected" : ""}>Tier 2 (q24h RN monitoring)</option>
+            <option value="3" ${Number(sp.max_monitoring_tier) === 3 ? "selected" : ""}>Tier 3 (stable post-acute)</option>
+          </select></label>
+        <label class="field">RN-to-patient ratio
+          <input class="input" id="snf-rn-ratio" maxlength="1000" value="${esc(sp.rn_to_patient_ratio || "")}"></label>
+        <label class="field">Pharmacy turnaround
+          <input class="input" id="snf-pharmacy" maxlength="1000" value="${esc(sp.pharmacy_turnaround || "")}"></label>
+        <label class="field">Lab draw cadence
+          <input class="input" id="snf-lab-cadence" maxlength="1000" value="${esc(sp.lab_draw_cadence || "")}"></label>
+        <label class="field">Rehab capacity
+          <input class="input" id="snf-rehab" maxlength="1000" value="${esc(sp.rehab_capacity || "")}"></label>
+        <label class="field">Care-plan &amp; treatment preferences
+          <textarea class="input" id="snf-preferences" maxlength="1000" rows="2">${esc(sp.care_plan_preferences || "")}</textarea></label>
+        <div class="agent-actions">
+          <button class="btn btn-tinted" type="button" data-action="save-snf-profile">Save facility profile</button>
+        </div>
+      </div>
+    </details>`;
+  }
+
   function snf(profile) {
     const {profiles, facility, facilities} = portal;
     const accepted = profile?.receipt?.status === "accepted";
@@ -101,6 +134,7 @@ export function createSnf(portal) {
           </select><button class="btn btn-tinted" type="button" data-action="refresh">Refresh inbox</button></div>
         ${facility ? roster(profiles) : '<p class="empty">Choose a facility to see its assigned transfers.</p>'}
       </section>
+      ${facility ? snfProfileCard() : ""}
       ${closed ? `<section id="profile" class="panel card" tabindex="-1"><h2>${esc(patientName(profile))}</h2>
         <p>${esc(offerLabels[profile.receipt.status])}</p>${profile.receipt.reason ? `<p>${esc(profile.receipt.reason)}</p>` : ""}</section>` : profile ? `<section id="profile" tabindex="-1">
         <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(facility))}</p></div></header>
@@ -210,6 +244,21 @@ export function createSnf(portal) {
           if (snfGuides.has(key)) snfGuides.delete(key);
           else snfGuides.add(key);
           return;
+        }
+        if (action === "save-snf-profile") {
+          await mutate("save-snf-profile", {
+            profile: {
+              target_cmi_band: $("snf-target-cmi")?.value ?? "",
+              max_monitoring_tier: Number($("snf-max-tier")?.value ?? 2),
+              rn_to_patient_ratio: $("snf-rn-ratio")?.value ?? "",
+              pharmacy_turnaround: $("snf-pharmacy")?.value ?? "",
+              lab_draw_cadence: $("snf-lab-cadence")?.value ?? "",
+              rehab_capacity: $("snf-rehab")?.value ?? "",
+              care_plan_preferences: $("snf-preferences")?.value ?? "",
+            },
+          });
+          await refresh();
+          return "Facility profile saved. Regenerate any open draft plan to apply updated capabilities.";
         }
         if (action === "draft-plan" || action === "discard-draft" || action === "send-plan") {
           const profile = activeProfile();

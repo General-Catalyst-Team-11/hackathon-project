@@ -42,13 +42,48 @@ class StaleProfile(Exception):
 class Portal(ThreadingHTTPServer):
     def __init__(self, address, store):
         self.store = store
+        self.snf_profile_store = store.with_name(store.stem + ".snf_profiles.json")
         self.lock = Lock()
         super().__init__(address, Handler)
         try:
+            self.snf_profiles = self.load_snf_profiles()
             self.profiles = self.load_profiles()
         except Exception:
             self.server_close()
             raise
+
+    def load_snf_profiles(self):
+        if not self.snf_profile_store.exists():
+            return {}
+        try:
+            raw = json.loads(self.snf_profile_store.read_text())
+        except (OSError, ValueError):
+            return {}
+        return raw if isinstance(raw, dict) else {}
+
+    def save_snf_profiles(self, snf_profiles):
+        self.snf_profile_store.parent.mkdir(parents=True, exist_ok=True)
+        temp = self.snf_profile_store.with_suffix(".tmp")
+        temp.write_text(json.dumps(snf_profiles, indent=2))
+        temp.replace(self.snf_profile_store)
+
+    def snf_profile_for(self, ccn):
+        return placement_agent.sanitize_snf_profile(ccn, self.snf_profiles.get(ccn))
+
+    def snf_profile_view(self, ccn):
+        managed = self.snf_profile_for(ccn)
+        record = flow.facilities.facility(ccn)
+        bench = flow.facilities.benchmarks()["metro"]
+        return {
+            **managed,
+            "ccn": ccn,
+            "facility_name": record["name"] if record else ccn,
+            "cms_case_mix_ratio": record.get("cms_case_mix_ratio") if record else None,
+            "metro_cmi_median": bench["case_mix_ratio_median"],
+            "metro_cmi_p75": bench["case_mix_ratio_p75"],
+            "adjusted_rn_hours": (record or {}).get("cms", {}).get("adjusted_rn_staffing_hours_per_resident_per_day"),
+            "cms_period": (record or {}).get("periods", {}).get("staffing", ""),
+        }
 
     def load_profiles(self):
         saved = flow.read(self.store) if self.store.exists() else {}
@@ -121,14 +156,18 @@ class Handler(BaseHTTPRequestHandler):
                             for p in reversed(list(self.server.profiles.values()))
                             if role == "hospital" or (role == "snf" and ccn and
                                                        (p["assigned"] == ccn or flow.marketplace_offer(p, ccn)))]
-            options = [{"ccn": ccn, "name": flow.facilities.facility(ccn)["name"]}
-                       for ccn in flow.facilities.DEMO_CCNS]
+                snf_profile = self.server.snf_profile_view(ccn) if (role == "snf" and ccn and flow.facilities.facility(ccn)) else None
+            options = [{"ccn": c, "name": flow.facilities.facility(c)["name"]}
+                       for c in flow.facilities.DEMO_CCNS]
             if role == "snf":
                 profiles.sort(key=lambda p: (
                     p["receipt"]["status"] != "pending", -(p.get("receiving_fit") or {}).get("score", 0),
                     p["patient_id"],
                 ))
-            self.reply(200, {"profiles": profiles, "facilities": options})
+            payload = {"profiles": profiles, "facilities": options}
+            if snf_profile is not None:
+                payload["snf_profile"] = snf_profile
+            self.reply(200, payload)
         else:
             self.reply(404, {"error": "Not found."})
 
@@ -157,10 +196,22 @@ class Handler(BaseHTTPRequestHandler):
             draft = self.draft_marketplace_plan(request)
             with self.server.lock:
                 if request.get("role") == "hospital" and request.get("action") == "reset-demo":
+                    self.server.snf_profiles = {}
+                    self.server.save_snf_profiles({})
                     profiles = self.server.seed_profiles()
                     self.server.save(profiles)
                     self.server.profiles = profiles
                     self.reply(200, {"reset": True})
+                    return
+                if request.get("role") == "snf" and request.get("action") == "save-snf-profile":
+                    ccn = request.get("facility")
+                    if not isinstance(ccn, str) or not flow.facilities.facility(ccn):
+                        raise ValueError("Select a valid receiving facility.")
+                    sanitized = placement_agent.sanitize_snf_profile(ccn, request.get("profile"))
+                    updated_profiles = {**self.server.snf_profiles, ccn: sanitized}
+                    self.server.save_snf_profiles(updated_profiles)
+                    self.server.snf_profiles = updated_profiles
+                    self.reply(200, {"snf_profile": self.server.snf_profile_view(ccn)})
                     return
                 profile, already_exists = self.update(request, draft=draft)
                 if not already_exists:
@@ -236,6 +287,7 @@ class Handler(BaseHTTPRequestHandler):
                 return None
             snapshot = deepcopy(profile)
             context_version = self._plan_context_version(snapshot)
+            snf_profile = self.server.snf_profile_for(ccn)
         match = next((item for item in flow.marketplace_candidates(snapshot) if item["ccn"] == ccn), None)
         if match is None:
             return None
@@ -246,6 +298,7 @@ class Handler(BaseHTTPRequestHandler):
             tasks=snapshot["assessment"]["findings"]["tasks"],
             reason=reason.strip(),
             force_refresh=bool(request.get("regenerate")),
+            snf_profile=snf_profile,
         )
         return plan, context_version
 

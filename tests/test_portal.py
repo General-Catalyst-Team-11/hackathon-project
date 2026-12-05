@@ -49,8 +49,7 @@ class PortalTest(unittest.TestCase):
             self.assertTrue(all(item["receipt"]["status"] == "provisional" for item in responses))
             draft = inbox("335472")[0]["receipt"]["plan"]
             self.assertEqual(draft["status"], "draft")
-            adjustment, = draft["adjustments"]
-            self.assertIn("CG-1 prefers Spanish", adjustment["gap"])
+            adjustment = next(item for item in draft["adjustments"] if "CG-1 prefers Spanish" in item["gap"])
             self.assertEqual(len(adjustment["evidence"]), 2)
             awaiting = next(p for p in request()["profiles"] if p["id"] == pid)
             self.assertEqual(awaiting["discharge_status"], "awaiting_snf_placement")
@@ -948,5 +947,64 @@ class PortalTest(unittest.TestCase):
                                             "ccn": "335472", "offer": offer})
                 self.assertEqual(approved["discharge_status"], "placed_in_snf")
                 self.assertEqual(approved["receipt"]["plan"]["status"], "approved")
+
+        self.run_marketplace(exercise)
+
+    def test_snf_managed_profile_and_case_mix_evaluation(self):
+        # Real CMS Case-Mix Ratio (reported / adjusted nurse hours) distinguishes facility acuity profiles.
+        cq = flow.facilities.facility("335472")
+        qb = flow.facilities.facility("335791")
+        self.assertEqual(cq["cms_case_mix_ratio"], 1.04)
+        self.assertEqual(qb["cms_case_mix_ratio"], 1.32)
+        bench = flow.facilities.benchmarks()["metro"]
+        self.assertIn("case_mix_ratio_median", bench)
+        self.assertIn("case_mix_ratio_p75", bench)
+
+        def exercise(request):
+            sent = request(payload={"action": "send-marketplace", "id": "SYN-001", "role": "hospital"})
+            offer = sent["marketplace"]["offer"]
+            snf_inbox = request("/api/portal?role=snf&facility=335472")
+            self.assertEqual(snf_inbox["snf_profile"]["cms_case_mix_ratio"], 1.04)
+            self.assertEqual(snf_inbox["snf_profile"]["max_monitoring_tier"], 2)
+
+            # Central Queens (target Tier 2+, CMI 1.04) drafting for Tier 1 SYN-001 yields stretch fit + acuity/pharmacy alterations.
+            draft1 = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                      "facility": "335472", "offer": offer, "reason": "Evaluating CMI fit."})
+            cmi1 = draft1["receipt"]["draft_plan"]["case_mix_assessment"]
+            self.assertEqual(cmi1["fit_level"], "stretch")
+            self.assertEqual(cmi1["facility_cms_cmi_ratio"], 1.04)
+            gaps1 = [adj["gap"] for adj in draft1["receipt"]["draft_plan"]["adjustments"]]
+            self.assertTrue(any("Case Mix / acuity gap" in g for g in gaps1))
+
+            # Queens Boulevard (target Tier 1, CMI 1.32) drafting for Tier 1 SYN-001 yields strong fit.
+            qb_draft = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                        "facility": "335791", "offer": offer, "reason": "Routine Tier 1 unit."})
+            self.assertEqual(qb_draft["receipt"]["draft_plan"]["case_mix_assessment"]["fit_level"], "strong")
+            self.assertEqual(qb_draft["receipt"]["draft_plan"]["case_mix_assessment"]["facility_cms_cmi_ratio"], 1.32)
+
+            # Updating Central Queens's SNF-managed profile persists and updates subsequent draft evaluations.
+            saved = request(payload={
+                "action": "save-snf-profile",
+                "role": "snf",
+                "facility": "335472",
+                "profile": {
+                    "target_cmi_band": "Expanded Tier 1 pilot (CMI up to 1.25)",
+                    "max_monitoring_tier": 1,
+                    "rn_to_patient_ratio": "1:12 day / 1:18 night",
+                    "pharmacy_turnaround": "Same-day pharmacy + 24/7 IV starter kit",
+                    "lab_draw_cadence": "Daily AM phlebotomy",
+                    "rehab_capacity": "PT/OT 6 days/week, 90 min/day",
+                    "care_plan_preferences": "Dedicated Tier 1 float RN assigned for complex admissions.",
+                },
+            })
+            self.assertEqual(saved["snf_profile"]["max_monitoring_tier"], 1)
+            draft2 = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                      "facility": "335472", "offer": offer, "reason": "After profile update.",
+                                      "regenerate": True})
+            cmi2 = draft2["receipt"]["draft_plan"]["case_mix_assessment"]
+            self.assertEqual(cmi2["max_monitoring_tier"], 1)
+            # Still conditional because CMS RN staffing fit flags remain on 335472.
+            self.assertEqual(cmi2["fit_level"], "conditional")
+            self.assertEqual(cmi2["target_cmi_band"], "Expanded Tier 1 pilot (CMI up to 1.25)")
 
         self.run_marketplace(exercise)
