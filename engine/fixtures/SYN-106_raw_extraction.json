@@ -1,0 +1,30 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"hospital_discharge","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"medication","document":"DOC-01","quote":"Tiotropium 18 mcg, inhalation, daily.","drug":"tiotropium","dose":"18 mcg","route":"inhalation","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-01","quote":"Albuterol 90 mcg per puff, inhalation, 2 puffs as needed.","drug":"albuterol","dose":"90 mcg per puff","route":"inhalation","frequency":"2 puffs as needed","action":"listed"},
+    {"kind":"medication","document":"DOC-02","quote":"Tiotropium 18 mcg, inhalation, daily.","drug":"tiotropium","dose":"18 mcg","route":"inhalation","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-02","quote":"Albuterol 90 mcg per puff, inhalation, 2 puffs as needed.","drug":"albuterol","dose":"90 mcg per puff","route":"inhalation","frequency":"2 puffs as needed","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Tiotropium 18 mcg, inhalation, daily.","drug":"tiotropium","dose":"18 mcg","route":"inhalation","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Albuterol 90 mcg per puff, inhalation, 2 puffs as needed.","drug":"albuterol","dose":"90 mcg per puff","route":"inhalation","frequency":"2 puffs as needed","action":"continue"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Walks 35 feet with contact guard and rests for breathlessness; recovers with seated rest.","factor":"mobility","level":"assisted"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Alert and oriented; follows instructions with a qualified Arabic interpreter.","factor":"cognition","level":"intact"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Vital signs stable at rest: BP 124/70, heart rate 82, and oxygen saturation 94% on room air.","factor":"vitals","level":"stable"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Skin intact, no open wound.","factor":"wound","level":"none"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Her sibling can supervise meals and inhaler practice after home discharge once therapy confirms the walking plan.","factor":"caregiver","level":"available"},
+    {"kind":"care_need","document":"DOC-03","quote":"Receiving SNF must provide respiratory therapy to assess inhaler technique and monitor symptoms and oxygen saturation during exertion.","need":"respiratory_therapy"},
+    {"kind":"measure","document":"DOC-03","quote":"BP 124/70","metric":"systolic_bp","number":124},
+    {"kind":"caregiver_supervision","document":"DOC-03","quote":"Her sibling can supervise meals and inhaler practice after home discharge once therapy confirms the walking plan.","status":"confirmed"},
+    {"kind":"handoff","document":"DOC-03","quote":"Continue daily tiotropium as the maintenance inhaler and albuterol as needed for breakthrough wheeze; no new inhaler or oxygen order.","handoff_item":"medication_list_with_reasons"},
+    {"kind":"handoff","document":"DOC-03","quote":"Authorized caregiver: Mariam Haddad (sibling), 718-555-0106 (fictional contact for this synthetic case).","handoff_item":"caregiver_contact"},
+    {"kind":"handoff","document":"DOC-03","quote":"Have respiratory therapy confirm technique at admission, record exertional symptoms and oxygen saturation during therapy, and ask the provider to review any persistent drop or worsening symptoms.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"Samira Haddad and Mariam Haddad received teaching on tiotropium, albuterol, inhaler technique, and reporting breathlessness that does not settle with rest using a qualified Arabic interpreter. Teach-back: Samira demonstrated both devices with coaching; Mariam correctly identified the rescue inhaler.","with":["patient","CG-1"],"topics":["tiotropium","albuterol","inhaler technique","reporting breathlessness that does not settle with rest"],"teach_back":true,"interpreter":"qualified"},
+    {"kind":"communication","document":"DOC-05","quote":"The nurse notified Mariam Haddad of the SNF transfer and reviewed the reason for rehabilitation using a qualified Arabic interpreter.","with":["CG-1"],"topics":["transfer to SNF","rehabilitation"],"teach_back":false,"interpreter":"qualified","transfer_notification":true},
+    {"kind":"medication","document":"DOC-06","quote":"Tiotropium 18 mcg, inhalation, daily.","drug":"tiotropium","dose":"18 mcg","route":"inhalation","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-06","quote":"Albuterol 90 mcg per puff, inhalation, 2 puffs as needed.","drug":"albuterol","dose":"90 mcg per puff","route":"inhalation","frequency":"2 puffs as needed","action":"continue"},
+    {"kind":"monitoring","document":"DOC-07","quote":"Walks 30 feet with contact guard and uses a seated rest for breathlessness.","factor":"mobility","level":"assisted"},
+    {"kind":"communication","document":"DOC-07","quote":"At 18:00 the SNF nurse spoke with Samira Haddad and Mariam Haddad using a qualified Arabic interpreter to confirm arrival, the unit contact, and the first therapy visit.","with":["patient","CG-1"],"topics":["SNF arrival","therapy"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-25T18:00"},
+    {"kind":"monitoring","document":"DOC-08","quote":"Walks 75 feet with standby supervision and uses planned breathing breaks between therapy tasks.","factor":"mobility","level":"supervised"},
+    {"kind":"communication","document":"DOC-09","quote":"At 14:00 the SNF nurse updated Samira Haddad and Mariam Haddad using a qualified Arabic interpreter about inhaler technique and the exertional symptom plan.","with":["patient","CG-1"],"topics":["inhaler technique and the exertional symptom plan"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-28T14:00"}
+  ]
+}

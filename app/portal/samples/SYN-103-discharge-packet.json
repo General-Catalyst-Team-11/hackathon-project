@@ -13,6 +13,17 @@
     "lives_with": "Adult son",
     "history": [
       "Hypothyroidism"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Adult son",
+        "name": "Ravi Mehta (synthetic)",
+        "preferred_language": "Hindi",
+        "availability": "Her son works away from home on weekdays; daytime hands-on supervision is not available.",
+        "phone": "718-555-0103",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Levothyroxine 50 mcg, oral, daily. Cholecalciferol 1000 units, oral, daily."
+      "text": "Inpatient medication reconciliation. Levothyroxine 50 mcg, oral, daily. Cholecalciferol 1000 units, oral, daily.\n\nAdmission history: Reports a fall while turning in the bathroom. No loss of consciousness reported; therapy to assess gait, balance, and home steps."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Rehabilitation after a fall. Short-term skilled nursing rehabilitation planned. Levothyroxine 50 mcg, oral, daily. Cholecalciferol 1000 units, oral, daily."
+      "text": "Hospital discharge summary. Rehabilitation after a fall. Short-term skilled nursing rehabilitation planned. Levothyroxine 50 mcg, oral, daily. Cholecalciferol 1000 units, oral, daily.\n\nAdmitted after a fall while turning in the bathroom. Imaging showed no acute fracture; bruising improved, but turning and stairs are still unsafe without help. Orthostatic symptoms did not recur at the discharge assessment.\n\nDischarge exam: Alert and oriented; can repeat the call-bell plan in Hindi. Vital signs stable: BP 130/74, heart rate 68, and oxygen saturation 98% on room air. Bruising without skin breakdown; no open wound.\n\nMedication reconciliation: Continue the home levothyroxine dose for hypothyroidism and continue cholecalciferol as her existing supplement; no medication change was made for the fall.\n\nAuthorized caregiver: Ravi Mehta (adult son), 718-555-0103 (fictional contact for this synthetic case). Her son works away from home on weekdays; daytime hands-on supervision is not available.\n\nFacility requirements: Receiving SNF must provide fall-prevention supervision, bathroom-transfer and stair training, and access to a qualified Hindi interpreter.\n\nReceiving-team follow-up: Ask therapy to assess bathroom equipment and the home stairs. Case management to confirm daytime supervision before a home discharge is offered."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Needs contact guard to walk 35 feet and hands-on assistance on stairs. Receiving SNF must provide fall-prevention supervision, bathroom-transfer and stair training, and access to a qualified Hindi interpreter."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Asha Mehta and Ravi Mehta received teaching on call-bell use, waiting for help before standing, and taking levothyroxine before breakfast using a qualified Hindi interpreter. Teach-back: Asha demonstrated the call bell and explained why she should wait for help. Ravi repeated the daytime coverage gap.\n\nThe nurse notified Ravi Mehta of the SNF transfer and reviewed the reason for rehabilitation using a qualified Hindi interpreter."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Levothyroxine 50 mcg, oral, daily. Cholecalciferol 1000 units, oral, daily.\n\nReceiving SNF must provide fall-prevention supervision, bathroom-transfer and stair training, and access to a qualified Hindi interpreter."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Contact guard required for turning with a walker and for toilet transfers.\n\nAt 18:00 the SNF nurse spoke with Asha Mehta and Ravi Mehta using a qualified Hindi interpreter to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks 70 feet with a walker and standby supervision; still requires hands-on help on stairs. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. No recurrent fall or dizziness. The son is available for a stair-training visit, but coverage while he is at work is still unconfirmed.\n\nAt 14:00 the SNF nurse updated Asha Mehta and Ravi Mehta using a qualified Hindi interpreter about stair training and the remaining daytime supervision gap."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,139 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "levothyroxine",
+        "dose": "50 mcg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "cholecalciferol",
+        "dose": "1000 units",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "levothyroxine",
+        "dose": "50 mcg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "cholecalciferol",
+        "dose": "1000 units",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Needs contact guard to walk 35 feet and hands-on assistance on stairs.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; can repeat the call-bell plan in Hindi.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable: BP 130/74, heart rate 68, and oxygen saturation 98% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "Bruising without skin breakdown; no open wound.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "Her son works away from home on weekdays; daytime hands-on supervision is not available.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Contact guard required for turning with a walker and for toilet transfers.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks 70 feet with a walker and standby supervision; still requires hands-on help on stairs.",
+        "source": "DOC-08"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "call-bell use",
+        "waiting for help before standing",
+        "taking levothyroxine before breakfast"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "stair training and the remaining daytime supervision gap"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }

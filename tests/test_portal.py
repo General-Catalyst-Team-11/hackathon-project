@@ -161,24 +161,71 @@ class PortalTest(unittest.TestCase):
             self.assertEqual({p["discharge_status"] for p in profiles.values()}, {
                 "needs_new_discharge", "tasks_pending_from_snf_nurse", "awaiting_snf_placement", "placed_in_snf",
             })
-            discharge_tiers = {"SYN-001": 1, "SYN-002": 2, "SYN-003": 1, "SYN-004": 1, "SYN-005": 1}
+            discharge_tiers = {
+                "SYN-001": 1, "SYN-002": 2, "SYN-003": 1, "SYN-004": 1, "SYN-005": 1,
+                "SYN-101": 1, "SYN-102": 2, "SYN-103": 2, "SYN-104": 2, "SYN-105": 2,
+                "SYN-106": 2, "SYN-107": 2, "SYN-108": 2, "SYN-109": 1, "SYN-110": 2,
+            }
             for pid, p in profiles.items():
-                if pid in discharge_tiers:
+                with self.subTest(pid=pid):
                     assessment = p["assessment"]
                     self.assertEqual(assessment["limits"], [])
                     self.assertEqual(assessment["tiers"]["hospital_discharge"]["tier"], discharge_tiers[pid])
                     self.assertTrue(any(f["vector"] == "monitoring" for f in assessment["findings"]["findings"]))
-                else:
-                    self.assertEqual(p["assessment"]["tiers"], {})
-                    self.assertIn("not scored", " ".join(p["assessment"]["limits"]))
-                    self.assertTrue(all(r["tier"] is None for r in p["assessment"]["recommendations"]))
-                    self.assertTrue(all(f["vector"] == "medication" for f in p["assessment"]["findings"]["findings"]))
             self.assertTrue(profiles["SYN-108"]["assessment"]["findings"]["findings"])
+            self.assertTrue(any(f["type"] == "omission" and "atorvastatin" in f["concerns"]
+                                for f in profiles["SYN-108"]["assessment"]["findings"]["findings"]))
+            for pid, need in (("SYN-106", "respiratory therapy"), ("SYN-109", "stroke rehab")):
+                assessment = profiles[pid]["assessment"]
+                self.assertTrue(any(f["type"] == "fit" and need in f["explanation"]
+                                    for f in assessment["findings"]["findings"]))
+                self.assertNotIn("335472", profiles[pid]["marketplace_candidates"])
             request(payload={"role": "hospital", "action": "send-marketplace", "id": "SYN-001"})
             request(payload={"role": "hospital", "action": "reset-demo"})
             self.assertEqual({p["id"]: p["discharge_status"] for p in request()["profiles"]},
                              {pid: p["discharge_status"] for pid, p in profiles.items()})
         self.run_marketplace(exercise, flow.DEMO_PATIENTS)
+
+    @patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"})
+    def test_short_record_fixtures_verify_and_use_only_documents_through_current_stage(self):
+        for number in range(101, 111):
+            pid = f"SYN-{number}"
+            with self.subTest(pid=pid):
+                record = flow.RECORDS[pid]
+                raw = flow.read(flow.ROOT / "engine/fixtures" / f"{pid}_raw_extraction.json")
+                documents = {doc["id"]: doc["text"] for doc in record["documents"]}
+                self.assertEqual(set(raw["document_stages"]), set(documents))
+                stages = [s["stage"] for s in record["episode"]["stages"]]
+                profile = flow.create(pid, "Bundled demo packet")
+                profile["assigned"] = "335791"
+                for stage in flow.STAGES:
+                    if profile["stage"] != stage:
+                        flow.advance(profile)
+                    self.assertEqual(profile["stage"], stage)
+                    assessment = profile["assessment"]
+                    included = stages[:stages.index(stage) + 1]
+                    self.assertEqual(set(assessment["documents"]),
+                                     {d for d, s in raw["document_stages"].items() if s in included})
+                    self.assertIn(stage, assessment["findings"]["tiers"])
+                    extraction = assessment["_extraction"]
+                    self.assertEqual(extraction["rejected"], [])
+                    self.assertTrue(any(f["stage"] == stage and f["kind"] == "communication"
+                                        for f in extraction["facts"]))
+                    self.assertEqual(len(extraction["facts"]),
+                                     sum(f["document"] in assessment["documents"] for f in raw["facts"]))
+                    for fact in extraction["facts"]:
+                        self.assertIn(fact["document"], assessment["documents"])
+                        self.assertIn(fact["quote"], documents[fact["document"]])
+
+    @patch.dict("os.environ", {"LLM_BASE_URL": ""})
+    def test_bundled_patient_without_fixture_still_gets_medication_checks(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(flow, "ROOT", Path(directory)):
+            assessment = flow.view(flow.create("SYN-108", "Bundled demo packet"))["assessment"]
+        self.assertEqual(assessment["tiers"], {})
+        self.assertIn("not scored", " ".join(assessment["limits"]))
+        self.assertTrue(all(r["tier"] is None for r in assessment["recommendations"]))
+        self.assertTrue(assessment["findings"]["findings"])
+        self.assertTrue(all(f["vector"] == "medication" for f in assessment["findings"]["findings"]))
 
     @patch.dict("os.environ", {"LLM_BASE_URL": ""})
     def test_discharge_gap_does_not_repeat_documented_medication_instructions(self):

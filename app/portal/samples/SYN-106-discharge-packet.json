@@ -13,6 +13,17 @@
     "lives_with": "Sibling",
     "history": [
       "COPD"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Sibling",
+        "name": "Mariam Haddad (synthetic)",
+        "preferred_language": "Arabic",
+        "availability": "Her sibling can supervise meals and inhaler practice after home discharge once therapy confirms the walking plan.",
+        "phone": "718-555-0106",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335472",
+          "name": "Central Queens Rehab & Nursing Center"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Tiotropium 18 mcg, inhalation, daily. Albuterol 90 mcg per puff, inhalation, 2 puffs as needed."
+      "text": "Inpatient medication reconciliation. Tiotropium 18 mcg, inhalation, daily. Albuterol 90 mcg per puff, inhalation, 2 puffs as needed.\n\nAdmission history: Admitted for wheeze and activity-limiting breathlessness. She reports daily maintenance inhaler use at home but difficulty with the device when short of breath."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Deconditioning after COPD exacerbation. Short-term skilled nursing rehabilitation planned. Tiotropium 18 mcg, inhalation, daily. Albuterol 90 mcg per puff, inhalation, 2 puffs as needed."
+      "text": "Hospital discharge summary. Deconditioning after COPD exacerbation. Short-term skilled nursing rehabilitation planned. Tiotropium 18 mcg, inhalation, daily. Albuterol 90 mcg per puff, inhalation, 2 puffs as needed.\n\nAdmitted for a COPD exacerbation; completed the acute inpatient treatment. No home oxygen prescription is documented. Comfortable at rest on room air and still needs paced activity and coached inhaler use.\n\nDischarge exam: Alert and oriented; follows instructions with a qualified Arabic interpreter. Vital signs stable at rest: BP 124/70, heart rate 82, and oxygen saturation 94% on room air. Skin intact, no open wound.\n\nMedication reconciliation: Continue daily tiotropium as the maintenance inhaler and albuterol as needed for breakthrough wheeze; no new inhaler or oxygen order.\n\nAuthorized caregiver: Mariam Haddad (sibling), 718-555-0106 (fictional contact for this synthetic case). Her sibling can supervise meals and inhaler practice after home discharge once therapy confirms the walking plan.\n\nFacility requirements: Receiving SNF must provide respiratory therapy to assess inhaler technique and monitor symptoms and oxygen saturation during exertion.\n\nReceiving-team follow-up: Have respiratory therapy confirm technique at admission, record exertional symptoms and oxygen saturation during therapy, and ask the provider to review any persistent drop or worsening symptoms."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Walks 35 feet with contact guard and rests for breathlessness; recovers with seated rest. Receiving SNF must provide respiratory therapy to assess inhaler technique and monitor symptoms and oxygen saturation during exertion."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Samira Haddad and Mariam Haddad received teaching on tiotropium, albuterol, inhaler technique, and reporting breathlessness that does not settle with rest using a qualified Arabic interpreter. Teach-back: Samira demonstrated both devices with coaching; Mariam correctly identified the rescue inhaler.\n\nThe nurse notified Mariam Haddad of the SNF transfer and reviewed the reason for rehabilitation using a qualified Arabic interpreter."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Tiotropium 18 mcg, inhalation, daily. Albuterol 90 mcg per puff, inhalation, 2 puffs as needed.\n\nReceiving SNF must provide respiratory therapy to assess inhaler technique and monitor symptoms and oxygen saturation during exertion."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Walks 30 feet with contact guard and uses a seated rest for breathlessness.\n\nAt 18:00 the SNF nurse spoke with Samira Haddad and Mariam Haddad using a qualified Arabic interpreter to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks 75 feet with standby supervision and uses planned breathing breaks between therapy tasks. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. At rest she is comfortable on room air. Respiratory therapist observed correct inhaler technique after reteaching. Review activity tolerance and the rescue plan before a home trial.\n\nAt 14:00 the SNF nurse updated Samira Haddad and Mariam Haddad using a qualified Arabic interpreter about inhaler technique and the exertional symptom plan."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,140 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhalation",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "albuterol",
+        "dose": "90 mcg per puff",
+        "route": "inhalation",
+        "frequency": "2 puffs as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhalation",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "albuterol",
+        "dose": "90 mcg per puff",
+        "route": "inhalation",
+        "frequency": "2 puffs as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Walks 35 feet with contact guard and rests for breathlessness; recovers with seated rest.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; follows instructions with a qualified Arabic interpreter.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable at rest: BP 124/70, heart rate 82, and oxygen saturation 94% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "Skin intact, no open wound.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "Her sibling can supervise meals and inhaler practice after home discharge once therapy confirms the walking plan.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Walks 30 feet with contact guard and uses a seated rest for breathlessness.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks 75 feet with standby supervision and uses planned breathing breaks between therapy tasks.",
+        "source": "DOC-08"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "tiotropium",
+        "albuterol",
+        "inhaler technique",
+        "reporting breathlessness that does not settle with rest"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "inhaler technique and the exertional symptom plan"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }

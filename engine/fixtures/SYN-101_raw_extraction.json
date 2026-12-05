@@ -1,0 +1,31 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"hospital_discharge","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"medication","document":"DOC-01","quote":"Lisinopril 10 mg, oral, daily.","drug":"lisinopril","dose":"10 mg","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-01","quote":"Acetaminophen 500 mg, oral, every 8 hours as needed.","drug":"acetaminophen","dose":"500 mg","route":"oral","frequency":"every 8 hours as needed","action":"listed"},
+    {"kind":"medication","document":"DOC-02","quote":"Lisinopril 10 mg, oral, daily.","drug":"lisinopril","dose":"10 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-02","quote":"Acetaminophen 500 mg, oral, every 8 hours as needed.","drug":"acetaminophen","dose":"500 mg","route":"oral","frequency":"every 8 hours as needed","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Lisinopril 10 mg, oral, daily.","drug":"lisinopril","dose":"10 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Acetaminophen 500 mg, oral, every 8 hours as needed.","drug":"acetaminophen","dose":"500 mg","route":"oral","frequency":"every 8 hours as needed","action":"continue"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Needs moderate assistance from one person for bed-to-chair transfers and walks 15 feet with a rolling walker.","factor":"mobility","level":"moderate_assist"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Alert, oriented, and follows two-step directions.","factor":"cognition","level":"intact"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Vital signs stable: BP 126/72, heart rate 76, and oxygen saturation 97% on room air.","factor":"vitals","level":"stable"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Hip incision has scant drainage and needs a daily dressing check.","factor":"wound","level":"needs_care"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Her spouse can supervise at home and has agreed to walker and transfer training before any home discharge.","factor":"caregiver","level":"available"},
+    {"kind":"care_need","document":"DOC-03","quote":"Receiving SNF must provide wound care for the hip incision and supervised gait and transfer training.","need":"wound_care"},
+    {"kind":"measure","document":"DOC-03","quote":"BP 126/72","metric":"systolic_bp","number":126},
+    {"kind":"caregiver_supervision","document":"DOC-03","quote":"Her spouse can supervise at home and has agreed to walker and transfer training before any home discharge.","status":"confirmed"},
+    {"kind":"handoff","document":"DOC-03","quote":"Continue lisinopril at the home dose for blood pressure and acetaminophen as needed for postoperative pain.","handoff_item":"medication_list_with_reasons"},
+    {"kind":"handoff","document":"DOC-03","quote":"Authorized caregiver: Ray Ellis (spouse), 718-555-0101 (fictional contact for this synthetic case).","handoff_item":"caregiver_contact"},
+    {"kind":"handoff","document":"DOC-03","quote":"The hospital team must confirm the postoperative clot-prevention plan against the signed orthopedic orders before transfer; no new anticoagulant order is assumed. At SNF, track therapy tolerance and arrange orthopedic wound review.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"Nora Ellis and Ray Ellis received teaching on walker transfers, incision warning signs, and acetaminophen use. Teach-back: Nora showed how to position the walker before standing; Ray repeated when to call about drainage or fever.","with":["patient","CG-1"],"topics":["walker transfers","incision warning signs","acetaminophen use"],"teach_back":true,"interpreter":"none"},
+    {"kind":"communication","document":"DOC-05","quote":"The nurse notified Ray Ellis of the SNF transfer and reviewed the reason for rehabilitation.","with":["CG-1"],"topics":["transfer to SNF","rehabilitation"],"teach_back":false,"interpreter":"none","transfer_notification":true},
+    {"kind":"medication","document":"DOC-06","quote":"Lisinopril 10 mg, oral, daily.","drug":"lisinopril","dose":"10 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-06","quote":"Acetaminophen 500 mg, oral, every 8 hours as needed.","drug":"acetaminophen","dose":"500 mg","route":"oral","frequency":"every 8 hours as needed","action":"continue"},
+    {"kind":"monitoring","document":"DOC-07","quote":"One staff member gives moderate help to transfer from bed to chair; rolling walker at bedside.","factor":"mobility","level":"moderate_assist"},
+    {"kind":"communication","document":"DOC-07","quote":"At 18:00 the SNF nurse spoke with Nora Ellis and Ray Ellis to confirm arrival, the unit contact, and the first therapy visit.","with":["patient","CG-1"],"topics":["SNF arrival","therapy"],"teach_back":false,"interpreter":"none","event_time":"2026-11-25T18:00"},
+    {"kind":"monitoring","document":"DOC-08","quote":"Walks 40 feet with the walker and contact guard; still needs help at the entry-step simulation.","factor":"mobility","level":"assisted"},
+    {"kind":"monitoring","document":"DOC-09","quote":"Hip dressing is dry and the incision is healing.","factor":"wound","level":"healing"},
+    {"kind":"communication","document":"DOC-09","quote":"At 14:00 the SNF nurse updated Nora Ellis and Ray Ellis about safe walker setup and help on the entry step.","with":["patient","CG-1"],"topics":["safe walker setup and help on the entry step"],"teach_back":false,"interpreter":"none","event_time":"2026-11-28T14:00"}
+  ]
+}

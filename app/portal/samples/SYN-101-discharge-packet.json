@@ -13,6 +13,17 @@
     "lives_with": "Spouse",
     "history": [
       "Hypertension"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Spouse",
+        "name": "Ray Ellis (synthetic)",
+        "preferred_language": "English",
+        "availability": "Her spouse can supervise at home and has agreed to walker and transfer training before any home discharge.",
+        "phone": "718-555-0101",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Lisinopril 10 mg, oral, daily. Acetaminophen 500 mg, oral, every 8 hours as needed."
+      "text": "Inpatient medication reconciliation. Lisinopril 10 mg, oral, daily. Acetaminophen 500 mg, oral, every 8 hours as needed.\n\nAdmission history: Admitted for hip fracture after a low-energy fall. Orthopedics consulted; she used no walking aid indoors before the fall."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Hip fracture rehabilitation. Short-term skilled nursing rehabilitation planned. Lisinopril 10 mg, oral, daily. Acetaminophen 500 mg, oral, every 8 hours as needed."
+      "text": "Hospital discharge summary. Hip fracture rehabilitation. Short-term skilled nursing rehabilitation planned. Lisinopril 10 mg, oral, daily. Acetaminophen 500 mg, oral, every 8 hours as needed.\n\nAdmitted after low-energy hip fracture; repaired during this stay. Orthopedics documented weight bearing as tolerated with a walker. Therapy recommends short-term SNF before she returns to the steps at her front door.\n\nDischarge exam: Alert, oriented, and follows two-step directions. Vital signs stable: BP 126/72, heart rate 76, and oxygen saturation 97% on room air. Hip incision has scant drainage and needs a daily dressing check.\n\nMedication reconciliation: Continue lisinopril at the home dose for blood pressure and acetaminophen as needed for postoperative pain.\n\nAuthorized caregiver: Ray Ellis (spouse), 718-555-0101 (fictional contact for this synthetic case). Her spouse can supervise at home and has agreed to walker and transfer training before any home discharge.\n\nFacility requirements: Receiving SNF must provide wound care for the hip incision and supervised gait and transfer training.\n\nReceiving-team follow-up: The hospital team must confirm the postoperative clot-prevention plan against the signed orthopedic orders before transfer; no new anticoagulant order is assumed. At SNF, track therapy tolerance and arrange orthopedic wound review."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Needs moderate assistance from one person for bed-to-chair transfers and walks 15 feet with a rolling walker. Receiving SNF must provide wound care for the hip incision and supervised gait and transfer training."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Nora Ellis and Ray Ellis received teaching on walker transfers, incision warning signs, and acetaminophen use. Teach-back: Nora showed how to position the walker before standing; Ray repeated when to call about drainage or fever.\n\nThe nurse notified Ray Ellis of the SNF transfer and reviewed the reason for rehabilitation."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Lisinopril 10 mg, oral, daily. Acetaminophen 500 mg, oral, every 8 hours as needed.\n\nReceiving SNF must provide wound care for the hip incision and supervised gait and transfer training."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "One staff member gives moderate help to transfer from bed to chair; rolling walker at bedside.\n\nAt 18:00 the SNF nurse spoke with Nora Ellis and Ray Ellis to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks 40 feet with the walker and contact guard; still needs help at the entry-step simulation. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. Hip dressing is dry and the incision is healing. No dizziness during assisted walking. Clot-prevention instructions are not reproduced in this sample; check the separately reconciled orthopedic orders.\n\nAt 14:00 the SNF nurse updated Nora Ellis and Ray Ellis about safe walker setup and help on the entry step."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,143 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "lisinopril",
+        "dose": "10 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "lisinopril",
+        "dose": "10 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Needs moderate assistance from one person for bed-to-chair transfers and walks 15 feet with a rolling walker.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert, oriented, and follows two-step directions.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable: BP 126/72, heart rate 76, and oxygen saturation 97% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "Hip incision has scant drainage and needs a daily dressing check.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "Her spouse can supervise at home and has agreed to walker and transfer training before any home discharge.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "One staff member gives moderate help to transfer from bed to chair; rolling walker at bedside.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks 40 feet with the walker and contact guard; still needs help at the entry-step simulation.",
+        "source": "DOC-08"
+      },
+      "wound": {
+        "value": "Hip dressing is dry and the incision is healing.",
+        "source": "DOC-09"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "walker transfers",
+        "incision warning signs",
+        "acetaminophen use"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "safe walker setup and help on the entry step"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }
