@@ -194,21 +194,28 @@ class PortalTest(unittest.TestCase):
                 server.shutdown()
                 worker.join()
 
-    def test_shared_design_assets(self):
+    def test_portal_and_shared_design_assets(self):
         with tempfile.TemporaryDirectory() as directory:
             with Portal(("127.0.0.1", 0), Path(directory) / "transfers.json") as server, patch.object(Handler, "log_message"):
                 worker = threading.Thread(target=server.serve_forever)
                 worker.start()
                 connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
                 try:
-                    for file, media in (("tokens.css", "text/css"), ("components.css", "text/css"),
-                                        ("icons.js", "text/javascript"), ("finding-pills.js", "text/javascript")):
+                    assets = (
+                        ("design/tokens.css", "text/css"), ("design/components.css", "text/css"),
+                        ("design/icons.js", "text/javascript"), ("design/finding-pills.js", "text/javascript"),
+                        ("portal/portal.css", "text/css"), ("portal/hospital.css", "text/css"),
+                        ("portal/snf.css", "text/css"), ("portal/portal.js", "text/javascript"),
+                        ("portal/portal-ui.js", "text/javascript"), ("portal/hospital.js", "text/javascript"),
+                        ("portal/snf.js", "text/javascript"),
+                    )
+                    for file, media in assets:
                         with self.subTest(file=file):
-                            connection.request("GET", f"/design/{file}")
+                            connection.request("GET", "/" + file.removeprefix("portal/"))
                             response = connection.getresponse()
                             self.assertEqual(response.status, 200)
                             self.assertEqual(response.getheader("Content-Type"), f"{media}; charset=utf-8")
-                            self.assertEqual(response.read(), (Path(__file__).resolve().parents[1] / "app/design" / file).read_bytes())
+                            self.assertEqual(response.read(), (Path(__file__).resolve().parents[1] / "app" / file).read_bytes())
                 finally:
                     connection.close()
                     server.shutdown()

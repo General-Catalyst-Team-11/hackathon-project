@@ -3,49 +3,27 @@ h2 { font: var(--type-title2); }
 h3, h4 { font: var(--type-headline); }
 .app-bar .container { flex-wrap: wrap; padding-block: var(--space-2); }
 .app-bar .badge-synthetic { white-space: normal; }
-.rolebar, .section-title, .inbox-toolbar, .badges, .decision, .review, .agent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.rolebar, .section-title, .decision { justify-content: space-between; }
+.rolebar, .section-title, .badges, .review, .agent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rolebar, .section-title { justify-content: space-between; }
 .rolebar nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 [aria-pressed="true"].btn { outline: 2px solid var(--accent); outline-offset: -2px; }
 .muted, .citation { color: var(--label-2); font: var(--type-subhead); }
 #message:not(:empty), .page-title, .panel, .placement, .risk-profile { margin-block: var(--space-4); }
 .card, .panel, .lane { min-width: 0; }
-.panel > * + *, .card > * + *, .task-card > * + *, .notice > * + *, .tier > * + *, .risk-profile > * + *, .match > * + * { margin-top: var(--space-3); }
+.panel > * + *, .card > * + *, .task-card > * + *, .notice > * + *, .tier > * + *, .risk-profile > * + * { margin-top: var(--space-3); }
 .section-title { padding-block: var(--space-3); }
 .profile-link { width: 100%; border: 0; color: var(--label); text-align: left; background: var(--bg-surface); cursor: pointer; }
 .profile-link[aria-current="true"] { background: var(--accent-tint); }
 .profile-link:focus-visible { outline-offset: -3px; }
 .profile-link .row-sub { display: block; }
-.tier, .decision, .notice { margin-block: var(--space-3); }
-.decision .container { justify-content: space-between; flex-wrap: wrap; }
+.tier, .notice { margin-block: var(--space-3); }
 #profile, .risk { scroll-margin-top: calc(var(--hit) + var(--space-8)); }
 .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
-.match-card, .risk { overflow-wrap: anywhere; }
-.match-card .row-sub { display: block; }
-.hospital-layout { margin-block: var(--space-4); }
-.hospital-layout.has-sidebar { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-4); align-items: start; }
-.discharge-board { min-width: 0; }
-.status-section { border-block-end: 1px solid var(--separator); padding-block: var(--space-2); }
-.status-section > summary { line-height: 1.5; padding-block: var(--space-2); }
-.status-section > summary .pill { margin-inline-start: var(--space-2); }
-.status-section .profile-link { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); }
-#patient-sidebar { position: sticky; top: calc(var(--hit) * 2); max-height: calc(100dvh - var(--hit) * 2); overflow: auto;
-  min-width: 0; background: var(--bg-surface); border: 1px solid var(--separator); border-radius: var(--radius-group); padding: 0 var(--space-4) var(--space-4); }
-.sidebar-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
-  gap: var(--space-2); background: var(--bg-surface); border-block-end: 1px solid var(--separator); padding-block: var(--space-2); }
-#patient-sidebar .lanes { grid-template-columns: minmax(0, 1fr); }
-.patient-summary .metrics { display: grid; gap: var(--space-2); }
-.patient-summary .metrics div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); }
-.feed { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; }
-.feed { padding-block: var(--space-2); border-block: 1px solid var(--separator); }
-.profile-link.inbox-referral { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
-.inbox-referral .fit-reasons { grid-column: 1 / -1; }
-.plan-decisions { display: grid; gap: var(--space-2); }
-.match-details > * + * { margin-block: var(--space-2); }
+.risk { overflow-wrap: anywhere; }
 .metrics { font: var(--type-subhead); }
 .metrics div { display: flex; justify-content: space-between; gap: var(--space-2); }
 .metrics dd { margin: 0; font-weight: 600; }
-.capabilities, .follow-up, .agent-message { background: var(--bg-nested); padding: var(--space-3); border-radius: var(--radius-group); }
+.follow-up, .agent-message { background: var(--bg-nested); padding: var(--space-3); border-radius: var(--radius-group); }
 .lane h3 { margin-bottom: var(--space-2); }
 .risk + .risk { margin-top: var(--space-3); }
 .review { border-top: 1px solid var(--separator); padding-top: var(--space-2); }
@@ -55,24 +33,11 @@ summary { min-height: var(--hit); line-height: var(--hit); font-weight: 600; col
 figure, blockquote { margin: 0; }
 blockquote { white-space: pre-wrap; }
 .task-card { padding-top: var(--space-3); border-top: 1px solid var(--separator); }
-.check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--hit); cursor: pointer; }
-.check input { accent-color: var(--accent); flex: none; }
-.check-item { padding: var(--space-2) 0; }
-.check-item .state-icon { align-self: center; }
 [data-section-toggle] > summary > h2 { display: inline; }
 .agent-message { white-space: pre-line; }
 .agent textarea { display: block; width: 100%; }
-#refresh-checks progress { width: 100%; accent-color: var(--accent); }
-#refresh-checks .running { font-weight: 750; animation: check-pulse .85s ease-in-out infinite alternate; }
-@keyframes check-pulse { to { opacity: .6; } }
-@media (prefers-reduced-motion: reduce) { #refresh-checks .running { animation: none; } }
 .btn, .pill { white-space: normal; }
 .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 960px) { .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 850px) {
-  .hospital-layout.has-sidebar { display: block; }
-  #patient-sidebar { position: fixed; inset: 0 0 0 auto; z-index: 20; width: min(36rem, 85vw);
-    max-height: none; border-radius: var(--radius-group) 0 0 var(--radius-group); box-shadow: -4px 0 20px #0002; }
-}
 @media (max-width: 700px) { .lanes { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .glance { position: static; } }
