@@ -252,6 +252,10 @@ const observer = new MutationObserver(() => {
         && document.querySelectorAll("#workspace .button-default").length === 1) {
       document.body.dataset.snfSidebar = "passed";
     }
+    const disclosure = sidebar?.querySelector(".sidebar-bar .sidebar-disclosure");
+    if (disclosure?.textContent === "Synthetic data" && disclosure.getBoundingClientRect().height > 0) {
+      document.body.dataset.snfDisclosure = "passed";
+    }
     step = -3;
     setTimeout(() => {
       sidebar.querySelector("[data-action=close-sidebar]").click();
@@ -310,6 +314,7 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
         self.assertIn('data-snf-sidebar="passed"', body_tag)
         self.assertIn('data-snf-close="passed"', body_tag)
         self.assertIn('data-snf-reject-error="passed"', body_tag)
+        self.assertIn('data-snf-disclosure="passed"', body_tag)
 
     def test_design_gallery_tabs_tooltip_and_dialog(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -37,7 +37,8 @@ export function patientLayout(board, profile, title, content) {
   return `<div class="patient-layout${profile ? " has-sidebar" : ""}">
     ${board}
     <aside id="patient-sidebar" class="scroll-area"${profile ? ' aria-labelledby="sidebar-title"' : " hidden"}>${profile ? `
-      <div class="sidebar-bar"><strong id="sidebar-title">${title}</strong>
+      <div class="sidebar-bar"><div class="sidebar-heading"><strong id="sidebar-title">${title}</strong>
+        <span class="badge badge-outline sidebar-disclosure">Synthetic data</span></div>
         <button class="button button-outline" type="button" data-action="close-sidebar">Close</button></div>
       ${content(profile)}` : ""}</aside></div>`;
 }

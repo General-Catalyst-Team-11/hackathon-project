@@ -26,6 +26,7 @@ h3, h4 { font: var(--type-headline); }
   min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-group); padding: 0 var(--space-4) var(--space-4); }
 .sidebar-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-2); background: var(--card); border-block-end: 1px solid var(--border); padding-block: var(--space-2); }
+.sidebar-heading { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 #patient-sidebar .lanes { grid-template-columns: minmax(0, 1fr); }
 .tier, .notice { margin-block: var(--space-3); }
 #profile, .risk { scroll-margin-top: calc(var(--hit) + var(--space-8)); }
