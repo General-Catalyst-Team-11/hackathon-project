@@ -13,6 +13,7 @@ from .agents import hospital_agent, placement_agent, snf_agent
 
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
+          "/pitch": ("pitch.html", "text/html"), "/pitch.css": ("pitch.css", "text/css"),
           "/portal.css": ("portal.css", "text/css"),
           "/portal-ui.js": ("portal-ui.js", "text/javascript"),
           "/hospital.js": ("hospital.js", "text/javascript"),

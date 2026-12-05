@@ -294,7 +294,10 @@ class PortalTest(unittest.TestCase):
                 worker.start()
                 connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
                 try:
+                    connection.request("GET", "/")
+                    self.assertIn(b'href="/pitch">Pitch</a>', connection.getresponse().read())
                     assets = (
+                        ("portal/pitch.css", "text/css"),
                         ("design/tokens.css", "text/css"), ("design/components.css", "text/css"),
                         ("design/icons.js", "text/javascript"), ("design/finding-pills.js", "text/javascript"),
                         ("portal/portal.css", "text/css"), ("portal/hospital.css", "text/css"),
@@ -309,6 +312,13 @@ class PortalTest(unittest.TestCase):
                             self.assertEqual(response.status, 200)
                             self.assertEqual(response.getheader("Content-Type"), f"{media}; charset=utf-8")
                             self.assertEqual(response.read(), (Path(__file__).resolve().parents[1] / "app" / file).read_bytes())
+                    connection.request("GET", "/pitch")
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.getheader("Content-Type"), "text/html; charset=utf-8")
+                    pitch = response.read()
+                    self.assertIn(b'<a class="btn btn-filled" href="/">Open live demo</a>', pitch)
+                    self.assertIn(b'href="/design/tokens.css"', pitch)
                 finally:
                     connection.close()
                     server.shutdown()

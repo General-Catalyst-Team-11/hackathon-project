@@ -1,0 +1,124 @@
+.app-bar .container { flex-wrap: wrap; gap: var(--space-2); }
+.app-bar nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.app-bar a[aria-current="page"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pitch a.btn { text-decoration: none; }
+.pitch { max-width: 69rem; padding-block: var(--space-6) var(--space-8); }
+.pitch .card { min-width: 0; }
+.pitch-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--accent-tint);
+}
+.pitch-hero > div > * + * { margin-top: var(--space-4); }
+.pitch-hero h1 {
+  font: var(--type-large-title);
+  font-size: clamp(2rem, 5vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -.035em;
+}
+.pitch-hero .secondary { max-width: 42ch; }
+.pitch-illustration { width: 100%; max-width: 26rem; justify-self: center; color: var(--accent); }
+.pitch-svg-surface { fill: var(--bg-surface); stroke: var(--accent); }
+.pitch-svg-plan { fill: var(--bg-surface); stroke: var(--accent); stroke-width: 2; }
+
+.pitch-section { margin-top: var(--space-7); }
+.pitch-section > * + * { margin-top: var(--space-3); }
+.pitch-section h2 { font: var(--type-title1); letter-spacing: -.015em; }
+.pitch-section h3 { font: var(--type-headline); }
+.pitch-personas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.pitch-persona, .pitch-chart, .pitch-market-stat { padding: var(--space-5); }
+.pitch-persona > * + * { margin-top: var(--space-2); }
+.pitch-persona p, .pitch-outcomes { font: var(--type-callout); color: var(--label-2); }
+.pitch-icon {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: var(--space-2);
+  color: var(--accent);
+  background: var(--accent-tint);
+  border-radius: var(--radius-control);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pitch-impact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-3); }
+.pitch-market-stat { display: grid; align-content: center; gap: var(--space-2); background: var(--accent-tint); }
+.pitch-market-stat strong {
+  color: var(--accent);
+  font: var(--type-large-title);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1;
+}
+.pitch-outcomes { list-style: none; margin: 0; padding: 0; }
+.pitch-outcomes .row { align-items: center; justify-content: flex-start; }
+.pitch-direction { color: var(--status-confirmed); font: var(--type-headline); }
+
+.pitch-bar-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.pitch-bar-label strong { font: var(--type-title2); }
+.pitch-track {
+  height: .875rem;
+  overflow: hidden;
+  margin: var(--space-2) 0 var(--space-4);
+  background: var(--bg-nested);
+  border-radius: var(--radius-capsule);
+}
+.pitch-bar { height: 100%; border-radius: inherit; background: var(--accent-fill); }
+.pitch-bar-certified { width: 100%; }
+.pitch-bar-occupied { width: calc(373 / 472 * 100%); }
+
+.pitch-flow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+  counter-reset: pitch-step;
+}
+.pitch-flow li {
+  position: relative;
+  padding: var(--space-3);
+  font: var(--type-callout);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pitch-flow li::before {
+  counter-increment: pitch-step;
+  content: counter(pitch-step);
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin-bottom: var(--space-2);
+  color: var(--accent);
+  background: var(--accent-tint);
+  border-radius: var(--radius-capsule);
+}
+.pitch-flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -.62rem;
+  top: 50%;
+  width: .38rem;
+  height: .38rem;
+  border: solid var(--accent);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+.pitch-tech { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pitch-difference { display: block; }
+
+@media (max-width: 52rem) {
+  .pitch-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pitch-flow li::after { display: none; }
+  .pitch-tech { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 37rem) {
+  .pitch-hero, .pitch-personas, .pitch-impact { grid-template-columns: 1fr; }
+  .pitch-illustration { max-width: 18rem; }
+  .pitch-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
