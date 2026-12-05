@@ -196,6 +196,7 @@ class Handler(BaseHTTPRequestHandler):
                 profile["assessment"] = flow.assess(
                     flow.EPIC_PATIENT, profile["stage"], profile["assigned"],
                     lambda step, status: emit({"step": step, "status": status}),
+                    reviews=profile.get("reviews"),
                 )
                 profile["epic_synced_at"] = datetime.now(timezone.utc).isoformat()
                 profiles = {**self.server.profiles, profile["id"]: profile}
@@ -335,10 +336,15 @@ class Handler(BaseHTTPRequestHandler):
             flow.advance(profile)
         elif action == "review":
             item, status = request.get("key"), request.get("status")
-            keys = {f["key"] for f in flow.portal_risks(profile)}
-            if not isinstance(item, str) or item not in keys or status not in ("approved", "dismissed", "pending"):
+            findings = {f["key"]: f for f in flow.portal_risks(profile)}
+            if not isinstance(item, str) or item not in findings or status not in ("approved", "dismissed", "pending"):
                 raise ValueError("Select a current risk and a review decision.")
             profile["reviews"][item] = status
+            if findings[item]["type"] == "communication_gap":
+                saved = profile["assessment"].get("_extraction")
+                if saved is not None or profile["patient_id"] == "SYN-001":
+                    profile["assessment"] = flow.assess(profile["patient_id"], profile["stage"], profile["assigned"],
+                                                        reviews=profile["reviews"], saved_extraction=saved)
         elif action == "complete":
             item, done = request.get("key"), request.get("done")
             findings = profile["assessment"]["findings"]

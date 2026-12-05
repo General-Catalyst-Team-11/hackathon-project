@@ -13,20 +13,26 @@ from pathlib import Path
 
 from engine import llm
 
-PROMPT_VERSION = "extract-v4"
+PROMPT_VERSION = "extract-v8"
 
 MED_ACTIONS = ["new", "continue", "hold", "stop", "resume", "change", "listed"]
 FACTORS = {
-    "mobility": ["dependent", "assisted", "supervised", "independent"],
-    "cognition": ["impaired", "intact"],
+    "mobility": ["dependent", "moderate_assist", "assisted", "supervised", "independent"],
+    "stairs": ["assisted", "independent"],
+    "cognition": ["impaired", "resolved_delirium", "intact"],
     "caregiver": ["none", "limited", "available"],
-    "wound": ["needs_care", "healing", "none"],
+    "wound": ["complex", "needs_care", "healing", "none"],
     "vitals": ["unstable", "abnormal", "stable"],
     "readmission_risk": ["high", "moderate", "low"],
 }
 LEVELS = sorted({lvl for v in FACTORS.values() for lvl in v})
 NEEDS = ["wound_care", "iv_therapy", "dialysis", "respiratory_therapy", "ventilator", "stroke_rehab", "bariatric", "memory_care", "cardiac_monitoring", "oxygen"]
-CHANGE_CATEGORIES = ["new_medication", "medication_stopped", "vital_signs", "function", "discharge_readiness", "condition", "other"]
+CHANGE_CATEGORIES = ["new_medication", "medication_stopped", "vital_signs", "function", "discharge_readiness",
+                     "discharge_plan", "fall", "fall_with_injury", "hypoglycemia", "condition", "other"]
+MEASURES = ["systolic_bp", "spo2_rest", "spo2_exertion", "hospital_score", "four_at", "cam_positive",
+            "vasopressor", "new_continuous_oxygen", "continuous_oxygen_discontinued"]
+HANDOFF_ITEMS = ["medication_list_with_reasons", "hold_resume_criteria", "anticoagulant_stop_date",
+                 "caregiver_contact", "pending_tasks"]
 
 SYSTEM = f"""You extract facts from synthetic clinical documents for a care transitions risk engine.
 Rules decide risk later; your only job is faithful extraction with citations.
@@ -41,18 +47,27 @@ Fact kinds:
    new = started for the first time in this document; continue = continued/ordered as before; hold = held/paused; stop = discontinued (including when converted to another drug: the old drug is "stop", the new one "new"); resume = restarted after a hold; change = dose/frequency changed; listed = appears on a home/pharmacy list.
    For holds, stops and switches, quote the explicit action and its stated reason when they appear together. Never mark a drug stopped just because it is absent from a list or temporarily held.
 2. "monitoring": factor and level. Factors and allowed levels:
-   mobility: dependent (assist of 2, unable to walk), assisted (hands-on help such as contact guard or min assist for walking/transfers), supervised (standby assist or supervision only), independent.
-   cognition: impaired (current confusion, delirium, dementia), intact (oriented; delirium resolved).
+   mobility: dependent (assist of 2, unable to walk), moderate_assist (transfers with moderate assist), assisted (contact guard or minimal assist), supervised (standby assist), independent.
+   stairs: assisted (contact guard or hands-on assistance), independent; report separately from walking.
+   cognition: impaired (current confusion, delirium, dementia), resolved_delirium (explicitly resolved during this admission), intact (oriented).
    caregiver: none (lives alone with nobody able to help), limited (lives alone but a family member is nearby part time or availability unclear), available (caregiver confirmed able to help).
-   wound: needs_care (incision with staples/sutures, dressing, or open wound), healing (healing, no drainage), none.
+   wound: complex (aseptic dressing with prescription treatment, stage 3 or 4 pressure injury, or wound vac), needs_care (other wounds needing nursing), healing, none.
    vitals: unstable (needs vasopressors/ICU-level), abnormal (out of range but not unstable), stable.
    readmission_risk: high, moderate, low (only if a document states it).
-   One monitoring fact per sentence; never merge sentences into one quote. Rate mobility on walking and transfers only; mention stairs in "value" but do not let stairs set the level.
+   Never merge sentences into one quote. Rate mobility on walking and transfers only.
    Also set "value": a short plain-language summary of the fact.
 3. "communication": a documented update, teaching or conversation with the patient or family/caregiver, OR an explicit statement that no such contact happened (no_contact=true). Fields: with (list of "patient" and/or caregiver ids such as "CG-1"), topics (list of short strings; name drugs by the same generic name used in medication facts, e.g. "warfarin" not "Coumadin"; spell out abbreviations, e.g. "blood pressure" not "BP"), teach_back (true only if teach-back/return demonstration is documented), no_contact.
-4. "change": a clinically significant change at the time of the document that the patient/family should hear about: new_medication, medication_stopped, vital_signs, function, discharge_readiness, condition, other. Field: description.
+   Also extract interpreter (qualified, in_person_staff, family, unqualified, none, unknown), and transfer_notification (true only if the caregiver was told of the transfer).
+   For an update about a specific episode of hypoglycemia, set notified_event_time to that episode's time (not the time of the update) only if the quoted text identifies the episode and its date and clock time are documented or directly recoverable in context. Do not set it for general teaching or an update that does not identify the episode.
+4. "change": a significant event; category is one of {", ".join(CHANGE_CATEGORIES)}. Field: description. For a fall, distinguish falls with documented injury. Use hypoglycemia for a documented episode of low blood sugar, not a history or risk of hypoglycemia. Separate episodes into separate facts with their documented event times.
 5. "care_need": a care capability the receiving facility must provide: {", ".join(NEEDS)}. Field: need.
 6. "caregiver_supervision": whether a caregiver is confirmed able to provide supervision/help after discharge. status: confirmed, not_available, unknown (when a document says it is needed or undetermined). Field: value.
+7. "measure": metric is one of {", ".join(MEASURES)}. Use number for an observed numeric reading/score and 1 for an explicitly positive boolean event. Emit separate facts for separate measured readings; never infer a reading or a positive test.
+   Use continuous_oxygen_discontinued only for an explicit stop of continuous oxygen (including a documented switch to intermittent use), not stable vitals or a single room-air measurement.
+8. "handoff": an element explicitly present in the hospital discharge summary. Set handoff_item to one of {", ".join(HANDOFF_ITEMS)}. Do not use medication_list_with_reasons unless the list and reasons for the changes are documented. Do not use caregiver_contact for outreach without contact details.
+9. "sbar": an SBAR note sent back to the hospital or primary care provider. Set recipient to hospital or pcp, and topics to the risks actually covered.
+
+Use event_time on timed events, measurements, updates, medication orders and SBAR only when date and clock time are documented or directly recoverable in context. Use ISO 8601 (preserve the documented timezone if given); never invent a clock time.
 
 Also return "document_stages": map every document id to exactly one stage id from the episode stages, using dates and document type (e.g. SNF documents belong to SNF stages; the hospital discharge summary to the hospital discharge stage).
 Return JSON only."""
@@ -64,7 +79,7 @@ def _schema(stage_ids, doc_ids):
         "type": "object",
         "additionalProperties": False,
         "properties": {
-            "kind": {"type": "string", "enum": ["medication", "monitoring", "communication", "change", "care_need", "caregiver_supervision"]},
+            "kind": {"type": "string", "enum": list(_REQUIRED_FACT_FIELDS)},
             "document": {"type": "string", "enum": doc_ids},
             "quote": {"type": "string"},
             "drug": nullable("string"),
@@ -85,9 +100,18 @@ def _schema(stage_ids, doc_ids):
             "description": nullable("string"),
             "need": nullable("string", NEEDS),
             "status": nullable("string", ["confirmed", "not_available", "unknown"]),
+            "event_time": nullable("string"),
+            "notified_event_time": nullable("string"),
+            "interpreter": nullable("string", ["qualified", "in_person_staff", "family", "unqualified", "none", "unknown"]),
+            "transfer_notification": nullable("boolean"),
+            "metric": nullable("string", MEASURES),
+            "number": nullable("integer"),
+            "handoff_item": nullable("string", HANDOFF_ITEMS),
+            "recipient": nullable("string", ["hospital", "pcp"]),
         },
         "required": ["kind", "document", "quote", "drug", "dose", "route", "frequency", "action", "stop_date", "reason", "factor", "level",
-                     "value", "with", "topics", "teach_back", "no_contact", "category", "description", "need", "status"],
+                     "value", "with", "topics", "teach_back", "no_contact", "category", "description", "need", "status",
+                     "event_time", "notified_event_time", "interpreter", "transfer_notification", "metric", "number", "handoff_item", "recipient"],
     }
     return {
         "type": "object",
@@ -128,8 +152,11 @@ _REQUIRED_FACT_FIELDS = {
     "change": ("category", "description"),
     "care_need": ("need",),
     "caregiver_supervision": ("status",),
+    "measure": ("metric",),
+    "handoff": ("handoff_item",),
+    "sbar": ("recipient",),
 }
-_TYPES = {"string": str, "array": list, "boolean": bool}
+_TYPES = {"string": str, "array": list, "boolean": bool, "integer": int}
 
 
 def _fact_error(fact, properties):
@@ -147,12 +174,20 @@ def _fact_error(fact, properties):
             continue
         field_type = spec["type"]
         expected = _TYPES[field_type[0] if isinstance(field_type, list) else field_type]
-        if (not isinstance(value, expected)
+        if (type(value) is not expected
                 or ("enum" in spec and value not in spec["enum"])
                 or (expected is list and any(not isinstance(item, str) for item in value))):
             return f"invalid {key}"
     if kind == "monitoring" and fact["level"] not in FACTORS[fact["factor"]]:
         return "invalid level for factor"
+    if kind == "measure" and fact.get("number") is None:
+        return "missing number"
+    for field in ("event_time", "notified_event_time"):
+        if fact.get(field):
+            try:
+                datetime.fromisoformat(fact[field].replace("Z", "+00:00"))
+            except ValueError:
+                return f"invalid {field}"
     return None
 
 

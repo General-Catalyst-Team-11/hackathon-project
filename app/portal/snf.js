@@ -1,5 +1,5 @@
 import {$, assessmentNotice, esc, evidence, heading, labels, list,
-  patientName, pill, placementLog, placementTier, planCard, riskProfile, visibleRisks, words} from "./portal-ui.js";
+  patientName, pill, placementLog, placementTier, planCard, riskProfile, tierLabel, visibleRisks, words} from "./portal-ui.js";
 
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
   plan_denied: "Plan denied by hospital", placed_elsewhere: "Placed elsewhere", withdrawn: "Withdrawn", rejected: "Rejected"};
@@ -125,7 +125,7 @@ export function createSnf(portal) {
     const prefillReason = $("snf-draft-reason")?.value ?? draftValue(profile, "snf-draft-reason", profile.receipt?.draft_reason || "");
     $("transfer-sheet-body").innerHTML = `<div class="card stack"><h3>${esc(patientName(profile))}</h3>
       <p>${esc(facilityName(facility))} · ${esc(labels[profile.stage])}</p>
-      <p>${tier ? `Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}` : "Monitoring tier not assessed."}</p>
+      <p>${tierLabel(tier)}${tier?.blocked_by?.length ? `. Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p>
       <p>Confirm that your team can carry out the monitoring and mitigation plan. ${provisional ? "Provisional acceptance sends a draft for hospital review." : "Acceptance records your decision here."} It does not book a bed or change orders.</p></div>
       ${profile.assessment.limits.length ? assessmentNotice(profile) : ""}
       ${risks.length ? `<div class="group">${risks.map((risk) => `<div class="evidence" data-state="suggested">

@@ -1,0 +1,26 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"inpatient","DOC-04":"inpatient","DOC-05":"inpatient","DOC-06":"hospital_discharge","DOC-07":"snf_admission","DOC-08":"snf_admission","DOC-09":"snf_day4","DOC-10":"snf_day4"},
+  "facts": [
+    {"kind":"measure","document":"DOC-02","quote":"SpO2 84% on room air","metric":"spo2_rest","number":84},
+    {"kind":"medication","document":"DOC-03","quote":"Apixaban held for the procedure","drug":"apixaban","action":"hold","reason":"for the procedure"},
+    {"kind":"medication","document":"DOC-03","quote":"Prednisone 40 mg daily started this morning.","drug":"prednisone","action":"new"},
+    {"kind":"monitoring","document":"DOC-05","quote":"Bed mobility and sit-to-stand with moderate assist of 1.","factor":"mobility","level":"moderate_assist"},
+    {"kind":"measure","document":"DOC-05","quote":"SpO2 dropped to 85% on 3 L","metric":"spo2_exertion","number":85},
+    {"kind":"measure","document":"DOC-06","quote":"Oxygen: new continuous requirement, 2 L/min nasal cannula at rest and with exertion","metric":"new_continuous_oxygen","number":1},
+    {"kind":"care_need","document":"DOC-06","quote":"Needs respiratory therapy for airway clearance and inhaler technique.","need":"respiratory_therapy"},
+    {"kind":"monitoring","document":"DOC-06","quote":"Cognition: advanced vascular dementia, oriented to self, no delirium this admission.","factor":"cognition","level":"impaired"},
+    {"kind":"monitoring","document":"DOC-06","quote":"Skin intact.","factor":"wound","level":"none"},
+    {"kind":"handoff","document":"DOC-06","quote":"Bronchoalveolar lavage cultures and biopsy pending; pulmonology will call the SNF with results.","handoff_item":"pending_tasks"},
+    {"kind":"medication","document":"DOC-06","quote":"Ceftriaxone completed 5-day course 2026-11-15, stopped.","drug":"ceftriaxone","action":"stop"},
+    {"kind":"medication","document":"DOC-06","quote":"Azithromycin 500 mg daily completed 5-day course 2026-11-15, stopped.","drug":"azithromycin","action":"stop"},
+    {"kind":"medication","document":"DOC-06","quote":"Prednisone 40 mg daily, continue through 2026-11-16 to complete 5 days, then stop; no taper needed.","drug":"prednisone","action":"continue","stop_date":"2026-11-16"},
+    {"kind":"medication","document":"DOC-06","quote":"Resume apixaban 5 mg twice daily starting 2026-11-15 evening; no hemoptysis since biopsy.","drug":"apixaban","action":"resume"},
+    {"kind":"communication","document":"DOC-06","quote":"Wife taught inhaler technique with spacer and home oxygen safety through a Polish phone interpreter; wife demonstrated teach-back.","with":["CG-1"],"topics":["inhaler technique","oxygen"],"teach_back":true,"interpreter":"unknown"},
+    {"kind":"care_need","document":"DOC-07","quote":"Oxygen 2 L/min nasal cannula continuous, titrate to SpO2 88 to 92%.","need":"oxygen"},
+    {"kind":"communication","document":"DOC-08","quote":"Wife at bedside; admission questions and oxygen plan reviewed with her in Polish by a Polish-speaking nurse.","with":["CG-1"],"topics":["admission","oxygen"],"interpreter":"unknown"},
+    {"kind":"medication","document":"DOC-09","quote":"Prednisone 40 mg given this morning.","drug":"prednisone","action":"continue"},
+    {"kind":"communication","document":"DOC-09","quote":"Wife visited and was updated in Polish on his sleep and oxygen","with":["CG-1"],"topics":["sleep","oxygen"]},
+    {"kind":"measure","document":"DOC-10","quote":"SpO2 86% on 2 L with exertion","metric":"spo2_exertion","number":86},
+    {"kind":"monitoring","document":"DOC-10","quote":"Sit-to-stand with minimal assist.","factor":"mobility","level":"assisted"}
+  ]
+}

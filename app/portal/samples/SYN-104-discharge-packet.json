@@ -13,6 +13,17 @@
     "lives_with": "Alone",
     "history": [
       "Heart failure"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Sister",
+        "name": "Ada Okafor (synthetic)",
+        "preferred_language": "English",
+        "availability": "His sister can check in by phone and bring groceries twice weekly, but she cannot provide daily in-person supervision.",
+        "phone": "718-555-0104",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Furosemide 20 mg, oral, daily. Metoprolol succinate 25 mg, oral, daily."
+      "text": "Inpatient medication reconciliation. Furosemide 20 mg, oral, daily. Metoprolol succinate 25 mg, oral, daily.\n\nAdmission history: Admitted with worsening breathlessness and bilateral ankle edema. Tracks no daily weights at home yet; team began inpatient diuresis."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Rehabilitation after heart failure admission. Short-term skilled nursing rehabilitation planned. Furosemide 20 mg, oral, daily. Metoprolol succinate 25 mg, oral, daily."
+      "text": "Hospital discharge summary. Rehabilitation after heart failure admission. Short-term skilled nursing rehabilitation planned. Furosemide 20 mg, oral, daily. Metoprolol succinate 25 mg, oral, daily.\n\nAdmitted with fluid overload from heart failure. Responded to inpatient diuresis and was transitioned back to his home oral regimen. Breathing comfortably at rest. Discharge standing weight 82.4 kg; creatinine and potassium were stable before transfer.\n\nDischarge exam: Alert and oriented; explains the difference between daily and symptom-triggered checks. Vital signs stable: BP 118/68, heart rate 72, and oxygen saturation 96% on room air. No open wound; trace ankle edema with intact skin.\n\nMedication reconciliation: Continue furosemide for maintenance diuresis and metoprolol succinate for chronic heart failure; no discharge dose change.\n\nAuthorized caregiver: Ada Okafor (sister), 718-555-0104 (fictional contact for this synthetic case). His sister can check in by phone and bring groceries twice weekly, but she cannot provide daily in-person supervision.\n\nFacility requirements: Receiving SNF must be able to track daily standing weights, assess symptoms and blood pressure, and obtain the ordered renal function and electrolyte panel.\n\nReceiving-team follow-up: Compare standing weight to the discharge baseline and call the provider for a rapid rise, new edema, or breathlessness. Obtain the ordered renal function and electrolyte panel and confirm cardiology follow-up."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Walks 45 feet with a walker and contact guard after stopping once for fatigue. Receiving SNF must be able to track daily standing weights, assess symptoms and blood pressure, and obtain the ordered renal function and electrolyte panel."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "James Okafor and Ada Okafor received teaching on daily standing weights, furosemide, and when to call about weight gain or breathlessness. Teach-back: James explained when to weigh himself and repeated whom to call if breathing worsens. Ada repeated the transfer location and the limits of her support.\n\nThe nurse notified Ada Okafor of the SNF transfer and reviewed the reason for rehabilitation."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Furosemide 20 mg, oral, daily. Metoprolol succinate 25 mg, oral, daily.\n\nReceiving SNF must be able to track daily standing weights, assess symptoms and blood pressure, and obtain the ordered renal function and electrolyte panel."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Requires contact guard while stepping onto the scale and while walking with the walker.\n\nAt 18:00 the SNF nurse spoke with James Okafor and Ada Okafor to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks 90 feet with the walker and standby supervision; takes a seated break before practicing scale transfers. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. Standing weight 82.6 kg on the SNF scale, compared with 82.5 kg at SNF admission; no new edema or breathlessness at rest. Renal function and electrolyte panel is scheduled; the nurse will route results for review.\n\nAt 14:00 the SNF nurse updated James Okafor and Ada Okafor about the weight trend, symptom reporting, and the upcoming lab draw."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,139 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "furosemide",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "metoprolol succinate",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "furosemide",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "metoprolol succinate",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Walks 45 feet with a walker and contact guard after stopping once for fatigue.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; explains the difference between daily and symptom-triggered checks.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable: BP 118/68, heart rate 72, and oxygen saturation 96% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "No open wound; trace ankle edema with intact skin.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "His sister can check in by phone and bring groceries twice weekly, but she cannot provide daily in-person supervision.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Requires contact guard while stepping onto the scale and while walking with the walker.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks 90 feet with the walker and standby supervision; takes a seated break before practicing scale transfers.",
+        "source": "DOC-08"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "daily standing weights",
+        "furosemide",
+        "when to call about weight gain or breathlessness"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "the weight trend, symptom reporting, and the upcoming lab draw"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }

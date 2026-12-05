@@ -81,7 +81,7 @@ class SharedExtractionTest(unittest.TestCase):
                 judge.assert_not_called()
             output = json.loads((Path(directory) / "findings.json").read_text())
         self.assertEqual(Counter(f["vector"] for f in output["findings"]),
-                         {"medication": 5, "monitoring": 3, "facility": 1})
+                         {"medication": 5, "monitoring": 7, "facility": 1})
         self.assertEqual([t["status"] for t in output["tasks"]], ["overdue"])
         self.assertEqual(output["extraction_stats"], {"facts": 49, "rejected_quotes": 0})
         self.assertTrue(any(f["type"] == "duplication" for f in output["findings"]))
@@ -197,6 +197,9 @@ class SharedExtractionTest(unittest.TestCase):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
         prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")
         stage = "hospital_discharge"
+        doc["text"] += "\nVitals stable."
+        vitals = {"kind": "monitoring", "document": doc["id"], "quote": "Vitals stable.",
+                  "factor": "vitals", "level": "stable"}
         for suffix, stopped in (
             ("500 units per mL", False),
             ("500 units per 1 milliliter", False),
@@ -210,7 +213,7 @@ class SharedExtractionTest(unittest.TestCase):
                 doc["text"] += "\n" + quote
                 stop = {"kind": "medication", "document": doc["id"], "quote": quote,
                         "drug": "insulin", "action": "stop"}
-                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, stop]})
+                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, vitals, stop]})
                 self.assertEqual(rejected, [])
                 output = pipeline.run(self.record, {"facts": facts, "rejected": rejected})
                 self.assertEqual(any(f["type"] == "omission" and f["concerns"] == ["insulin lispro"]
@@ -237,8 +240,11 @@ class SharedExtractionTest(unittest.TestCase):
             "Patient was not only switched from insulin to insulin glargine after insulin was stopped "
             "but also received counseling.",
         )
-        original_text = doc["text"]
+        stable_vitals = "Vitals stable."
+        original_text = doc["text"] + "\n" + stable_vitals
         base = {"kind": "medication", "document": doc["id"]}
+        vitals = {"kind": "monitoring", "document": doc["id"], "quote": stable_vitals,
+                  "factor": "vitals", "level": "stable"}
         for stop_quote, new_quote in ((switch, switch), ("Insulin stopped", replacement_with_dose),
                                      (timed_stop, timed_switch),
                                      *((quote, quote) for quote in linked_switches),
@@ -250,7 +256,7 @@ class SharedExtractionTest(unittest.TestCase):
                 orders.append({**base, "quote": new_quote, "drug": "insulin glargine", "action": "new"})
             for ordered in (orders, list(reversed(orders))) if new_quote else (orders,):
                 with self.subTest(stop=stop_quote, new=new_quote, order=[f["action"] for f in ordered]):
-                    _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, *ordered]})
+                    _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, vitals, *ordered]})
                     self.assertEqual(rejected, [])
                     extraction = {"facts": facts, "rejected": rejected}
                     ctx = rules_engine.Context(self.record, extraction)
@@ -265,6 +271,9 @@ class SharedExtractionTest(unittest.TestCase):
         prior_doc = next(d for d in self.record["documents"] if d["id"] == prior["document"])
         prior = {**prior, "quote": "Continue insulin glargine.", "drug": "insulin glargine", "action": "continue"}
         prior_doc["text"] += "\n" + prior["quote"]
+        doc["text"] += "\nVitals stable."
+        vitals = {"kind": "monitoring", "document": doc["id"], "quote": "Vitals stable.",
+                  "factor": "vitals", "level": "stable"}
         prefixes = ("Patient was never", "Patient was not", "Patient wasn't", "Patient didn’t get",
                     "Patient was no longer", "Patient had not ever been", "Patient was not to be",
                     "Patient was not ultimately", "Patient was not successfully", "Patient had not yet actually",
@@ -280,7 +289,7 @@ class SharedExtractionTest(unittest.TestCase):
                 doc["text"] += "\n" + quote
                 stop = {"kind": "medication", "document": doc["id"], "quote": quote,
                         "drug": "insulin", "action": "stop"}
-                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, stop]})
+                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, vitals, stop]})
                 self.assertEqual(rejected, [])
                 extraction = {"facts": facts, "rejected": rejected}
                 self.assertEqual(pipeline.run(self.record, extraction)["tiers"]["hospital_discharge"]["tier"], 3)
@@ -299,7 +308,9 @@ class SharedExtractionTest(unittest.TestCase):
         negated_then_stopped = ("Switched from insulin to insulin glargine, not to stop insulin but to simplify dosing. "
                                 "Insulin stopped at discharge.")
         doc["text"] += f"\n{both}\n{repeated_switch} {repeated_stop} at discharge.\n{overlapping_switch}"
-        doc["text"] += f"\n{negated_then_stopped}"
+        doc["text"] += f"\n{negated_then_stopped}\nVitals stable."
+        vitals = {"kind": "monitoring", "document": doc["id"], "quote": "Vitals stable.",
+                  "factor": "vitals", "level": "stable"}
         base = {"kind": "medication", "document": doc["id"]}
         for order_quote, stop_quote in ((switch, later_stop), (both, later_stop), (repeated_switch, repeated_stop),
                                         (overlapping_switch, overlapping_stop), (overlapping_switch, overlapping_switch),
@@ -307,7 +318,7 @@ class SharedExtractionTest(unittest.TestCase):
             with self.subTest(order_quote=order_quote, stop_quote=stop_quote):
                 order = {**base, "quote": order_quote, "drug": "insulin glargine", "action": "new"}
                 stop = {**base, "quote": stop_quote, "drug": "insulin", "action": "stop"}
-                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, order, stop]})
+                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, vitals, order, stop]})
                 self.assertEqual(rejected, [])
                 extraction = {"facts": facts, "rejected": rejected}
                 ctx = rules_engine.Context(self.record, extraction)

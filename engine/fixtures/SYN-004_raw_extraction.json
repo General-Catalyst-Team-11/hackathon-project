@@ -1,0 +1,20 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"inpatient","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"medication","document":"DOC-02","quote":"hold dabigatran for 2 days because of the new infarct; resume on hospital day 3 if repeat MRI shows no hemorrhage.","drug":"dabigatran","action":"hold"},
+    {"kind":"medication","document":"DOC-03","quote":"Dabigatran 150 mg twice daily resumed this morning per plan.","drug":"dabigatran","action":"resume"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Bed-to-chair transfer with moderate assist of 1.","factor":"mobility","level":"moderate_assist"},
+    {"kind":"care_need","document":"DOC-04","quote":"Recommend stroke rehab at SNF.","need":"stroke_rehab"},
+    {"kind":"medication","document":"DOC-05","quote":"dabigatran 150 mg twice daily; held 2026-11-11 to 2026-11-12 for the new infarct and resumed 2026-11-13 after repeat MRI showed no hemorrhage, continue long term.","drug":"dabigatran","action":"continue"},
+    {"kind":"handoff","document":"DOC-05","quote":"resumed 2026-11-13 after repeat MRI showed no hemorrhage","handoff_item":"hold_resume_criteria"},
+    {"kind":"handoff","document":"DOC-05","quote":"Atorvastatin 80 mg at bedtime (increased from 40 mg for secondary stroke prevention).","handoff_item":"medication_list_with_reasons"},
+    {"kind":"handoff","document":"DOC-05","quote":"Follow-up: neurology in 4 weeks.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"Stroke warning signs (BE FAST) and bleeding warning signs taught to son in English; son demonstrated teach-back.","with":["CG-1"],"topics":["stroke warning signs","bleeding warning signs"],"teach_back":true},
+    {"kind":"communication","document":"DOC-05","quote":"Teach-back with patient not done; Russian interpreter not available at time of discharge.","with":["patient"],"topics":["stroke warning signs"],"no_contact":true,"interpreter":"none"},
+    {"kind":"medication","document":"DOC-06","quote":"Enoxaparin 40 mg subcutaneous daily for clot prevention.","drug":"enoxaparin","action":"new","reason":"clot prevention"},
+    {"kind":"communication","document":"DOC-07","quote":"Son given unit phone number and visiting hours.","with":["CG-1"],"topics":["unit phone number","visiting hours"]},
+    {"kind":"medication","document":"DOC-08","quote":"Enoxaparin 40 mg subcutaneous given at 09:00.","drug":"enoxaparin","action":"continue","event_time":"2026-11-18T09:00"},
+    {"kind":"communication","document":"DOC-08","quote":"Son not contacted today.","with":["CG-1"],"no_contact":true},
+    {"kind":"monitoring","document":"DOC-09","quote":"Bed-to-chair transfer with minimal assist of 1.","factor":"mobility","level":"assisted"}
+  ]
+}

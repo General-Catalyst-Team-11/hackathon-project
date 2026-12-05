@@ -1,0 +1,31 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"hospital_discharge","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"medication","document":"DOC-01","quote":"Acetaminophen 500 mg, oral, every 8 hours as needed.","drug":"acetaminophen","dose":"500 mg","route":"oral","frequency":"every 8 hours as needed","action":"listed"},
+    {"kind":"medication","document":"DOC-01","quote":"Losartan 25 mg, oral, daily.","drug":"losartan","dose":"25 mg","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-02","quote":"Acetaminophen 500 mg, oral, every 8 hours as needed.","drug":"acetaminophen","dose":"500 mg","route":"oral","frequency":"every 8 hours as needed","action":"continue"},
+    {"kind":"medication","document":"DOC-02","quote":"Losartan 25 mg, oral, daily.","drug":"losartan","dose":"25 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Acetaminophen 500 mg, oral, every 8 hours as needed.","drug":"acetaminophen","dose":"500 mg","route":"oral","frequency":"every 8 hours as needed","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Losartan 25 mg, oral, daily.","drug":"losartan","dose":"25 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Walks 50 feet with a rolling walker and contact guard; needs help getting up from a low chair.","factor":"mobility","level":"assisted"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Alert and oriented; remembers the steps of the exercise with prompting in Mandarin.","factor":"cognition","level":"intact"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Vital signs stable: BP 128/76, heart rate 74, and oxygen saturation 98% on room air.","factor":"vitals","level":"stable"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Knee incision requires a daily nursing dressing and skin check.","factor":"wound","level":"needs_care"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Her daughter confirms she can supervise at home after therapy training and can attend the dressing and walker teaching visit.","factor":"caregiver","level":"available"},
+    {"kind":"care_need","document":"DOC-03","quote":"Receiving SNF must provide wound care, knee range-of-motion therapy, and qualified Mandarin interpretation for recovery instructions.","need":"wound_care"},
+    {"kind":"measure","document":"DOC-03","quote":"BP 128/76","metric":"systolic_bp","number":128},
+    {"kind":"caregiver_supervision","document":"DOC-03","quote":"Her daughter confirms she can supervise at home after therapy training and can attend the dressing and walker teaching visit.","status":"confirmed"},
+    {"kind":"handoff","document":"DOC-03","quote":"Continue acetaminophen as needed for knee pain and losartan at the home dose for blood pressure.","handoff_item":"medication_list_with_reasons"},
+    {"kind":"handoff","document":"DOC-03","quote":"Authorized caregiver: Mei Zhao (adult daughter), 718-555-0105 (fictional contact for this synthetic case).","handoff_item":"caregiver_contact"},
+    {"kind":"handoff","document":"DOC-03","quote":"The hospital team must reconcile postoperative clot prevention against the signed surgical orders before transfer. At SNF, record knee range of motion and arrange the scheduled orthopedic review.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"Lin Zhao and Mei Zhao received teaching on acetaminophen use, walker safety, and warning signs at the incision using a qualified Mandarin interpreter. Teach-back: Lin used the chair arms to stand under supervision; Mei repeated the warning signs that require a call.","with":["patient","CG-1"],"topics":["acetaminophen use","walker safety","warning signs at the incision"],"teach_back":true,"interpreter":"qualified"},
+    {"kind":"communication","document":"DOC-05","quote":"The nurse notified Mei Zhao of the SNF transfer and reviewed the reason for rehabilitation using a qualified Mandarin interpreter.","with":["CG-1"],"topics":["transfer to SNF","rehabilitation"],"teach_back":false,"interpreter":"qualified","transfer_notification":true},
+    {"kind":"medication","document":"DOC-06","quote":"Acetaminophen 500 mg, oral, every 8 hours as needed.","drug":"acetaminophen","dose":"500 mg","route":"oral","frequency":"every 8 hours as needed","action":"continue"},
+    {"kind":"medication","document":"DOC-06","quote":"Losartan 25 mg, oral, daily.","drug":"losartan","dose":"25 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-07","quote":"Needs contact guard to sit and stand using the armrests; can walk with the rolling walker and one helper.","factor":"mobility","level":"assisted"},
+    {"kind":"communication","document":"DOC-07","quote":"At 18:00 the SNF nurse spoke with Lin Zhao and Mei Zhao using a qualified Mandarin interpreter to confirm arrival, the unit contact, and the first therapy visit.","with":["patient","CG-1"],"topics":["SNF arrival","therapy"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-25T18:00"},
+    {"kind":"monitoring","document":"DOC-08","quote":"Walks 100 feet with a rolling walker and standby supervision; practices a raised toilet transfer with therapy.","factor":"mobility","level":"supervised"},
+    {"kind":"monitoring","document":"DOC-09","quote":"Surgical incision is dry and healing.","factor":"wound","level":"healing"},
+    {"kind":"communication","document":"DOC-09","quote":"At 14:00 the SNF nurse updated Lin Zhao and Mei Zhao using a qualified Mandarin interpreter about bathroom-transfer setup and the incision check.","with":["patient","CG-1"],"topics":["bathroom-transfer setup and the incision check"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-28T14:00"}
+  ]
+}

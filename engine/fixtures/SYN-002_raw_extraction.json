@@ -1,0 +1,25 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"inpatient","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"monitoring","document":"DOC-02","quote":"Emergency contact is his nephew in Albany, by phone.","factor":"caregiver","level":"limited"},
+    {"kind":"medication","document":"DOC-02","quote":"Hydrochlorothiazide held on admission.","drug":"hydrochlorothiazide","action":"hold"},
+    {"kind":"medication","document":"DOC-02","quote":"Furosemide 40 mg IV twice daily for diuresis.","drug":"furosemide","action":"new"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Ambulated 60 feet with rolling walker, contact guard assist","factor":"mobility","level":"assisted"},
+    {"kind":"measure","document":"DOC-04","quote":"SpO2 91% on room air with exertion","metric":"spo2_exertion","number":91},
+    {"kind":"measure","document":"DOC-05","quote":"BP 132/78","metric":"systolic_bp","number":132},
+    {"kind":"medication","document":"DOC-05","quote":"Hydrochlorothiazide stopped, replaced by furosemide.","drug":"hydrochlorothiazide","action":"stop","reason":"replaced by furosemide"},
+    {"kind":"handoff","document":"DOC-05","quote":"Hydrochlorothiazide stopped, replaced by furosemide.","handoff_item":"medication_list_with_reasons"},
+    {"kind":"medication","document":"DOC-05","quote":"New: furosemide 40 mg by mouth daily.","drug":"furosemide","action":"change"},
+    {"kind":"handoff","document":"DOC-05","quote":"Daily weights; notify provider for a gain of more than 1 kg in a day or 2 kg in a week.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"Patient taught daily weights, fluid restriction, and heart failure warning signs; patient demonstrated teach-back.","with":["patient"],"topics":["daily weights","fluid restriction","heart failure warning signs"],"teach_back":true},
+    {"kind":"communication","document":"DOC-05","quote":"Nephew updated by phone on the transfer to SNF.","with":["CG-1"],"topics":["transfer to SNF"],"transfer_notification":true},
+    {"kind":"monitoring","document":"DOC-07","quote":"Patient states he lives alone and his nephew lives in Albany.","factor":"caregiver","level":"limited"},
+    {"kind":"monitoring","document":"DOC-07","quote":"Alert and oriented.","factor":"cognition","level":"intact"},
+    {"kind":"change","document":"DOC-08","quote":"Day 3 weight (2026-11-17) 110.5 kg, up 2.5 kg from admission weight of 108.0 kg; not reported to provider on day 3.","category":"condition","description":"weight gain","event_time":"2026-11-17"},
+    {"kind":"measure","document":"DOC-08","quote":"BP 148/88","metric":"systolic_bp","number":148},
+    {"kind":"communication","document":"DOC-08","quote":"Weight gain not discussed with patient.","with":["patient"],"topics":["weight gain"],"no_contact":true},
+    {"kind":"communication","document":"DOC-08","quote":"No call to nephew documented since admission.","with":["CG-1"],"no_contact":true},
+    {"kind":"monitoring","document":"DOC-09","quote":"Ambulated 40 feet with rolling walker, contact guard","factor":"mobility","level":"assisted"},
+    {"kind":"measure","document":"DOC-09","quote":"SpO2 89% with exertion","metric":"spo2_exertion","number":89}
+  ]
+}

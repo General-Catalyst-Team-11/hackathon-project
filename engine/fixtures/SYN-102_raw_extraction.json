@@ -1,0 +1,29 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"hospital_discharge","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"medication","document":"DOC-01","quote":"Metformin 500 mg, oral, twice daily.","drug":"metformin","dose":"500 mg","route":"oral","frequency":"twice daily","action":"listed"},
+    {"kind":"medication","document":"DOC-01","quote":"Atorvastatin 20 mg, oral, daily.","drug":"atorvastatin","dose":"20 mg","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-02","quote":"Metformin 500 mg, oral, twice daily.","drug":"metformin","dose":"500 mg","route":"oral","frequency":"twice daily","action":"continue"},
+    {"kind":"medication","document":"DOC-02","quote":"Atorvastatin 20 mg, oral, daily.","drug":"atorvastatin","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Metformin 500 mg, oral, twice daily.","drug":"metformin","dose":"500 mg","route":"oral","frequency":"twice daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Atorvastatin 20 mg, oral, daily.","drug":"atorvastatin","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Walks 55 feet with a rolling walker and contact guard, then rests for fatigue.","factor":"mobility","level":"assisted"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Alert and oriented; answers questions appropriately in Spanish.","factor":"cognition","level":"intact"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Vital signs stable: BP 122/70, heart rate 80, and oxygen saturation 95% on room air at rest.","factor":"vitals","level":"stable"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Skin intact; no wound requiring treatment.","factor":"wound","level":"none"},
+    {"kind":"monitoring","document":"DOC-03","quote":"His daughter confirms she can supervise meals and walking after training; she can stay with him after SNF discharge.","factor":"caregiver","level":"available"},
+    {"kind":"measure","document":"DOC-03","quote":"BP 122/70","metric":"systolic_bp","number":122},
+    {"kind":"caregiver_supervision","document":"DOC-03","quote":"His daughter confirms she can supervise meals and walking after training; she can stay with him after SNF discharge.","status":"confirmed"},
+    {"kind":"handoff","document":"DOC-03","quote":"Continue metformin with meals now that oral intake and renal function are at baseline; continue atorvastatin at the home dose for lipid management.","handoff_item":"medication_list_with_reasons"},
+    {"kind":"handoff","document":"DOC-03","quote":"Authorized caregiver: Lucía Silva (adult daughter), 718-555-0102 (fictional contact for this synthetic case).","handoff_item":"caregiver_contact"},
+    {"kind":"handoff","document":"DOC-03","quote":"Record meal intake and check glucose as ordered. Arrange primary care follow-up for recovery from pneumonia and review exertional tolerance before a home trial.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"Mateo Silva and Lucía Silva received teaching on metformin with meals, hydration, and when to report worsening cough or breathlessness using a qualified Spanish interpreter. Teach-back: Mateo explained what he would report if poor intake recurred; Lucía repeated the plan for meals and walking supervision.","with":["patient","CG-1"],"topics":["metformin with meals","hydration","when to report worsening cough or breathlessness"],"teach_back":true,"interpreter":"qualified"},
+    {"kind":"communication","document":"DOC-05","quote":"The nurse notified Lucía Silva of the SNF transfer and reviewed the reason for rehabilitation using a qualified Spanish interpreter.","with":["CG-1"],"topics":["transfer to SNF","rehabilitation"],"teach_back":false,"interpreter":"qualified","transfer_notification":true},
+    {"kind":"medication","document":"DOC-06","quote":"Metformin 500 mg, oral, twice daily.","drug":"metformin","dose":"500 mg","route":"oral","frequency":"twice daily","action":"continue"},
+    {"kind":"medication","document":"DOC-06","quote":"Atorvastatin 20 mg, oral, daily.","drug":"atorvastatin","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-07","quote":"Walks 45 feet with contact guard and rests before the return walk.","factor":"mobility","level":"assisted"},
+    {"kind":"communication","document":"DOC-07","quote":"At 18:00 the SNF nurse spoke with Mateo Silva and Lucía Silva using a qualified Spanish interpreter to confirm arrival, the unit contact, and the first therapy visit.","with":["patient","CG-1"],"topics":["SNF arrival","therapy"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-25T18:00"},
+    {"kind":"monitoring","document":"DOC-08","quote":"Walks 120 feet with a rolling walker and standby supervision, using seated breaks without prompting.","factor":"mobility","level":"supervised"},
+    {"kind":"communication","document":"DOC-09","quote":"At 14:00 the SNF nurse updated Mateo Silva and Lucía Silva using a qualified Spanish interpreter about rest breaks, meal intake, and when to call about worsening breathing.","with":["patient","CG-1"],"topics":["rest breaks, meal intake, and when to call about worsening breathing"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-28T14:00"}
+  ]
+}

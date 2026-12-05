@@ -24,6 +24,13 @@ python -m engine.score out/SYN-001/findings.json data/synthetic/expected_finding
 python -m engine.pipeline data/synthetic/patient_record.json --raw-extraction engine/fixtures/SYN-001_raw_extraction.json
 ```
 
+The scorer looks for `patient_record.json` beside the key (or accepts `--record`).
+It checks exact patient-document quotes and reports external CMS and synthetic facility
+citations separately. It checks severity on matched findings when specified and supports
+`tier`, `calculated_tier`, `allowed_tier` and `blocked_by` in a finding or a stage under
+`tiers` in a key. Expected blocker IDs may refer to the key's finding IDs or to gates
+such as `G-1`. The CLI reports discrepancies without changing its exit status.
+
 Any OpenAI-compatible endpoint works (hosted fallback: change the three env vars).
 
 ### Modal Endpoint (current setup)
@@ -59,8 +66,8 @@ Deploy the model: `modal secret create team11-llm-key LLM_API_KEY=<key>` once, t
 
 The pipeline calls `med_engine.run.run_record` with the same verified facts used by the other vectors. Structured medication lists remain the source for orders and per-stage comparisons. A quoted stop at the transition can resolve omission intent; the pipeline never calls the standalone medication judge. To override medication findings and tasks explicitly, pass `--medication-findings file.json` (a findings list or `{"findings", "tasks"}`). The pipeline writes all vectors and tasks to `out/<id>/findings.json` by default.
 
-## Rules (draft, pending clinician)
+## Rules
 
-- **Tier 1** if any: mobility dependent; vitals unstable; cognition impaired or mobility assisted with no caregiver. **Tier 2** if any: mobility assisted or supervised, a high-risk medication (anticoagulant, insulin, opioid), wound needing care, abnormal vitals, impaired cognition, high readmission risk; Tier 2 names caregiver supervision as missing unless confirmed. Otherwise **Tier 3**. Factors carry forward from the latest document; a factor never documented is reported missing.
-- **Communication gap** (per stage): a significant change (extracted, or a newly started medication) with no family update within 24 hours; a new high-risk or bleeding-risk medication with no teach-back; no caregiver contact on file. A gap blocks a step down in tier.
+- **Monitoring:** the thresholds and handoff rules are in [the clinical rules table](../docs/clinical_rules.md). Every stage is evaluated; Tier 3 requires documented stable vitals. In `tiers`, `tier` is the existing alias for `calculated_tier`; both are null if unscored. `allowed_tier` reflects caregiver supervision and open communication gates, and `blocked_by` identifies them.
+- **Communication:** per-stage findings list the triggering C-1–C-7 rule IDs. Discharge-summary checklist items need evidence from that summary. A date-only event or related update cannot verify the 24-hour notification window.
 - **Facility fit**: hard flags (special focus, abuse icon, 1 star); for Tier 1, adjusted RN hours below the NYC metro 25th percentile and short-stay outcomes worse than national (CMS); language mismatch and unmet care needs (synthetic capabilities).

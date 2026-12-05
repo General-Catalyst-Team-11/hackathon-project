@@ -75,10 +75,11 @@ def record_for(upload):
     return pid
 
 
-def assess(pid, stage, selected=None, progress=lambda *_: None):
+def assess(pid, stage, selected=None, progress=lambda *_: None, *, reviews=None, saved_extraction=None):
     progress("extraction", "running")
     record = deepcopy(RECORDS[pid])
-    raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == "SYN-001" else {}
+    fixture = ROOT / "engine/fixtures" / f"{pid}_raw_extraction.json"
+    raw = read(fixture) if fixture.is_file() else {}
     document_stages, _, _ = extract.clean_facts(record, {**raw, "facts": []})
     episode = record["episode"]
     index = next(i for i, item in enumerate(episode["stages"]) if item["stage"] == stage)
@@ -92,7 +93,9 @@ def assess(pid, stage, selected=None, progress=lambda *_: None):
     docs = [doc["id"] for doc in record["documents"]]
     limits = []
     extraction = {"facts": [], "rejected": []}
-    if raw:
+    if saved_extraction is not None:
+        extraction = saved_extraction
+    elif raw:
         scoped = {**raw, "facts": [f for f in raw["facts"] if f.get("document") in docs]}
         _, facts, rejected = extract.clean_facts(record, scoped)
         extraction = {"facts": facts, "rejected": rejected, "model": "Saved, verified extraction"}
@@ -108,7 +111,9 @@ def assess(pid, stage, selected=None, progress=lambda *_: None):
     if assessed:
         progress("monitoring", "running")
         progress("facility", "running")
-        output = pipeline.run(record, extraction)
+        output = pipeline.run(record, extraction, communication_status=(
+            lambda item: reviews.get(risk_key(item), item["review_status"])
+        ) if reviews else None)
     else:
         med = medication(record, facts=[])
         output = {**med, "tiers": {}, "facilities": [], "facility_alternatives": []}
@@ -124,11 +129,13 @@ def assess(pid, stage, selected=None, progress=lambda *_: None):
         progress("ranking", "done")
     else:
         progress("ranking", "not applicable")
-    return {"findings": output, "limits": limits, "documents": docs, "recommendations": recommendations}
+    return {"findings": output, "limits": limits, "documents": docs, "recommendations": recommendations,
+            "_extraction": extraction}
 
 
 def rank(record, extraction, output, stage):
-    tier = output["tiers"].get(stage, {}).get("tier")
+    stage_tier = output["tiers"].get(stage, {})
+    tier = stage_tier.get("allowed_tier", stage_tier.get("tier"))
     ctx = rules_engine.Context(record, extraction)
     result = rules_engine.rank_facilities(ctx, tier, stage)
     for i, item in enumerate(result):
@@ -194,7 +201,7 @@ def advance(profile):
             item["stage"] == STAGES[idx + 1] for item in RECORDS[profile["patient_id"]]["episode"]["stages"]):
         raise ValueError("No later documents are bundled for this patient.")
     stage = STAGES[idx + 1]
-    current = assess(profile["patient_id"], stage, profile["assigned"])
+    current = assess(profile["patient_id"], stage, profile["assigned"], reviews=profile.get("reviews"))
     changes = delta(profile["assessment"], current)
     for key in changes["tasks"]:
         profile["completed"].pop(key, None)
@@ -273,7 +280,7 @@ def view(profile, receiving_ccn=None):
         return {key: profile[key] for key in ("id", "patient_id", "name", "stage")} | {
             "receipt": offer, "assigned": None, "seen": offer.get("seen", False), "referral": referral}
 
-    assessment = profile["assessment"]
+    assessment = {k: v for k, v in profile["assessment"].items() if k != "_extraction"}
     findings = assessment["findings"]
     hospital_reviews = profile.get("hospital_review", {})
     by_identity = {review["identity"]: review for review in hospital_reviews.values() if "identity" in review}

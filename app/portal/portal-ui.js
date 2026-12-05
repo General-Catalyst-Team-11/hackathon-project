@@ -127,15 +127,17 @@ function riskCard(item, profile, editable, receiving) {
   </article>`;
 }
 
+export const tierLabel = (tier) => tier?.tier == null ? "Monitoring tier not assessed" : `Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}`;
+
 export function placementTier(profile, editable = false, receiving = false) {
   const {assessment, stage} = profile;
   const tier = assessment.tiers[stage];
   const finding = assessment.tier_finding;
-  const blockers = finding?.blocked_by ?? [];
+  const blockers = tier?.blocked_by ?? finding?.blocked_by ?? [];
   const followups = assessment.followups?.[finding?.key] ?? [];
   const savedReview = receiving && profile.reviews?.[finding?.key];
-  return tier ? `<div class="tier card"><strong>Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}</strong><p>Setting considered: ${esc(tier.setting)}.</p>
-      ${blockers.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.</p></div>` : ""}
+  return tier ? `<div class="tier card"><strong>${tierLabel(tier)}</strong>${tier.setting ? `<p>Setting considered: ${esc(tier.setting)}.</p>` : ""}
+      ${blockers.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
       ${finding ? `<p>${esc(finding.explanation)}</p>${evidence(finding.evidence)}` : ""}
       ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>

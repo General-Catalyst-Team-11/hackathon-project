@@ -550,6 +550,7 @@ class Session:
             raise ValueError(f"Review {len(unresolved)} item(s) marked Needs review before saving: " + "; ".join(unresolved))
         cg = (self.caregiver or {}).get("id", "CG-1")
         sup_confirmed = supervision_confirmed is True and bool(self.coverage.get("supervision")) and "supervision" not in not_discussed
+        interpreter = "none" if language_access == "neither" else "qualified"
         new_facts = []
         for item in self.items:
             cov = self.coverage[item["id"]]
@@ -559,11 +560,13 @@ class Session:
                 # The caregiver's statement alone is recorded as reported; "confirmed" needs the nurse's separate confirmation.
                 new_facts.append({"kind": "caregiver_supervision", "document": CALL_DOC_ID, "quote": cov["quote"],
                                   "status": "confirmed" if sup_confirmed else "unknown", "source": "witness"})
+                topics = item["keywords"]
             else:
                 topics = sorted(set(cov["topics_en"]) | set(item["keywords"]))
-                new_facts.append({"kind": "communication", "document": CALL_DOC_ID, "quote": cov["quote"], "with": [cg],
-                                  "topics": topics, "topics_source": "verified checklist item", "teach_back": item["kind"] == "teach_back",
-                                  "source": "witness", "capture": cov["input"], "mode": cov["mode"]})
+            new_facts.append({"kind": "communication", "document": CALL_DOC_ID, "quote": cov["quote"], "with": [cg],
+                              "topics": topics, "topics_source": "verified checklist item", "teach_back": item["kind"] == "teach_back",
+                              "interpreter": interpreter,
+                              "source": "witness", "capture": cov["input"], "mode": cov["mode"]})
         record = deepcopy(self.record)
         doc = self.call_document(language_access)
         record["documents"].append(doc)
@@ -629,12 +632,23 @@ def diff_findings(before, after):
     brief = lambda f: {"id": f["id"], "type": f["type"], "stages": f["stages"], "severity": f["severity"], "explanation": f["explanation"]}
     resolved = [brief(f) for k, f in b.items() if k not in a]
     added = [brief(f) for k, f in a.items() if k not in b]
+    changed = []
+    for key, current in a.items():
+        if key not in b or current["type"] != "communication_gap":
+            continue
+        previous_rules = set(b[key].get("rule_ids", []))
+        current_rules = set(current.get("rule_ids", []))
+        if previous_rules != current_rules:
+            changed.append({**brief(current), "cleared_rule_ids": sorted(previous_rules - current_rules),
+                            "remaining_rule_ids": sorted(current_rules)})
     tier_b = next((f for f in before["findings"] if f["type"] == "tier" and STAGE in f["stages"]), {})
     tier_a = next((f for f in after["findings"] if f["type"] == "tier" and STAGE in f["stages"]), {})
+    before_tier = before["tiers"].get(STAGE, {})
+    after_tier = after["tiers"].get(STAGE, {})
     return {
-        "resolved": resolved, "added": added,
-        "tier": {"before": {**before["tiers"].get(STAGE, {}), "blocked_by": tier_b.get("blocked_by", [])},
-                 "after": {**after["tiers"].get(STAGE, {}), "blocked_by": tier_a.get("blocked_by", [])}},
+        "resolved": resolved, "added": added, "changed": changed,
+        "tier": {"before": {**before_tier, "blocked_by": before_tier.get("blocked_by", tier_b.get("blocked_by", []))},
+                 "after": {**after_tier, "blocked_by": after_tier.get("blocked_by", tier_a.get("blocked_by", []))}},
     }
 
 
