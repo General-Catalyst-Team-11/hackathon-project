@@ -1,0 +1,172 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Fictional test fixture for med_engine tests. Not a real person, not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-003",
+    "display_name": "Frank Kowalski (synthetic)",
+    "age": 72,
+    "sex": "M",
+    "allergies": [
+      "No known drug allergies"
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-01",
+      "text": "Active fills: apixaban 5 mg tablet, 1 twice daily. Tiotropium 18 mcg inhaled daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Admission note",
+      "date": "2026-11-02",
+      "text": "72M with COPD exacerbation and pneumonia, atrial fibrillation on apixaban. Azithromycin 500 mg daily for 5 days started. Prednisone 40 mg daily for 5 days, stop 2026-11-06. Tiotropium continued."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Procedure note",
+      "date": "2026-11-04",
+      "text": "Bronchoscopy planned. Apixaban held for the procedure."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-06",
+      "text": "Discharge to SNF on home oxygen 2 L. Azithromycin stopped after completing the 5-day course. Prednisone 40 mg daily, last dose 2026-11-06. Tiotropium 18 mcg daily."
+    },
+    {
+      "id": "DOC-05",
+      "type": "SNF admission orders",
+      "date": "2026-11-06",
+      "text": "Admission medication orders: prednisone 40 mg daily. Tiotropium 18 mcg inhaled daily. Oxygen 2 L continuous."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "apixaban",
+        "dose": "5 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhaled",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "apixaban",
+        "dose": "5 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "held",
+        "reason": "Held for bronchoscopy",
+        "source": "DOC-03"
+      },
+      {
+        "drug": "azithromycin",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": "2026-11-06",
+        "source": "DOC-02"
+      },
+      {
+        "drug": "prednisone",
+        "dose": "40 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": "2026-11-06",
+        "source": "DOC-02"
+      },
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhaled",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "prednisone",
+        "dose": "40 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": "2026-11-06",
+        "source": "DOC-04"
+      },
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhaled",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-04"
+      }
+    ],
+    "snf_admission": [
+      {
+        "drug": "prednisone",
+        "dose": "40 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-05"
+      },
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhaled",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-05"
+      }
+    ]
+  },
+  "_test_expectations": {
+    "findings": [
+      [
+        "duration",
+        [
+          "prednisone"
+        ]
+      ],
+      [
+        "omission",
+        [
+          "apixaban"
+        ]
+      ]
+    ],
+    "high": [
+      [
+        "omission",
+        [
+          "apixaban"
+        ]
+      ]
+    ],
+    "must_not_flag": [
+      "azithromycin"
+    ]
+  }
+}

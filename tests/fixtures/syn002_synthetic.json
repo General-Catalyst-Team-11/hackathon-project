@@ -1,0 +1,160 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Fictional test fixture for med_engine tests. Not a real person, not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-002",
+    "display_name": "Walter Brandt (synthetic)",
+    "age": 68,
+    "sex": "M",
+    "allergies": [
+      "No known drug allergies"
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-01",
+      "text": "Active fills: hydrochlorothiazide 25 mg tablet, 1 daily. Lisinopril 20 mg tablet, 1 daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Admission note",
+      "date": "2026-11-02",
+      "text": "68M with decompensated heart failure, weight up 4 kg. Hydrochlorothiazide held on admission. Furosemide 40 mg IV twice daily started for diuresis. Lisinopril continued."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-07",
+      "text": "Discharge to SNF for strengthening. Hydrochlorothiazide stopped, replaced by furosemide. Furosemide 40 mg by mouth daily. Lisinopril 20 mg daily. Daily weights, fluid restriction 1.5 L."
+    },
+    {
+      "id": "DOC-04",
+      "type": "SNF admission orders",
+      "date": "2026-11-07",
+      "text": "Admission medication orders, transcribed from home medication list: lisinopril 20 mg daily. Daily weights. PT 5 days per week."
+    },
+    {
+      "id": "DOC-05",
+      "type": "SNF day 4 nursing note",
+      "date": "2026-11-10",
+      "text": "Weight up 2.5 kg since admission. Lisinopril given. No call to the nephew documented."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "hydrochlorothiazide",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "lisinopril",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "hydrochlorothiazide",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "held",
+        "reason": "Heart failure, IV diuresis",
+        "source": "DOC-02"
+      },
+      {
+        "drug": "furosemide",
+        "dose": "40 mg",
+        "route": "intravenous",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      },
+      {
+        "drug": "lisinopril",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "hydrochlorothiazide",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "stopped",
+        "reason": "Replaced by furosemide",
+        "source": "DOC-03"
+      },
+      {
+        "drug": "furosemide",
+        "dose": "40 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "lisinopril",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ],
+    "snf_admission": [
+      {
+        "drug": "lisinopril",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-04"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "lisinopril",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-05"
+      }
+    ]
+  },
+  "_test_expectations": {
+    "findings": [
+      [
+        "omission",
+        [
+          "furosemide"
+        ]
+      ]
+    ],
+    "must_not_flag": [
+      "hydrochlorothiazide"
+    ]
+  }
+}
