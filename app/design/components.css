@@ -204,8 +204,7 @@ button.row:hover { background: var(--fill-control); }
 .banner strong { font-weight: 600; }
 .toast-region { position: fixed; left: 50%; bottom: calc(5.25rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); width: min(34rem, 100% - 2rem); pointer-events: none; }
 .toast { pointer-events: auto; display: flex; gap: var(--space-3); align-items: center; background: light-dark(#1C1C1E, #F2F2F7); color: light-dark(#FFFFFF, #000000); border-radius: var(--radius-group); padding: var(--space-3) var(--space-4); font: var(--type-subhead); box-shadow: var(--elev-3); }
-.toast.error { background: var(--status-critical-ink); color: #fff; }
-@media (prefers-color-scheme: dark) { .toast.error { color: #000; } }
+.toast.error { background: var(--status-critical-ink); color: light-dark(#fff, #000); }
 .toast:empty { display: none; }
 
 /* ---------------------------------------------------------------- empty, loading */

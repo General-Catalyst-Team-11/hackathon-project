@@ -152,16 +152,17 @@ function matchCard(item) {
 function hospital(profile) {
   if (profile) return `<p class="panel"><button class="btn btn-tinted" type="button" data-action="back-to-landing">Back to discharge workspace</button></p>${hospitalProfile(profile)}`;
   const lastSynced = profiles.find((item) => item.patient_id === "SYN-001")?.epic_synced_at;
-  const epic = `<div class="feed"><div><h3>Epic live feed · FHIR</h3>
+  const epic = `<section class="feed panel" aria-labelledby="epic-feed"><div><h2 id="epic-feed">Epic live feed · FHIR</h2>
       <p>Last synced: ${lastSynced ? `<time datetime="${esc(lastSynced)}">${esc(new Date(lastSynced).toLocaleString())}</time>` : "Not yet synced"}</p>
-      </div><button class="btn btn-filled" type="button" data-action="epic">${icon("reset")}Refresh</button></div>`;
+      </div><button class="btn btn-filled" type="button" data-action="epic">${icon("reset")}Refresh</button></section>`;
   return `${heading("Hospital to skilled nursing", "Discharge workspace", "Track patient transfers from discharge review through SNF admission.")}
     <button class="btn btn-tinted" type="button" data-action="transfer-profiles">Transfer profiles · SNF view</button>
+    ${epic}
     <div class="discharge-board">${dischargeStatuses.map(([key, label, state]) => {
       const items = profiles.filter((item) => item.discharge_status === key);
       return `<section class="card status-section" aria-labelledby="${key}">
         <h2 id="${key}">${label} ${pill(items.length, STATES[state].pill, STATES[state].icon)}</h2>
-        ${key === "needs_new_discharge" ? epic : ""}${roster(items)}</section>`;
+        ${roster(items)}</section>`;
     }).join("")}</div>`;
 }
 
