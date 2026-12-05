@@ -25,5 +25,5 @@
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: var(--space-2); }
 .icon-grid div { background: var(--bg-surface); border-radius: var(--radius-control); padding: var(--space-3); display: grid; justify-items: center; gap: var(--space-2); font: var(--type-footnote); color: var(--label-2); }
 .icon-grid .icon { width: 1.75rem; height: 1.75rem; color: var(--label); }
-.timeline-row .pill { min-width: 5.5rem; justify-content: center; }
+.timeline-row .badge { min-width: 5.5rem; justify-content: center; }
 .glance .cluster { gap: var(--space-2); }

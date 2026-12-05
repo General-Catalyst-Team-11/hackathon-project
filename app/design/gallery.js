@@ -1,16 +1,19 @@
 // Reference gallery: fills icons, swatches with live contrast ratios, type scale and state vocabulary.
 import {icon, iconNames, STATES} from "./icons.js";
+import {mountTabs, mountTooltip} from "./components.js";
 
 const root = document.documentElement;
+document.querySelectorAll(".tabs").forEach(mountTabs);
+document.querySelectorAll(".tooltip").forEach(mountTooltip);
 for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(el.dataset.icon);
-for (const el of document.querySelectorAll(".progress-bar[data-value]")) el.style.setProperty("--value", el.dataset.value);
+for (const el of document.querySelectorAll(".progress-indicator[data-value]")) el.style.setProperty("--value", el.dataset.value);
 
 // ---- swatches: [token, role, surface token it must pass on, minimum ratio]
 const SWATCHES = [
   ["--label", "Primary text", "--bg-page", 4.5],
   ["--label-2", "Metadata, translations", "--bg-surface", 4.5],
   ["--label-3", "Placeholders only", "--bg-surface", 4.5],
-  ["--accent", "Links, tinted buttons, focus", "--bg-page", 4.5],
+  ["--primary", "Links, tinted buttons, focus", "--bg-page", 4.5],
   ["--status-confirmed-ink", "Confirmed text on tint", "--bg-surface", 4.5],
   ["--status-review-ink", "Needs review text on tint", "--bg-surface", 4.5],
   ["--status-critical-ink", "High / error text on tint", "--bg-surface", 4.5],
@@ -54,7 +57,7 @@ for (const s of document.querySelectorAll("[data-font]")) s.style.font = `var(${
 // ---- state vocabulary
 document.getElementById("states").innerHTML = Object.entries(STATES).map(([k, s]) =>
   `<div class="row"><span class="state-swatch" data-state="${k}">${icon(s.icon)}</span><span class="row-main"><span class="row-title block">${s.word}</span><span class="row-sub block"><code>${k}</code></span></span></div>`).join("");
-const stateColor = {suggested: "--accent", next: "--accent", needs_review: "--status-review", confirmed: "--status-confirmed"};
+const stateColor = {suggested: "--primary", next: "--primary", needs_review: "--status-review", confirmed: "--status-confirmed"};
 for (const s of document.querySelectorAll(".state-swatch")) s.style.color = `var(${stateColor[s.dataset.state] || "--label-2"})`;
 
 // ---- icons
@@ -74,6 +77,7 @@ for (const [id, attr, val] of [["g-contrast", "data-contrast", "more"], ["g-tran
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => requestAnimationFrame(drawSwatches));
 
 const sheet = document.getElementById("demo-sheet");
+document.getElementById("open-dialog").addEventListener("click", () => document.getElementById("demo-dialog").showModal());
 document.getElementById("open-sheet").addEventListener("click", () => sheet.showModal());
 sheet.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) sheet.close(); });
 

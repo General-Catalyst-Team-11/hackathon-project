@@ -8,7 +8,7 @@
 .discharge-board { min-width: 0; }
 .status-section { border-block-end: 1px solid var(--separator); padding-block: var(--space-2); }
 .status-section > summary { line-height: 1.5; padding-block: var(--space-2); }
-.status-section > summary .pill { margin-inline-start: var(--space-2); }
+.status-section > summary .badge { margin-inline-start: var(--space-2); }
 .status-section .profile-link { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); }
 #patient-sidebar { position: sticky; top: calc(var(--hit) * 2); max-height: calc(100dvh - var(--hit) * 2); overflow: auto;
   min-width: 0; background: var(--bg-surface); border: 1px solid var(--separator); border-radius: var(--radius-group); padding: 0 var(--space-4) var(--space-4); }
@@ -22,7 +22,6 @@
 .plan-decisions { display: grid; gap: var(--space-2); }
 .match-details > * + * { margin-block: var(--space-2); }
 .capabilities { background: var(--bg-nested); padding: var(--space-3); border-radius: var(--radius-group); }
-#refresh-checks progress { width: 100%; accent-color: var(--accent); }
 #refresh-checks .running { font-weight: 750; animation: check-pulse .85s ease-in-out infinite alternate; }
 @keyframes check-pulse { to { opacity: .6; } }
 @media (prefers-reduced-motion: reduce) { #refresh-checks .running { animation: none; } }

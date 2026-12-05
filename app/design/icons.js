@@ -43,10 +43,10 @@ export const iconNames = Object.keys(P);
 
 // State vocabulary shared by every screen: icon + word + colour (never colour alone).
 export const STATES = {
-  not_yet: { icon: "ring", word: "Not yet discussed", pill: "" },
-  next: { icon: "ring", word: "Next to discuss", pill: "suggested" },
-  suggested: { icon: "ring-dashed", word: "Suggested by AI, quote verified", pill: "suggested" },
-  needs_review: { icon: "dot-fill", word: "Needs your review", pill: "review" },
-  confirmed: { icon: "check-circle-fill", word: "Confirmed by nurse", pill: "confirmed" },
-  not_discussed: { icon: "dash", word: "Not discussed", pill: "" },
+  not_yet: { icon: "ring", word: "Not yet discussed", badge: "" },
+  next: { icon: "ring", word: "Next to discuss", badge: "suggested" },
+  suggested: { icon: "ring-dashed", word: "Suggested by AI, quote verified", badge: "suggested" },
+  needs_review: { icon: "dot-fill", word: "Needs your review", badge: "review" },
+  confirmed: { icon: "check-circle-fill", word: "Confirmed by nurse", badge: "confirmed" },
+  not_discussed: { icon: "dash", word: "Not discussed", badge: "" },
 };

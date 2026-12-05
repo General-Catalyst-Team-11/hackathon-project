@@ -129,7 +129,7 @@ function show(data, tierRules, distances) {
       <div class="review">
         ${reviewPill(status)}
         <div class="actions">${[["approved", "Approve"], ["dismissed", "Dismiss"]].map(([value, label]) =>
-          `<button type="button" data-id="${esc(id)}" data-review="${value}" aria-pressed="${status === value}" aria-label="${label} ${esc(id)}">${label}</button>`).join("")}</div>
+          `<button class="button button-outline" type="button" data-id="${esc(id)}" data-review="${value}" aria-pressed="${status === value}" aria-label="${label} ${esc(id)}">${label}</button>`).join("")}</div>
       </div>
     </article>`;
   }
@@ -140,10 +140,10 @@ function show(data, tierRules, distances) {
     const rule = tierRules[tier.tier];
     const blocks = tier.blocked_by ?? stageFindings.filter((item) => item.type === "tier").flatMap((item) => item.blocked_by || []);
     return `<aside class="tier" aria-label="Monitoring tier">
-      <div class="tier-main"><span class="badge tier-badge">${tier.tier == null ? "Tier not assessed" : `Tier ${esc(tier.tier)}`}</span>
+      <div class="tier-main"><span class="badge badge-default tier-badge">${icon("info")}${tier.tier == null ? "Tier not assessed" : `Tier ${esc(tier.tier)}`}</span>
         ${rule ? `<div><strong>${esc(rule.cadence)}</strong><p>Setting considered: ${esc(rule.setting)}</p></div>` : ""}
       </div>
-      ${blocks.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blocks.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
+      ${blocks.length ? `<div class="alert critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blocks.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
       ${tier.missing.length ? `<div><strong>Missing information</strong>${list(tier.missing)}</div>` : ""}
     </aside>`;
   }
@@ -161,9 +161,9 @@ function show(data, tierRules, distances) {
     return `<section class="checklist" aria-labelledby="checklist-title">
       <h3 id="checklist-title">Tasks checklist</h3>
       ${stageTasks.map(({ task, latest, status, details }) => `<article class="card task">
-        <label><input type="checkbox" data-task="${esc(task.id)}" ${completed[task.id] ? "checked" : ""}>
+        <label class="checkbox-label"><input class="checkbox" type="checkbox" data-task="${esc(task.id)}" ${completed[task.id] ? "checked" : ""}>
           <strong>${esc(task.concerns.join(", "))}</strong> · ${esc(words(task.type))}</label>
-        <span class="badge ${status === "overdue" ? "high" : ""}">Engine status: ${esc(words(status))}</span>
+        <span class="badge ${status === "overdue" ? "critical" : ""}">${icon(status === "overdue" ? "alert" : "info")}Engine status: ${esc(words(status))}</span>
         <p>${latest && task.due_stage ? `<strong>Due: ${esc(stageName(task.due_stage))}.</strong> ` : ""}${esc(details.description)}</p>
         ${evidence(details.evidence)}
       </article>`).join("")}
@@ -268,7 +268,7 @@ function show(data, tierRules, distances) {
     $("notice").textContent = "No care stages reported.";
     return;
   }
-  $("timeline").innerHTML = stages.map((stage, index) => `<button type="button" data-stage="${esc(stage)}">
+  $("timeline").innerHTML = stages.map((stage, index) => `<button class="button button-outline" type="button" data-stage="${esc(stage)}">
     <span>${String(index + 1).padStart(2, "0")}</span>${esc(stageName(stage))}</button>`).join("");
   $("timeline").onclick = (event) => {
     const stage = event.target.closest("button")?.dataset.stage;

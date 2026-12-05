@@ -36,8 +36,8 @@ const observer = new MutationObserver(() => {
     assert(getComputedStyle(document.body).backgroundColor === "rgb(242, 242, 247)", "light timeline");
     assert(stage.querySelectorAll(".lane").length === 3, "three risk lanes");
     assert(getComputedStyle(document.querySelector("#day4")).minHeight === "44px", "shared control target");
-    assert(stage.querySelector(".finding .pill.critical").textContent === "High", "high severity keeps its clinical label");
-    assert(stage.querySelector(".review-status.pill.review .icon"), "pending review uses shared icon");
+    assert(stage.querySelector(".finding .badge.critical").textContent === "High", "high severity keeps its clinical label");
+    assert(stage.querySelector(".review-status.badge.review .icon"), "pending review uses shared icon");
     assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
     assert(stage.textContent.includes("Synthetic, for demonstration"), "synthetic capabilities label");
@@ -66,7 +66,7 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector(".review-status").textContent === "dismissed", "dismissed review");
     assert(stage.querySelector(".review-status .icon"), "dismissed review retains an icon");
     stage.querySelector('[aria-label="Dismiss M1"]').click();
-    assert(stage.querySelector(".review-status.pill.review").textContent === "pending", "dismissal can be undone");
+    assert(stage.querySelector(".review-status.badge.review").textContent === "pending", "dismissal can be undone");
     document.querySelector("#day4").click();
     assert(stage.textContent.includes("Step-down blocked: G-1, COM-1, COM-2, COM-3, COM-4") &&
            stage.textContent.includes("Tier 1 remains the allowed setting"), "tier block");
@@ -251,6 +251,49 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
         self.assertIn('data-status-order="passed"', body_tag)
         self.assertIn('data-sidebar-smoke="passed"', body_tag)
         self.assertIn('data-sidebar-close="passed"', body_tag)
+
+    def test_design_gallery_tabs_tooltip_and_dialog(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / "app/design", root / "design")
+            page = root / "design/index.html"
+            smoke = """<script type="module">
+const first = document.getElementById("tab-facility");
+const second = document.getElementById("tab-fit");
+first.focus();
+first.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true}));
+const tabs = document.activeElement === second && second.getAttribute("aria-selected") === "true" &&
+    first.tabIndex === -1 && !document.getElementById("panel-fit").hidden;
+const tip = document.getElementById("g-tip");
+document.querySelector(".tooltip-trigger").focus();
+const opened = !tip.hidden;
+document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true}));
+const tooltip = opened && tip.hidden;
+const dialog = document.getElementById("demo-dialog");
+const opener = document.getElementById("open-dialog");
+opener.focus();
+opener.click();
+const modal = dialog.matches(":modal") && document.activeElement.textContent === "Close";
+dialog.close();
+if (tabs && tooltip && modal && document.activeElement === opener) document.body.dataset.gallerySmoke = "passed";
+</script>"""
+            page.write_text(page.read_text().replace("</body>", smoke + "</body>"))
+            handler = functools.partial(QuietHandler, directory=root)
+            with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+                thread = threading.Thread(target=server.serve_forever)
+                thread.start()
+                try:
+                    result = subprocess.run(
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage",
+                         "--no-first-run", f"--user-data-dir={root / 'profile'}", "--virtual-time-budget=3000",
+                         "--dump-dom", f"http://127.0.0.1:{server.server_port}/design/"],
+                        check=True, capture_output=True, text=True, timeout=30,
+                    )
+                finally:
+                    server.shutdown()
+                    thread.join()
+        body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
+        self.assertIn('data-gallery-smoke="passed"', body_tag)
 
     def test_review_and_day4_alert(self):
         record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())
