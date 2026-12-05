@@ -1,6 +1,7 @@
 import {icon, STATES} from "/design/icons.js";
-import {$, assessmentNotice, cms, esc, evidence, heading, labels, list, patientName, pill,
-  placementLog, placementTier, planCard, riskProfile, visibleRisks, words} from "./portal-ui.js";
+import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, cms, esc, evidence, heading, labels,
+  list, patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar,
+  riskProfile, statusBoard, visibleRisks, words} from "./portal-ui.js";
 
 const dischargeStatuses = [
   ["needs_new_discharge", "Needs new discharge", "not_yet"],
@@ -76,16 +77,8 @@ export function createHospital(portal) {
     return `${heading("Hospital to skilled nursing", "Discharge workspace", "Track patient transfers from discharge review through SNF admission.")}
       <div class="landing-actions"><button class="button button-ghost" type="button" data-action="reset-demo">Reset demo</button></div>
       ${epic}
-      <div class="hospital-layout${profile ? " has-sidebar" : ""}">
-      <div class="discharge-board card">${dischargeStatuses.map(([key, label, state]) => {
-        const items = profiles.filter((item) => item.discharge_status === key);
-        return `${sectionToggle(`status-section ${key}`, `${label} ${pill(items.length, STATES[state].badge, STATES[state].icon)}`)}
-          ${roster(items)}</details>`;
-      }).join("")}</div>
-      <aside id="patient-sidebar"${profile ? ' aria-labelledby="sidebar-title"' : " hidden"}>${profile ? `
-        <div class="sidebar-bar"><strong id="sidebar-title">Patient actions</strong>
-          <button class="button button-outline" type="button" data-action="close-sidebar">Close</button></div>
-        ${hospitalProfile(profile)}` : ""}</aside></div>`;
+      ${patientLayout(statusBoard("discharge-board", dischargeStatuses, profiles, (item) => item.discharge_status,
+        roster, sectionToggle), profile, "Patient actions", hospitalProfile)}`;
   }
 
   function patientSummary(profile) {
@@ -230,11 +223,7 @@ export function createHospital(portal) {
     }
     if (!action) return;
     if (action === "close-sidebar") {
-      const previous = portal.active;
-      portal.active = null;
-      render();
-      const row = $("workspace").querySelector(`[data-open="${CSS.escape(previous)}"]`);
-      (row?.closest("details")?.open ? row : row?.closest("details")?.querySelector("summary"))?.focus();
+      closePatientSidebar(portal);
       return;
     }
     if (action === "reset-demo" && !window.confirm("Restore the sample referrals and discard changes made during this demo?")) return;
@@ -297,9 +286,9 @@ export function createHospital(portal) {
   return {
     render: hospital,
     events: {click},
-    beforeRender: () => ({patient: $("profile")?.dataset.patient, scroll: $("patient-sidebar")?.scrollTop}),
-    afterRender(profile, {patient, scroll}) {
-      if (profile?.id === patient && scroll) $("patient-sidebar").scrollTop = scroll;
+    beforeRender: capturePatientSidebar,
+    afterRender(profile, previous) {
+      restorePatientSidebar(profile, previous);
       renderChecks();
     },
     leave() { $("refresh-checks").hidden = true; },

@@ -133,6 +133,13 @@ class AppTest(unittest.TestCase):
         payload = {"profiles": [flow.view(profile, ccn)],
                    "facilities": [{"ccn": ccn, "name": "Central Queens Rehab & Nursing Center"}]}
         hospital_payload = {**payload, "profiles": [flow.view(profile)]}
+        snf_profile, = payload["profiles"]
+        payload["profiles"] = [{**snf_profile, "id": "low-fit", "receiving_fit": {"score": 0, "reasons": []}},
+                               snf_profile,
+                               *[{**snf_profile, "id": status, "receipt": {"status": status, "plan": plan}}
+                                 for status, plan in [("provisional", {"status": "draft"}),
+                                                      ("accepted", {"status": "approved"}),
+                                                      ("withdrawn", None)]]]
         match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
         self.assertTrue(any(item["source"].startswith("CMS 4pq5-n9py") for item in match["evidence"]))
         with tempfile.TemporaryDirectory() as temporary:
@@ -152,7 +159,7 @@ window.fetch = async (url) => {
   }
   const checks = ["extraction", "medication", "interactions", "monitoring", "facility", "ranking"];
   const events = checks.flatMap(step => [{step, status: "running"}, {step, status: "done"}]);
-  events.push({id: payload.profiles[0].id});
+  events.push({id: hospitalPayload.profiles[0].id});
   return new Response(events.map(event => JSON.stringify(event) + "\\n").join(""));
 };
 let step = 0;
@@ -218,9 +225,38 @@ const observer = new MutationObserver(() => {
     facility.value = payload.facilities[0].ccn;
     facility.dispatchEvent(new Event("change", {bubbles: true}));
   } else if (step === 2 && document.querySelector("[data-open]")) {
+    const board = document.querySelector(".receiving-board");
+    const sections = [...board.querySelectorAll(":scope > details")];
+    const keys = ["needs-review", "awaiting-approval", "admitted", "closed"];
+    if (sections.length === keys.length && sections.every((section, i) => section.classList.contains(keys[i]))
+        && getComputedStyle(board).backgroundColor === "rgb(255, 255, 255)"
+        && sections[0].querySelector("[data-open]").dataset.open === hospitalPayload.profiles[0].id
+        && sections[1].querySelector("[data-open=provisional]")
+        && sections[2].querySelector("[data-open=accepted]")
+        && sections[3].querySelector("[data-open=withdrawn]")) {
+      document.body.dataset.snfBoard = "passed";
+    }
+    sections[3].querySelector("summary").click();
     step++;
     document.querySelector("[data-open]").click();
   } else if (step === 3 && document.querySelector("[data-action=review-transfer]")) {
+    const board = document.querySelector(".receiving-board");
+    const sidebar = document.querySelector("#patient-sidebar:not([hidden])");
+    if (sidebar?.contains(document.querySelector("#profile"))
+        && board.querySelector('[data-open][aria-current="true"]')?.getAttribute("aria-controls") === "patient-sidebar"
+        && !board.querySelector(".closed").open
+        && document.querySelectorAll("#workspace .button-default").length === 1) {
+      document.body.dataset.snfSidebar = "passed";
+    }
+    step++;
+    setTimeout(() => {
+      sidebar.querySelector("[data-action=close-sidebar]").click();
+      if (document.querySelector("#patient-sidebar[hidden]") && document.activeElement.matches(".receiving-board [data-open]")) {
+        document.body.dataset.snfClose = "passed";
+      }
+      document.activeElement.click();
+    }, 0);
+  } else if (step === 4 && document.querySelector("[data-action=review-transfer]")) {
     observer.disconnect();
     document.querySelector("[data-action=review-transfer]").click();
     const evidence = [...document.querySelectorAll("#transfer-sheet .src")].find(
@@ -256,6 +292,9 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
         self.assertIn('data-status-order="passed"', body_tag)
         self.assertIn('data-sidebar-smoke="passed"', body_tag)
         self.assertIn('data-sidebar-close="passed"', body_tag)
+        self.assertIn('data-snf-board="passed"', body_tag)
+        self.assertIn('data-snf-sidebar="passed"', body_tag)
+        self.assertIn('data-snf-close="passed"', body_tag)
 
     def test_design_gallery_tabs_tooltip_and_dialog(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -25,6 +25,39 @@ export function heading(kicker, title, text) {
   return `<header class="page-title"><p class="eyebrow">${kicker}</p><h1 tabindex="-1">${esc(title)}</h1><p>${text}</p></header>`;
 }
 
+export function statusBoard(className, sections, items, statusOf, roster, sectionToggle) {
+  return `<div class="${className} patient-board card">${sections.map(([key, label, state]) => {
+    const group = items.filter((item) => statusOf(item) === key);
+    return `${sectionToggle(`status-section ${key}`, `${label} ${pill(group.length, STATES[state].badge, STATES[state].icon)}`)}
+      ${roster(group)}</details>`;
+  }).join("")}</div>`;
+}
+
+export function patientLayout(board, profile, title, content) {
+  return `<div class="patient-layout${profile ? " has-sidebar" : ""}">
+    ${board}
+    <aside id="patient-sidebar" class="scroll-area"${profile ? ' aria-labelledby="sidebar-title"' : " hidden"}>${profile ? `
+      <div class="sidebar-bar"><strong id="sidebar-title">${title}</strong>
+        <button class="button button-outline" type="button" data-action="close-sidebar">Close</button></div>
+      ${content(profile)}` : ""}</aside></div>`;
+}
+
+export function closePatientSidebar(portal) {
+  const previous = portal.active;
+  portal.active = null;
+  portal.render();
+  const row = $("workspace").querySelector(`[data-open="${CSS.escape(previous)}"]`);
+  (row?.closest("details")?.open ? row : row?.closest("details")?.querySelector("summary"))?.focus();
+}
+
+export function capturePatientSidebar() {
+  return {patient: $("profile")?.dataset.patient, scroll: $("patient-sidebar")?.scrollTop};
+}
+
+export function restorePatientSidebar(profile, {patient, scroll}) {
+  if (profile?.id === patient && scroll) $("patient-sidebar").scrollTop = scroll;
+}
+
 export function assessmentNotice(profile) {
   if (profile.assessment.limits.length) return `<div class="alert review">${icon("alert")}<div><strong>Partial assessment</strong>${list(profile.assessment.limits)}</div></div>`;
   return `<p class="muted">Findings use verified source quotes. Rules determine flags and monitoring tiers.</p>`;
