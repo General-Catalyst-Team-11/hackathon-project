@@ -103,7 +103,8 @@ function show(data, tierRules) {
       ${qrpPeriods.length ? `<p class="source"><a href="${cmsQrp}">CMS fykj-qjee</a> · Measurement period: ${esc(qrpPeriods.join("; "))}</p>` : ""}
       ${item.evidence.some(({ source }) => source.startsWith("SYNTHETIC ")) ? '<p class="source">Facility capabilities: Synthetic, for demonstration</p>' : ""}
       <div class="missing"><strong>Missing information</strong>${missing_information.length ? list(missing_information) : "<p>None reported.</p>"}</div>
-      ${evidence(item.evidence, periods)}
+      ${(item.risk_factors || []).length ? `<div class="missing"><strong>Risk factors</strong>${list(item.risk_factors.map(({ reason }) => reason))}</div>` : ""}
+      ${evidence([...item.evidence, ...(item.risk_factors || []).map((factor) => factor.evidence).filter(Boolean)], periods)}
       <div class="review">
         <span class="review-status" aria-live="polite">${esc(status)}</span>
         <div class="actions">${[["approved", "Approve"], ["dismissed", "Dismiss"]].map(([value, label]) =>
