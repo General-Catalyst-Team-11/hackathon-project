@@ -36,6 +36,8 @@ async function refresh() {
 async function perform(work, loading = "", errorTarget = "", agent = false) {
   if (busy) return;
   busy = true;
+  const trigger = document.activeElement?.closest?.("button");
+  if (trigger) trigger.dataset.loading = "true";
   $("message").textContent = loading;
   $(errorTarget)?.replaceChildren();
   $("workspace").inert = true;
@@ -57,6 +59,7 @@ async function perform(work, loading = "", errorTarget = "", agent = false) {
       }
     }
   } finally {
+    if (trigger) delete trigger.dataset.loading;
     $("workspace").inert = false;
     $("workspace").removeAttribute("aria-busy");
     busy = false;

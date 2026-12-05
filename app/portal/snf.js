@@ -35,60 +35,53 @@ export function createSnf(portal) {
   const transferSheet = $("transfer-sheet");
   const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  function thinkingSteps(profile) {
-    const sp = portal.snfProfile;
-    const fac = facilityName(portal.facility);
-    const tier = profile?.assessment?.tiers?.[profile.stage]?.allowed_tier ?? profile?.assessment?.tiers?.[profile.stage]?.tier;
-    const cmiText = sp?.cms_case_mix_ratio != null ? ` (CMS CMI ratio ${sp.cms_case_mix_ratio})` : "";
-    const targetText = sp?.target_cmi_band ? ` (${sp.target_cmi_band}, Tier ${sp.max_monitoring_tier})` : "";
-    return [
-      `Reviewing hospital discharge plan, ${tier ? `Tier ${tier} monitoring` : "acuity tier"}, and flagged clinical risks for ${patientName(profile)}`,
-      `Evaluating ${fac} case mix index${cmiText} against NYC metro benchmarks`,
-      `Comparing patient needs against SNF-managed staffing, pharmacy, lab, and capability profile${targetText}`,
-      "Drafting facility-specific care-plan alterations and verifying evidence quotes",
-    ];
-  }
-
-  function renderThinking(box, steps, activeIndex) {
+  function renderThinkingLive(box, elapsedMs, steps = [], visibleCount = 0) {
+    const secs = (elapsedMs / 1000).toFixed(1);
     const status = $("message");
     if (status) {
-      status.textContent = activeIndex < steps.length
-        ? `Placement assistant (${activeIndex + 1}/${steps.length}): ${steps[activeIndex]}…`
-        : "Placement assistant: draft ready.";
+      if (steps.length && visibleCount > 0) {
+        status.textContent = `Placement assistant (${Math.min(visibleCount, steps.length)}/${steps.length}): ${steps[Math.min(visibleCount, steps.length) - 1].step}`;
+      } else if (elapsedMs === 0) {
+        status.textContent = "Placement assistant is thinking…";
+      }
     }
     if (!box) return;
     box.hidden = false;
-    box.innerHTML = `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>Placement assistant is analyzing this transfer…</strong></div>
-      <ol class="thinking-steps">${steps.map((step, i) => {
-        const state = i < activeIndex ? "done" : i === activeIndex ? "active" : "queued";
-        const mark = state === "done" ? "✓" : state === "active" ? "●" : "○";
-        return `<li class="thinking-step" data-step="${state}"><span class="thinking-mark" aria-hidden="true">${mark}</span><span>${esc(step)}</span></li>`;
-      }).join("")}</ol>`;
+    const header = steps.length
+      ? `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>Reasoning complete (${secs}s) — preparing updated care plan…</strong></div>`
+      : `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>Placement assistant is thinking…</strong><span class="thinking-timer">${secs}s</span></div>
+         <p class="thinking-sub">Analyzing hospital discharge plan, CMS Case-Mix Ratio, and SNF facility profile with the model…</p>`;
+    const listHtml = steps.length
+      ? `<ol class="thinking-steps">${steps.slice(0, visibleCount).map((item, i) => {
+          const done = i < visibleCount - 1 || visibleCount >= steps.length;
+          return `<li class="thinking-step" data-step="${done ? "done" : "active"}"><span class="thinking-mark" aria-hidden="true">${done ? "✓" : "●"}</span><span><strong>${esc(item.step)}:</strong> ${esc(item.detail)}</span></li>`;
+        }).join("")}</ol>`
+      : "";
+    box.innerHTML = header + listHtml;
   }
 
   async function runWithThinking(profile, work) {
     const box = $("snf-thinking");
-    const steps = thinkingSteps(profile);
-    const task = work();
-    if (!box) return task;
-    let cancelled = false;
-    renderThinking(box, steps, 0);
-    const pacing = (async () => {
-      for (let i = 1; i < steps.length; i += 1) {
-        await pause(600);
-        if (cancelled) return;
-        renderThinking(box, steps, i);
-      }
-      await pause(650);
-    })();
+    const started = performance.now();
+    renderThinkingLive(box, 0);
+    const timer = setInterval(() => renderThinkingLive(box, performance.now() - started), 100);
     try {
-      const [result] = await Promise.all([task, pacing]);
-      renderThinking(box, steps, steps.length);
-      await pause(250);
+      const result = await work();
+      clearInterval(timer);
+      const elapsed = performance.now() - started;
+      const steps = result?.receipt?.draft_plan?.reasoning_steps ?? [];
+      if (box && steps.length) {
+        for (let i = 1; i <= steps.length; i += 1) {
+          renderThinkingLive(box, elapsed, steps, i);
+          await pause(320);
+        }
+      }
       return result;
+    } catch (error) {
+      clearInterval(timer);
+      throw error;
     } finally {
-      cancelled = true;
-      box.hidden = true;
+      if (box) box.hidden = true;
     }
   }
 

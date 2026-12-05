@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import threading
+import time
 
 from engine import facilities, llm
 
@@ -11,7 +12,7 @@ DEMO_REFERRALS = {
     "SYN-002": {"hospital": "Riverside Hospital", "hero": False},
 }
 
-PROMPT_VERSION = "snf-plan-v2"
+PROMPT_VERSION = "snf-plan-v3"
 
 DEFAULT_SNF_PROFILES = {
     "335472": {
@@ -107,6 +108,7 @@ Your job is to:
 1. Evaluate this facility's Case Mix Index (real CMS Case-Mix Ratio vs NYC metro benchmark) and its SNF-managed facility profile (target CMI band, max monitoring tier, RN ratios, pharmacy turnaround, lab draw cadence, rehab capacity, and clinical preferences) against the target patient's acuity.
 2. Explain how well the patient fits this facility's case mix (as an operational ranking aid, not a clinical probability).
 3. Propose specific, practical alterations to the hospital's desired treatment plan so it fits this facility's capabilities while maintaining clinical safety.
+4. Record your concrete step-by-step clinical/operational reasoning in reasoning_steps (3 to 5 concise steps, each with a short "step" title and a 1-sentence "detail" explaining what you checked and concluded for this specific patient and facility).
 The hospital discharge nurse will review this draft before approving or denying placement.
 
 Hard rules:
@@ -134,6 +136,18 @@ PLAN_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "properties": {
+        "reasoning_steps": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "step": {"type": "string"},
+                    "detail": {"type": "string"},
+                },
+                "required": ["step", "detail"],
+            },
+        },
         "summary": {"type": "string"},
         "case_mix_assessment": {
             "type": "object",
@@ -178,7 +192,7 @@ PLAN_SCHEMA = {
             "items": {"type": "string"},
         },
     },
-    "required": ["summary", "case_mix_assessment", "adjustments", "care_plan_items", "missing_information"],
+    "required": ["reasoning_steps", "summary", "case_mix_assessment", "adjustments", "care_plan_items", "missing_information"],
 }
 
 _PLAN_CACHE = {}
@@ -427,8 +441,36 @@ def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profil
                     f"prior to transport to fit facility pharmacy turnaround ({managed['pharmacy_turnaround']})."
                 ),
             })
+    reasoning_steps = [
+        {
+            "step": "Review hospital discharge plan",
+            "detail": cmi_eval["patient_acuity_summary"],
+        },
+        {
+            "step": "Evaluate facility Case Mix Index",
+            "detail": (
+                f"Facility CMS Case-Mix Ratio is {cmi_eval['facility_cms_cmi_ratio'] if cmi_eval['facility_cms_cmi_ratio'] is not None else 'n/a'} "
+                f"(NYC metro median {cmi_eval['metro_cmi_median']}); assessed as {cmi_eval['fit_level']} operational fit."
+            ),
+        },
+        {
+            "step": "Check SNF-managed capabilities",
+            "detail": (
+                f"Compared against {managed['target_cmi_band']} (routine Tier {managed['max_monitoring_tier']}+, "
+                f"RN ratio {managed['rn_to_patient_ratio']}, pharmacy: {managed['pharmacy_turnaround']})."
+            ),
+        },
+        {
+            "step": "Draft care-plan alterations",
+            "detail": (
+                f"Flagged {len(adjustments)} facility-specific alteration(s) grounded in hospital and CMS/profile evidence."
+                if adjustments else "No capability-based alterations required; ready for clinician sign-off."
+            ),
+        },
+    ]
     return {
         "status": "draft",
+        "reasoning_steps": reasoning_steps,
         "case_mix_assessment": cmi_eval,
         "adjustments": adjustments,
     }
@@ -615,6 +657,16 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
                 "evidence": _verify_evidence(item.get("evidence"), allowed_set),
             })
     missing = [m.strip() for m in raw.get("missing_information", []) if isinstance(m, str) and m.strip()]
+    reasoning_steps = []
+    for item in raw.get("reasoning_steps", []):
+        if not isinstance(item, dict):
+            continue
+        step = item.get("step", "").strip() if isinstance(item.get("step"), str) else ""
+        detail = item.get("detail", "").strip() if isinstance(item.get("detail"), str) else ""
+        if step and detail:
+            reasoning_steps.append({"step": step, "detail": detail})
+    if not reasoning_steps:
+        reasoning_steps = list(fallback.get("reasoning_steps") or [])
     if not summary and not adjustments and not care_plan_items:
         raise ValueError("Model returned an empty care plan.")
     return {
@@ -623,6 +675,7 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
         "model": model_id,
         "facility_ccn": match["ccn"],
         "facility_name": match["name"],
+        "reasoning_steps": reasoning_steps[:6],
         "summary": summary,
         "case_mix_assessment": base_cmi,
         "adjustments": adjustments,
@@ -646,6 +699,7 @@ def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True, 
         if cached is not None:
             return json.loads(json.dumps(cached))
     timeout = int(os.getenv("SNF_PLAN_TIMEOUT", "30"))
+    started = time.monotonic()
     try:
         raw, model_id = llm.chat_json(
             SNF_PLAN_SYSTEM,
@@ -655,6 +709,7 @@ def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True, 
             timeout=timeout,
         )
         plan = _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence)
+        plan["generation_ms"] = int((time.monotonic() - started) * 1000)
     except Exception:
         return {
             **fallback,
