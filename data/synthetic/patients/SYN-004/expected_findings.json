@@ -1,0 +1,136 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Planted answer key for patient SYN-004 (built on Synthetic Hospital sh_2841). DRAFT written by Claude for clinician review; not clinical guidance. Severities and wording are draft demo values.",
+  "schema_version": "0.1",
+  "patient_id": "SYN-004",
+  "findings": [
+    {
+      "id": "F1",
+      "vector": "medication",
+      "type": "allergy_conflict",
+      "concerns": ["enoxaparin"],
+      "stages": ["snf_admission", "snf_day4"],
+      "severity": "high",
+      "explanation": "Highest-severity test case. The SNF ordered enoxaparin for clot prevention, but enoxaparin is a documented allergy (heparin-induced thrombocytopenia) and the hospital discharge summary says no heparin products of any kind. The SNF orders replaced the allergy list with 'see hospital record', and by day 4 the drug has been given, with a new injection-site bruise and no platelet check.",
+      "evidence": [
+        {"source": "DOC-06", "quote": "Enoxaparin 40 mg subcutaneous daily for clot prevention."},
+        {"source": "DOC-06", "quote": "Allergies: see hospital record."},
+        {"source": "DOC-05", "quote": "No heparin products of any kind, including enoxaparin and dalteparin: history of heparin-induced thrombocytopenia."},
+        {"source": "patient.allergies", "quote": "Enoxaparin - heparin-induced thrombocytopenia"},
+        {"source": "DOC-08", "quote": "Enoxaparin 40 mg subcutaneous given at 09:00."},
+        {"source": "DOC-08", "quote": "Platelets not checked since admission."}
+      ],
+      "missing_information": ["Whether the SNF pharmacist reviewed the hospital allergy list before the first dose"],
+      "review_status": "pending"
+    },
+    {
+      "id": "F2",
+      "vector": "medication",
+      "type": "interaction",
+      "concerns": ["dabigatran", "enoxaparin"],
+      "stages": ["snf_admission", "snf_day4"],
+      "severity": "high",
+      "explanation": "Seed type: duplication (two anticoagulants at once). Keyed as 'interaction' because this repo uses 'duplication' for the same ingredient and 'interaction' for the anticoagulant plus anticoagulant class pair, as in the earlier SYN-004 fixture. Dabigatran was resumed as planned and enoxaparin was added at the SNF, so the patient is on two anticoagulants. The hospital said dabigatran is the only anticoagulant. Both were given on day 4.",
+      "evidence": [
+        {"source": "DOC-05", "quote": "Dabigatran is the only anticoagulant; no separate VTE prevention drug is needed."},
+        {"source": "DOC-06", "quote": "Admission medication orders, transcribed from hospital discharge summary: dabigatran 150 mg twice daily."},
+        {"source": "DOC-06", "quote": "Enoxaparin 40 mg subcutaneous daily for clot prevention."},
+        {"source": "DOC-08", "quote": "Dabigatran 150 mg given at 09:00 and 21:00."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F3",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": ["tier 1"],
+      "stages": ["hospital_discharge"],
+      "severity": "info",
+      "explanation": "Tier 1: licensed nurse assessment at least every 12 hours, at the SNF. New stroke with right hemiparesis, moderate assist for transfers, high fall risk, on an anticoagulant, and the patient has not done teach-back on stroke warning signs in her language.",
+      "evidence": [
+        {"source": "DOC-04", "quote": "Bed-to-chair transfer with moderate assist of 1."},
+        {"source": "DOC-04", "quote": "High fall risk."},
+        {"source": "DOC-05", "quote": "Discharge medications: dabigatran 150 mg twice daily; held 2026-11-11 to 2026-11-12 for the new infarct and resumed 2026-11-13 after repeat MRI showed no hemorrhage, continue long term."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F4",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": ["tier 1"],
+      "stages": ["snf_day4"],
+      "severity": "info",
+      "explanation": "Stays Tier 1. Mobility is improving but still needs minimal assist, PT expects 2 to 3 more weeks, and she is now on two anticoagulants including one she is allergic to, with a new bruise and no platelet check.",
+      "evidence": [
+        {"source": "DOC-09", "quote": "Bed-to-chair transfer with minimal assist of 1."},
+        {"source": "DOC-09", "quote": "Continue PT 5 days per week; estimated SNF stay 2 to 3 weeks."},
+        {"source": "DOC-08", "quote": "Small bruise at left abdominal injection site."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F5",
+      "vector": "monitoring",
+      "subtype": "communication",
+      "type": "communication_gap",
+      "concerns": ["patient", "CG-1"],
+      "stages": ["hospital_discharge", "snf_admission", "snf_day4"],
+      "severity": "medium",
+      "explanation": "The patient speaks Russian with limited English. Stroke warning signs were taught only to her son, in English; she never had teach-back in Russian. The SNF intake did not record her preferred language, even though the facility has Russian-speaking staff (synthetic capability data). By day 4 stroke warning signs still have not been reviewed with her, and her son has not been told about the new enoxaparin.",
+      "evidence": [
+        {"source": "DOC-05", "quote": "Teach-back with patient not done; Russian interpreter not available at time of discharge."},
+        {"source": "DOC-07", "quote": "Preferred language: not recorded."},
+        {"source": "DOC-08", "quote": "Stroke warning signs not reviewed with patient."},
+        {"source": "DOC-08", "quote": "Son not contacted today."},
+        {"source": "SYNTHETIC snf_capabilities_synthetic.csv, CCN 335290", "quote": "staff_languages: English; Spanish; Chinese (Mandarin or Cantonese); Russian; Polish"}
+      ],
+      "missing_information": ["Whether a Russian-speaking nurse can do stroke warning sign teach-back with the patient"],
+      "review_status": "pending"
+    }
+  ],
+  "not_findings": [
+    {
+      "id": "N1",
+      "vector": "medication",
+      "type": "intentional_hold",
+      "concerns": ["dabigatran"],
+      "explanation": "Dabigatran was held for 2 days after the new infarct and resumed on hospital day 3 per the documented plan, after repeat MRI showed no hemorrhage. The engine must NOT flag this as an omission or dose error.",
+      "evidence": [
+        {"source": "DOC-02", "quote": "Plan: hold dabigatran for 2 days because of the new infarct; resume on hospital day 3 if repeat MRI shows no hemorrhage."},
+        {"source": "DOC-03", "quote": "Dabigatran 150 mg twice daily resumed this morning per plan."}
+      ],
+      "expected_output": "none; hold already resolved"
+    },
+    {
+      "id": "N2",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": ["atorvastatin"],
+      "explanation": "Atorvastatin was increased from 40 mg to 80 mg for secondary stroke prevention, and the change is documented. Not a dose finding.",
+      "evidence": [
+        {"source": "DOC-02", "quote": "Atorvastatin increased to 80 mg at bedtime for secondary stroke prevention."}
+      ]
+    },
+    {
+      "id": "N3",
+      "vector": "medication",
+      "type": "intentional_hold",
+      "concerns": ["lisinopril", "hydrochlorothiazide"],
+      "explanation": "Lisinopril and hydrochlorothiazide were held for permissive hypertension and resumed after 48 hours at the home doses. Documented and intended. Not a finding.",
+      "evidence": [
+        {"source": "DOC-02", "quote": "Hold lisinopril and hydrochlorothiazide for permissive hypertension; resume after 48 hours."},
+        {"source": "DOC-03", "quote": "Lisinopril 10 mg daily and hydrochlorothiazide 25 mg daily resumed; BP 148/84."}
+      ]
+    }
+  ],
+  "clinician_review_questions": [
+    "Is resuming dabigatran 150 mg twice daily on day 3 after a small infarct (NIHSS 4) with stage 2 CKD a plausible plan?",
+    "Is Tier 1 right at SNF day 4 (minimal assist, 60 feet), or should improving mobility move her toward Tier 2 once the anticoagulant problem is fixed?",
+    "Two anticoagulants is keyed as 'interaction', not the seed's 'duplication'. Which label should the team use for different drugs in the same class?",
+    "Is 'high' enough for giving enoxaparin to a patient with heparin-induced thrombocytopenia, or should the severity scale get a 'critical' level?",
+    "Is the day 4 injection-site bruise with no platelet check a plausible clue, or does it overstate the case?"
+  ]
+}

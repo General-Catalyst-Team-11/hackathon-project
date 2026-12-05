@@ -34,9 +34,15 @@ def score(expected, output, vector, record=None):
         if n["vector"] != vector:
             continue
         ings = {ingredient(c) for c in n["concerns"]}
+        n_stages = set(n.get("stages") or [])
         for f in out:
-            if f["type"] in ERROR_TYPES and ings & {ingredient(c) for c in f["concerns"]}:
-                false_flags.append((n["id"], f["id"]))
+            if f["type"] not in ERROR_TYPES or not ings & {ingredient(c) for c in f["concerns"]}:
+                continue
+            # A must-not-flag item tied to stages only collides with findings at those stages,
+            # so "the hospital's dose cut was intended" does not clash with "the SNF undid it".
+            if n_stages and not n_stages & set(f.get("stages") or []):
+                continue
+            false_flags.append((n["id"], f["id"]))
         if "task" in n.get("expected_output", ""):
             t = next((t for t in output.get("tasks", []) if ings & {ingredient(c) for c in t["concerns"]}), None)
             want_overdue = "overdue" in n["expected_output"]

@@ -1,0 +1,183 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Fictional patient for the Health Frontier NYC hackathon, built on Synthetic Hospital benchmark source patient sh_2855 (MIT, fully synthetic). Not a real person. DRAFT written by Claude for clinician review; not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-005",
+    "display_name": "Dolores Reyes (synthetic)",
+    "age": 75,
+    "sex": "F",
+    "languages": ["Spanish"],
+    "home_area": "Jackson Heights, Queens, NY (ZIP 11372)",
+    "lives_with": "Niece",
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Niece",
+        "name": "Ana Reyes (synthetic)",
+        "preferred_language": "Spanish",
+        "distance": "Same household",
+        "availability": "Primary caregiver at home; ability to stay with patient after discharge not documented",
+        "contact_on_file": true
+      }
+    ],
+    "history": [
+      "Type 2 diabetes mellitus on insulin",
+      "Severe hypoglycemia",
+      "Hypertension",
+      "Vascular dementia",
+      "Cerebrovascular accident with residual right-sided hemiparesis",
+      "Osteoarthritis",
+      "Status post left total knee arthroplasty",
+      "Prosthetic joint infection due to Staphylococcus epidermidis",
+      "Sinus bradycardia with non-conducted premature atrial contractions",
+      "Stage III pressure ulcer of sacrum"
+    ],
+    "allergies": ["No known drug allergies (NKDA)"]
+  },
+  "episode": {
+    "reason": "Urinary tract infection with weakness, hypoglycemia, and worsening stage III sacral pressure ulcer",
+    "procedure": null,
+    "stages": [
+      {"stage": "home", "label": "Before admission", "date": "2026-11-10"},
+      {"stage": "inpatient", "label": "Hospital, medicine floor", "start": "2026-11-11", "end": "2026-11-15"},
+      {"stage": "hospital_discharge", "label": "Hospital discharge to SNF", "date": "2026-11-15", "planned_facility": {"ccn": "335379", "name": "Rego Park Nursing Home"}, "note": "Planned facility before the facility fit check; it has no wound care program (synthetic capability data). The care manager switches to Regal Heights Rehabilitation and Health Care Center."},
+      {"stage": "snf_admission", "label": "SNF admission (SNF day 1)", "date": "2026-11-15", "facility": {"ccn": "335820", "name": "Regal Heights Rehabilitation and Health Care Center"}},
+      {"stage": "snf_day4", "label": "SNF day 4", "date": "2026-11-18", "facility": "Same as SNF admission"}
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list (pharmacy fill history)",
+      "date": "2026-11-10",
+      "text": "Active fills: insulin glargine 100 units/mL pen, 24 units subcutaneous at bedtime. Insulin aspart 100 units/mL pen, sliding scale subcutaneous before meals. Metformin 1000 mg tablet, 1 twice daily. Lisinopril 10 mg tablet, 1 daily. Hydrochlorothiazide 25 mg tablet, 1 daily. Aspirin 81 mg tablet, 1 daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Emergency department and admission note",
+      "date": "2026-11-11",
+      "text": "75F brought in by niece for 3 days of weakness, poor oral intake and confusion beyond baseline. Lives with niece in Jackson Heights; niece is the primary caregiver and prefers Spanish. PMH type 2 diabetes on insulin, recurrent hypoglycemia, hypertension, vascular dementia, prior stroke with residual right-sided hemiparesis, osteoarthritis, prior left knee prosthetic joint infection, sinus bradycardia, stage III sacral pressure ulcer. Temp 38.3 C, HR 92, BP 118/64. Urinalysis positive for leukocyte esterase and nitrites; WBC 14,000. Sacral ulcer stage III, 4 cm x 3 cm, full-thickness skin loss with visible subcutaneous fat, increased drainage, no exposed muscle or bone. Blood glucose 52 mg/dL overnight in the ED, treated with IV dextrose. Assessment: urinary tract infection with weakness, hypoglycemia, worsening stage III sacral pressure ulcer. Plan: ceftriaxone 1 g IV daily, urine culture. Metformin held during the infection; resume when eating normally. Home meds reviewed with niece and match pharmacy list. Mechanical VTE prophylaxis with sequential compression devices. Wound care consult."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Inpatient progress note",
+      "date": "2026-11-12",
+      "text": "Hospital day 2. Two more hypoglycemia episodes overnight, glucose 58 and 61 mg/dL, with poor oral intake (eating about 25 percent of meals). Insulin glargine reduced from 24 units to 12 units at bedtime. Insulin aspart sliding scale before meals continued; hold if not eating. Urine culture growing E. coli, sensitive to cephalosporins. Continue ceftriaxone 1 g IV daily. Lisinopril 10 mg daily, hydrochlorothiazide 25 mg daily and aspirin 81 mg daily continued. Acetaminophen 650 mg every 6 hours as needed for pain. Wound care: sacral ulcer cleansed with normal saline, foam dressing daily, turn every 2 hours, low-air-loss mattress."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Inpatient progress note",
+      "date": "2026-11-14",
+      "text": "Hospital day 4. Afebrile for 48 hours, WBC 9,800. Ceftriaxone stopped; switched to cefpodoxime 200 mg oral twice daily through 2026-11-17 to complete 7 days of antibiotics. No hypoglycemia for 48 hours on insulin glargine 12 units; fasting glucose 118 to 164 mg/dL. Eating about 50 percent of meals. Metformin remains on hold until eating normally. Mental status back to baseline: oriented to person only, consistent with vascular dementia."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Physical therapy note",
+      "date": "2026-11-14",
+      "text": "Bed mobility with maximal assist of 1; right-sided weakness from prior stroke. Transfers bed to chair with assist of 2 and slide board. Unable to ambulate; wheelchair level at baseline per niece. Needs pressure relief every 2 hours. Recommend SNF for rehab and wound care."
+    },
+    {
+      "id": "DOC-06",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-15",
+      "text": "Discharge to skilled nursing facility for wound care, diabetes management and rehab. Diagnoses: urinary tract infection (E. coli), fever resolved; recurrent hypoglycemia; stage III sacral pressure ulcer. Cognition at baseline, oriented to person only. Discharge medications: Insulin glargine 12 units subcutaneous at bedtime, reduced from home dose of 24 units after hypoglycemia; do not resume the home dose. Insulin aspart sliding scale before meals; hold if eating less than half of meal. Cefpodoxime 200 mg oral twice daily, last dose 2026-11-17 to complete 7 days. Lisinopril 10 mg daily. Hydrochlorothiazide 25 mg daily. Aspirin 81 mg daily. Acetaminophen 650 mg every 6 hours as needed for pain. HOLD metformin: resume at 1000 mg twice daily when eating normally (at least 75 percent of meals); SNF physician to reassess. Fingerstick glucose before meals and at bedtime. Wound care: cleanse sacral ulcer with normal saline, foam dressing daily and as needed, turn every 2 hours, low-air-loss mattress. Niece taught signs of low blood sugar and how to treat it, in Spanish with an in-person interpreter; niece demonstrated teach-back."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission orders",
+      "date": "2026-11-15",
+      "text": "Admission medication orders, transcribed from home medication list and hospital discharge summary: insulin glargine 24 units subcutaneous at bedtime. Insulin aspart sliding scale before meals. Cefpodoxime 200 mg oral twice daily through 2026-11-17. Lisinopril 10 mg daily. Hydrochlorothiazide 25 mg daily. Aspirin 81 mg daily. Acetaminophen 650 mg every 6 hours as needed. Metformin on hold; resume when eating normally. Fingerstick glucose before meals and at bedtime. Wound care nurse to evaluate sacral ulcer within 24 hours; foam dressing daily, turn every 2 hours, low-air-loss mattress. PT and OT 5 days per week."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF admission nursing note",
+      "date": "2026-11-15",
+      "text": "Arrived by ambulance at 15:40. Oriented to person only, calm. Sacral ulcer stage III, 4 cm x 3 cm, moderate serous drainage, foam dressing applied. Fingerstick glucose 142 at 17:00. Spanish-speaking nurse called niece at 18:30 and updated her on arrival, room number and wound care plan. Niece asked to be called about any low blood sugar."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF wound care note",
+      "date": "2026-11-18",
+      "text": "Sacral ulcer stage III, 3.8 cm x 3 cm x 0.4 cm, red granulation tissue at base, small serous drainage, no odor, periwound intact. Continue foam dressing daily, turn every 2 hours, low-air-loss mattress. Albumin 2.9 g/dL; dietitian referral for protein supplement."
+    },
+    {
+      "id": "DOC-10",
+      "type": "SNF day 4 nursing note",
+      "date": "2026-11-18",
+      "text": "Fingerstick glucose 61 at 06:00 today and 66 at 05:30 yesterday; both treated with 4 oz juice, recheck above 100. Insulin glargine 24 units given at bedtime per admission orders. Metformin remains on hold; eating about 50 percent of meals, resume when eating normally. Cefpodoxime course completed yesterday as ordered. Sacral dressing done, see wound note. Oriented to person only, at baseline. No family contact today."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {"drug": "insulin glargine", "dose": "24 units", "route": "subcutaneous", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "insulin aspart", "dose": "sliding scale", "route": "subcutaneous", "frequency": "before meals", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"}
+    ],
+    "inpatient": [
+      {"drug": "insulin glargine", "dose": "12 units", "route": "subcutaneous", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-03"},
+      {"drug": "insulin aspart", "dose": "sliding scale", "route": "subcutaneous", "frequency": "before meals", "status": "active", "stop_date": null, "source": "DOC-03"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "held", "reason": "Infection; resume when eating normally", "source": "DOC-02"},
+      {"drug": "ceftriaxone", "dose": "1 g", "route": "intravenous", "frequency": "daily", "status": "stopped", "reason": "Switched to oral cefpodoxime", "source": "DOC-04"},
+      {"drug": "cefpodoxime", "dose": "200 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": "2026-11-17", "source": "DOC-04"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-03"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-03"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-03"},
+      {"drug": "acetaminophen", "dose": "650 mg", "route": "oral", "frequency": "every 6 hours as needed", "status": "active", "stop_date": null, "source": "DOC-03"}
+    ],
+    "hospital_discharge": [
+      {"drug": "insulin glargine", "dose": "12 units", "route": "subcutaneous", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "insulin aspart", "dose": "sliding scale", "route": "subcutaneous", "frequency": "before meals", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "held", "reason": "Resume at 1000 mg twice daily when eating normally (at least 75 percent of meals); SNF physician to reassess", "source": "DOC-06"},
+      {"drug": "cefpodoxime", "dose": "200 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": "2026-11-17", "source": "DOC-06"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "acetaminophen", "dose": "650 mg", "route": "oral", "frequency": "every 6 hours as needed", "status": "active", "stop_date": null, "source": "DOC-06"}
+    ],
+    "snf_admission": [
+      {"drug": "insulin glargine", "dose": "24 units", "route": "subcutaneous", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "insulin aspart", "dose": "sliding scale", "route": "subcutaneous", "frequency": "before meals", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "held", "reason": "Resume when eating normally", "source": "DOC-07"},
+      {"drug": "cefpodoxime", "dose": "200 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": "2026-11-17", "source": "DOC-07"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "acetaminophen", "dose": "650 mg", "route": "oral", "frequency": "every 6 hours as needed", "status": "active", "stop_date": null, "source": "DOC-07"}
+    ],
+    "snf_day4": [
+      {"drug": "insulin glargine", "dose": "24 units", "route": "subcutaneous", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-10"},
+      {"drug": "insulin aspart", "dose": "sliding scale", "route": "subcutaneous", "frequency": "before meals", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "metformin", "dose": "1000 mg", "route": "oral", "frequency": "twice daily", "status": "held", "reason": "Resume when eating normally", "source": "DOC-10"},
+      {"drug": "cefpodoxime", "dose": "200 mg", "route": "oral", "frequency": "twice daily", "status": "stopped", "reason": "Course completed 2026-11-17 as ordered", "source": "DOC-10"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "acetaminophen", "dose": "650 mg", "route": "oral", "frequency": "every 6 hours as needed", "status": "active", "stop_date": null, "source": "DOC-07"}
+    ]
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {"value": "Assist of 2 with slide board for transfers; not ambulating, wheelchair level at baseline", "source": "DOC-05"},
+      "cognition": {"value": "Vascular dementia; oriented to person only, at baseline", "source": "DOC-06"},
+      "caregiver": {"value": "Lives with niece, who prefers Spanish; teach-back on low blood sugar done with interpreter", "source": "DOC-06"},
+      "high_risk_medications": {"value": ["insulin glargine", "insulin aspart"], "source": "DOC-06"},
+      "wound": {"value": "Stage III sacral pressure ulcer, 4 cm x 3 cm, increased drainage on admission", "source": "DOC-02"},
+      "vitals": {"value": "Afebrile for 48 hours; recurrent hypoglycemia early in stay, none for 48 hours on reduced glargine", "source": "DOC-04"}
+    },
+    "snf_day4": {
+      "mobility": {"value": "Not documented on day 4; PT and OT ordered 5 days per week", "source": "DOC-07"},
+      "cognition": {"value": "Oriented to person only, at baseline", "source": "DOC-10"},
+      "caregiver": {"value": "No family contact today; niece asked to be called about any low blood sugar", "source": "DOC-10"},
+      "high_risk_medications": {"value": ["insulin glargine", "insulin aspart"], "source": "DOC-10"},
+      "wound": {"value": "Stage III, 3.8 cm x 3 cm x 0.4 cm, granulating, small serous drainage", "source": "DOC-09"},
+      "vitals": {"value": "Fingerstick glucose 61 today and 66 yesterday, both treated", "source": "DOC-10"}
+    }
+  },
+  "communication_events": [
+    {"date": "2026-11-15", "who": "Hospital nurse", "with": ["CG-1"], "channel": "In person, Spanish with in-person interpreter", "topics": ["signs of low blood sugar", "treating low blood sugar"], "teach_back": true, "source": "DOC-06"},
+    {"date": "2026-11-15", "who": "SNF nurse (Spanish-speaking)", "with": ["CG-1"], "channel": "Phone", "topics": ["arrival", "room number", "wound care plan"], "teach_back": false, "source": "DOC-08"}
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Fictional patient built on Synthetic Hospital source patient sh_2841 for the Health Frontier NYC hackathon. Not a real person. DRAFT written by Claude for clinician review; not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-004",
+    "display_name": "Irina Sokolova (synthetic)",
+    "age": 72,
+    "sex": "F",
+    "languages": ["Russian", "Limited English"],
+    "home_area": "Brighton Beach, Brooklyn, NY",
+    "lives_with": "Son",
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Son",
+        "name": "Dmitri Sokolov (synthetic)",
+        "preferred_language": "English and Russian",
+        "distance": "Lives with patient",
+        "availability": "Works weekday daytime hours; available evenings and weekends",
+        "contact_on_file": true
+      }
+    ],
+    "history": [
+      "Chronic atrial fibrillation (persistent)",
+      "History of ischemic stroke",
+      "History of heparin-induced thrombocytopenia",
+      "Hypertension",
+      "Hyperlipidemia",
+      "Congestive heart failure",
+      "Stage 2 chronic kidney disease",
+      "Digoxin toxicity (early 2026); digoxin not on current home list",
+      "Left hip replacement (age 68)",
+      "Open repair of strangulated femoral hernia with small bowel resection"
+    ],
+    "allergies": [
+      "Heparin (unfractionated) - heparin-induced thrombocytopenia",
+      "Enoxaparin - heparin-induced thrombocytopenia",
+      "Dalteparin - heparin-induced thrombocytopenia",
+      "Contrast dye - anaphylaxis"
+    ]
+  },
+  "episode": {
+    "reason": "New small left internal capsule ischemic stroke with right-sided weakness and mild dysarthria",
+    "procedure": null,
+    "stages": [
+      {"stage": "home", "label": "Before admission", "date": "2026-11-10"},
+      {"stage": "inpatient", "label": "Hospital, stroke unit", "start": "2026-11-11", "end": "2026-11-15"},
+      {"stage": "hospital_discharge", "label": "Hospital discharge to SNF", "date": "2026-11-15", "planned_facility": {"ccn": "335290", "name": "The Chateau At Brooklyn Rehabilitation and Nursing"}, "note": "Planned facility meets both needs (stroke rehab program and Russian-speaking staff, synthetic capability data), so it is also the admitting facility."},
+      {"stage": "snf_admission", "label": "SNF admission (SNF day 1)", "date": "2026-11-15", "facility": {"ccn": "335290", "name": "The Chateau At Brooklyn Rehabilitation and Nursing"}},
+      {"stage": "snf_day4", "label": "SNF day 4", "date": "2026-11-18", "facility": "Same as SNF admission"}
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list (pharmacy fill history)",
+      "date": "2026-11-10",
+      "text": "Active fills: dabigatran 150 mg capsule, 1 twice daily. Lisinopril 10 mg tablet, 1 daily. Hydrochlorothiazide 25 mg tablet, 1 daily. Metoprolol succinate 50 mg extended-release tablet, 1 daily. Atorvastatin 40 mg tablet, 1 at bedtime."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Emergency department and admission note",
+      "date": "2026-11-11",
+      "text": "72F, Russian-speaking, history taken with son and a Russian phone interpreter. Woke with right arm and leg weakness and slurred speech; last known well 2026-11-10 at 22:00. NIHSS 4. MRI brain without contrast: small acute left internal capsule infarct, no hemorrhage. CT angiography not done because of contrast dye anaphylaxis; MRA head and neck without contrast shows no large vessel occlusion. Not a thrombolysis candidate: outside the time window and anticoagulated. PMH chronic atrial fibrillation, prior ischemic stroke, heparin-induced thrombocytopenia, hypertension, hyperlipidemia, congestive heart failure, stage 2 chronic kidney disease. Allergies: heparin, enoxaparin and dalteparin (heparin-induced thrombocytopenia); contrast dye (anaphylaxis). Home meds reviewed with son and match pharmacy list. Plan: hold dabigatran for 2 days because of the new infarct; resume on hospital day 3 if repeat MRI shows no hemorrhage. Hold lisinopril and hydrochlorothiazide for permissive hypertension; resume after 48 hours. Continue metoprolol succinate 50 mg daily. Atorvastatin increased to 80 mg at bedtime for secondary stroke prevention. VTE prevention with sequential compression devices only; no heparin products."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Inpatient progress note (neurology)",
+      "date": "2026-11-13",
+      "text": "Hospital day 3. Repeat MRI brain without contrast: no hemorrhagic transformation. Platelets 212. Dabigatran 150 mg twice daily resumed this morning per plan. Lisinopril 10 mg daily and hydrochlorothiazide 25 mg daily resumed; BP 148/84. Right arm strength 4/5, right leg 4-/5. Mild dysarthria, follows commands in Russian. Speaks limited English; son interprets at bedside when visiting."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical therapy note",
+      "date": "2026-11-14",
+      "text": "Right hemiparesis, arm worse than leg. Bed-to-chair transfer with moderate assist of 1. Ambulated 20 feet with hemi-walker and moderate assist; right foot drag. High fall risk. Recommend stroke rehab at SNF. Lives with son in a 4th-floor apartment with elevator. Session done with Russian phone interpreter."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-15",
+      "text": "Discharge to skilled nursing facility for stroke rehab: The Chateau At Brooklyn Rehabilitation and Nursing. Diagnosis: small acute left internal capsule infarct with right hemiparesis and mild dysarthria, in a patient with chronic atrial fibrillation and history of heparin-induced thrombocytopenia. Allergies: heparin, enoxaparin, dalteparin (heparin-induced thrombocytopenia); contrast dye (anaphylaxis). Discharge medications: dabigatran 150 mg twice daily; held 2026-11-11 to 2026-11-12 for the new infarct and resumed 2026-11-13 after repeat MRI showed no hemorrhage, continue long term. Atorvastatin 80 mg at bedtime (increased from 40 mg for secondary stroke prevention). Lisinopril 10 mg daily. Hydrochlorothiazide 25 mg daily. Metoprolol succinate 50 mg daily. No heparin products of any kind, including enoxaparin and dalteparin: history of heparin-induced thrombocytopenia. Dabigatran is the only anticoagulant; no separate VTE prevention drug is needed. Stroke warning signs (BE FAST) and bleeding warning signs taught to son in English; son demonstrated teach-back. Teach-back with patient not done; Russian interpreter not available at time of discharge. Follow-up: neurology in 4 weeks."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-15",
+      "text": "Admission medication orders, transcribed from hospital discharge summary: dabigatran 150 mg twice daily. Atorvastatin 80 mg at bedtime. Lisinopril 10 mg daily. Hydrochlorothiazide 25 mg daily. Metoprolol succinate 50 mg daily. Enoxaparin 40 mg subcutaneous daily for clot prevention. Allergies: see hospital record. Fall precautions. PT, OT and speech therapy 5 days per week in the stroke rehab program."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing note",
+      "date": "2026-11-15",
+      "text": "Arrived by ambulance at 15:40 with son. Alert, follows simple commands, mild dysarthria. Right arm and leg weakness. Intake completed with son answering in English. Preferred language: not recorded. Son given unit phone number and visiting hours. No education given to patient on arrival."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 nursing note",
+      "date": "2026-11-18",
+      "text": "Enoxaparin 40 mg subcutaneous given at 09:00. Dabigatran 150 mg given at 09:00 and 21:00. Small bruise at left abdominal injection site. Platelets not checked since admission. BP 136/78. Alert, speaking Russian to staff; Russian-speaking aide helped at breakfast. Stroke warning signs not reviewed with patient. Son not contacted today."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF physical therapy note",
+      "date": "2026-11-18",
+      "text": "Day 4 of stroke rehab. Bed-to-chair transfer with minimal assist of 1. Ambulated 60 feet with hemi-walker and minimal assist; right foot clearance improving. Right hand grip weak. Session done with Russian-speaking aide interpreting. Continue PT 5 days per week; estimated SNF stay 2 to 3 weeks."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {"drug": "dabigatran", "dose": "150 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-01"}
+    ],
+    "inpatient": [
+      {"drug": "dabigatran", "dose": "150 mg", "route": "oral", "frequency": "twice daily", "status": "held", "reason": "Held 2 days for new infarct; resume on hospital day 3 if repeat MRI shows no hemorrhage", "source": "DOC-02"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "held", "reason": "Permissive hypertension; resume after 48 hours", "source": "DOC-02"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "held", "reason": "Permissive hypertension; resume after 48 hours", "source": "DOC-02"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "atorvastatin", "dose": "80 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-02"}
+    ],
+    "hospital_discharge": [
+      {"drug": "dabigatran", "dose": "150 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "atorvastatin", "dose": "80 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-05"}
+    ],
+    "snf_admission": [
+      {"drug": "dabigatran", "dose": "150 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "atorvastatin", "dose": "80 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "enoxaparin", "dose": "40 mg", "route": "subcutaneous", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"}
+    ],
+    "snf_day4": [
+      {"drug": "dabigatran", "dose": "150 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-08"},
+      {"drug": "atorvastatin", "dose": "80 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "enoxaparin", "dose": "40 mg", "route": "subcutaneous", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-08"}
+    ]
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {"value": "Moderate assist of 1 for transfers; 20 feet with hemi-walker; high fall risk", "source": "DOC-04"},
+      "cognition": {"value": "Alert, follows commands in Russian; mild dysarthria", "source": "DOC-03"},
+      "caregiver": {"value": "Lives with son; son works weekday daytime hours", "source": "DOC-04"},
+      "high_risk_medications": {"value": ["dabigatran"], "source": "DOC-05"},
+      "wound": {"value": "None", "source": null},
+      "vitals": {"value": "BP 148/84 after antihypertensives resumed", "source": "DOC-03"},
+      "language": {"value": "Russian, limited English; patient teach-back not done, interpreter not available at discharge", "source": "DOC-05"}
+    },
+    "snf_day4": {
+      "mobility": {"value": "Minimal assist of 1 for transfers; 60 feet with hemi-walker", "source": "DOC-09"},
+      "cognition": {"value": "Alert, speaking Russian to staff", "source": "DOC-08"},
+      "caregiver": {"value": "Son not contacted today", "source": "DOC-08"},
+      "high_risk_medications": {"value": ["dabigatran", "enoxaparin"], "source": "DOC-08"},
+      "wound": {"value": "Small bruise at abdominal injection site; platelets not checked since admission", "source": "DOC-08"},
+      "vitals": {"value": "BP 136/78", "source": "DOC-08"},
+      "language": {"value": "Preferred language not recorded on SNF intake; stroke warning signs not reviewed with patient", "source": "DOC-07"}
+    }
+  },
+  "communication_events": [
+    {"date": "2026-11-11", "who": "ED physician", "with": ["patient", "CG-1"], "channel": "In person with Russian phone interpreter", "language": "Russian", "topics": ["history", "admission plan"], "teach_back": false, "source": "DOC-02"},
+    {"date": "2026-11-15", "who": "Hospital nurse", "with": ["CG-1"], "channel": "In person", "language": "English", "topics": ["stroke warning signs (BE FAST)", "bleeding warning signs"], "teach_back": true, "source": "DOC-05"},
+    {"date": "2026-11-15", "who": "Hospital nurse", "with": ["patient"], "channel": "None; Russian interpreter not available", "language": null, "topics": [], "teach_back": false, "source": "DOC-05"},
+    {"date": "2026-11-15", "who": "SNF nurse", "with": ["CG-1"], "channel": "In person", "language": "English", "topics": ["intake", "unit phone number", "visiting hours"], "teach_back": false, "source": "DOC-07"}
+  ]
+}
