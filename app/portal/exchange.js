@@ -1,6 +1,6 @@
 import {icon, STATES} from "/design/icons.js";
 import {severityPill} from "/design/finding-pills.js";
-import {$, displayAnnotation, displayName, esc, evidence, list, patientName, pill, planCard, words} from "./portal-ui.js";
+import {$, carePlanAmendments, displayAnnotation, displayName, esc, evidence, list, patientName, pill, planCard, words} from "./portal-ui.js";
 
 const statuses = [
   ["needs_new_discharge", "Needs new discharge", "not_yet"],
@@ -207,7 +207,7 @@ function patientScreen(profile, data, name, showExcluded) {
       ${data ? comparison(profile, data, name, showExcluded) : '<p class="card">Loading facility personas.</p>'}
       ${hasExclusions ? `<label class="label checkbox-label"><input class="checkbox" type="checkbox" data-exchange-excluded ${showExcluded ? "checked" : ""}>Show excluded facilities for review</label>` : ""}
       ${profile.assessment.limits.length ? `<div class="alert review">${icon("info")}<div>${profile.assessment.limits.map((line) => `<p>${esc(line)}</p>`).join("")}</div></div>` : ""}
-      ${risks(profile)}${activity([profile], name)}
+      ${carePlanAmendments(profile)}${risks(profile)}${activity([profile], name)}
     </div>${agentRail(profile, data, name)}</div></section>`;
 }
 
@@ -218,7 +218,7 @@ function receivingScreen(profile, data, name, ccn) {
       <a class="button button-default" href="#">Return to receiving actions</a>
       <a class="button button-ghost" href="${path("personas", profile.id)}">View personas</a></div></header>
     ${profile.assessment ? `<div class="exchange-profile-grid"><div class="exchange-results">
-      ${comparison(profile, data, name, false, ccn)}${risks(profile)}
+      ${comparison(profile, data, name, false, ccn)}${carePlanAmendments(profile)}${risks(profile)}
       </div>${agentRail(profile, data, name)}</div>` : '<div class="card empty">This offer is closed.</div>'}
   </section>`;
 }

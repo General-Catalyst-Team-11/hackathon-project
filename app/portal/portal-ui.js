@@ -76,6 +76,11 @@ export function placementLog(profile, facilityName) {
       <p>${esc(displayAnnotation(message))}</p></div></li>`).join("")}</ol></section>`;
 }
 
+export function carePlanAmendments(profile) {
+  const amendments = profile.receipt?.amendments ?? [];
+  return amendments.length ? `<section class="notice card"><h3>Care plan amended by SNF</h3>${list(amendments)}</section>` : "";
+}
+
 export function planCard(plan, receivingName, actions = "") {
   const approved = plan.status === "approved";
   const careItems = plan.care_plan_items ?? [];

@@ -394,6 +394,18 @@ observer.observe(document.body, {childList: true, subtree: true});
     assert(fit && hasFit(fit), "missing fit reason or quote in approval sheet");
 """)
 
+    def test_marketplace_profile_shows_recorded_snf_amendments(self):
+        profile = flow.create("SYN-001", "Test fixture")
+        profile.update(assigned="335472", receipt={"status": "accepted", "offer": "fixture", "call_done": True})
+        Handler.update_receipt(profile, profile["receipt"], "amend-plan",
+                               {"note": "Hospital and SNF will confirm the follow-up owner."})
+        self.exchange_smoke([profile], """
+    const amendments = [...document.querySelectorAll(".exchange-results .notice")]
+      .find(section => section.querySelector("h3")?.textContent === "Care plan amended by SNF");
+    assert(amendments?.querySelector("li").textContent === "Hospital and SNF will confirm the follow-up owner.",
+      "recorded amendment is missing from placement profile");
+""")
+
     def test_design_gallery_tabs_tooltip_and_dialog(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

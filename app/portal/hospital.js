@@ -1,5 +1,5 @@
 import {icon, STATES} from "/design/icons.js";
-import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, cms, displayAnnotation, esc, evidence, heading, labels,
+import {$, assessmentNotice, capturePatientSidebar, carePlanAmendments, closePatientSidebar, cms, displayAnnotation, esc, evidence, heading, labels,
   list, patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar,
   riskProfile, statusBoard, visibleRisks, words} from "./portal-ui.js";
 
@@ -103,8 +103,7 @@ export function createHospital(portal) {
       ${profile.rejections?.length ? `<section class="notice card"><h3>Receiving decisions</h3>
         ${profile.rejections.map((item) => `<p><strong>${item.by_hospital ? "Plan denied for" : "Rejected by"} ${esc(facilityName(item.ccn))}</strong>: ${esc(item.reason)}</p>`).join("")}
         <p>These facilities are excluded from new offers for this transfer.</p></section>` : ""}
-      ${profile.receipt?.amendments?.length ? `<section class="notice card"><h3>Care plan amended by SNF</h3>
-        ${list(profile.receipt.amendments)}</section>` : ""}
+      ${carePlanAmendments(profile)}
       ${hospitalAgent(profile)}
       ${drafts.map(([ccn, offer], index) => planCard(offer.plan, facilityName(ccn), `<div class="plan-decisions">
         <label for="denial-${esc(ccn)}">Reason for denial (required to deny)</label>
