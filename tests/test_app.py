@@ -24,6 +24,9 @@ const observer = new MutationObserver(() => {
   try {
     assert(document.querySelector(".synthetic").textContent === "Synthetic data", "synthetic label");
     assert(stage.querySelectorAll(".lane").length === 3, "three risk lanes");
+    assert(getComputedStyle(document.querySelector("#day4")).minHeight === "44px", "shared control target");
+    assert(stage.querySelector(".finding .pill.critical").textContent === "High", "high severity keeps its clinical label");
+    assert(stage.querySelector(".review-status.pill.review .icon"), "pending review uses shared icon");
     assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
     assert(stage.textContent.includes("Synthetic, for demonstration"), "synthetic capabilities label");
@@ -50,6 +53,9 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector('[aria-label="Approve M1"]').getAttribute("aria-pressed") === "true", "shared stage review");
     stage.querySelector('[aria-label="Dismiss M1"]').click();
     assert(stage.querySelector(".review-status").textContent === "dismissed", "dismissed review");
+    assert(stage.querySelector(".review-status .icon"), "dismissed review retains an icon");
+    stage.querySelector('[aria-label="Dismiss M1"]').click();
+    assert(stage.querySelector(".review-status.pill.review").textContent === "pending", "dismissal can be undone");
     document.querySelector("#day4").click();
     assert(stage.textContent.includes("Step-down blocked: COM-1"), "tier block");
     assert(stage.textContent.includes("Caregiver update missing"), "communication gap");

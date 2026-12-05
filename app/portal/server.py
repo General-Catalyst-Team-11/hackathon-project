@@ -10,7 +10,11 @@ from . import flow
 
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
-          "/portal.css": ("portal.css", "text/css")}
+          "/portal.css": ("portal.css", "text/css"),
+          "/design/tokens.css": ("../design/tokens.css", "text/css"),
+          "/design/components.css": ("../design/components.css", "text/css"),
+          "/design/icons.js": ("../design/icons.js", "text/javascript"),
+          "/design/finding-pills.js": ("../design/finding-pills.js", "text/javascript")}
 
 
 class StaleProfile(Exception):
@@ -47,7 +51,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path in ASSETS:
             filename, media = ASSETS[url.path]
-            self.reply(200, Path(__file__).with_name(filename).read_bytes(), media)
+            self.reply(200, (Path(__file__).parent / filename).read_bytes(), media)
         elif url.path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()

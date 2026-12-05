@@ -109,7 +109,9 @@ a { color: var(--accent); }
 .btn-small { position: relative; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn-icon { width: var(--hit); padding: 0; }
-@media (prefers-contrast: more) { .btn-gray, .btn-tinted { outline: 1px solid var(--border-control); outline-offset: -1px; } }
+@media (prefers-contrast: more) {
+  :is(.btn-gray, .btn-tinted):not(:focus-visible) { outline: 1px solid var(--border-control); outline-offset: -1px; }
+}
 
 /* ---------------------------------------------------------------- pills */
 .pill {
