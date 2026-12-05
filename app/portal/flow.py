@@ -144,6 +144,10 @@ def risk_key(item):
     return hashlib.sha256(json.dumps([item.get(key) for key in fields], sort_keys=True).encode()).hexdigest()[:20]
 
 
+def risk_identity(item):
+    return json.dumps([item["vector"], item["type"], sorted(item["concerns"])])
+
+
 def risk_followups(findings):
     result = {}
     for item in findings:
@@ -200,6 +204,11 @@ def advance(profile):
     remaining = followup_keys(current["findings"]["findings"])
     for key in previous - remaining:
         profile["completed"].pop(key, None)
+    hospital_reviews = profile.get("hospital_review", {})
+    if hospital_reviews:
+        for risk in portal_risks(profile):
+            if risk["key"] in hospital_reviews:
+                hospital_reviews[risk["key"]].setdefault("identity", risk_identity(risk))
     profile.update(stage=stage, changes=changes, assessment=current)
 
 
@@ -239,7 +248,12 @@ def eligible_recommendations(profile):
 def view(profile):
     assessment = profile["assessment"]
     findings = assessment["findings"]
-    risks = portal_risks(profile)
+    hospital_reviews = profile.get("hospital_review", {})
+    by_identity = {review["identity"]: review for review in hospital_reviews.values() if "identity" in review}
+    risks = []
+    for risk in portal_risks(profile):
+        review = hospital_reviews.get(risk["key"]) or by_identity.get(risk_identity(risk), {})
+        risks.append({**risk, "hospital_note": review.get("note", "")})
     tier_finding = next((item for stage in reversed(STAGES[:STAGES.index(profile["stage"]) + 1])
                          for item in risks if item["type"] == "tier" and stage in item["stages"]), None)
     assigned_match = next((item for item in assessment["recommendations"] if item["ccn"] == profile["assigned"]), None)

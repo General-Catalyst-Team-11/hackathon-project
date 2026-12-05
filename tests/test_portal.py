@@ -272,6 +272,7 @@ class PortalTest(unittest.TestCase):
         hospital = next(item for item in request()["profiles"] if item["id"] == pid)
         self.assertEqual(hospital["receipt"]["amendments"], [amendment])
         handoff = next(r for r in opened["assessment"]["risks"] if r["type"] == "hold_handoff")
+        self.assertEqual(handoff["hospital_note"], "Confirm the restart threshold.")
         for status in ("approved", "dismissed"):
             reviewed = snf("review", key=handoff["key"], status=status)
             self.assertEqual(reviewed["reviews"][handoff["key"]], status)
@@ -294,6 +295,11 @@ class PortalTest(unittest.TestCase):
         assert_failed_save_preserves(lambda: snf("advance", expect=500), inbox_path)
         admission = snf("advance")
         self.assertEqual(admission["stage"], "snf_admission")
+        admission_handoff = next(r for r in admission["assessment"]["risks"] if r["type"] == "hold_handoff")
+        self.assertNotEqual(admission_handoff["key"], handoff["key"])
+        self.assertEqual(admission_handoff["hospital_note"], handoff["hospital_note"])
+        self.assertFalse(any(r["hospital_note"] for r in admission["assessment"]["risks"]
+                             if r["key"] != admission_handoff["key"]))
         self.assertEqual(flow.read(store)[pid]["stage"], "snf_admission")
         self.assertIn("DOC-07", admission["assessment"]["documents"])
         self.assertNotIn("DOC-10", admission["assessment"]["documents"])

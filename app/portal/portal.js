@@ -230,7 +230,7 @@ function reviewControls(item, profile) {
 }
 
 function riskCard(item, profile, editable) {
-  const hospitalNote = role === "snf" && profile.hospital_review?.[item.key]?.note;
+  const hospitalNote = role === "snf" && item.hospital_note;
   const followups = profile.assessment.followups?.[item.key] ?? [];
   const relevant = profile.assessment.findings.tasks.filter((task) => task.key === item.mitigation_task);
   const ccn = item.concerns.join(" ").match(/\bCCN (\d+)\b/)?.[1];

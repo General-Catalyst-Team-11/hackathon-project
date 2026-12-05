@@ -179,7 +179,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Enter a mitigation note of up to 2,000 characters.")
             profile["hospital_reply"] = hospital_agent.respond(risk, decision, note.strip())
             if decision != "why":
-                profile.setdefault("hospital_review", {})[risk["key"]] = {"decision": decision, "note": note.strip()}
+                profile.setdefault("hospital_review", {})[risk["key"]] = {
+                    "decision": decision, "note": note.strip(), "identity": flow.risk_identity(risk),
+                }
             return profile, False
         if role == "hospital" and action == "undo-assignment":
             receipt = flow.receipt_for(profile)
