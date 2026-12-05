@@ -127,8 +127,9 @@ def _norm_with_map(text):
             ch, prev_space = " ", True
         else:
             prev_space = False
-        out.append(ch.lower())
-        idx.append(i)
+        low = ch.lower()
+        out.append(low)
+        idx.extend([i] * len(low))
     return "".join(out), idx
 
 
