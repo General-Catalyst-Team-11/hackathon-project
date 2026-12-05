@@ -149,6 +149,30 @@ class SharedExtractionTest(unittest.TestCase):
                 names = [drug for drug, _, _ in ctx.high_risk_meds(stage)]
                 self.assertEqual("insulin lispro" in names, stage == "inpatient")
 
+    def test_shared_imperative_stop_distinguishes_concentration_from_reason(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")
+        stage = "hospital_discharge"
+        for suffix, stopped in (
+            ("500 units per mL", False),
+            ("500 units per 1 milliliter", False),
+            ("500 units / mL", False),
+            ("500 units/mL", False),
+            ("4 units per physician order", True),
+            ("per discharge instructions", True),
+        ):
+            with self.subTest(suffix=suffix):
+                quote = f"Discontinue insulin {suffix}."
+                doc["text"] += "\n" + quote
+                stop = {"kind": "medication", "document": doc["id"], "quote": quote,
+                        "drug": "insulin", "action": "stop"}
+                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, stop]})
+                self.assertEqual(rejected, [])
+                output = pipeline.run(self.record, {"facts": facts, "rejected": rejected})
+                self.assertEqual(any(f["type"] == "omission" and f["concerns"] == ["insulin lispro"]
+                                     for f in output["findings"]), not stopped)
+                self.assertEqual(output["tiers"][stage]["tier"], 3 if stopped else 2)
+
     def test_monitoring_keeps_a_named_replacement_independent_of_fact_order(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
         prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")

@@ -70,11 +70,16 @@ def _openai(rec, question, drug, docs):
 
 BACKENDS = {"stub": _stub, "openai": _openai}
 STOP_TERM = r"\b(?:stop|stopped|stopping|discontinue|discontinued|discontinuing|d/c|dc)\b"
+_CONCENTRATION_DENOMINATOR = (
+    r"(?:\d+(?:\.\d+)?\s*)?(?:[mcdµμu]?l|cc|(?:milli|micro|deci|centi)?lit(?:er|re)s?|"
+    r"mg|g|kg|(?:milli|kilo)?grams?)\b"
+)
 _MEDICATION_SUFFIX = (
     r"(?:\s+\d+(?:\.\d+)?\s*(?:mcg|mg|g|ml|units?|iu|u)\b)?"
     r"(?:\s+(?:daily|nightly|weekly|once daily|twice daily|three times daily|"
     r"every \d+ hours?|bid|tid|qid|qhs|prn)\b)?"
-    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|at|on|now|today|before|after|because|due to|per)\b)"
+    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|at|on|now|today|before|after|because|due to)\b"
+    rf"|\s+per\b(?!\s+{_CONCENTRATION_DENOMINATOR}))"
 )
 
 
