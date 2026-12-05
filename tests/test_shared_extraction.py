@@ -266,9 +266,12 @@ class SharedExtractionTest(unittest.TestCase):
                     "Patient was no longer", "Patient had not ever been", "Patient was not to be",
                     "Patient was not ultimately", "Patient was not successfully", "Patient had not yet actually",
                     "Patient was not exclusively")
-        switch = "switched from insulin to insulin glargine after insulin was stopped for hypoglycemia"
+        stop_switch = "switched from insulin to insulin glargine after insulin was stopped"
+        switch = f"{stop_switch} for hypoglycemia"
         for quote in (*(f"{prefix} {switch}." for prefix in prefixes),
                       f"Patient was never exclusively {switch}; the team decided to use metformin instead.",
+                      *(f"Patient was {negator} exclusively {stop_switch}, "
+                        "but glargine was too expensive so metformin was used instead." for negator in ("never", "not")),
                       f"Patient was not only {switch}, but started metformin instead. The patient also got counseling."):
             with self.subTest(quote=quote):
                 doc["text"] += "\n" + quote
