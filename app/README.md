@@ -13,7 +13,7 @@ From the repository root, run `python3 -m app.portal.server --port 8877` and ope
 3. Select the **SNF nurse** tab. Open the incoming transfer and review its risks and the receiving assistant's guidance. Reject with a reason to return it to the hospital queue, or accept to open the care-plan and daily-document workflow.
 4. To review the care plan with the hospital, write your synthesis, draft the call script, mark the call done, and record agreed amendments. The hospital sees amendments read-only. Both assistants are scripted and work offline.
 
-The portal uses demo roles and is not an authenticated clinical system. Do not upload real patient files. SYN-001 through SYN-005 use saved, quote-verified extraction fixtures from `engine/fixtures/`, so their medication, monitoring, communication, and facility checks work offline. SYN-101 through SYN-110 have no extraction fixtures and run medication checks only; the portal labels the unscored risks. The daily update action reveals the next bundled synthetic documents when available, not a live feed. No medications, beds, or real placements are changed.
+The portal uses demo roles and is not an authenticated clinical system. Do not upload real patient files. All 15 bundled patients use saved, quote-verified extraction fixtures from `engine/fixtures/`, so their medication, monitoring, communication, and facility checks work offline. The daily update action reveals the next bundled synthetic documents at SNF admission and day 4, not a live feed. No medications, beds, or real placements are changed.
 
 ## Standalone timeline
 

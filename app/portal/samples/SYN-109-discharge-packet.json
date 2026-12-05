@@ -13,6 +13,17 @@
     "lives_with": "Partner",
     "history": [
       "Hyperlipidemia"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Partner",
+        "name": "Jordan Brooks (synthetic)",
+        "preferred_language": "English",
+        "availability": "His partner can supervise mobility after therapist training and is available daily when he returns home.",
+        "phone": "718-555-0109",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335472",
+          "name": "Central Queens Rehab & Nursing Center"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Atorvastatin 40 mg, oral, daily. Aspirin 81 mg, oral, daily."
+      "text": "Inpatient medication reconciliation. Atorvastatin 40 mg, oral, daily. Aspirin 81 mg, oral, daily.\n\nAdmission history: Presented with right-sided weakness and slowed speech. Stroke team and speech therapist evaluated him during hospitalization."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Stroke rehabilitation. Short-term skilled nursing rehabilitation planned. Atorvastatin 40 mg, oral, daily. Aspirin 81 mg, oral, daily."
+      "text": "Hospital discharge summary. Stroke rehabilitation. Short-term skilled nursing rehabilitation planned. Atorvastatin 40 mg, oral, daily. Aspirin 81 mg, oral, daily.\n\nHospital imaging documented ischemic stroke without hemorrhage. Right-sided weakness persists. Speech therapy cleared the documented diet with upright positioning and pacing reminders. Transfer for interdisciplinary stroke rehabilitation.\n\nDischarge exam: Alert and oriented; uses short phrases and follows the written sequence when given time. Vital signs stable: BP 134/78, heart rate 76, and oxygen saturation 96% on room air. No open wound; skin intact.\n\nMedication reconciliation: Continue the listed aspirin and atorvastatin doses for secondary stroke prevention; no additional antiplatelet or anticoagulation order is documented.\n\nAuthorized caregiver: Jordan Brooks (partner), 718-555-0109 (fictional contact for this synthetic case). His partner can supervise mobility after therapist training and is available daily when he returns home.\n\nFacility requirements: Receiving SNF must provide stroke rehabilitation with physical, occupational, and speech therapy for transfers, self-care, and swallowing strategies.\n\nReceiving-team follow-up: Arrange stroke clinic follow-up. Follow speech therapy positioning and pacing instructions and practice the wheelchair-to-bed transfer with the partner before any home trial."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Needs moderate assistance from one person for stand-pivot transfers and cannot safely walk alone. Receiving SNF must provide stroke rehabilitation with physical, occupational, and speech therapy for transfers, self-care, and swallowing strategies."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Marcus Brooks and Jordan Brooks received teaching on stroke warning signs, follow-up, safe transfers, and swallowing strategies. Teach-back: Marcus used the written sequence to explain when to seek urgent help; Jordan demonstrated safe cueing during a supervised transfer.\n\nThe nurse notified Jordan Brooks of the SNF transfer and reviewed the reason for rehabilitation."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Atorvastatin 40 mg, oral, daily. Aspirin 81 mg, oral, daily.\n\nReceiving SNF must provide stroke rehabilitation with physical, occupational, and speech therapy for transfers, self-care, and swallowing strategies."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Requires moderate assistance for a stand-pivot transfer; wheelchair used for longer distances.\n\nAt 18:00 the SNF nurse spoke with Marcus Brooks and Jordan Brooks to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Transfers with contact guard and walks 30 feet with the therapist using the prescribed device. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. Uses the pacing reminder at meals; no new swallowing complaint documented today. Partner attended transfer practice; therapy will reassess supervision needs before a home trial.\n\nAt 14:00 the SNF nurse updated Marcus Brooks and Jordan Brooks about assisted transfers, pacing at meals, and stroke warning signs."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,140 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "atorvastatin",
+        "dose": "40 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "aspirin",
+        "dose": "81 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "atorvastatin",
+        "dose": "40 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "aspirin",
+        "dose": "81 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Needs moderate assistance from one person for stand-pivot transfers and cannot safely walk alone.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; uses short phrases and follows the written sequence when given time.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable: BP 134/78, heart rate 76, and oxygen saturation 96% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "No open wound; skin intact.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "His partner can supervise mobility after therapist training and is available daily when he returns home.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Requires moderate assistance for a stand-pivot transfer; wheelchair used for longer distances.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Transfers with contact guard and walks 30 feet with the therapist using the prescribed device.",
+        "source": "DOC-08"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "stroke warning signs",
+        "follow-up",
+        "safe transfers",
+        "swallowing strategies"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "assisted transfers, pacing at meals, and stroke warning signs"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }
