@@ -216,7 +216,11 @@ def _evaluate_case_mix(match, profile=None, risks=None, snf_profile=None):
     stage = (profile or {}).get("stage", "hospital_discharge")
     tiers = (profile or {}).get("assessment", {}).get("findings", {}).get("tiers", {})
     tier_info = tiers.get(stage) or {}
-    patient_tier = tier_info.get("tier") if tier_info.get("tier") is not None else match.get("tier")
+    patient_tier = tier_info.get("allowed_tier") if tier_info.get("allowed_tier") is not None else tier_info.get("tier")
+    if patient_tier is None:
+        patient_tier = match.get("tier")
+    blocked_by = tier_info.get("blocked_by") or []
+    stepdown_note = f" (step-down blocked by {', '.join(blocked_by)})" if blocked_by else ""
     scoped = _scoped_risks(risks, ccn)
     high_risks = [r for r in scoped if r.get("severity") == "high" and r.get("type") != "tier"]
     fit_flags = match.get("fit") or []
@@ -233,7 +237,7 @@ def _evaluate_case_mix(match, profile=None, risks=None, snf_profile=None):
     elif patient_tier < max_tier or fit_flags:
         fit_level = "stretch" if (patient_tier < max_tier and fit_flags) else "conditional"
         acuity_summary = (
-            f"Tier {patient_tier} monitoring ({tier_info.get('cadence', 'high acuity')}) with "
+            f"Tier {patient_tier} monitoring{stepdown_note} ({tier_info.get('cadence', 'high acuity')}) with "
             f"{len(high_risks)} high-severity hospital risk(s)."
         )
         reasons = []
@@ -253,7 +257,7 @@ def _evaluate_case_mix(match, profile=None, risks=None, snf_profile=None):
     else:
         fit_level = "strong"
         acuity_summary = (
-            f"Tier {patient_tier} monitoring ({tier_info.get('cadence', 'standard post-acute')}) with "
+            f"Tier {patient_tier} monitoring{stepdown_note} ({tier_info.get('cadence', 'standard post-acute')}) with "
             f"{len(high_risks)} high-severity hospital risk(s)."
         )
         rationale = (
