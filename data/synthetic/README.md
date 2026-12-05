@@ -23,6 +23,7 @@
 | F6 | Medication | Day 4 ibuprofen on top of enoxaparin: bleeding risk |
 | F7 | Monitoring | Day 4 re-score to Tier 2; caregiver availability missing |
 | F8 | Monitoring (communication) | Day 4 changes not shared with patient or daughter; blocks move home |
+| F9 | Medication | Oxycodone 5-day limit lost at SNF admission; high because the admission followed a fall (added Dec 4) |
 
 Must not flag: lisinopril hold (becomes an overdue task on day 4), metformin/insulin switch, oxycodone stop.
 

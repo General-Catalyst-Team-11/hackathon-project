@@ -128,6 +128,22 @@
       ],
       "missing_information": ["Whether day 4 updates to the daughter are given in Spanish; Queens Boulevard has Spanish-speaking staff (synthetic)"],
       "review_status": "pending"
+    },
+    {
+      "id": "F9",
+      "vector": "medication",
+      "type": "duration",
+      "concerns": ["oxycodone"],
+      "stages": ["hospital_discharge", "snf_admission"],
+      "severity": "high",
+      "explanation": "The hospital limited oxycodone to a 5-day supply, ending 2026-11-11. The SNF admission orders have no stop date, so a short opioid course became open-ended. Opioids raise fall risk, and this admission followed a fall. Added Dec 4 by team decision; in a patient with COPD or other breathing problems this matters more, because opioids can slow breathing.",
+      "evidence": [
+        {"source": "DOC-06", "quote": "Oxycodone 5 mg every 6 hours as needed, 5-day supply."},
+        {"source": "DOC-07", "quote": "Oxycodone 5 mg every 6 hours as needed."},
+        {"source": "DOC-02", "quote": "74F, lives alone, found on floor by daughter after a fall at home."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
     }
   ],
   "not_findings": [

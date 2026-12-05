@@ -41,6 +41,31 @@ ALLERGY_KEYWORDS = {
 SEVERITY = {"duplication": "high", "interaction": "high", "allergy_conflict": "high",
             "duration": "medium", "omission": "medium", "dose": "medium"}
 
-# Duration rule scope. None = every drug. OPEN DECISION for the clinician: oxycodone's 5-day
-# supply is also lost at SNF admission. Set to {"anticoagulant", "steroid"} to limit the rule.
+# Risk context: a documented diagnosis that makes a finding about this drug class more dangerous.
+# Each match raises severity one level and adds the reason, quoting where the diagnosis is documented.
+# (drug class, finding types it applies to, condition keywords, reason). Team-set; clinician reviews.
+RISK_CONTEXT = [
+    ("opioid", {"duration", "dose", "duplication", "interaction"},
+     ["copd", "chronic obstructive", "asthma", "sleep apnea", "respiratory failure", "hypoxemia", "cor pulmonale"],
+     "Opioids can slow breathing, and the patient has documented {condition}."),
+    ("opioid", {"duration", "dose", "duplication", "interaction"},
+     ["fall", "fracture"],
+     "Opioids raise fall risk, and the record documents a {condition}."),
+    ("anticoagulant", {"duration", "dose", "duplication", "interaction", "allergy_conflict"},
+     ["gi bleed", "gastrointestinal bleed", "hemorrhage", "thrombocytopenia"],
+     "The patient has documented {condition}, which raises bleeding risk on a blood thinner."),
+    ("nsaid", {"interaction", "duration", "dose"},
+     ["chronic kidney", "kidney disease", "acute kidney injury", "heart failure"],
+     "NSAIDs can worsen kidney function and fluid retention, and the patient has documented {condition}."),
+    ("insulin", {"dose", "duplication", "duration"},
+     ["hypoglycemia"],
+     "The patient has documented {condition}, so an insulin dose error is more dangerous."),
+    ("diuretic", {"omission"},
+     ["heart failure"],
+     "A missing diuretic in a patient with {condition} risks fluid overload and readmission."),
+]
+SEVERITY_UP = {"info": "low", "low": "medium", "medium": "high", "high": "high"}
+
+# Duration rule scope. None = every drug. Decided Dec 4: a lost opioid stop date is a real
+# finding (F9), so the rule covers every drug.
 DURATION_CLASSES = None

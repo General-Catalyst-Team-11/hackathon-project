@@ -69,8 +69,8 @@
         "hospital_discharge",
         "snf_admission"
       ],
-      "severity": "medium",
-      "explanation": "The hospital discharge set oxycodone to stop on 2026-11-11. The SNF admission orders have no stop date.",
+      "severity": "high",
+      "explanation": "The hospital discharge set oxycodone to stop on 2026-11-11. The SNF admission orders have no stop date. Opioids raise fall risk, and the record documents a fall.",
       "evidence": [
         {
           "source": "DOC-06",
@@ -82,7 +82,19 @@
         }
       ],
       "missing_information": [],
-      "review_status": "pending"
+      "review_status": "pending",
+      "severity_before_context": "medium",
+      "risk_factors": [
+        {
+          "drug_class": "opioid",
+          "condition": "fall",
+          "reason": "Opioids raise fall risk, and the record documents a fall.",
+          "evidence": {
+            "source": "DOC-02",
+            "quote": "74F, lives alone, found on floor by daughter after a fall at home."
+          }
+        }
+      ]
     },
     {
       "id": "M4",

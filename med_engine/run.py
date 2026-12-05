@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 
+from . import context
 from .align import grid
 from .evidence import verify
 from .load import load
@@ -19,6 +20,7 @@ def run(path):
     for f in findings:
         f["evidence"] = [e for e in f["evidence"] if not e["source"].startswith("DOC-") or verify(rec, e)]
     findings = [f for f in findings if f["evidence"]]
+    findings = [context.apply(rec, f) for f in findings]
     findings.sort(key=lambda f: STAGE_ORDER.index(f["stages"][0]))
     for n, f in enumerate(findings, 1):
         f["id"] = f"M{n}"
