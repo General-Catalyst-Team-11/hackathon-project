@@ -47,6 +47,12 @@ export function createSnf(portal) {
   }
 
   function renderThinking(box, steps, activeIndex) {
+    const status = $("message");
+    if (status) {
+      status.textContent = activeIndex < steps.length
+        ? `Placement assistant (${activeIndex + 1}/${steps.length}): ${steps[activeIndex]}…`
+        : "Placement assistant: draft ready.";
+    }
     if (!box) return;
     box.hidden = false;
     box.innerHTML = `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>Placement assistant is analyzing this transfer…</strong></div>
@@ -106,7 +112,7 @@ export function createSnf(portal) {
       ${expanded ? `<div class="agent-message" role="status"><strong>Assistant:</strong> ${esc(guidance.question)}
         ${guidance.risks.length ? list(guidance.risks) : "<p>No risks were flagged in the available assessment.</p>"}
         ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
-      <div id="snf-thinking" class="agent-thinking" role="status" aria-live="polite" hidden></div>
+      <div id="snf-thinking" class="agent-thinking" aria-hidden="true" hidden></div>
       ${marketplace ? (draft ? planCard(draft, facilityName(portal.facility), draftActions, {snfDraft: true}) : `
         <label for="snf-draft-reason">Facility notes or staffing rationale (optional)</label>
         <textarea class="textarea" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
