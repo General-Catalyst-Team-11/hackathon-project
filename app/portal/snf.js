@@ -1,6 +1,7 @@
 import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, displayAnnotation, esc, evidence, heading, labels, list,
   patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar, riskProfile,
   statusBoard, tierLabel, visibleRisks, words} from "./portal-ui.js";
+import {withAgentThinking} from "/design/agent-thinking.js";
 
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
   plan_denied: "Plan denied by hospital", placed_elsewhere: "Placed elsewhere", withdrawn: "Withdrawn", rejected: "Rejected"};
@@ -276,9 +277,12 @@ export function createSnf(portal) {
       if (!receipt || button.disabled) return;
       button.disabled = true;
       cancel.disabled = true;
-      $("transfer-sheet-message").textContent = "Preparing the draft plan.";
+      $("transfer-sheet-message").textContent = "";
       try {
-        await mutate("accept-transfer", {offer: receipt.offer, reason: $("acceptance-reason").value});
+        const work = () => mutate("accept-transfer", {offer: receipt.offer, reason: $("acceptance-reason").value});
+        if (activeProfile()?.marketplace_receipt) {
+          await withAgentThinking($("transfer-sheet-body"), $("transfer-agent-thinking"), work);
+        } else await work();
         const active = activeProfile();
         const drafts = active && snfDrafts.get(draftKey(active));
         if (drafts) delete drafts["snf-draft-reason"];
@@ -404,7 +408,9 @@ export function createSnf(portal) {
         await mutate(action, {stage: button.dataset.stage});
         await refresh();
         return "New documents assessed.";
-      }, "", receiptActions.includes(action) ? `${action}-error` : undefined).then(() => {
+      }, "", receiptActions.includes(action) ? `${action}-error` : undefined,
+      ["draft-plan", "send-plan", "draft-call"].includes(action) ||
+      (action === "snf-guide" && !snfGuides.has(button.dataset.key))).then(() => {
         if (action === "snf-guide") document.querySelector("[data-action=snf-guide]")?.focus();
       });
     }
