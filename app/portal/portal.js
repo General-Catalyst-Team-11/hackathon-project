@@ -212,6 +212,7 @@ function taskCard(task, profile, editable) {
 
 function riskCard(item, profile, editable) {
   const status = profile.reviews?.[item.key] ?? item.review_status;
+  const hospitalNote = role === "snf" && profile.hospital_review?.[item.key]?.note;
   const followups = profile.assessment.followups?.[item.key] ?? [];
   const relevant = profile.assessment.findings.tasks.filter((task) => task.key === item.mitigation_task);
   const ccn = item.concerns.join(" ").match(/\bCCN (\d+)\b/)?.[1];
@@ -224,6 +225,7 @@ function riskCard(item, profile, editable) {
     <h4>${esc(item.title ?? (item.type === "communication_gap" ? "Caregiver update missing" : item.concerns.join(", ") || words(item.type)))}</h4>
     <p class="citation">${item.stages.map((stage) => esc(labels[stage] ?? words(stage))).join(" · ")}</p>
     <p>${esc(item.explanation)}</p>
+    ${hospitalNote ? `<p><strong>Hospital note:</strong> ${esc(hospitalNote)}</p>` : ""}
     ${item.evidence.some(({source}) => source.startsWith("CMS 4pq5-n9py")) ?
       `<p class="citation">${cms("4pq5-n9py")} · ${esc(periods?.staffing || "Release date not provided")} · Measurement dates not supplied</p>` : ""}
     ${qrpPeriods.length ? `<p class="citation">${cms("fykj-qjee")} · Measurement period: ${esc(qrpPeriods.join("; "))}</p>` : ""}
@@ -244,16 +246,20 @@ function riskCard(item, profile, editable) {
   </article>`;
 }
 
-function placementTier(profile) {
+function placementTier(profile, editable = false) {
   const {assessment, stage} = profile;
   const tier = assessment.tiers[stage];
-  const atStage = assessment.findings.findings.filter((item) => item.stages.includes(stage));
-  const blockers = atStage.flatMap((item) => item.blocked_by || []);
-  const drivers = atStage.filter((item) => item.type === "tier");
+  const finding = assessment.tier_finding;
+  const blockers = finding?.blocked_by ?? [];
+  const followups = assessment.followups?.[finding?.key] ?? [];
   return tier ? `<div class="tier"><strong>Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}</strong><p>Setting considered: ${esc(tier.setting)}.</p>
       ${blockers.length ? `<p class="blocked">Step-down blocked: ${esc(blockers.join(", "))} must be resolved.</p>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
-      ${drivers.map((item) => `<p>${esc(item.explanation)}</p>${evidence(item.evidence)}`).join("")}</div>` : "";
+      ${finding ? `<p>${esc(finding.explanation)}</p>${evidence(finding.evidence)}` : ""}
+      ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>
+        <p class="muted">Draft follow-ups, pending clinician sign-off</p>
+        ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :
+          list(followups.map(({description}) => description))}</div>` : ""}</div>` : "";
 }
 
 const visibleRisks = (profile) => (profile.assessment.risks ?? profile.assessment.findings.findings).filter((item) => item.type !== "tier");
@@ -330,10 +336,8 @@ function snf(profile) {
     ${profile ? `<section id="profile" tabindex="-1">
       <header class="section-title"><div><p class="eyebrow">${accepted ? "Accepted transfer" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(profile.assigned))}</p></div></header>
       ${assessmentNotice(profile)}
-      ${placementTier(profile)}
+      ${placementTier(profile, accepted)}
       ${riskProfile(profile, accepted)}
-      ${Object.entries(profile.hospital_review ?? {}).some(([, item]) => item.note) ? `<section class="notice"><h3>Hospital mitigation notes</h3>
-        ${list(Object.values(profile.hospital_review).filter((item) => item.note).map((item) => item.note))}</section>` : ""}
       ${accepted ? `${snfCarePlan(profile)}<div class="notice"><strong>Daily documents</strong>
       ${stageNext(profile.stage) ? `<p>Load the records for ${esc(stageNext(profile.stage))} and reassess.</p>
         <button class="primary" type="button" data-action="advance" data-stage="${esc(profile.stage)}">Load ${esc(stageNext(profile.stage))} documents</button>` :
@@ -390,7 +394,9 @@ function renderChecks() {
 async function refreshEpic() {
   refreshChecks = {};
   renderChecks();
-  const response = await fetch("/api/portal/epic-refresh", {method: "POST"});
+  const response = await fetch("/api/portal/epic-refresh", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: "{}",
+  });
   if (!response.ok || !response.body) throw Error("Could not refresh the profile. Try again.");
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "", id;

@@ -240,9 +240,11 @@ def view(profile):
     assessment = profile["assessment"]
     findings = assessment["findings"]
     risks = portal_risks(profile)
+    tier_finding = next((item for stage in reversed(STAGES[:STAGES.index(profile["stage"]) + 1])
+                         for item in risks if item["type"] == "tier" and stage in item["stages"]), None)
     return {**profile, "receipt": receipt_for(profile) if profile["assigned"] else None,
             "assessment": {
-        **assessment, "risks": risks,
+        **assessment, "risks": risks, "tier_finding": tier_finding,
         "recommendations": eligible_recommendations(profile),
         "snf_guidance": snf_agent.guidance(risks, assessment["limits"]),
         "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}

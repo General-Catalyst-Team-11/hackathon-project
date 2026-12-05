@@ -120,12 +120,12 @@ class PortalTest(unittest.TestCase):
                     worker.join()
 
     def exercise(self, server, store):
-        def request(path="/api/portal", payload=None, expect=200):
+        def request(path="/api/portal", payload=None, expect=200, headers=None):
             with_connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
             try:
                 with_connection.request("POST" if payload is not None else "GET", path,
                                         body=json.dumps(payload) if payload is not None else None,
-                                        headers={"Content-Type": "application/json"})
+                                        headers={"Content-Type": "application/json", **(headers or {})})
                 response = with_connection.getresponse()
                 self.assertEqual(response.status, expect)
                 body = response.read()
@@ -135,6 +135,10 @@ class PortalTest(unittest.TestCase):
 
         def act(action, role="hospital", expect=200, **fields):
             return request(payload={"action": action, "role": role, **fields}, expect=expect)
+
+        for path in ("/api/portal", "/api/portal/epic-refresh"):
+            request(path, {}, expect=415, headers={"Content-Type": "text/plain"})
+            request(path, {}, expect=403, headers={"Origin": "https://other.example"})
 
         def assert_failed_save_preserves(action, path="/api/portal"):
             before = request(path)
@@ -181,7 +185,9 @@ class PortalTest(unittest.TestCase):
         adjusted = act("hospital-agent", id=pid, key=hold["key"], decision="adjust", note="Confirm the restart threshold.")
         self.assertEqual(adjusted["hospital_review"][hold["key"]]["note"], "Confirm the restart threshold.")
         with closing(http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)) as connection:
-            connection.request("POST", "/api/portal/epic-refresh")
+            connection.request("POST", "/api/portal/epic-refresh", body="{}", headers={
+                "Content-Type": "application/json", "Origin": f"http://127.0.0.1:{server.server_port}",
+            })
             response = connection.getresponse()
             self.assertEqual(response.status, 200)
             updates = [json.loads(line) for line in response.read().splitlines()]
@@ -199,10 +205,19 @@ class PortalTest(unittest.TestCase):
         act("assign", id=pid, ccn="335838", expect=400)
         assert_failed_save_preserves(lambda: act("assign", id=pid, ccn="335791", expect=500))
         offer = act("assign", id=pid, ccn="335791")["receipt"]["offer"]
+        item = next(r for r in discharge["assessment"]["findings"]["findings"] if r["type"] == "omission")
+        check = discharge["assessment"]["followups"][item["key"]][0]["key"]
+        with server.lock:
+            server.profiles[pid]["completed"][check] = True
+        act("review", role="snf", id=pid, facility="335791", key=item["key"], status="approved")
         act("undo-assignment", id=pid, ccn="335472", offer=offer, expect=409)
         self.assertIsNone(act("undo-assignment", id=pid, ccn="335791", offer=offer)["assigned"])
         self.assertEqual(request("/api/portal?role=snf&facility=335791")["profiles"], [])
-        new_offer = act("assign", id=pid, ccn="335791")["receipt"]["offer"]
+        reassigned = act("assign", id=pid, ccn="335791")
+        self.assertEqual(reassigned["completed"], {})
+        self.assertEqual(reassigned["reviews"], {})
+        self.assertEqual(reassigned["hospital_review"], adjusted["hospital_review"])
+        new_offer = reassigned["receipt"]["offer"]
         act("undo-assignment", id=pid, ccn="335791", offer=offer, expect=409)
 
         repeated = act("epic")
@@ -277,6 +292,10 @@ class PortalTest(unittest.TestCase):
         self.assertNotIn(omission_check, admission["completed"])
         self.assertNotIn(admission_check, admission["completed"])
         self.assertTrue(admission["completed"][tier_check])
+        latest_tier = admission["assessment"]["tier_finding"]
+        self.assertEqual(latest_tier["stages"], ["hospital_discharge"])
+        self.assertTrue(latest_tier["evidence"])
+        self.assertIn(tier_check, {t["key"] for t in admission["assessment"]["followups"][latest_tier["key"]]})
         stale = snf("advance", stage="hospital_discharge", expect=409)
         self.assertIn("stage changed", stale["error"])
         self.assertEqual(request(inbox_path)["profiles"][0]["stage"], "snf_admission")
