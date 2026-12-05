@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Caregiver Call</title>
+  <link rel="stylesheet" href="/design/tokens.css">
+  <link rel="stylesheet" href="/design/components.css">
+  <link rel="stylesheet" href="/witness.css">
+  <script type="module" src="/witness.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the call</a>
+
+  <header class="app-bar">
+    <div class="container">
+      <span class="title"><span class="mark" id="mark"></span>Caregiver call</span>
+      <span id="model-pill" class="pill" role="status" aria-live="polite">Checking model</span>
+      <details class="menu" id="settings">
+        <summary class="btn btn-gray btn-icon" aria-label="Settings" id="settings-btn"></summary>
+        <div class="menu-panel">
+          <div class="row"><div class="row-main"><label class="row-title" for="model">On-device model</label>
+            <div class="row-sub">Change before the call starts</div></div>
+            <select id="model" class="input select-auto"></select></div>
+          <div class="row"><label class="row-main row-title" for="voice">Speak scripted call aloud</label><input type="checkbox" class="switch" id="voice" checked></div>
+          <div class="row"><label class="row-main row-title" for="pref-contrast">Increase contrast</label><input type="checkbox" class="switch" id="pref-contrast"></div>
+          <div class="row"><label class="row-main row-title" for="pref-transparency">Reduce transparency</label><input type="checkbox" class="switch" id="pref-transparency"></div>
+          <div class="row"><label class="row-main row-title" for="pref-motion">Reduce motion</label><input type="checkbox" class="switch" id="pref-motion"></div>
+        </div>
+      </details>
+      <span class="badge-synthetic">Synthetic data</span>
+    </div>
+  </header>
+
+  <div class="glance chrome" aria-label="Call status">
+    <div class="container">
+      <span id="call-chip" class="pill">Ready</span>
+      <div class="progress" role="progressbar" aria-valuemin="0" id="coverage" aria-valuetext="No talking points covered">
+        <div class="progress-track"><div class="progress-bar" id="coverage-bar"></div></div>
+        <span class="progress-label" id="coverage-label">0 of 0 covered</span>
+      </div>
+      <span id="review-pill" class="pill review" hidden></span>
+      <p class="next" id="next" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <main id="main" class="container page">
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow" id="context">Loading</p>
+      <h1 id="title" class="t-large-title">Call about today's changes</h1>
+      <p id="who" class="t-callout secondary"></p>
+      <p class="capability t-subhead secondary"><span id="cap-icon"></span>Suggests talking points only from quotes in this call. It does not diagnose. You review and save.</p>
+    </section>
+
+    <p id="message" class="banner" role="status" aria-live="polite" tabindex="-1" hidden></p>
+
+    <details class="card prep" id="prep" open>
+      <summary class="prep-summary">
+        <span class="prep-title"><span class="step-n">1</span><span><span class="t-headline">Before you call</span>
+        <span class="t-subhead secondary" id="prep-sub">Draft talking points in Spanish and English</span></span></span>
+        <span id="prep-chev"></span>
+      </summary>
+      <div class="prep-body">
+        <fieldset class="picks" id="finding-picks"><legend class="t-subhead secondary">Findings to restate</legend></fieldset>
+        <button type="button" class="btn btn-tinted" id="make-brief"></button>
+        <ol class="points" id="brief"></ol>
+      </div>
+    </details>
+
+    <div class="work">
+      <section class="card call" id="call" aria-labelledby="call-h">
+        <div class="card-head">
+          <span class="step-n">2</span><h2 id="call-h">Conversation</h2>
+          <span class="lang-tag" lang="es">ES</span><span class="lang-tag">EN</span>
+        </div>
+        <ol class="transcript" id="transcript" aria-label="Call transcript"></ol>
+        <div id="call-empty" class="empty"></div>
+        <details class="disclosure add-line" id="add-line">
+          <summary><span id="add-chev"></span>Add a line yourself</summary>
+          <div class="stack stack-3">
+            <fieldset class="segmented" id="speaker-seg">
+              <legend>Who is speaking</legend>
+              <label><input type="radio" name="speaker" value="nurse" checked><span>Nurse</span></label>
+              <label><input type="radio" name="speaker" value="caregiver"><span>Caregiver</span></label>
+            </fieldset>
+            <form id="typed" class="typed-form">
+              <div class="field grow">
+                <label for="typed-text">What was said</label>
+                <input id="typed-text" class="input" autocomplete="off" maxlength="600" lang="es" placeholder="Hoy su presión arterial estuvo alta.">
+              </div>
+              <button type="submit" class="btn btn-gray">Check line</button>
+            </form>
+            <div class="cluster">
+              <button type="button" class="btn btn-gray" id="mic" aria-pressed="false"></button>
+              <select id="lang" class="input select-auto" aria-label="Speech language"><option value="es-US">Spanish (US)</option><option value="en-US">English (US)</option></select>
+            </div>
+            <p class="t-footnote secondary">The microphone uses the browser's speech service, which sends audio to its provider. Use it for synthetic role-play only. The scripted call runs entirely on this machine.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="checklist-col" aria-labelledby="check-h">
+        <div class="col-head"><span class="step-n">3</span><h2 id="check-h" class="t-headline">Talking points</h2><span id="check-count" class="t-subhead secondary tabular"></span></div>
+        <ul class="group checklist" id="items"></ul>
+        <p class="group-footer" id="check-foot">Items fill in as they come up, in any order. Nothing is saved until you review.</p>
+        <dl class="hud" id="hud" aria-label="On-device inference"></dl>
+      </section>
+    </div>
+
+    <section id="result" class="card result" hidden aria-labelledby="result-h"></section>
+
+    <p class="fineprint t-footnote secondary">Decision support on synthetic data. The on-device model proposes; code checks that every quote is in the call, names the item and comes from the right speaker, and the rules engine re-verifies quotes when you save. Clearing the communication gate never approves a tier change. English lines are unreviewed machine translation, not interpretation. Thresholds are team-set demo values.</p>
+  </main>
+
+  <div class="action-bar chrome">
+    <div class="container">
+      <p class="hint" id="hint"></p>
+      <button type="button" class="btn btn-plain" id="reset-call">Reset</button>
+      <button type="button" class="btn btn-filled btn-capsule btn-large" id="primary"></button>
+    </div>
+  </div>
+
+  <div class="toast-region" aria-live="polite" role="status"><div class="toast" id="toast"></div></div>
+
+  <dialog class="sheet" id="review" aria-labelledby="review-title"></dialog>
+</body>
+</html>

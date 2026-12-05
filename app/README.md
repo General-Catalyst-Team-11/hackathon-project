@@ -1,5 +1,9 @@
 # Care manager app
 
+## Caregiver call (Handoff Witness)
+
+From the repository root, run `python3 -m app.witness.server` and open <http://localhost:8899/>. It needs a local Ollama model (default `qwen3-coder:30b`, override with `--model` or `WITNESS_MODEL`); without one it falls back to a labeled keyword matcher. On SNF day 4 for SYN-001, the nurse drafts a bilingual brief, runs the scripted Spanish call with the caregiver, reviews the AI's suggestions and saves the call. The engine then reruns and the communication gap (COM-1) resolves. The model only proposes; code verifies every quote against the call, enforces who may say what, and requires the nurse to resolve every "Needs review" item before saving. Saved calls go to `out/witness/` (gitignored); source files are never changed. The design gallery is at <http://localhost:8899/design/>.
+
 ## Two-role transfer portal
 
 From the repository root, run `python3 -m app.portal.server --port 8877` and open <http://localhost:8877/>. It runs on loopback and stores synthetic transfer state in `out/portal/transfers.json`. Use `--store` to start a separate demo workspace.
