@@ -28,7 +28,8 @@ def _d(s):
 
 _GENERIC = {"new", "medication", "medications", "meds", "order", "started", "stopped", "change", "changes", "with", "from", "that", "this",
             "patient", "elevated", "increased", "decreased", "high", "worse", "improved",
-            "daily", "twice", "hours", "needed", "dose", "tablet", "mouth"}
+            "daily", "twice", "hours", "needed", "dose", "tablet"}
+_DOSE = re.compile(r"\d+(\.\d+)?(mg|mcg|g|ml|units?|meq|mmol)?")
 
 _PHRASES = {"blood pressure": "bp", "heart rate": "hr", "oxygen": "o2", "physical therapy": "pt", "occupational therapy": "ot"}
 _ABBREV = set(_PHRASES.values())
@@ -39,7 +40,7 @@ def _keywords(text):
     for phrase, abbr in _PHRASES.items():
         t = t.replace(phrase, f" {abbr} ")
     words = re.findall(r"[a-z0-9]+", t)
-    return {w for w in words if w in _ABBREV or (len(w) >= 4 and not w[0].isdigit() and w not in _GENERIC)}
+    return {w for w in words if w in _ABBREV or (len(w) >= 4 and not _DOSE.fullmatch(w) and w not in _GENERIC)}
 
 
 def _mentions(comm, words):
