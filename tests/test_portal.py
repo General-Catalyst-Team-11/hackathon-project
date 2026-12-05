@@ -1074,6 +1074,28 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(update["evidence"], [])
         self.assertIn("Source evidence for this adjustment is missing.", update["reason"])
 
+    def test_model_plan_change_does_not_inherit_evidence_from_matching_gap(self):
+        profile = flow.create("SYN-001", "Test")
+        Handler.update_marketplace(profile, "send-marketplace", {})
+        ccn = "335791"
+        match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
+        snf_profile = {"max_monitoring_tier": 2}
+        deterministic = placement_agent.adapt(match, profile=profile, use_llm=False, snf_profile=snf_profile)
+        gap = deterministic["adjustments"][0]
+        self.assertTrue(gap["evidence"])
+        proposal = "Request a transfer to the night-shift unit."
+        raw = {"adjustments": [{"gap": gap["gap"], "proposal": proposal,
+                                "evidence": [{"source": "SNF staffing memo", "quote": "Dedicated night unit."}]}]}
+        with (patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1"}),
+              patch.object(placement_agent.llm, "chat_json", return_value=(raw, "mock-snf-model"))):
+            plan = placement_agent.adapt(match, profile=profile, snf_profile=snf_profile, force_refresh=True)
+        self.assertEqual(plan["source"], "llm")
+        self.assertEqual(plan["adjustments"][0]["evidence"], [])
+        profile["marketplace"]["offers"][ccn].update(status="provisional", plan=plan)
+        update = next(item for item in flow.view(profile)["next_actions"] if item["kind"] == "update_plan")
+        self.assertEqual(update["evidence"], [])
+        self.assertEqual(update["reason"], f"{proposal} Source evidence for this adjustment is missing.")
+
     def test_snf_managed_profile_and_case_mix_evaluation(self):
         # Real CMS Case-Mix Ratio (reported / adjusted nurse hours) distinguishes facility acuity profiles.
         cq = flow.facilities.facility("335472")

@@ -579,7 +579,7 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
         if isinstance(raw_cmi.get("rationale"), str) and raw_cmi["rationale"].strip():
             base_cmi["rationale"] = raw_cmi["rationale"].strip()
     adjustments = []
-    seen_gaps = {}
+    seen_gaps = set()
     for item in raw.get("adjustments", []):
         if not isinstance(item, dict):
             continue
@@ -591,12 +591,9 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
                 "proposal": proposal,
                 "evidence": _verify_evidence(item.get("evidence"), allowed_set),
             })
-            seen_gaps[gap.lower()] = adjustments[-1]
+            seen_gaps.add(gap.lower())
     for det in fallback["adjustments"]:
-        matching = seen_gaps.get(det["gap"].lower())
-        if matching:
-            matching["evidence"].extend(item for item in det["evidence"] if item not in matching["evidence"])
-        else:
+        if det["gap"].lower() not in seen_gaps:
             adjustments.append(det)
     care_plan_items = []
     valid_areas = {"medication", "monitoring", "communication", "facility"}
