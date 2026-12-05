@@ -180,6 +180,17 @@ class PortalTest(unittest.TestCase):
                              {pid: p["discharge_status"] for pid, p in profiles.items()})
         self.run_marketplace(exercise, flow.DEMO_PATIENTS)
 
+    @patch.dict("os.environ", {"LLM_BASE_URL": ""})
+    def test_discharge_gap_does_not_repeat_documented_medication_instructions(self):
+        for pid in ("SYN-002", "SYN-004", "SYN-005"):
+            with self.subTest(pid=pid):
+                assessment = flow.assess(pid, "hospital_discharge")
+                gap = next(f for f in assessment["findings"]["findings"]
+                           if f["type"] == "communication_gap" and f["stages"] == ["hospital_discharge"])
+                self.assertNotIn("medication list with change reasons", gap["missing_information"])
+                if pid == "SYN-004":
+                    self.assertNotIn("resume criteria for held medications", gap["missing_information"])
+
     @patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1"})
     def test_saved_patient_fixture_is_scoped_and_quote_verified(self):
         pid = "SYN-002"

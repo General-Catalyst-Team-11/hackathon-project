@@ -9,6 +9,7 @@
     {"kind":"care_need","document":"DOC-05","quote":"Recommend SNF for rehab and wound care.","need":"wound_care"},
     {"kind":"monitoring","document":"DOC-06","quote":"Cognition at baseline, oriented to person only.","factor":"cognition","level":"impaired"},
     {"kind":"medication","document":"DOC-06","quote":"Insulin glargine 12 units subcutaneous at bedtime, reduced from home dose of 24 units after hypoglycemia; do not resume the home dose.","drug":"insulin glargine","action":"continue"},
+    {"kind":"handoff","document":"DOC-06","quote":"Insulin glargine 12 units subcutaneous at bedtime, reduced from home dose of 24 units after hypoglycemia; do not resume the home dose.","handoff_item":"medication_list_with_reasons"},
     {"kind":"medication","document":"DOC-06","quote":"Cefpodoxime 200 mg oral twice daily, last dose 2026-11-17 to complete 7 days.","drug":"cefpodoxime","action":"continue","stop_date":"2026-11-17"},
     {"kind":"medication","document":"DOC-06","quote":"HOLD metformin: resume at 1000 mg twice daily when eating normally (at least 75 percent of meals); SNF physician to reassess.","drug":"metformin","action":"hold"},
     {"kind":"handoff","document":"DOC-06","quote":"Fingerstick glucose before meals and at bedtime.","handoff_item":"pending_tasks"},

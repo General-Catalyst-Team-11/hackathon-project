@@ -8,6 +8,7 @@
     {"kind":"measure","document":"DOC-04","quote":"SpO2 91% on room air with exertion","metric":"spo2_exertion","number":91},
     {"kind":"measure","document":"DOC-05","quote":"BP 132/78","metric":"systolic_bp","number":132},
     {"kind":"medication","document":"DOC-05","quote":"Hydrochlorothiazide stopped, replaced by furosemide.","drug":"hydrochlorothiazide","action":"stop","reason":"replaced by furosemide"},
+    {"kind":"handoff","document":"DOC-05","quote":"Hydrochlorothiazide stopped, replaced by furosemide.","handoff_item":"medication_list_with_reasons"},
     {"kind":"medication","document":"DOC-05","quote":"New: furosemide 40 mg by mouth daily.","drug":"furosemide","action":"change"},
     {"kind":"handoff","document":"DOC-05","quote":"Daily weights; notify provider for a gain of more than 1 kg in a day or 2 kg in a week.","handoff_item":"pending_tasks"},
     {"kind":"communication","document":"DOC-05","quote":"Patient taught daily weights, fluid restriction, and heart failure warning signs; patient demonstrated teach-back.","with":["patient"],"topics":["daily weights","fluid restriction","heart failure warning signs"],"teach_back":true},
