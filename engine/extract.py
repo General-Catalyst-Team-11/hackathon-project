@@ -206,6 +206,9 @@ def clean_facts(record, raw):
         if span is None:
             rejected.append({**f, "_reject": how})
             continue
+        if f.get("kind") == "medication" and how.startswith("fuzzy") and f["drug"].lower().split()[0] not in span.lower():
+            rejected.append({**f, "_reject": f"drug not in fuzzy-matched span ({how})"})
+            continue
         f = {k: v for k, v in f.items() if v not in (None, [], "")}
         f.update(quote=span, quote_check=how, date=d["date"], stage=stages[d["id"]])
         if f.get("drug"):
