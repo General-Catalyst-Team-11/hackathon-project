@@ -15,31 +15,31 @@
   <header class="app-bar">
     <div class="container">
       <span class="title"><span class="mark" id="mark"></span>Caregiver call</span>
-      <span id="model-pill" class="pill" role="status" aria-live="polite">Checking model</span>
+      <span id="model-pill" class="badge" role="status" aria-live="polite">Checking model</span>
       <details class="menu" id="settings">
-        <summary class="btn btn-gray btn-icon" aria-label="Settings" id="settings-btn"></summary>
+        <summary class="button button-secondary button-icon" aria-label="Settings" id="settings-btn"></summary>
         <div class="menu-panel">
           <div class="row"><div class="row-main"><label class="row-title" for="model">On-device model</label>
             <div class="row-sub">Change before the call starts</div></div>
-            <select id="model" class="input select-auto"></select></div>
-          <div class="row"><label class="row-main row-title" for="voice">Speak scripted call aloud</label><input type="checkbox" class="switch" id="voice" checked></div>
-          <div class="row"><label class="row-main row-title" for="pref-contrast">Increase contrast</label><input type="checkbox" class="switch" id="pref-contrast"></div>
-          <div class="row"><label class="row-main row-title" for="pref-transparency">Reduce transparency</label><input type="checkbox" class="switch" id="pref-transparency"></div>
-          <div class="row"><label class="row-main row-title" for="pref-motion">Reduce motion</label><input type="checkbox" class="switch" id="pref-motion"></div>
+            <select id="model" class="select select-auto"></select></div>
+          <div class="row"><label class="row-main row-title" for="voice">Speak scripted call aloud</label><input type="checkbox" class="switch" role="switch" id="voice" checked></div>
+          <div class="row"><label class="row-main row-title" for="pref-contrast">Increase contrast</label><input type="checkbox" class="switch" role="switch" id="pref-contrast"></div>
+          <div class="row"><label class="row-main row-title" for="pref-transparency">Reduce transparency</label><input type="checkbox" class="switch" role="switch" id="pref-transparency"></div>
+          <div class="row"><label class="row-main row-title" for="pref-motion">Reduce motion</label><input type="checkbox" class="switch" role="switch" id="pref-motion"></div>
         </div>
       </details>
-      <span class="badge-synthetic">Synthetic data</span>
+      <span class="badge badge-outline">Synthetic data</span>
     </div>
   </header>
 
   <div class="glance chrome" aria-label="Call status">
     <div class="container">
-      <span id="call-chip" class="pill">Ready</span>
+      <span id="call-chip" class="badge">Ready</span>
       <div class="progress" role="progressbar" aria-valuemin="0" id="coverage" aria-valuetext="No talking points covered">
-        <div class="progress-track"><div class="progress-bar" id="coverage-bar"></div></div>
+        <div class="progress-track"><div class="progress-indicator" id="coverage-bar"></div></div>
         <span class="progress-label" id="coverage-label">0 of 0 covered</span>
       </div>
-      <span id="review-pill" class="pill review" hidden></span>
+      <span id="review-pill" class="badge review" hidden></span>
       <p class="next" id="next" aria-live="polite"></p>
     </div>
   </div>
@@ -52,7 +52,7 @@
       <p class="capability t-subhead secondary"><span id="cap-icon"></span>Suggests talking points only from quotes in this call. It does not diagnose. You review and save.</p>
     </section>
 
-    <p id="message" class="banner" role="status" aria-live="polite" tabindex="-1" hidden></p>
+    <p id="message" class="alert" role="status" aria-live="polite" tabindex="-1" hidden></p>
 
     <details class="card prep" id="prep" open>
       <summary class="prep-summary">
@@ -62,23 +62,23 @@
       </summary>
       <div class="prep-body">
         <fieldset class="picks" id="finding-picks"><legend class="t-subhead secondary">Findings to restate</legend></fieldset>
-        <button type="button" class="btn btn-tinted" id="make-brief"></button>
+        <button type="button" class="button button-outline" id="make-brief"></button>
         <ol class="points" id="brief"></ol>
       </div>
     </details>
 
     <div class="work">
       <section class="card call" id="call" aria-labelledby="call-h">
-        <div class="card-head">
+        <div class="card-header">
           <span class="step-n">2</span><h2 id="call-h">Conversation</h2>
           <span class="lang-tag" lang="es">ES</span><span class="lang-tag">EN</span>
         </div>
         <ol class="transcript" id="transcript" aria-label="Call transcript"></ol>
         <div id="call-empty" class="empty"></div>
-        <details class="disclosure add-line" id="add-line">
+        <details class="collapsible add-line" id="add-line">
           <summary><span id="add-chev"></span>Add a line yourself</summary>
           <div class="stack stack-3">
-            <fieldset class="segmented" id="speaker-seg">
+            <fieldset class="radio-group" id="speaker-seg">
               <legend>Who is speaking</legend>
               <label><input type="radio" name="speaker" value="nurse" checked><span>Nurse</span></label>
               <label><input type="radio" name="speaker" value="caregiver"><span>Caregiver</span></label>
@@ -88,11 +88,11 @@
                 <label for="typed-text">What was said</label>
                 <input id="typed-text" class="input" autocomplete="off" maxlength="600" lang="es" placeholder="Hoy su presión arterial estuvo alta.">
               </div>
-              <button type="submit" class="btn btn-gray">Check line</button>
+              <button type="submit" class="button button-secondary">Check line</button>
             </form>
             <div class="cluster">
-              <button type="button" class="btn btn-gray" id="mic" aria-pressed="false"></button>
-              <select id="lang" class="input select-auto" aria-label="Speech language"><option value="es-US">Spanish (US)</option><option value="en-US">English (US)</option></select>
+              <button type="button" class="button button-secondary" id="mic" aria-pressed="false"></button>
+              <select id="lang" class="select select-auto" aria-label="Speech language"><option value="es-US">Spanish (US)</option><option value="en-US">English (US)</option></select>
             </div>
             <p class="t-footnote secondary">The microphone uses the browser's speech service, which sends audio to its provider. Use it for synthetic role-play only. The scripted call runs entirely on this machine.</p>
           </div>
@@ -115,8 +115,8 @@
   <div class="action-bar chrome">
     <div class="container">
       <p class="hint" id="hint"></p>
-      <button type="button" class="btn btn-plain" id="reset-call">Reset</button>
-      <button type="button" class="btn btn-filled btn-capsule btn-large" id="primary"></button>
+      <button type="button" class="button button-ghost" id="reset-call">Reset</button>
+      <button type="button" class="button button-default button-pill button-lg" id="primary"></button>
     </div>
   </div>
 

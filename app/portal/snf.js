@@ -20,15 +20,15 @@ export function createSnf(portal) {
     return `<section class="panel card agent" aria-labelledby="snf-guide">
       <h3 id="snf-guide">Placement assistant · Receiving review</h3>
       <p class="agent-message"><strong>Assistant:</strong> Review this transfer's risks and staffing needs. You decide whether the facility can accept.</p>
-      <button class="btn btn-tinted" type="button" data-action="snf-guide" data-key="${esc(receipt.offer || profile.id)}" aria-expanded="${expanded}">
+      <button class="button button-outline" type="button" data-action="snf-guide" data-key="${esc(receipt.offer || profile.id)}" aria-expanded="${expanded}">
         ${expanded ? "Hide review guidance" : "Help me review this transfer"}</button>
       ${expanded ? `<div class="agent-message" role="status"><strong>Assistant:</strong> ${esc(guidance.question)}
         ${guidance.risks.length ? list(guidance.risks) : "<p>No risks were flagged in the available assessment.</p>"}
         ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
-      <div class="agent-actions"><button class="btn btn-filled" type="button" data-action="review-transfer">Review and accept transfer</button></div>
+      <div class="agent-actions"><button class="button button-default" type="button" data-action="review-transfer">Review and accept transfer</button></div>
       <label for="rejection-note">Reason for rejection (required to reject)</label>
-      <textarea class="input" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
-      <button class="btn btn-tinted" type="button" data-action="reject-transfer">Reject transfer</button>
+      <textarea class="textarea" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
+      <button class="button button-outline" type="button" data-action="reject-transfer">Reject transfer</button>
     </section>`;
   }
 
@@ -38,14 +38,14 @@ export function createSnf(portal) {
       <h3 id="snf-plan">Review and amend the care plan</h3>
       <p class="agent-message"><strong>Assistant:</strong> Write your synthesis of the risks you want to discuss with the hospital nurse. I can draft a call script from your notes.</p>
       <label for="risk-synthesis">Your synthesis of the risks</label>
-      <textarea class="input" id="risk-synthesis" maxlength="2000" rows="3">${esc(draftValue(profile, "risk-synthesis", receipt.synthesis))}</textarea>
-      <button class="btn ${receipt.script ? "btn-tinted" : "btn-filled"}" type="button" data-action="draft-call">Draft call script</button>
+      <textarea class="textarea" id="risk-synthesis" maxlength="2000" rows="3">${esc(draftValue(profile, "risk-synthesis", receipt.synthesis))}</textarea>
+      <button class="button ${receipt.script ? "button-outline" : "button-default"}" type="button" data-action="draft-call">Draft call script</button>
       ${receipt.script ? `<div class="agent-message"><strong>Assistant · Draft call script</strong><p>${esc(receipt.script)}</p></div>
         ${receipt.call_done ? pill("Call recorded as done", "confirmed", "check") :
-          '<button class="btn btn-tinted" type="button" data-action="finish-call">Mark call done</button>'}` : ""}
+          '<button class="button button-outline" type="button" data-action="finish-call">Mark call done</button>'}` : ""}
       ${receipt.call_done ? `<label for="amendment-note">Agreed care-plan amendment</label>
-        <textarea class="input" id="amendment-note" maxlength="2000" rows="3">${esc(draftValue(profile, "amendment-note"))}</textarea>
-        <button class="btn btn-tinted" type="button" data-action="amend-plan">Record amendment</button>` : ""}
+        <textarea class="textarea" id="amendment-note" maxlength="2000" rows="3">${esc(draftValue(profile, "amendment-note"))}</textarea>
+        <button class="button button-outline" type="button" data-action="amend-plan">Record amendment</button>` : ""}
       ${receipt.amendments?.length ? `<h4>Amendments shared with the hospital</h4>${list(receipt.amendments)}` : ""}
     </section>`;
   }
@@ -73,9 +73,9 @@ export function createSnf(portal) {
     const closed = profile && !["pending", "provisional", "accepted"].includes(profile.receipt?.status);
     return `${heading("Receiving care team", "SNF transfer inbox", "Review incoming transfers, decide whether to accept, and coordinate the care plan.")}
       <section class="panel card">
-        <div class="inbox-toolbar"><label for="facility">Receiving facility</label><select class="input" id="facility">
+        <div class="inbox-toolbar"><label for="facility">Receiving facility</label><select class="select" id="facility">
           <option value="">Choose facility</option>${facilities.map((item) => `<option value="${esc(item.ccn)}" ${facility === item.ccn ? "selected" : ""}>${esc(item.name)}</option>`).join("")}
-          </select><button class="btn btn-tinted" type="button" data-action="refresh">Refresh inbox</button></div>
+          </select><button class="button button-outline" type="button" data-action="refresh">Refresh inbox</button></div>
         ${facility ? roster(profiles) : '<p class="empty">Choose a facility to see its assigned transfers.</p>'}
       </section>
       ${closed ? `<section id="profile" class="panel card" tabindex="-1"><h2>${esc(patientName(profile))}</h2>
@@ -111,7 +111,7 @@ export function createSnf(portal) {
         ${match ? (facilityFlags.length ? list(facilityFlags) : "<p>No flags in the available facility checks.</p>") +
           evidence(match.evidence, match.periods) : '<p class="muted">Facility fit not assessed for this offer.</p>'}</div>
       <label class="field">Acceptance rationale (optional)
-        <textarea id="acceptance-reason" class="input" maxlength="2000" rows="2"></textarea></label>`;
+        <textarea id="acceptance-reason" class="textarea" maxlength="2000" rows="2"></textarea></label>`;
     $("confirm-transfer").textContent = provisional ? "Accept provisionally" : "Accept transfer";
     $("transfer-sheet-message").textContent = "";
     transferSheet.showModal();
