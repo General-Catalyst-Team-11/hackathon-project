@@ -261,9 +261,11 @@ def _evaluate_case_mix(match, profile=None, risks=None, snf_profile=None):
             f"{len(high_risks)} high-severity hospital risk(s)."
         )
         rationale = (
-            f"Patient acuity aligns with facility CMS Case-Mix Ratio ({cms_cmi if cms_cmi is not None else 'n/a'} "
-            f"vs NYC metro median {bench['case_mix_ratio_median']:.2f}) and SNF-managed target band "
-            f"({managed['target_cmi_band']}, up to Tier {max_tier} monitoring)."
+            f"Patient monitoring tier (Tier {patient_tier}) fits the facility's routine Tier {max_tier} capability "
+            f"with no CMS staffing or outcome fit flags (CMS Case-Mix Ratio "
+            f"{cms_cmi if cms_cmi is not None else 'n/a'} vs NYC metro median {bench['case_mix_ratio_median']:.2f}). "
+            f"Patient-level CMI is not supplied; confirm fit against the SNF-managed target band "
+            f"({managed['target_cmi_band']}) during intake review."
         )
 
     return {
