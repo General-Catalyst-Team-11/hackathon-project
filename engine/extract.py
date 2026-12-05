@@ -15,7 +15,7 @@ from pathlib import Path
 
 from engine import llm
 
-PROMPT_VERSION = "extract-v1"
+PROMPT_VERSION = "extract-v2"
 
 MED_ACTIONS = ["new", "continue", "hold", "stop", "resume", "change", "listed"]
 FACTORS = {
@@ -49,7 +49,7 @@ Fact kinds:
    vitals: unstable (needs vasopressors/ICU-level), abnormal (out of range but not unstable), stable.
    readmission_risk: high, moderate, low (only if a document states it).
    Also set "value": a short plain-language summary of the fact.
-3. "communication": a documented update, teaching or conversation with the patient or family/caregiver, OR an explicit statement that no such contact happened (no_contact=true). Fields: with (list of "patient" and/or caregiver ids such as "CG-1"), topics (list of short strings), teach_back (true only if teach-back/return demonstration is documented), no_contact.
+3. "communication": a documented update, teaching or conversation with the patient or family/caregiver, OR an explicit statement that no such contact happened (no_contact=true). Fields: with (list of "patient" and/or caregiver ids such as "CG-1"), topics (list of short strings; name drugs by the same generic name used in medication facts, e.g. "warfarin" not "Coumadin"; spell out abbreviations, e.g. "blood pressure" not "BP"), teach_back (true only if teach-back/return demonstration is documented), no_contact.
 4. "change": a clinically significant change at the time of the document that the patient/family should hear about: new_medication, medication_stopped, vital_signs, function, discharge_readiness, condition, other. Field: description.
 5. "care_need": a care capability the receiving facility must provide: {", ".join(NEEDS)}. Field: need.
 6. "caregiver_supervision": whether a caregiver is confirmed able to provide supervision/help after discharge. status: confirmed, not_available, unknown (when a document says it is needed or undetermined). Field: value.
