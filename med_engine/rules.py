@@ -166,14 +166,17 @@ def hold_tasks(rec, g):
     """Intentional holds with a resume condition become checklist tasks, never findings."""
     tasks, st = [], rec["_stages"]
     for ing, by_stage in g.items():
-        held = [(s, i) for s in st for i in by_stage.get(s, []) if i["status"] == "held" and i.get("reason")
+        documented = [s for s in st if by_stage.get(s)]
+        if not documented or by_stage[documented[-1]][0]["status"] != "held":
+            continue
+        latest = documented[-1]
+        last_not_held = max((st.index(s) for s in documented if by_stage[s][0]["status"] != "held"), default=-1)
+        held = [(s, i) for s in st[last_not_held + 1:] for i in by_stage.get(s, [])
+                if i["status"] == "held" and i.get("reason")
                 and "resume" in i["reason"].lower()]
         if not held:
             continue
-        s0, item = held[-1]
-        latest = next((s for s in reversed(st) if by_stage.get(s)), None)
-        if by_stage[latest][0]["status"] != "held":
-            continue
+        s0, item = next(((s, i) for s, i in held if s == "hospital_discharge"), held[0])
         ev = [item_quote(rec, item)]
         notes = []
         threshold = re.search(r"above (\d+)", item["reason"])
@@ -183,9 +186,10 @@ def hold_tasks(rec, g):
             items = by_stage.get(s, [])
             if s != s0:
                 for i in items:
-                    if i["status"] == "held" and not i.get("reason"):
-                        notes.append(f"The {LABEL[s]} orders record the hold without the resume condition.")
+                    if i["status"] == "held":
                         ev.append(item_quote(rec, i))
+                        if not i.get("reason"):
+                            notes.append(f"The {LABEL[s]} orders record the hold without the resume condition.")
             if not items or items[0]["status"] != "held":
                 continue
             status, bp, readings = _hold_status(rec, items[0], threshold)
