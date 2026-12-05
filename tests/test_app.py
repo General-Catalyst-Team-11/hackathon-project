@@ -77,6 +77,15 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector("#placement-record").textContent.includes("Override reason: Patient choice"), "reason displayed");
     const review = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]));
     assert(review.overrideReason === "Patient choice", "override reason recorded locally");
+    stage.querySelector("[data-override-reason]").value = "Corrected patient choice";
+    override.click();
+    assert(override.getAttribute("aria-pressed") === "true", "updating reason keeps override selected");
+    assert(stage.querySelector("#placement-record").textContent.includes("Override reason: Corrected patient choice"), "corrected reason displayed");
+    const updated = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]));
+    assert(updated.placement === "335744" && updated.overrideReason === "Corrected patient choice", "corrected reason recorded locally");
+    stage.querySelector("[data-clear-override]").click();
+    const cleared = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]));
+    assert(cleared.placement === null && cleared.overrideReason === "", "explicit clear removes override and reason");
     document.body.dataset.appSmoke = "passed";
   } catch (error) {
     document.body.dataset.appSmoke = error.message;

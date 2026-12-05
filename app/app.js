@@ -59,7 +59,8 @@ function facilityCard(facility, role, distance, selected, overrideReason) {
       <p><label>Override reason <input type="text" data-override-reason required value="${esc(selected ? overrideReason : "")}"></label></p>` : ""}
     <p class="source">Distance: ${distance ? `${esc(distance)} · <a href="../data/synthetic/facility_profiles_synthetic.json">Synthetic demo profile</a>` : "Not reported"}</p>
     <div class="actions">
-      <button type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="Record placement choice: ${esc(name)}">${excluded ? "Record override" : "Record placement choice"}</button>
+      <button type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="${excluded ? "Record override" : "Record placement choice"}: ${esc(name)}">${excluded ? "Record override" : "Record placement choice"}</button>
+      ${excluded ? `<button type="button" data-clear-override="${esc(ccn)}"${selected ? "" : " hidden"}>Clear override</button>` : ""}
     </div>
     <dl class="metrics">${metrics.map(([label, value, unit = ""]) =>
       `<div><dt>${label}</dt><dd>${present(value) ? esc(value) + unit : "Not reported"}</dd></div>`).join("")}</dl>
@@ -207,6 +208,9 @@ function show(data, tierRules, distances) {
       for (const button of $("stage").querySelectorAll("[data-placement]")) {
         button.setAttribute("aria-pressed", String(button.dataset.placement === placement));
       }
+      for (const button of $("stage").querySelectorAll("[data-clear-override]")) {
+        button.hidden = button.dataset.clearOverride !== placement;
+      }
     }
     updatePlacement();
     $("stage").onclick = (event) => {
@@ -215,13 +219,23 @@ function show(data, tierRules, distances) {
         const ccn = choice.dataset.placement;
         const input = choice.closest(".facility-card").querySelector("[data-override-reason]");
         const reason = input?.value.trim() ?? "";
-        if (input && placement !== ccn && !reason) {
+        if (input && !reason) {
           input.value = "";
           input.reportValidity();
           return;
         }
-        placement = placement === ccn ? null : ccn;
-        overrideReason = placement ? reason : "";
+        placement = !input && placement === ccn ? null : ccn;
+        overrideReason = reason;
+        save();
+        updatePlacement();
+        return;
+      }
+      const clear = event.target.closest("button[data-clear-override]");
+      if (clear && clear.dataset.clearOverride === placement) {
+        placement = null;
+        overrideReason = "";
+        clear.closest(".facility-card").querySelector("[data-override-reason]").value = "";
+        clear.closest(".facility-card").querySelector("[data-placement]").focus();
         save();
         updatePlacement();
         return;
