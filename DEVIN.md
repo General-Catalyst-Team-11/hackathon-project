@@ -27,12 +27,14 @@ If a task seems to need one of these, stop and say so in the pull request instea
 | Path | Owner | What |
 | --- | --- | --- |
 | `med_engine/` | Eshan | Medication engine: rules, `judge()` intent step, diagnosis risk context. Output `output/<id>.medication.json` with `findings` and `tasks` |
-| `engine/` | Engineer | Model on Modal, extraction with verified quotes, monitoring and facility rules, pipeline that merges all findings |
+| `engine/` | John | Model on Modal, extraction with verified quotes, monitoring and facility rules, pipeline that merges all findings |
 | `scoring/` | Eshan | Scorers against answer keys |
 | `tests/` | Eshan | Fixture tests |
-| `app/` | Product manager | Care manager app (not built yet) |
-| `data/synthetic/` | Clinician | Patients, answer keys, synthetic capabilities |
+| `app/` | Shiv | Care manager app v1 (PR #9) |
+| `docs/clinical_rules.md`, `data/synthetic/` | Rex | Clinical rules, patients, answer keys, synthetic capabilities |
 | `data/cms/` | | Real public CMS data; do not edit by hand, re-pull with `scripts/pull_cms.py` |
+
+Oscar joins Saturday and owns demo reliability and QA across the repo.
 
 ## 4. Gate: run before opening any pull request
 
@@ -44,7 +46,7 @@ python3 -m engine.pipeline data/synthetic/patient_record.json --raw-extraction e
 python3 -m engine.score out/SYN-001/findings.json data/synthetic/expected_findings.json --vectors monitoring facility
 ```
 
-Once pull request #7 is merged, also run `python3 scoring/score_all.py` (all 5 patients).
+Also run `python3 scoring/score_all.py` (medication for all 5 patients).
 
 **Baseline on SYN-001:** medication 5 of 5, monitoring and facility 4 of 4, 0 false flags, 0 extras, 0 unverifiable quotes, all tests pass. Paste the scores into every pull request. A pull request that lowers a score or adds a false flag does not merge; explain any change in the numbers.
 
@@ -56,10 +58,16 @@ Once pull request #7 is merged, also run `python3 scoring/score_all.py` (all 5 p
 
 Plain operational language. Lead with the point. Exact numbers. No em dashes, no exclamation points, no intensifiers. Name risks and limits plainly.
 
-## 7. Open items (as of Fri Dec 4, 8 PM)
+## 7. Open items (as of Fri Dec 4, 8:45 PM)
 
-- PR #6 (tighter quote and topic matching): not reviewed; needs a score comparison against the baseline.
-- PR #7 (4 test patient stays): draft, waiting on the clinician. Do not edit until he answers `data/synthetic/patients/CLINICIAN_REVIEW.md`.
-- Clinician decisions pending: a "critical" severity level; "interaction" vs "duplication" for two different anticoagulants; no "send back to hospital" outcome in the tiers.
-- Modal: go or no-go on the real model; fallback is any OpenAI-compatible hosted endpoint (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; for the medication judge `JUDGE=openai JUDGE_URL JUDGE_MODEL`).
-- App: not built. Reads `out/<id>/findings.json`.
+- PR #9 (app v1): under review by Eshan and Shiv. Reads `out/<id>/findings.json`.
+- Clinical rules: Rex's rules table merged in PR #10, including the reconciled test cases from PR #7. The shared decisions are recorded in `data/synthetic/patients/CLINICIAN_REVIEW.md`. Rex still needs to answer the per-patient plausibility questions before the team quotes those cases on stage.
+- Modal: John is deciding and will record the go or no-go here by Friday wrap. Fallback is any OpenAI-compatible hosted endpoint (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; for the medication judge `JUDGE=openai JUDGE_URL JUDGE_MODEL`).
+
+### Handoff status
+
+- Rex: status: TBD
+- John: status: TBD
+- Shiv: status: TBD
+- Eshan: status: TBD
+- Oscar (joins Saturday): status: TBD
