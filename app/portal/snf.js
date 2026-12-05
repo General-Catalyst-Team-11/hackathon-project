@@ -30,6 +30,58 @@ export function createSnf(portal) {
   const draftKey = (profile) => `${portal.facility}:${profile.receipt.offer || profile.id}`;
   const draftValue = (profile, field, fallback = "") => snfDrafts.get(draftKey(profile))?.[field] ?? fallback;
   const transferSheet = $("transfer-sheet");
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function thinkingSteps(profile) {
+    const sp = portal.snfProfile;
+    const fac = facilityName(portal.facility);
+    const tier = profile?.assessment?.tiers?.[profile.stage]?.allowed_tier ?? profile?.assessment?.tiers?.[profile.stage]?.tier;
+    const cmiText = sp?.cms_case_mix_ratio != null ? ` (CMS CMI ratio ${sp.cms_case_mix_ratio})` : "";
+    const targetText = sp?.target_cmi_band ? ` (${sp.target_cmi_band}, Tier ${sp.max_monitoring_tier})` : "";
+    return [
+      `Reviewing hospital discharge plan, ${tier ? `Tier ${tier} monitoring` : "acuity tier"}, and flagged clinical risks for ${patientName(profile)}`,
+      `Evaluating ${fac} case mix index${cmiText} against NYC metro benchmarks`,
+      `Comparing patient needs against SNF-managed staffing, pharmacy, lab, and capability profile${targetText}`,
+      "Drafting facility-specific care-plan alterations and verifying evidence quotes",
+    ];
+  }
+
+  function renderThinking(box, steps, activeIndex) {
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML = `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>Placement assistant is analyzing this transfer…</strong></div>
+      <ol class="thinking-steps">${steps.map((step, i) => {
+        const state = i < activeIndex ? "done" : i === activeIndex ? "active" : "queued";
+        const mark = state === "done" ? "✓" : state === "active" ? "●" : "○";
+        return `<li class="thinking-step" data-step="${state}"><span class="thinking-mark" aria-hidden="true">${mark}</span><span>${esc(step)}</span></li>`;
+      }).join("")}</ol>`;
+  }
+
+  async function runWithThinking(profile, work) {
+    const box = $("snf-thinking");
+    const steps = thinkingSteps(profile);
+    const task = work();
+    if (!box) return task;
+    let cancelled = false;
+    renderThinking(box, steps, 0);
+    const pacing = (async () => {
+      for (let i = 1; i < steps.length; i += 1) {
+        await pause(600);
+        if (cancelled) return;
+        renderThinking(box, steps, i);
+      }
+      await pause(650);
+    })();
+    try {
+      const [result] = await Promise.all([task, pacing]);
+      renderThinking(box, steps, steps.length);
+      await pause(250);
+      return result;
+    } finally {
+      cancelled = true;
+      box.hidden = true;
+    }
+  }
 
   function snfReview(profile) {
     const {receipt, assessment} = profile;
@@ -54,6 +106,7 @@ export function createSnf(portal) {
       ${expanded ? `<div class="agent-message" role="status"><strong>Assistant:</strong> ${esc(guidance.question)}
         ${guidance.risks.length ? list(guidance.risks) : "<p>No risks were flagged in the available assessment.</p>"}
         ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
+      <div id="snf-thinking" class="agent-thinking" role="status" aria-live="polite" hidden></div>
       ${marketplace ? (draft ? planCard(draft, facilityName(portal.facility), draftActions, {snfDraft: true}) : `
         <label for="snf-draft-reason">Facility notes or staffing rationale (optional)</label>
         <textarea class="textarea" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
@@ -297,13 +350,16 @@ export function createSnf(portal) {
           if (!receipt) throw Error("Reopen the current transfer.");
           const reason = $("snf-draft-reason")?.value ?? "";
           if (action === "draft-plan") {
-            await mutate("draft-plan", {
+            const result = await runWithThinking(profile, () => mutate("draft-plan", {
               offer: receipt.offer,
               reason,
               regenerate: Boolean(receipt.draft_plan),
-            });
+            }));
             await refresh();
-            return "Updated care plan draft ready for SNF review. Not yet sent to the hospital.";
+            const src = result?.receipt?.draft_plan?.source === "llm"
+              ? `model (${result.receipt.draft_plan.model || "LLM"})`
+              : "deterministic fallback (LLM endpoint offline)";
+            return `Updated care plan draft ready via ${src}. Not yet sent to the hospital.`;
           }
           if (action === "discard-draft") {
             await mutate("discard-draft", {offer: receipt.offer});
