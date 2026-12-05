@@ -17,6 +17,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/ja
           "/design/tokens.css": ("../design/tokens.css", "text/css"),
           "/design/components.css": ("../design/components.css", "text/css"),
           "/design/icons.js": ("../design/icons.js", "text/javascript"),
+          "/design/finding-pills.js": ("../design/finding-pills.js", "text/javascript"),
           **{f"/samples/{pid}-discharge-packet.json":
              (f"samples/{pid}-discharge-packet.json", "application/json") for pid in flow.DEMO_PATIENTS}}
 

@@ -1,4 +1,5 @@
 import {icon, STATES} from "/design/icons.js";
+import {reviewPill, severityPill} from "/design/finding-pills.js";
 
 const labels = {hospital_discharge: "Hospital discharge", snf_admission: "SNF admission", snf_day4: "SNF day 4"};
 const lanes = [["medication", "Medication"], ["monitoring", "Monitoring and communication"], ["facility", "Facility"]];
@@ -237,8 +238,7 @@ function taskCard(task, profile, editable) {
 
 function reviewControls(item, profile) {
   const status = profile.reviews?.[item.key] ?? item.review_status;
-  const state = STATES[status === "approved" ? "confirmed" : status === "dismissed" ? "not_discussed" : "suggested"];
-  return `<div class="review">${pill(status, state.pill, state.icon)}
+  return `<div class="review">${reviewPill(status)}
     <button class="btn btn-tinted" type="button" data-review="${esc(item.key)}" data-status="${status === "approved" ? "pending" : "approved"}" aria-pressed="${status === "approved"}" aria-label="Approve ${esc(item.id)}">Approve</button>
     <button class="btn btn-tinted" type="button" data-review="${esc(item.key)}" data-status="${status === "dismissed" ? "pending" : "dismissed"}" aria-pressed="${status === "dismissed"}" aria-label="Dismiss ${esc(item.id)}">Dismiss</button>
   </div>`;
@@ -253,8 +253,7 @@ function riskCard(item, profile, editable) {
   const qrpPeriods = [...new Set(item.evidence.filter(({source}) => source.startsWith("CMS fykj-qjee"))
     .map(({quote}) => quote.match(/\(([^()]+)\)$/)?.[1] ?? "Not provided"))];
   return `<article class="card risk" id="risk-${esc(item.key)}">
-    <div class="badges">${pill(item.severity ? `${item.severity} risk` : "Handoff risk · not graded",
-      item.severity === "high" ? "critical" : "review", "alert")}
+    <div class="badges">${item.severity ? severityPill(item.severity) : pill("Handoff risk · not graded", "review", "alert")}
       ${profile.changes?.risks.includes(item.key) ? pill("New or changed", "review", "clock") : ""}<small>${esc(item.id)}</small></div>
     <h4>${esc(item.title ?? (item.type === "communication_gap" ? "Caregiver update missing" : item.concerns.join(", ") || words(item.type)))}</h4>
     <p class="citation">${item.stages.map((stage) => esc(labels[stage] ?? words(stage))).join(" · ")}</p>
@@ -285,7 +284,7 @@ function placementTier(profile, editable = false) {
   const followups = assessment.followups?.[finding?.key] ?? [];
   const savedReview = role === "snf" && profile.reviews?.[finding?.key];
   return tier ? `<div class="tier card"><strong>Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}</strong><p>Setting considered: ${esc(tier.setting)}.</p>
-      ${blockers.length ? `<p class="blocked">Step-down blocked: ${esc(blockers.join(", "))} must be resolved.</p>` : ""}
+      ${blockers.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.</p></div>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
       ${finding ? `<p>${esc(finding.explanation)}</p>${evidence(finding.evidence)}` : ""}
       ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>
@@ -293,7 +292,7 @@ function placementTier(profile, editable = false) {
         ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :
           list(followups.map(({description}) => description))}</div>` : ""}
       ${finding && editable ? reviewControls(finding, profile) :
-        savedReview ? `<p>Review status: ${esc(savedReview)}</p>` : ""}</div>` : "";
+        savedReview ? `<p>Review status: ${reviewPill(savedReview)}</p>` : ""}</div>` : "";
 }
 
 const visibleRisks = (profile) => (profile.assessment.risks ?? profile.assessment.findings.findings).filter((item) => item.type !== "tier");
