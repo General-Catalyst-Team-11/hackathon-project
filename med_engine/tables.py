@@ -43,7 +43,7 @@ SEVERITY = {"duplication": "high", "interaction": "high", "allergy_conflict": "h
 
 # Risk context: a documented diagnosis that makes a finding about this drug class more dangerous.
 # Each match raises severity one level and adds the reason, quoting where the diagnosis is documented.
-# (drug class, finding types it applies to, condition keywords, reason). Team-set; clinician reviews.
+# (drug class, finding types it applies to, condition keywords, reason). Team-set; reviewed and approved by the team clinician Dec 4, 2026.
 RISK_CONTEXT = [
     ("opioid", {"duration", "dose", "duplication", "interaction"},
      ["copd", "chronic obstructive", "asthma", "sleep apnea", "respiratory failure", "hypoxemia", "cor pulmonale"],
