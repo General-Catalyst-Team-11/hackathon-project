@@ -24,7 +24,8 @@ const observer = new MutationObserver(() => {
   if (stage.hidden || !stage.textContent.trim()) return;
   observer.disconnect();
   try {
-    assert(document.querySelector(".synthetic").textContent === "Synthetic data", "synthetic label");
+    assert(document.querySelector(".app-bar .synthetic-indicator").textContent === "Synthetic data", "header synthetic label");
+    assert(!/synthetic/i.test(document.querySelector("main").textContent), "no repeated synthetic labels");
     assert(getComputedStyle(document.body).getPropertyValue("--bg-page").trim(), "shared design tokens");
     assert(matchMedia("(prefers-color-scheme: dark)").matches, "dark browser preference");
     assert(matchMedia("(prefers-contrast: more)").matches, "high contrast browser preference");
@@ -40,7 +41,6 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector(".review-status.badge.review .icon"), "pending review uses shared icon");
     assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
-    assert(stage.textContent.includes("Synthetic, for demonstration"), "synthetic capabilities label");
     assert(stage.textContent.includes("Infections requiring hospitalization (info only)"), "HAI information label");
     assert(stage.querySelectorAll(".facility-card").length === 3, "planned facility and two alternatives");
     assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "discharge task status");
@@ -253,8 +253,11 @@ const observer = new MutationObserver(() => {
         && document.querySelectorAll("#workspace .button-default").length === 1) {
       document.body.dataset.snfSidebar = "passed";
     }
-    const disclosure = sidebar?.querySelector(".sidebar-bar .sidebar-disclosure");
-    if (disclosure?.textContent === "Synthetic data" && disclosure.getBoundingClientRect().height > 0) {
+    const disclosure = document.querySelector(".app-bar .synthetic-indicator");
+    const rect = disclosure.getBoundingClientRect();
+    if (disclosure.textContent === "Synthetic data"
+        && disclosure.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
+        && !/synthetic/i.test(document.querySelector("main").textContent)) {
       document.body.dataset.snfDisclosure = "passed";
     }
     step = -3;
@@ -297,7 +300,7 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
                 try:
                     result = subprocess.run(
                         [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode", "--force-high-contrast",
-                         "--no-first-run", f"--user-data-dir={root / 'profile'}",
+                         "--no-first-run", "--window-size=375,900", f"--user-data-dir={root / 'profile'}",
                          "--virtual-time-budget=9000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/?workspace"],
                         check=True, capture_output=True, text=True, timeout=30,
                     )

@@ -1,6 +1,6 @@
 import {icon, STATES} from "/design/icons.js";
 import {severityPill} from "/design/finding-pills.js";
-import {$, esc, evidence, pill, planCard, words} from "./portal-ui.js";
+import {$, displayAnnotation, displayName, esc, evidence, patientName, pill, planCard, words} from "./portal-ui.js";
 
 const statuses = [
   ["needs_new_discharge", "Needs new discharge", "not_yet"],
@@ -47,7 +47,7 @@ function patientCard(profile, name) {
     ...(value(persona, "caregiver_language") ? [`Caregiver: ${value(persona, "caregiver_language")}`] : []),
   ];
   return `<article class="card exchange-referral${awaiting ? " exchange-highlight" : ""}" data-referral="${esc(profile.id)}">
-    <div class="badges"><h3><a href="${path("patient", profile.id)}">${esc(profile.name)}</a></h3>${tierPill(persona)}</div>
+    <div class="badges"><h3><a href="${path("patient", profile.id)}">${esc(patientName(profile))}</a></h3>${tierPill(persona)}</div>
     <p class="t-subhead secondary">${esc(persona.age ?? "Age missing")} · ${esc(persona.reason ?? "Reason missing")}</p>
     ${needs.length ? `<div class="badges">${needs.map((need) => pill(need, "", "doc")).join("")}</div>` : ""}
     ${offers.length ? `<div class="group">${offers.map(([ccn, offer]) => `<div class="row"><div class="row-main">
@@ -64,7 +64,7 @@ function activity(profiles, name) {
     ${messages.length ? `<ol class="group">${messages.slice(0, 6).map((event) => `<li class="row">
       ${statePill(event.kind === "draft" ? "Draft only" : event.author === "snf" ? "SNF" : "Hospital", event.author === "snf" ? "next" : "not_yet")}
       <div class="row-main"><p class="row-title"><strong>${esc(name(event.ccn))}</strong> ·
-        <a href="${path("patient", event.profile.id)}">${esc(event.profile.name)}</a></p><p class="row-sub">${esc(event.message)}</p></div>
+        <a href="${path("patient", event.profile.id)}">${esc(patientName(event.profile))}</a></p><p class="row-sub">${esc(displayAnnotation(event.message))}</p></div>
       <span class="row-trail">${event.at ? `<time datetime="${esc(event.at)}">${esc(new Date(event.at).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</time>` : "Time not recorded"}</span></li>`).join("")}</ol>` :
       '<p class="card empty">No marketplace activity yet.</p>'}</section>`;
 }
@@ -127,10 +127,8 @@ function comparison(profile, data, name, showExcluded, receiving) {
     }],
     ["Adjusted RN hours", (snf) => measurement(snf, "adjusted_rn_hours")],
     ["Discharge to community", (snf) => measurement(snf, "discharge_to_community")],
-    ["Staff languages", (snf) => `${parameterValue(parameter(snf, "staff_languages"))}<p class="t-footnote secondary">
-      ${esc(parameter(snf, "staff_languages").disclosure)}</p>`],
-    ["Open beds", (snf) => `${parameterValue(parameter(snf, "beds_open_today"))}<p class="t-footnote secondary">
-      ${esc(parameter(snf, "beds_open_today").disclosure)}</p>`],
+    ["Staff languages", (snf) => parameterValue(parameter(snf, "staff_languages"))],
+    ["Open beds", (snf) => parameterValue(parameter(snf, "beds_open_today"))],
     ["Plan changes proposed", (snf) => {
       const plan = offers[snf.id]?.plan;
       return plan ? (plan.adjustments.map((item) => `<p>${esc(item.hospital_note ?? item.proposal)}</p>`).join("") ||
@@ -148,7 +146,7 @@ function comparison(profile, data, name, showExcluded, receiving) {
     }]] : []),
   ];
   return `<div class="card"><header class="card-header"><div><h2 class="card-title" id="compare-heading">Compare offers</h2>
-    <p class="card-description">CMS measures are public. Capacity and capabilities are synthetic.</p></div></header>
+    <p class="card-description">CMS measures are public.</p></div></header>
     <div class="card-content scroll-area exchange-table-scroll" tabindex="0" role="region" aria-labelledby="compare-heading"><table class="table exchange-table">
       <thead class="table-header"><tr class="table-row"><th class="table-head" scope="col">What to compare</th>${snfs.map((snf) => `<th class="table-head${snf.id === best ? ' exchange-suggested' : ""}" scope="col">
         ${snf.id === best ? statePill("Agent suggested", "suggested") : ""}<p>${esc(snf.name ?? name(snf.id))}</p></th>`).join("")}</tr></thead>
@@ -168,8 +166,8 @@ function risks(profile) {
     evidence: item.stage_details?.[profile.stage]?.evidence ?? item.evidence}))].filter((item) => item.evidence?.length);
   const periods = profile.assessment?.recommendations.find((item) => item.periods.staffing)?.periods;
   return `<section><h2 class="group-header">Risks and tasks for handoff</h2><div class="group">${rows.length ? rows.map((item) =>
-    `<div class="row"><div class="row-main"><div class="badges">${item.badge}<strong>${esc(item.title)}</strong></div><p>${esc(item.text)}</p>
-      ${item.evidence.map((e) => `<figure class="evidence"><blockquote class="q">${esc(e.quote)}</blockquote><figcaption class="src">${esc(e.source)}
+    `<div class="row"><div class="row-main"><div class="badges">${item.badge}<strong>${esc(displayAnnotation(item.title))}</strong></div><p>${esc(displayAnnotation(item.text))}</p>
+      ${item.evidence.map((e) => `<figure class="evidence"><blockquote class="q">${esc(e.quote)}</blockquote><figcaption class="src">${esc(displayAnnotation(e.source))}
         ${e.source.startsWith("CMS 4pq5-n9py") ? ` · ${esc(periods?.staffing ?? "Release date not provided")}` : ""}</figcaption></figure>`).join("")}
     </div></div>`).join("") : '<p class="row">No verified risks or tasks in the available assessment.</p>'}</div></section>`;
 }
@@ -181,11 +179,11 @@ function agentRail(profile, data, name) {
   return `<aside class="card exchange-rail"><h2>Placement agent</h2>
     <div class="badges">${pill("Hospital", "", "doc")}${pill("Patient", "", "person")}${pill(`${data?.snfs.length ?? 0} SNF personas`, "", "doc")}</div>
     <div class="alert info">${icon("sparkle")}<div>${best ? `Review <strong>${esc(name(best.target.ccn))}</strong> first.
-      ${esc(best.reason)}${evidence(best.evidence, periods(best))}` : "No plan is ready for approval. Review the open offers and anything still missing."}</div></div>
+      ${esc(displayAnnotation(best.reason))}${evidence(best.evidence, periods(best))}` : "No plan is ready for approval. Review the open offers and anything still missing."}</div></div>
     <h3>Next best actions</h3>
     <div class="group">${suggestions.map((item) => `<div class="row"><div class="row-main">
       <button type="button" class="button button-ghost" data-exchange="suggestion" data-suggestion="${esc(item.id)}">${esc(item.title)}</button>
-      <p class="row-sub">${esc(item.reason)}</p>${evidence(item.evidence, periods(item))}</div></div>`).join("") ||
+      <p class="row-sub">${esc(displayAnnotation(item.reason))}</p>${evidence(item.evidence, periods(item))}</div></div>`).join("") ||
       '<p class="row">No actions suggested.</p>'}</div>
     <p class="t-footnote secondary">The agent suggests; you approve. Every reason links to its CMS field or chart quote.</p>
     </aside>`;
@@ -246,19 +244,19 @@ function personaIndex(profile, data, dictionary, ccn) {
     ${statePill("2 · Fit flags", "needs_review")}<span>Tier 1 staffing, outcomes and language</span>${icon("chevron-right")}
     ${statePill("3 · Rank", "next")}<span>Reported beds and other available fit data</span></div></div>
     ${data ? `<div class="exchange-personas">${sets.map(([title, persona, label]) => `<section>
-      <div class="exchange-persona-head"><h2>${title}</h2><p class="t-footnote secondary">${esc(label)}</p></div>
+      <div class="exchange-persona-head"><h2>${title}</h2><p class="t-footnote secondary">${esc(displayName(label))}</p></div>
       ${title === "Skilled nursing facility" && data.snfs.length > 1 ? `<label class="field">Show facility
         <select id="persona-facility" class="select">${data.snfs.map((snf) =>
           `<option value="${esc(snf.id)}" ${snf.id === chosen?.id ? "selected" : ""}>${esc(snf.name)}</option>`).join("")}</select></label>` : ""}
       <div class="group">${persona?.parameters.map((item) => `<div class="row" data-parameter="${esc(item.key)}"><div class="row-main">
-        <p class="row-title">${esc(item.label)}</p><p class="row-sub">${esc(item.source)} · ${esc(words(item.effect))}</p>
+        <p class="row-title">${esc(item.label)}</p><p class="row-sub">${esc(displayAnnotation(item.source))} · ${esc(words(item.effect))}</p>
         ${item.applies_to ? `<p class="t-footnote secondary">${esc(item.applies_to)}</p>` : ""}
-        ${[item.period, item.disclosure, ruleText(item)].filter(Boolean).map((line) => `<p class="t-footnote secondary">${esc(line)}</p>`).join("")}
+        ${[item.period, ruleText(item)].filter(Boolean).map((line) => `<p class="t-footnote secondary">${esc(line)}</p>`).join("")}
         ${item.evidence?.length && typeof item.evidence[0] === "object" ? evidence(item.evidence) :
-          item.evidence?.length ? `<p class="t-footnote secondary">${esc(item.evidence.join(", "))}</p>` : ""}
+          item.evidence?.length ? `<p class="t-footnote secondary">${esc(item.evidence.map(displayAnnotation).join(", "))}</p>` : ""}
       </div><div class="row-trail">${parameterValue(item)}</div></div>`).join("") || '<p class="row">No facility persona available.</p>'}</div>
       </section>`).join("")}</div>` : '<p class="card">Loading persona parameters.</p>'}
-    <p class="t-footnote secondary exchange-tools">CMS fields are public with their measurement period or release date. Capability fields are synthetic. Clinical thresholds are team-set demo values.</p>`;
+    <p class="t-footnote secondary exchange-tools">CMS fields are public with their measurement period or release date.</p>`;
 }
 
 export function createExchange(portal) {
@@ -294,7 +292,7 @@ export function createExchange(portal) {
     document.querySelectorAll("[data-exchange-role]").forEach((radio) => { radio.checked = radio.value === portal.role; });
     if (legacy) return;
     const current = profile();
-    $("app-title").textContent = view() === "patient" && current ? current.name : "Placement marketplace";
+    $("app-title").textContent = view() === "patient" && current ? patientName(current) : "Placement marketplace";
     $("exchange-links").innerHTML = view() === "landing" ?
       (portal.role === "hospital" || portal.active ? `<a class="button button-ghost" href="${path("personas", portal.active ?? "SYN-001")}">Personas</a>` : "") :
       '<a class="button button-ghost" href="#">Referrals</a>';
@@ -317,7 +315,7 @@ export function createExchange(portal) {
       week.setUTCDate(week.getUTCDate() - (week.getUTCDay() + 6) % 7);
       glance.innerHTML = `${pill(`Discharges · Week of ${day(week)}`, "", "clock")}
         ${statePill(`${count} ${count === 1 ? "plan waiting" : "plans waiting"} for your approval`, "needs_review")}
-        <span class="next">${first ? `Agent: <a href="${path("patient", first.id)}">${selectedCards(first).length} ${selectedCards(first).length === 1 ? "plan" : "plans"} for ${esc(first.name)} ready to review</a>` :
+        <span class="next">${first ? `Agent: <a href="${path("patient", first.id)}">${selectedCards(first).length} ${selectedCards(first).length === 1 ? "plan" : "plans"} for ${esc(patientName(first))} ready to review</a>` :
           "Agent: No plans are waiting for approval."}</span>`;
     }
     $("glance-status").hidden = Boolean(glance.innerHTML) || view() === "personas";
@@ -366,13 +364,13 @@ export function createExchange(portal) {
 
   function send(current, withdraw = false) {
     sheet(withdraw ? "Withdraw open offers" : "Send a patient to the marketplace",
-      `<div class="card"><p><strong>${esc(current.name)}</strong></p><p>${withdraw ?
+      `<div class="card"><p><strong>${esc(patientName(current))}</strong></p><p>${withdraw ?
         "Open offers will close. No placement will be recorded." :
         `Eligible recipients reporting an open bed: ${esc(current.marketplace_candidates.map(portal.facilityName).join(", "))}.
         A human must approve a receiving plan before placement is recorded.`}</p></div>`,
       withdraw ? "Withdraw offers" : "Send to marketplace", async () => {
         await portal.mutate(withdraw ? "withdraw-marketplace" : "send-marketplace", {id: current.id, offer: current.marketplace?.offer});
-        return withdraw ? "Open offers withdrawn." : "Offers recorded for eligible SNFs in the demo.";
+        return withdraw ? "Open offers withdrawn." : "Offers recorded for eligible SNFs.";
       });
   }
 
@@ -383,8 +381,8 @@ export function createExchange(portal) {
     if (["contact_facility", "ask_caregiver"].includes(action.kind)) {
       const contact = action.kind === "contact_facility";
       return sheet(action.title, `<div class="card"><p>${esc(target.draft)}</p>
-        <p class="secondary">Draft only. Nothing is sent outside the demo.</p>${evidence(action.evidence)}</div>`,
-      contact ? "Log draft in demo" : "Done", contact ? async () => {
+        <p class="secondary">Draft only. Nothing is sent to the facility.</p>${evidence(action.evidence)}</div>`,
+      contact ? "Log draft" : "Done", contact ? async () => {
         await portal.mutate("contact-facility", {id: current.id, suggestion: action.id});
         return "Draft logged. Nothing was sent.";
       } : () => "");
@@ -393,7 +391,7 @@ export function createExchange(portal) {
       current.assessment.findings.tasks.find((item) => item.key === target.key);
     if (!item) return;
     const previous = target.ccn ? item.hospital_note ?? item.proposal : current.hospital_task_notes?.[target.key] ?? item.description;
-    sheet(action.title, `<div class="card"><p>${esc(action.reason)}</p>${evidence(action.evidence)}</div>${noteField("Review or edit the plan note", previous)}`,
+    sheet(action.title, `<div class="card"><p>${esc(displayAnnotation(action.reason))}</p>${evidence(action.evidence)}</div>${noteField("Review or edit the plan note", previous)}`,
       "Record plan change", async (fields) => {
         await portal.mutate("update-plan", {id: current.id, ...target, previous, note: fields.get("note")});
         return "Plan note recorded. No placement or orders changed.";
@@ -408,7 +406,7 @@ export function createExchange(portal) {
       const eligible = portal.profiles.filter((p) => p.discharge_status === "needs_new_discharge" && p.marketplace_candidates.length);
       return sheet("Choose a referral", eligible.length ? `<label class="field">Patient
         <select name="patient" class="select" required><option value="">Choose a patient</option>${eligible.map((p) =>
-        `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label>` :
+        `<option value="${esc(p.id)}">${esc(patientName(p))}</option>`).join("")}</select></label>` :
         '<p class="empty">No new referrals have an eligible facility with a reported open bed.</p>', eligible.length ? "Review referral" : "Done",
       (fields) => { if (fields.has("patient")) location.hash = path("patient", fields.get("patient")); return ""; });
     }

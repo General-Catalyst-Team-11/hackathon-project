@@ -1,5 +1,5 @@
 import {icon, STATES} from "/design/icons.js";
-import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, cms, esc, evidence, heading, labels,
+import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, cms, displayAnnotation, esc, evidence, heading, labels,
   list, patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar,
   riskProfile, statusBoard, visibleRisks, words} from "./portal-ui.js";
 
@@ -29,7 +29,7 @@ export function createHospital(portal) {
         ${pill(item.available ? "Open beds reported" : "No open bed reported", item.available ? "" : "critical")}
       </div>
       <p><strong>Fit score: ${esc(item.placement_fit.score)}</strong></p>
-      ${list(item.placement_fit.reasons)}
+      ${list(item.placement_fit.reasons.map(displayAnnotation))}
       <details class="match-details"><summary>Facility details and evidence</summary>
       <dl class="metrics"><div><dt>Adjusted RN hours per resident day</dt><dd>${context.adjusted_rn_hours == null ? "Not reported" : esc(context.adjusted_rn_hours.toFixed(2))}</dd></div>
         <div><dt>Overall rating</dt><dd>${esc(context.overall_rating || "Not reported")}${context.overall_rating ? " / 5" : ""}</dd></div></dl>
@@ -43,7 +43,7 @@ export function createHospital(portal) {
         <p>Distance: ${item.distance ? esc(item.distance) : "Not reported"}</p></div>
       <div class="reasons"><strong>Match review</strong>
         <p>${item.tier ? `Evaluated for Tier ${esc(item.tier)}.` : "Monitoring tier not assessed. This match is provisional."}</p>
-        ${flags.length ? list(flags) : "<p>No flags in the available facility checks.</p>"}
+        ${flags.length ? list(flags.map(displayAnnotation)) : "<p>No flags in the available facility checks.</p>"}
         ${item.top ? "<p>Highest-ranked available option.</p>" : ""}
         ${item.evidence.some(({source}) => source.startsWith("CMS fykj-qjee")) ?
           '<p class="citation">Outcome measurement periods are included with each source quote below.</p>' : ""}
@@ -144,9 +144,9 @@ export function createHospital(portal) {
       <p class="muted">Guided review · Risk ${index + 1} of ${risks.length} ·
         ${risks.filter((item) => profile.hospital_review?.[item.key]).length} reviewed</p>
       <p class="agent-message"><strong>Assistant:</strong> ${esc(risk.title ?? (risk.concerns.join(", ") || words(risk.type)))}.
-        ${esc(risk.explanation)} Review the mitigation before recording your decision.</p>
+        ${esc(displayAnnotation(risk.explanation))} Review the mitigation before recording your decision.</p>
       <a href="#risk-${esc(risk.key)}">See risk and mitigation tasks</a>
-      ${chat.reply ? `<p class="agent-message" role="status"><strong>Assistant:</strong> ${esc(chat.reply)}</p>` : ""}
+      ${chat.reply ? `<p class="agent-message" role="status"><strong>Assistant:</strong> ${esc(displayAnnotation(chat.reply))}</p>` : ""}
       ${review ? `<p class="agent-message"><strong>Your review:</strong> ${review.decision === "accept" ? "Accepted for handoff" : esc(review.note)}</p>` : ""}
       <label for="hospital-note">Proposed mitigation note</label>
       <textarea class="textarea" id="hospital-note" maxlength="2000" rows="2">${esc(review?.note)}</textarea>

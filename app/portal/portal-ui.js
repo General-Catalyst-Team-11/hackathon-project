@@ -11,11 +11,15 @@ export const words = (value) => String(value ?? "").replaceAll("_", " ");
 export const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
 export const pill = (label, kind = "", glyph = "info") => `<span class="badge ${kind}">${icon(glyph)}${esc(label)}</span>`;
 export const cms = (id) => `<a href="https://data.cms.gov/provider-data/dataset/${id}">CMS ${id}</a>`;
-export const patientName = (profile) => profile.name.replace(/ \(synthetic\)$/i, "");
+export const displayName = (name) => name?.replace(/ \(synthetic\)$/i, "");
+export const patientName = (profile) => displayName(profile.name);
+export const displayAnnotation = (text) => String(text ?? "").replaceAll(" (synthetic capability data)", "")
+  .replace("Simulated receiving nurse review for the demo.", "Receiving review recorded.")
+  .replace(/(?:SYNTHETIC )?snf_capabilities_synthetic\.csv/g, "Facility capability CSV");
 export function evidence(items, periods = {}) {
   if (!items.length) return "";
   return `<details><summary>${icon("quote")} Source quotes (${items.length})</summary><div class="group">${items.map(({source, quote}) => `<figure class="evidence" data-state="suggested">
-    <blockquote class="q">${esc(quote)}</blockquote><figcaption class="src">${esc(source)}
+    <blockquote class="q">${esc(quote)}</blockquote><figcaption class="src">${esc(displayAnnotation(source))}
     ${source.startsWith("CMS 4pq5-n9py") ? `<br>${esc(periods.staffing || "Release date not provided")}. Measurement dates not supplied.` : ""}
     </figcaption>
   </figure>`).join("")}</div></details>`;
@@ -37,8 +41,7 @@ export function patientLayout(board, profile, title, content) {
   return `<div class="patient-layout${profile ? " has-sidebar" : ""}">
     ${board}
     <aside id="patient-sidebar" class="scroll-area"${profile ? ' aria-labelledby="sidebar-title"' : " hidden"}>${profile ? `
-      <div class="sidebar-bar"><div class="sidebar-heading"><strong id="sidebar-title">${title}</strong>
-        <span class="badge badge-outline sidebar-disclosure">Synthetic data</span></div>
+      <div class="sidebar-bar"><strong id="sidebar-title">${title}</strong>
         <button class="button button-outline" type="button" data-action="close-sidebar">Close</button></div>
       ${content(profile)}` : ""}</aside></div>`;
 }
@@ -70,7 +73,7 @@ export function placementLog(profile, facilityName) {
   return `<section class="panel card" aria-labelledby="placement-log"><h3 id="placement-log">Placement agent messages</h3>
     <ol class="group">${messages.map(({ccn, author, message}) => `<li class="row"><div class="row-main">
       <strong>Placement assistant · ${author === "hospital" ? "Hospital" : "Receiving"} · ${esc(facilityName(ccn))}</strong>
-      <p>${esc(message)}</p></div></li>`).join("")}</ol></section>`;
+      <p>${esc(displayAnnotation(message))}</p></div></li>`).join("")}</ol></section>`;
 }
 
 export function planCard(plan, receivingName, actions = "") {
@@ -87,7 +90,7 @@ export function planCard(plan, receivingName, actions = "") {
       <p><strong>${esc(words(item.area))} · ${esc(item.owner)} (${esc(item.timing)})</strong></p>
       <p>${esc(item.action)}</p>${evidence(item.evidence)}</div>`).join("")}</div>` : ""}
     ${plan.adjustments.length ? plan.adjustments.map((item) => `<div class="evidence" data-state="suggested">
-      <p><strong>Capability gap:</strong> ${esc(item.gap)}</p><p>${esc(item.hospital_note ?? item.proposal)}</p>${evidence(item.evidence)}</div>`).join("") :
+      <p><strong>Capability gap:</strong> ${esc(displayAnnotation(item.gap))}</p><p>${esc(item.hospital_note ?? item.proposal)}</p>${evidence(item.evidence)}</div>`).join("") :
       careItems.length ? "" : "<p>No capability-based adjustment was flagged. Review the existing plan before sign-off.</p>"}
     ${missing.length ? `<div class="follow-up"><strong>Needs confirmation at handoff</strong>${list(missing)}</div>` : ""}
     ${actions}</section>`;
@@ -132,9 +135,9 @@ function riskCard(item, profile, editable, receiving) {
   return `<article class="card risk" id="risk-${esc(item.key)}">
     <div class="badges">${item.severity ? severityPill(item.severity) : pill("Handoff risk · not graded", "review", "alert")}
       ${profile.changes?.risks.includes(item.key) ? pill("New or changed", "review", "clock") : ""}<small>${esc(item.id)}</small></div>
-    <h4>${esc(item.title ?? (item.type === "communication_gap" ? "Caregiver update missing" : item.concerns.join(", ") || words(item.type)))}</h4>
+    <h4>${esc(displayAnnotation(item.title ?? (item.type === "communication_gap" ? "Caregiver update missing" : item.concerns.join(", ") || words(item.type))))}</h4>
     <p class="citation">${item.stages.map((stage) => esc(labels[stage] ?? words(stage))).join(" · ")}</p>
-    <p>${esc(item.explanation)}</p>
+    <p>${esc(displayAnnotation(item.explanation))}</p>
     ${hospitalNote ? `<p><strong>Hospital note:</strong> ${esc(hospitalNote)}</p>` : ""}
     ${item.evidence.some(({source}) => source.startsWith("CMS 4pq5-n9py")) ?
       `<p class="citation">${cms("4pq5-n9py")} · ${esc(periods?.staffing || "Release date not provided")} · Measurement dates not supplied</p>` : ""}
@@ -165,7 +168,7 @@ export function placementTier(profile, editable = false, receiving = false) {
   return tier ? `<div class="tier card"><strong>${tierLabel(tier)}</strong>${tier.setting ? `<p>Setting considered: ${esc(tier.setting)}.</p>` : ""}
       ${blockers.length ? `<div class="alert critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
-      ${finding ? `<p>${esc(finding.explanation)}</p>${evidence(finding.evidence)}` : ""}
+      ${finding ? `<p>${esc(displayAnnotation(finding.explanation))}</p>${evidence(finding.evidence)}` : ""}
       ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>
         <p class="muted">Draft follow-ups, pending clinician sign-off</p>
         ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :
