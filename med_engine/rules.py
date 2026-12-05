@@ -3,7 +3,7 @@ import re
 
 from .align import active
 from .evidence import find_any, find_quote, item_quote
-from .intent import judge
+from .intent import judge, shared_intent
 from .normalize import classes_of
 from .tables import ALLERGY_KEYWORDS, DURATION_CLASSES, INTERACTIONS, SEVERITY
 
@@ -111,7 +111,11 @@ def omission(rec, g):
             if any(by_stage.get(s) for s in st[k:]):
                 continue  # reappears later: a gap, not an omission
             last = prev[0]
-            verdict = judge(rec, f"Was stopping {last['drug']} at {LABEL[st[k]]} intended?", last["drug"])
+            drug = last["drug"]
+            if rec.get("_shared_facts") is not None:
+                verdict = shared_intent(rec, drug, st[k])
+            else:
+                verdict = judge(rec, f"Was stopping {drug} at {LABEL[st[k]]} intended?", drug)
             if verdict["answer"] == "intended":
                 break
             history = [item_quote(rec, i) for s in st[:k] for i in by_stage.get(s, [])]

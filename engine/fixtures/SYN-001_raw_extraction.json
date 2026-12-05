@@ -224,7 +224,7 @@
    "kind": "medication",
    "document": "DOC-06",
    "quote": "metformin 1000 mg twice daily (resumed, insulin stopped)",
-   "drug": "insulin lispro",
+   "drug": "insulin",
    "action": "stop"
   },
   {
