@@ -7,7 +7,8 @@
     "video:voiceover": "node --experimental-strip-types scripts/gen-intro-vo.ts",
     "video:studio": "remotion studio",
     "video:render": "remotion render DemoIntro out/video/demo-intro.mp4",
-    "video:typecheck": "tsc --noEmit"
+    "video:typecheck": "tsc --noEmit",
+    "video:runway": "node --experimental-strip-types scripts/gen-runway-assets.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.532",
