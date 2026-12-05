@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 from engine import facilities as fac
+from med_engine.intent import quotes_stop
 from med_engine.normalize import same_drug_name
 
 RULES = json.loads((Path(__file__).parent / "rules.json").read_text())
@@ -86,7 +87,7 @@ class Context:
             for f in self.facts_at(s, "medication"):
                 a = f.get("action", "listed")
                 status = {"hold": "held", "stop": "stopped"}.get(a, "active")
-                if a == "stop":
+                if a == "stop" and quotes_stop(f["quote"], f["drug"]):
                     for name in state:
                         if same_drug_name(name, f["drug"]):
                             state[name] = {"status": status, "fact": f}

@@ -91,19 +91,34 @@ class SharedExtractionTest(unittest.TestCase):
         quote = "Atorvastatin was permanently discontinued."
         unrelated = "Furosemide was stopped."
         no_stop = "Atorvastatin was reviewed."
+        incoming = "Furosemide stopped and was replaced by atorvastatin."
         doc["text"] += "\n" + "\n".join((quote, unrelated, no_stop))
+        doc["text"] += "\n" + incoming
         fact = {"kind": "medication", "document": doc["id"], "quote": quote,
                 "drug": "atorvastatin", "action": "stop"}
         for facts, omitted in (([], True), ([{**fact, "quote": quote.upper()}], True),
                                ([{**fact, "quote": unrelated}], True),
                                ([{**fact, "quote": no_stop}], True),
-                               ([{**fact, "action": "hold"}], True), ([fact], False)):
+                               ([{**fact, "action": "hold"}], True), ([fact], False),
+                               ([{**fact, "quote": incoming}], True)):
             with self.subTest(facts=facts):
                 _, verified, rejected = extract.clean_facts(
                     self.record, {**self.raw, "facts": self.raw["facts"] + facts})
                 output = pipeline.run(self.record, {"facts": verified, "rejected": rejected})
                 self.assertEqual(any(f["type"] == "omission" and f["concerns"] == ["atorvastatin"]
                                      for f in output["findings"]), omitted)
+
+    def test_shared_switch_suppresses_outgoing_omission(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        quote = "Atorvastatin was replaced by rosuvastatin."
+        doc["text"] += "\n" + quote
+        fact = {"kind": "medication", "document": doc["id"], "quote": quote,
+                "drug": "atorvastatin", "action": "stop"}
+        _, facts, rejected = extract.clean_facts(
+            self.record, {**self.raw, "facts": self.raw["facts"] + [fact]})
+        output = pipeline.run(self.record, {"facts": facts, "rejected": rejected})
+        self.assertFalse(any(f["type"] == "omission" and f["concerns"] == ["atorvastatin"]
+                             for f in output["findings"]))
 
     def test_monitoring_drops_discontinued_insulin_at_and_after_discharge(self):
         _, facts, rejected = extract.clean_facts(self.record, self.raw)
@@ -113,6 +128,17 @@ class SharedExtractionTest(unittest.TestCase):
             with self.subTest(stage=stage):
                 names = [drug for drug, _, _ in ctx.high_risk_meds(stage)]
                 self.assertEqual("insulin lispro" in names, stage == "inpatient")
+
+    def test_monitoring_does_not_propagate_another_formulations_stop(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        quote = "Insulin glargine stopped."
+        doc["text"] += "\n" + quote
+        stop = next(f for f in self.raw["facts"] if f.get("drug") == "insulin" and f.get("action") == "stop")
+        stop["quote"] = quote
+        _, facts, rejected = extract.clean_facts(self.record, self.raw)
+        self.assertEqual(rejected, [])
+        ctx = rules_engine.Context(self.record, {"facts": facts})
+        self.assertIn("insulin lispro", [d for d, _, _ in ctx.high_risk_meds("hospital_discharge")])
 
     def test_shared_stop_accepts_base_name_but_not_a_different_formulation(self):
         stage = "hospital_discharge"
@@ -125,6 +151,7 @@ class SharedExtractionTest(unittest.TestCase):
             ("insulin lispro", "Insulin glargine stopped.", "unknown"),
             ("insulin lispro", "Stop insulin glargine.", "unknown"),
             ("insulin", "Insulin glargine stopped.", "unknown"),
+            ("insulin", "Insulin was replaced by metformin.", "intended"),
             ("insulin glargine", "insulin glargine stopped", "unknown"),
             ("insulin glargine", "Insulin stopped.", "unknown"),
             ("insulin", "Proinsulin stopped", "unknown"),
@@ -147,6 +174,8 @@ class SharedExtractionTest(unittest.TestCase):
         stage = "hospital_discharge"
         for quote in (
             "Atorvastatin was replaced by rosuvastatin.",
+            "Atorvastatin stopped and was replaced by rosuvastatin.",
+            "Stopped atorvastatin and replaced it with rosuvastatin.",
             "Switched from atorvastatin to rosuvastatin.",
             "Changed atorvastatin to rosuvastatin.",
             "Replaced atorvastatin with rosuvastatin.",
