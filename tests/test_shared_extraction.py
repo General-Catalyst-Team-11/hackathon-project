@@ -232,6 +232,7 @@ class SharedExtractionTest(unittest.TestCase):
             "After insulin was stopped for hypoglycemia, switched from insulin to insulin glargine.",
             "No dizziness reported; switched from insulin to insulin glargine after insulin was stopped.",
             "Patient had no further hypoglycemia and insulin stopped and was replaced by insulin glargine",
+            "Switched from insulin to insulin glargine, not to stop insulin but to simplify dosing.",
             "Patient was not only switched from insulin to insulin glargine but also received counseling",
             "Patient was not only switched from insulin to insulin glargine after insulin was stopped "
             "but also received counseling.",
@@ -295,10 +296,14 @@ class SharedExtractionTest(unittest.TestCase):
         repeated_switch = f"{repeated_stop} and was replaced by insulin glargine."
         overlapping_stop = "from insulin to insulin glargine on day 2, then insulin stopped at discharge"
         overlapping_switch = f"Switched {overlapping_stop}."
+        negated_then_stopped = ("Switched from insulin to insulin glargine, not to stop insulin but to simplify dosing. "
+                                "Insulin stopped at discharge.")
         doc["text"] += f"\n{both}\n{repeated_switch} {repeated_stop} at discharge.\n{overlapping_switch}"
+        doc["text"] += f"\n{negated_then_stopped}"
         base = {"kind": "medication", "document": doc["id"]}
         for order_quote, stop_quote in ((switch, later_stop), (both, later_stop), (repeated_switch, repeated_stop),
-                                        (overlapping_switch, overlapping_stop), (overlapping_switch, overlapping_switch)):
+                                        (overlapping_switch, overlapping_stop), (overlapping_switch, overlapping_switch),
+                                        (negated_then_stopped, negated_then_stopped)):
             with self.subTest(order_quote=order_quote, stop_quote=stop_quote):
                 order = {**base, "quote": order_quote, "drug": "insulin glargine", "action": "new"}
                 stop = {**base, "quote": stop_quote, "drug": "insulin", "action": "stop"}
@@ -328,6 +333,10 @@ class SharedExtractionTest(unittest.TestCase):
             ("INSULIN LISPRO", "d/c insulin lispro", "intended"),
             ("insulin lispro", "Stop insulin at discharge.", "intended"),
             ("insulin lispro", "Insulin was discontinued.", "intended"),
+            ("insulin", "The plan was not to stop insulin.", "unknown"),
+            ("insulin", "Never stop insulin.", "unknown"),
+            ("insulin", "No stopping insulin.", "unknown"),
+            ("insulin", "Don't stop insulin.", "unknown"),
             ("insulin lispro", "Insulin glargine stopped.", "unknown"),
             ("insulin lispro", "Stop insulin glargine.", "unknown"),
             ("insulin", "Insulin glargine stopped.", "unknown"),
