@@ -205,6 +205,95 @@ def fit(match):
     return {"score": score, "reasons": [*reasons, capacity]}
 
 
+def fit_verdict(match):
+    if match["hard"]:
+        state, label = "critical", "Excluded"
+    elif match["context"]["beds_open_today_synthetic"] is None:
+        state, label = "neutral", "Can't rank: capacity unknown"
+    elif concerns := len(match["fit"] + match["other"]):
+        state, label = "review", f"{concerns} {'flag' if concerns == 1 else 'flags'}"
+    else:
+        state, label = "confirmed", "Strong fit"
+    return {"state": state, "label": label, **fit(match)}
+
+
+def next_actions(profile, personas):
+    recommendations = {m["ccn"]: m for m in profile["assessment"]["recommendations"]}
+    offers = profile.get("marketplace", {}).get("offers", {})
+    inactive = {"placed_elsewhere", "plan_denied", "withdrawn", "rejected", "accepted"}
+    approvals, blockers, updates, send = [], [], [], []
+
+    def action(kind, key, title, reason, target, evidence):
+        return {"id": f"{kind.replace('_', '-')}-{key}", "kind": kind, "title": title, "reason": reason,
+                "target": target, "evidence": evidence, "requires_human": True}
+
+    def source(name, quote):
+        return {"source": name, "quote": quote}
+
+    for ccn, offer in sorted(offers.items(), key=lambda row: (-fit(recommendations[row[0]])["score"]
+                             if row[0] in recommendations else 0, row[0])):
+        match = recommendations.get(ccn)
+        if offer["status"] != "provisional" or not match or match["hard"]:
+            continue
+        target = {"ccn": ccn, "offer": offer["offer"]}
+        if "revision" in offer:
+            target["revision"] = offer["revision"]
+        proof = [source("Placement marketplace", "Offer status: provisional"), *match["evidence"]]
+        if not match["evidence"]:
+            proof.append(source("snf_capabilities_synthetic.csv",
+                                f"beds_open_today: {match['context']['beds_open_today_synthetic']}"))
+        approvals.append(action("approve_plan", ccn, f"Review {match['name']}'s plan",
+                                "; ".join(fit(match)["reasons"]), target, proof))
+        for index, adjustment in enumerate(offer["plan"]["adjustments"]):
+            evidence = adjustment["evidence"]
+            updates.append(action("update_plan", f"{ccn}-{index}", "Review proposed plan change",
+                                  adjustment["proposal"] if evidence else
+                                  f"{adjustment['proposal']} Source evidence for this adjustment is missing.",
+                                  {**target, "adjustment": index}, evidence))
+    if profile["discharge_status"] == "placed_in_snf":
+        return []
+    patient = {item["key"]: item for item in personas["patient"]["parameters"]}
+    for facility in personas["snfs"]:
+        ccn = facility["id"]
+        match = recommendations.get(ccn)
+        if not match or match["hard"] or offers.get(ccn, {}).get("status") in inactive:
+            continue
+        params = {item["key"]: item for item in facility["parameters"]}
+        beds, programs = params["beds_open_today"], params["programs"]
+        unknown = [name for name in patient["needed_programs"]["value"] or []
+                   if (programs["value"] or {}).get(name) is None]
+        evidence = []
+        if beds["value"] is None:
+            evidence.append(source(beds["source"], "beds_open_today: (blank)"))
+        if unknown:
+            evidence.append(source(programs["source"], f"Unreported programs: {', '.join(unknown)}"))
+        if evidence:
+            reason = "Capacity not reported, so it can't be ranked." if beds["value"] is None else "A needed program is not reported."
+            draft = ("Can you confirm how many beds are open today?" if beds["value"] is None else "")
+            if unknown:
+                draft += (" " if draft else "") + f"Can you confirm availability for {', '.join(unknown)}?"
+            blockers.append(action("contact_facility", ccn, f"Contact {facility['name']}", reason,
+                                   {"ccn": ccn, "draft": draft}, evidence))
+    for item in patient.values():
+        if item["effect"] == "gate" and item["value"] is None:
+            blockers.append(action("ask_caregiver", item["key"], "Ask about supervision",
+                                   "Caregiver supervision is not documented.", {"key": item["key"],
+                                   "draft": "Can someone supervise and help at home after discharge?"},
+                                   item["evidence"] or [source(item["source"], f"{item['key']}: (not documented)")]))
+    for task in profile["assessment"]["findings"]["tasks"]:
+        if task["status"] != "open" or not task["evidence"]:
+            continue
+        updates.append(action("update_plan", task["key"], "Review mitigation task", task["description"],
+                              {"key": task["key"], "version": task["version"]}, task["evidence"]))
+    if profile["discharge_status"] == "needs_new_discharge" and profile["marketplace_candidates"]:
+        send.append(action("send_marketplace", profile["id"], "Send to the marketplace",
+                           "An eligible facility reports an open bed.", {},
+                           [source("snf_capabilities_synthetic.csv", f"CCN {ccn}, beds_open_today: "
+                                   f"{recommendations[ccn]['context']['beds_open_today_synthetic']}")
+                            for ccn in profile["marketplace_candidates"]]))
+    return (approvals[:1] + blockers + updates + send + approvals[1:])[:3]
+
+
 def _evaluate_case_mix(match, profile=None, risks=None, snf_profile=None):
     ccn = match["ccn"]
     managed = sanitize_snf_profile(ccn, snf_profile)
@@ -286,6 +375,11 @@ def _evaluate_case_mix(match, profile=None, risks=None, snf_profile=None):
 def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profile=None):
     managed = sanitize_snf_profile(match["ccn"], snf_profile)
     cmi_eval = _evaluate_case_mix(match, profile=profile, risks=risks, snf_profile=managed)
+
+    def managed_evidence(field):
+        return {"source": f"SNF-managed facility profile, CCN {match['ccn']}",
+                "quote": f"{field}: {managed[field]}"}
+
     adjustments = []
     for gap in match.get("other", []):
         if gap.startswith("staff speak "):
@@ -307,7 +401,7 @@ def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profil
                 f"Case Mix / acuity gap: Tier {patient_tier} monitoring exceeds facility SNF-managed target "
                 f"(Tier {managed['max_monitoring_tier']}+, {managed['target_cmi_band']}; synthetic profile)"
             ),
-            "evidence": rn_evidence,
+            "evidence": [managed_evidence("max_monitoring_tier"), *rn_evidence],
             "proposal": (
                 f"Propose hospital sign-off on an RN/LPN co-signed monitoring cadence aligned to "
                 f"{managed['rn_to_patient_ratio']} staffing with explicit physician escalation triggers and "
@@ -317,7 +411,7 @@ def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profil
     if any(t.get("type") in ("overdue", "lab", "monitoring") for t in (tasks or [])) and "daily" not in managed["lab_draw_cadence"].lower():
         adjustments.append({
             "gap": f"Lab draw cadence constraint ({managed['lab_draw_cadence']}; synthetic SNF-managed profile)",
-            "evidence": [],
+            "evidence": [managed_evidence("lab_draw_cadence")],
             "proposal": (
                 f"Confirm whether pending monitoring labs can be drawn prior to hospital discharge or scheduled "
                 f"with stat courier notice to match facility cadence ({managed['lab_draw_cadence']})."
@@ -327,7 +421,7 @@ def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profil
         if any(r.get("vector") == "medication" and r.get("severity") == "high" for r in _scoped_risks(risks, match["ccn"])):
             adjustments.append({
                 "gap": f"Pharmacy turnaround constraint ({managed['pharmacy_turnaround']}; synthetic SNF-managed profile)",
-                "evidence": [],
+                "evidence": [managed_evidence("pharmacy_turnaround")],
                 "proposal": (
                     "Request hospital confirmation of oral equivalents, explicit stop dates, and a bridge supply "
                     f"prior to transport to fit facility pharmacy turnaround ({managed['pharmacy_turnaround']})."
@@ -404,7 +498,7 @@ def _scoped_risks(risks, ccn=None):
     return scoped
 
 
-def _collect_evidence(match, risks, tasks):
+def _collect_evidence(match, risks, tasks, baseline_adjustments):
     seen = set()
     pool = []
     def add(items):
@@ -420,6 +514,8 @@ def _collect_evidence(match, risks, tasks):
         add(task.get("evidence"))
         for detail in (task.get("stage_details") or {}).values():
             add(detail.get("evidence"))
+    for adjustment in baseline_adjustments:
+        add(adjustment["evidence"])
     return pool
 
 
@@ -539,7 +635,7 @@ def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True, 
     fallback = _deterministic_adapt(match, profile=profile, risks=risks, tasks=tasks, snf_profile=snf_profile)
     if not use_llm or not os.getenv("LLM_BASE_URL"):
         return {**fallback, "source": "deterministic"}
-    allowed_evidence = _collect_evidence(match, risks, tasks)
+    allowed_evidence = _collect_evidence(match, risks, tasks, fallback["adjustments"])
     payload = _build_payload(match, profile, risks, tasks, reason, allowed_evidence, snf_profile=snf_profile)
     cache_key = hashlib.sha256(
         json.dumps([PROMPT_VERSION, os.getenv("LLM_MODEL", ""), payload], sort_keys=True).encode()

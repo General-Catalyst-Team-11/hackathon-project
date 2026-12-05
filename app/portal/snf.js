@@ -1,4 +1,4 @@
-import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, esc, evidence, heading, labels, list,
+import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, displayAnnotation, esc, evidence, heading, labels, list,
   patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar, riskProfile,
   statusBoard, tierLabel, visibleRisks, words} from "./portal-ui.js";
 
@@ -52,7 +52,7 @@ export function createSnf(portal) {
       <button class="button button-outline" type="button" data-action="snf-guide" data-key="${esc(receipt.offer || profile.id)}" aria-expanded="${expanded}">
         ${expanded ? "Hide review guidance" : "Help me review this transfer"}</button>
       ${expanded ? `<div class="agent-message" role="status"><strong>Assistant:</strong> ${esc(guidance.question)}
-        ${guidance.risks.length ? list(guidance.risks) : "<p>No risks were flagged in the available assessment.</p>"}
+        ${guidance.risks.length ? list(guidance.risks.map(displayAnnotation)) : "<p>No risks were flagged in the available assessment.</p>"}
         ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
       ${marketplace ? (draft ? planCard(draft, facilityName(portal.facility), draftActions, {snfDraft: true}) : `
         <label for="snf-draft-reason">Facility notes or staffing rationale (optional)</label>
@@ -101,7 +101,7 @@ export function createSnf(portal) {
         <span class="row-main"><strong class="row-title">${esc(patientName(item))}</strong><small class="row-sub">${esc(item.patient_id)} · ${esc(labels[item.stage])}
           ${item.referral ? ` · ${esc(item.referral.hospital)}` : ""}</small></span>
         ${pill(status, accepted ? "confirmed" : closed ? "critical" : "review", accepted ? "check" : closed ? "dash" : "clock")}
-        ${fit ? `<span class="row-sub fit-reasons"><strong>Fit score: ${esc(fit.score)}</strong>${fit.reasons.length ? ` · ${esc(fit.reasons.join(" · "))}` : ""}</span>` : ""}
+        ${fit ? `<span class="row-sub fit-reasons"><strong>Fit score: ${esc(fit.score)}</strong>${fit.reasons.length ? ` · ${esc(fit.reasons.map(displayAnnotation).join(" · "))}` : ""}</span>` : ""}
       </button>`;
     }).join("")}</div>`;
   }
@@ -112,7 +112,7 @@ export function createSnf(portal) {
     return `<details class="panel card" data-section-toggle="snf:facility-profile">
       <summary><strong>Facility profile &amp; Case Mix settings · ${esc(sp.facility_name)}</strong>
         (CMS Case-Mix Ratio: ${sp.cms_case_mix_ratio != null ? esc(sp.cms_case_mix_ratio) : "n/a"}, NYC metro median ${esc(sp.metro_cmi_median)})</summary>
-      <p class="citation">Real CMS staffing data (CMS 4pq5-n9py · ${esc(sp.cms_period || "Release date not provided")} · Adjusted RN hours/resident/day: ${esc(sp.adjusted_rn_hours ?? "n/a")}). Editable fields below are SNF-managed operational preferences (Synthetic, for demonstration) used by the placement assistant to evaluate patient fit and care-plan alterations.</p>
+      <p class="citation">CMS staffing data (CMS 4pq5-n9py · ${esc(sp.cms_period || "Release date not provided")} · Adjusted RN hours/resident/day: ${esc(sp.adjusted_rn_hours ?? "n/a")}). Editable fields below are SNF-managed operational preferences used by the placement assistant to evaluate patient fit and care-plan alterations.</p>
       <div class="stack">
         <label class="field">Target Case Mix band
           <input class="input" id="snf-target-cmi" maxlength="1000" value="${esc(sp.target_cmi_band || "")}"></label>
@@ -141,14 +141,15 @@ export function createSnf(portal) {
 
   function snf(profile) {
     const {profiles, facility, facilities} = portal;
-    const actionable = profile && ["pending", "accepted"].includes(profile.receipt?.status);
+    const primaryInSidebar = profile && (["pending", "accepted"].includes(profile.receipt?.status)
+      || (!portal.legacy && profile.receipt?.status === "provisional"));
     const ranked = [...profiles].sort((a, b) => (b.receiving_fit?.score ?? -1) - (a.receiving_fit?.score ?? -1)
       || a.patient_id.localeCompare(b.patient_id));
     return `${heading("Receiving care team", "SNF transfer inbox", "Review incoming transfers, decide whether to accept, and coordinate the care plan.")}
       <section class="panel card">
         <div class="inbox-toolbar"><label class="label" for="facility">Receiving facility</label><select class="select" id="facility">
           <option value="">Choose facility</option>${facilities.map((item) => `<option value="${esc(item.ccn)}" ${facility === item.ccn ? "selected" : ""}>${esc(item.name)}</option>`).join("")}
-          </select><button class="button ${actionable ? "button-outline" : "button-default"}" type="button" data-action="refresh">Refresh inbox</button></div>
+          </select><button class="button ${primaryInSidebar ? "button-outline" : "button-default"}" type="button" data-action="refresh">Refresh inbox</button></div>
         ${facility ? "" : '<p class="empty">Choose a facility to see its assigned transfers.</p>'}
       </section>
       ${facility ? snfProfileCard() : ""}
@@ -163,10 +164,11 @@ export function createSnf(portal) {
     if (receiptSection(profile) === "closed") {
       return `<section id="profile" class="panel card" data-patient="${esc(profile.id)}" tabindex="-1">
         <h2>${esc(patientName(profile))}</h2>${pill(offerLabels[profile.receipt.status], "critical", "dash")}
-        ${profile.receipt.reason ? `<p>${esc(profile.receipt.reason)}</p>` : ""}</section>`;
+        ${profile.receipt.reason ? `<p>${esc(displayAnnotation(profile.receipt.reason))}</p>` : ""}</section>`;
     }
     return `<section id="profile" data-patient="${esc(profile.id)}" tabindex="-1">
-        <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(facility))}</p></div></header>
+        <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(facility))}</p></div>
+          ${portal.legacy ? "" : `<a class="button ${provisional ? "button-default" : "button-ghost"}" href="#patient/${encodeURIComponent(profile.id)}">View placement profile</a>`}</header>
         ${assessmentNotice(profile)}
         ${sectionToggle("placement", "SNF Placement")}${placementTier(profile, accepted, true)}</details>
         ${profile.receipt?.status === "pending" ? snfReview(profile) : ""}
@@ -192,10 +194,10 @@ export function createSnf(portal) {
       <p>Confirm that your team can carry out the monitoring and mitigation plan. ${provisional ? "Provisional acceptance sends a draft for hospital review." : "Acceptance records your decision here."} It does not book a bed or change orders.</p></div>
       ${profile.assessment.limits.length ? assessmentNotice(profile) : ""}
       ${risks.length ? `<div class="group">${risks.map((risk) => `<div class="evidence" data-state="suggested">
-        <strong>${esc(risk.title ?? (risk.concerns.join(", ") || words(risk.type)))}</strong><p>${esc(risk.explanation)}</p>
+        <strong>${esc(displayAnnotation(risk.title ?? (risk.concerns.join(", ") || words(risk.type))))}</strong><p>${esc(displayAnnotation(risk.explanation))}</p>
         ${evidence(risk.evidence)}</div>`).join("")}</div>` : '<p class="muted">No medication or monitoring risks flagged in the available assessment.</p>'}
       <div class="card stack"><h3>Receiving facility fit</h3>
-        ${match ? (facilityFlags.length ? list(facilityFlags) : "<p>No flags in the available facility checks.</p>") +
+        ${match ? (facilityFlags.length ? list(facilityFlags.map(displayAnnotation)) : "<p>No flags in the available facility checks.</p>") +
           evidence(match.evidence, match.periods) : '<p class="muted">Facility fit not assessed for this offer.</p>'}</div>
       <label class="field">Acceptance rationale (optional)
         <textarea id="acceptance-reason" class="textarea" maxlength="2000" rows="2">${esc(prefillReason)}</textarea></label>`;

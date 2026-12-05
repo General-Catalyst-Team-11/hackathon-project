@@ -20,6 +20,8 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[c]));
 const words = (key) => key.replaceAll("_", " ");
+const displayAnnotation = (text) => text.replaceAll(" (synthetic capability data)", "")
+  .replace(/(?:SYNTHETIC )?snf_capabilities_synthetic\.csv/g, "Facility capability CSV");
 const stageName = (key) => stageLabels[key] ?? words(key);
 const present = (value) => value !== "" && value != null;
 const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
@@ -33,8 +35,7 @@ function evidence(items, periods) {
   return `<details><summary>Evidence quotes (${items.length})</summary>
     ${items.map(({ source, quote }) => `<figure>
       <blockquote>${esc(quote)}</blockquote>
-      <figcaption>${esc(source)}${source.startsWith("CMS 4pq5-n9py") ? `<br>${providerCitation(periods)}` : ""}
-        ${source.startsWith("SYNTHETIC ") ? '<br>Synthetic, for demonstration' : ""}</figcaption>
+      <figcaption>${esc(displayAnnotation(source))}${source.startsWith("CMS 4pq5-n9py") ? `<br>${providerCitation(periods)}` : ""}</figcaption>
     </figure>`).join("")}
   </details>`;
 }
@@ -60,7 +61,7 @@ function facilityCard(facility, role, distance, selected, overrideReason) {
     <p class="muted">${esc(city)} · CCN ${esc(ccn)}</p>
     ${excluded ? `<p class="badge high">Excluded: Special Focus Facility</p>
       <p><label>Override reason <input type="text" data-override-reason required value="${esc(selected ? overrideReason : "")}"></label></p>` : ""}
-    <p class="source">Distance: ${distance ? `${esc(distance)} · <a href="../data/synthetic/facility_profiles_synthetic.json">Synthetic demo profile</a>` : "Not reported"}</p>
+    <p class="source">Distance: ${distance ? `${esc(distance)} · <a href="../data/synthetic/facility_profiles_synthetic.json">Facility profile</a>` : "Not reported"}</p>
     <div class="actions">
       <button class="button button-outline" type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="${excluded ? "Record override" : "Record placement choice"}: ${esc(name)}">${excluded ? "Record override" : "Record placement choice"}</button>
       ${excluded ? `<button class="button button-ghost" type="button" data-clear-override="${esc(ccn)}"${selected ? "" : " hidden"}>Clear override</button>` : ""}
@@ -76,7 +77,7 @@ function facilityCard(facility, role, distance, selected, overrideReason) {
       esc(context.hai_pct) + "%" : "Not reported"}</dd></div></dl>
     <p>${esc(context.hai_vs_national)}</p>
     <p class="source"><a href="${cmsQrp}">CMS fykj-qjee</a> · Measurement period: ${esc(periods?.qrp_hai || "Not provided")}</p>
-    <div class="capabilities"><p class="eyebrow">Synthetic, for demonstration</p>
+    <div class="capabilities">
       <dl class="metrics">
         <div><dt>Staff languages</dt><dd>${esc(context.staff_languages_synthetic?.join(", ") || "Not reported")}</dd></div>
         <div><dt>Open beds</dt><dd>${esc(context.beds_open_today_synthetic ?? "Not reported")}</dd></div>
@@ -118,11 +119,10 @@ function show(data, tierRules, distances) {
       .map(({ quote }) => quote.match(/\(([^()]+)\)$/)?.[1] ?? "Not provided"))];
     return `<article class="card finding">
       <div class="card-meta">${severityPill(severity)}<span>${esc(id)} · ${esc(words(subtype === "communication" ? type : (subtype ?? type)))}</span></div>
-      <h4>${esc(type === "communication_gap" ? "Caregiver update missing" : concerns.join(", ") || words(type))}</h4>
-      <p>${esc(explanation)}</p>
+      <h4>${esc(type === "communication_gap" ? "Caregiver update missing" : displayAnnotation(concerns.join(", ") || words(type)))}</h4>
+      <p>${esc(displayAnnotation(explanation))}</p>
       ${providerEvidence ? `<p class="source">${providerCitation(periods)}</p>` : ""}
       ${qrpPeriods.length ? `<p class="source"><a href="${cmsQrp}">CMS fykj-qjee</a> · Measurement period: ${esc(qrpPeriods.join("; "))}</p>` : ""}
-      ${item.evidence.some(({ source }) => source.startsWith("SYNTHETIC ")) ? '<p class="source">Facility capabilities: Synthetic, for demonstration</p>' : ""}
       <div class="missing"><strong>Missing information</strong>${missing_information.length ? list(missing_information) : "<p>None reported.</p>"}</div>
       ${(item.risk_factors || []).length ? `<div class="missing"><strong>Risk factors</strong>${list(item.risk_factors.map(({ reason }) => reason))}</div>` : ""}
       ${evidence([...item.evidence, ...(item.risk_factors || []).map((factor) => factor.evidence).filter(Boolean)], periods)}
@@ -285,7 +285,7 @@ function show(data, tierRules, distances) {
 async function load() {
   const patient = new URLSearchParams(location.search).get("patient") ?? "SYN-001";
   if (!/^SYN-\d+$/.test(patient)) {
-    $("notice").textContent = "Use a synthetic patient ID, such as SYN-001.";
+    $("notice").textContent = "Use a patient ID such as SYN-001.";
     return;
   }
   async function read(path) {

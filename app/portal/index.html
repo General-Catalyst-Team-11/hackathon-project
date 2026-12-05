@@ -3,25 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Transfer Portal</title>
+  <title>Placement marketplace</title>
   <link rel="stylesheet" href="/design/tokens.css">
   <link rel="stylesheet" href="/design/components.css">
   <link rel="stylesheet" href="/portal.css">
   <link rel="stylesheet" href="/hospital.css">
   <link rel="stylesheet" href="/snf.css">
+  <link rel="stylesheet" href="/exchange.css">
   <script type="module" src="/portal.js"></script>
 </head>
 <body>
   <header class="app-bar">
-    <div class="container"><span class="title">Transfer Portal</span><span class="badge badge-outline">Synthetic data · Epic feed simulated · Facility capabilities: Synthetic, for demonstration</span></div>
+    <div class="container">
+      <span id="app-title" class="title">Placement marketplace</span>
+      <fieldset class="radio-group" id="exchange-roles" hidden>
+        <legend>Nurse role preview</legend>
+        <label><input type="radio" name="exchange-role" value="hospital" data-exchange-role checked><span>Hospital</span></label>
+        <label><input type="radio" name="exchange-role" value="snf" data-exchange-role><span>SNF</span></label>
+      </fieldset>
+      <nav id="exchange-links" aria-label="Marketplace pages"></nav>
+      <span class="badge badge-outline synthetic-indicator">Synthetic data</span>
+    </div>
   </header>
-  <div class="glance chrome">
+  <div class="glance chrome" id="glance-bar">
     <div class="container rolebar">
-      <nav id="roles" aria-label="Nurse role">
+      <div id="legacy-roles" hidden><nav id="roles" aria-label="Nurse role">
         <button class="button button-outline" type="button" data-role="hospital" aria-pressed="true">Hospital discharge nurse</button>
         <button class="button button-outline" type="button" data-role="snf" aria-pressed="false">SNF nurse</button>
         <a class="button button-ghost" href="/pitch">Pitch</a>
-      </nav>
+      </nav></div>
+      <div id="exchange-glance" class="exchange-glance" role="status"></div>
       <span class="next" id="glance-status" role="status">Role preview. No live login.</span>
     </div>
   </div>
@@ -40,6 +51,19 @@
       <p id="transfer-sheet-message" role="status"></p>
       <button class="button button-default" type="button" id="confirm-transfer">Confirm</button>
     </div>
+  </dialog>
+  <dialog id="exchange-sheet" class="sheet" aria-labelledby="exchange-sheet-title">
+    <form id="exchange-form">
+      <header class="sheet-header">
+        <button class="button button-ghost" id="exchange-cancel" type="button" autofocus>Cancel</button>
+        <h2 class="sheet-title" id="exchange-sheet-title">Review decision</h2>
+      </header>
+      <div class="sheet-content" id="exchange-sheet-body"></div>
+      <div class="sheet-footer">
+        <p id="exchange-sheet-message" role="status"></p>
+        <button class="button button-default" type="submit" id="exchange-confirm">Confirm</button>
+      </div>
+    </form>
   </dialog>
 </body>
 </html>
