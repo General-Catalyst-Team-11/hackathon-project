@@ -27,7 +27,8 @@ def _d(s):
 
 
 _GENERIC = {"new", "medication", "medications", "meds", "order", "started", "stopped", "change", "changes", "with", "from", "that", "this",
-            "patient", "elevated", "increased", "decreased", "high", "worse", "improved"}
+            "patient", "elevated", "increased", "decreased", "high", "worse", "improved",
+            "daily", "twice", "hours", "needed", "dose", "tablet", "mouth"}
 
 _PHRASES = {"blood pressure": "bp", "heart rate": "hr", "oxygen": "o2", "physical therapy": "pt", "occupational therapy": "ot"}
 _ABBREV = set(_PHRASES.values())
