@@ -3,10 +3,9 @@ import json
 import os
 from copy import deepcopy
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from engine import extract, facilities, pipeline, rules_engine
-from med_engine.run import run as medication
+from med_engine.run import run_record as medication
 
 from .agents import snf_agent
 
@@ -89,37 +88,32 @@ def assess(pid, stage, selected=None, progress=lambda *_: None):
     record["medication_lists"] = {key: value for key, value in record["medication_lists"].items() if key in included}
     docs = [doc["id"] for doc in record["documents"]]
     limits = []
-    with TemporaryDirectory() as tmp:
-        path = Path(tmp) / "record.json"
-        path.write_text(json.dumps(record))
-        extraction = {"facts": [], "rejected": []}
-        if raw:
-            scoped = {**raw, "facts": [f for f in raw["facts"] if f.get("document") in docs]}
-            _, facts, rejected = extract.clean_facts(record, scoped)
-            extraction = {"facts": facts, "rejected": rejected, "model": "Saved, verified extraction"}
-        elif os.getenv("LLM_BASE_URL"):
-            try:
-                extraction = extract.extract(record)
-            except Exception:
-                limits.append("The configured extraction service did not return a usable result.")
-        progress("extraction", "done" if extraction["facts"] else "not assessed")
-        progress("medication", "running")
-        progress("interactions", "running")
-        med = medication(path)
-        path.write_text(json.dumps(med))
-        progress("medication", "done")
-        progress("interactions", "done")
-        if extraction["facts"]:
-            progress("monitoring", "running")
-            progress("facility", "running")
-            output = pipeline.run(record, extraction, path)
-            progress("monitoring", "done")
-            progress("facility", "done")
-        else:
-            progress("monitoring", "not assessed")
-            progress("facility", "not assessed")
-            output = {**med, "tiers": {}, "facilities": [], "facility_alternatives": []}
-            limits.append("Monitoring, communication, and tier-based facility assessment were not scored. No verified extraction was available.")
+    extraction = {"facts": [], "rejected": []}
+    if raw:
+        scoped = {**raw, "facts": [f for f in raw["facts"] if f.get("document") in docs]}
+        _, facts, rejected = extract.clean_facts(record, scoped)
+        extraction = {"facts": facts, "rejected": rejected, "model": "Saved, verified extraction"}
+    elif os.getenv("LLM_BASE_URL"):
+        try:
+            extraction = extract.extract(record)
+        except Exception:
+            limits.append("The configured extraction service did not return a usable result.")
+    assessed = bool(extraction["facts"])
+    progress("extraction", "done" if assessed else "not assessed")
+    progress("medication", "running")
+    progress("interactions", "running")
+    if assessed:
+        progress("monitoring", "running")
+        progress("facility", "running")
+        output = pipeline.run(record, extraction)
+    else:
+        med = medication(record, facts=[])
+        output = {**med, "tiers": {}, "facilities": [], "facility_alternatives": []}
+        limits.append("Monitoring, communication, and tier-based facility assessment were not scored. No verified extraction was available.")
+    progress("medication", "done")
+    progress("interactions", "done")
+    progress("monitoring", "done" if assessed else "not assessed")
+    progress("facility", "done" if assessed else "not assessed")
     recommendations = []
     if stage == STAGES[0]:
         progress("ranking", "running")

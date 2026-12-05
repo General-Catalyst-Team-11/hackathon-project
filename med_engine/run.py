@@ -6,14 +6,20 @@ import os
 from . import context
 from .align import grid
 from .evidence import verify
-from .load import load
+from .load import STAGES, load, prepare
 from .rules import RULES, hold_tasks
 
-STAGE_ORDER = ["home", "inpatient", "hospital_discharge", "snf_admission", "snf_day4"]
-
-
 def run(path):
-    rec = load(path)
+    return _run(load(path))
+
+
+def run_record(record, *, facts=None):
+    """Use verified shared facts for intent when supplied, without a separate judge."""
+    return _run(prepare(record), facts)
+
+
+def _run(rec, facts=None):
+    rec["_shared_facts"] = facts
     g = grid(rec)
     findings = [f for rule in RULES for f in rule(rec, g)]
     # No evidence, no finding: every document quote must be exact.
@@ -21,7 +27,7 @@ def run(path):
         f["evidence"] = [e for e in f["evidence"] if not e["source"].startswith("DOC-") or verify(rec, e)]
     findings = [f for f in findings if f["evidence"]]
     findings = [context.apply(rec, f) for f in findings]
-    findings.sort(key=lambda f: STAGE_ORDER.index(f["stages"][0]))
+    findings.sort(key=lambda f: STAGES.index(f["stages"][0]))
     for n, f in enumerate(findings, 1):
         f["id"] = f"M{n}"
     tasks = hold_tasks(rec, g)
@@ -29,7 +35,8 @@ def run(path):
         t["id"] = f"T{n}"
     return {"patient_id": rec["patient"]["id"],
             "_synthetic": "Generated from SYNTHETIC patient data. Not clinical guidance.",
-            "generated_by": f"med_engine (rules; judge backend: {os.getenv('JUDGE', 'stub')})",
+            "generated_by": ("med_engine (rules; shared extraction)" if facts is not None
+                             else f"med_engine (rules; judge backend: {os.getenv('JUDGE', 'stub')})"),
             "findings": [{"id": f.pop("id"), **f} for f in findings],
             "tasks": [{"id": t.pop("id"), **t} for t in tasks]}
 

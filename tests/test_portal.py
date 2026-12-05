@@ -235,6 +235,21 @@ class PortalTest(unittest.TestCase):
                     server.shutdown()
                     worker.join()
 
+    @patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"})
+    def test_legacy_profile_loads_without_review_or_checklist_maps(self):
+        profile = flow.create("SYN-001", "Simulated Epic import")
+        del profile["reviews"], profile["completed"]
+        with tempfile.TemporaryDirectory() as directory:
+            store = Path(directory) / "transfers.json"
+            saved = {profile["id"]: profile}
+            store.write_text(json.dumps(saved))
+            with Portal(("127.0.0.1", 0), store) as server:
+                restored = flow.view(server.profiles[profile["id"]])
+                self.assertEqual(restored["reviews"], {})
+                self.assertEqual(restored["completed"], {})
+                self.assertTrue(restored["assessment"]["followups"])
+                self.assertEqual(flow.read(store)[profile["id"]], server.profiles[profile["id"]])
+
     def exercise(self, server, store):
         def request(path="/api/portal", payload=None, expect=200, headers=None):
             with_connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
@@ -274,6 +289,11 @@ class PortalTest(unittest.TestCase):
                 self.assertEqual(response.status, 200)
                 self.assertEqual(response.headers.get_content_type(), media)
                 self.assertIn(marker, response.read())
+        self.assertEqual(request("/samples/SYN-001-discharge-packet.json"),
+                         flow.read(flow.DATA / "patient_record.json"))
+        self.assertEqual(request("/samples/SYN-002-discharge-packet.json"),
+                         flow.read(flow.DATA / "patients/SYN-002/patient_record.json"))
+        request("/samples/SYN-003-discharge-packet.json", expect=404)
         act("upload", record={"patient": {"id": "SYN-001"}}, expect=400)
         with patch.object(server, "save", side_effect=OSError("simulated disk failure")) as failed_save:
             failure = {"error": "Could not save the transfer. Try again."}
@@ -283,6 +303,7 @@ class PortalTest(unittest.TestCase):
             self.assertEqual(request()["profiles"], [])
             self.assertFalse(store.exists())
         packet = flow.RECORDS["SYN-002"]
+        self.assertEqual(packet, request("/samples/SYN-002-discharge-packet.json"))
         offline = act("upload", record=packet)
         self.assertEqual(offline["patient_id"], "SYN-002")
         self.assertIn("not scored", " ".join(offline["assessment"]["limits"]))
