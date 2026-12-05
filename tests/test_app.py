@@ -153,7 +153,11 @@ class AppTest(unittest.TestCase):
 const payload = %s;
 const hospitalPayload = %s;
 const release = %s;
-window.fetch = async (url) => {
+const rejectError = "Enter a reason for rejecting the transfer. Use up to 2,000 characters.";
+window.fetch = async (url, options) => {
+  if (options?.body && JSON.parse(options.body).action === "reject-transfer") {
+    return new Response(JSON.stringify({error: rejectError}), {status: 400});
+  }
   if (url !== "/api/portal/epic-refresh") {
     return new Response(JSON.stringify(url.includes("role=snf") ? payload : hospitalPayload));
   }
@@ -248,25 +252,35 @@ const observer = new MutationObserver(() => {
         && document.querySelectorAll("#workspace .button-default").length === 1) {
       document.body.dataset.snfSidebar = "passed";
     }
-    step++;
+    step = -3;
     setTimeout(() => {
       sidebar.querySelector("[data-action=close-sidebar]").click();
       if (document.querySelector("#patient-sidebar[hidden]") && document.activeElement.matches(".receiving-board [data-open]")) {
         document.body.dataset.snfClose = "passed";
       }
+      step = 4;
       document.activeElement.click();
     }, 0);
-  } else if (step === 4 && document.querySelector("[data-action=review-transfer]")) {
-    observer.disconnect();
+  } else if (step === 4 && !document.querySelector("#workspace").inert
+      && document.querySelector("[data-action=review-transfer]")) {
+    step++;
     document.querySelector("[data-action=review-transfer]").click();
     const evidence = [...document.querySelectorAll("#transfer-sheet .src")].find(
       (item) => item.textContent.includes("CMS 4pq5-n9py"));
     if (evidence?.textContent.includes(release) && !evidence.textContent.includes("Release date not provided")) {
       document.body.dataset.staffingSmoke = "passed";
     }
+    document.querySelector("#transfer-sheet").close();
+    document.querySelector("[data-action=reject-transfer]").click();
+  } else if (step === 5 && !document.querySelector("#workspace").inert
+      && [document.querySelector("#message"), document.querySelector("#reject-transfer-error")]
+        .some(node => node?.textContent === rejectError)) {
+    observer.disconnect();
+    const alert = document.querySelector("#patient-sidebar #reject-transfer-error[role=alert]");
+    document.body.dataset.snfRejectError = alert?.textContent === rejectError ? "passed" : "outside sidebar";
   }
 });
-observer.observe(document.querySelector("#workspace"), {childList: true});
+observer.observe(document.body, {childList: true, attributes: true, subtree: true});
 </script>
 """ % (json.dumps(payload).replace("<", "\\u003c"), json.dumps(hospital_payload).replace("<", "\\u003c"),
        json.dumps(match["periods"]["staffing"]))
@@ -295,6 +309,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
         self.assertIn('data-snf-board="passed"', body_tag)
         self.assertIn('data-snf-sidebar="passed"', body_tag)
         self.assertIn('data-snf-close="passed"', body_tag)
+        self.assertIn('data-snf-reject-error="passed"', body_tag)
 
     def test_design_gallery_tabs_tooltip_and_dialog(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -5,6 +5,8 @@ import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, esc, ev
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
   plan_denied: "Plan denied by hospital", placed_elsewhere: "Placed elsewhere", withdrawn: "Withdrawn", rejected: "Rejected"};
 const draftFields = {"reject-transfer": "rejection-note", "draft-call": "risk-synthesis", "amend-plan": "amendment-note"};
+const receiptActions = ["reject-transfer", "draft-call", "finish-call", "amend-plan"];
+const actionError = (action) => `<p class="receiving-error" id="${action}-error" role="alert"></p>`;
 const receivingSections = [
   ["needs-review", "Needs review", "needs_review"],
   ["awaiting-approval", "Plan proposed · Awaiting hospital approval", "next"],
@@ -39,6 +41,7 @@ export function createSnf(portal) {
       <label for="rejection-note">Reason for rejection (required to reject)</label>
       <textarea class="textarea" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
       <button class="button button-outline" type="button" data-action="reject-transfer">Reject transfer</button>
+      ${actionError("reject-transfer")}
     </section>`;
   }
 
@@ -50,12 +53,15 @@ export function createSnf(portal) {
       <label for="risk-synthesis">Your synthesis of the risks</label>
       <textarea class="textarea" id="risk-synthesis" maxlength="2000" rows="3">${esc(draftValue(profile, "risk-synthesis", receipt.synthesis))}</textarea>
       <button class="button ${receipt.script ? "button-outline" : "button-default"}" type="button" data-action="draft-call">Draft call script</button>
+      ${actionError("draft-call")}
       ${receipt.script ? `<div class="agent-message"><strong>Assistant · Draft call script</strong><p>${esc(receipt.script)}</p></div>
         ${receipt.call_done ? pill("Call recorded as done", "confirmed", "check") :
-          '<button class="button button-default" type="button" data-action="finish-call">Mark call done</button>'}` : ""}
+          `<button class="button button-default" type="button" data-action="finish-call">Mark call done</button>
+          ${actionError("finish-call")}`}` : ""}
       ${receipt.call_done ? `<label for="amendment-note">Agreed care-plan amendment</label>
         <textarea class="textarea" id="amendment-note" maxlength="2000" rows="3">${esc(draftValue(profile, "amendment-note"))}</textarea>
-        <button class="button button-default" type="button" data-action="amend-plan">Record amendment</button>` : ""}
+        <button class="button button-default" type="button" data-action="amend-plan">Record amendment</button>
+        ${actionError("amend-plan")}` : ""}
       ${receipt.amendments?.length ? `<h4>Amendments shared with the hospital</h4>${list(receipt.amendments)}` : ""}
     </section>`;
   }
@@ -209,7 +215,6 @@ export function createSnf(portal) {
           else snfGuides.add(key);
           return;
         }
-        const receiptActions = ["reject-transfer", "draft-call", "finish-call", "amend-plan"];
         if (receiptActions.includes(action)) {
           const profile = activeProfile();
           const receipt = profile?.receipt;
@@ -227,7 +232,7 @@ export function createSnf(portal) {
         await mutate(action, {stage: button.dataset.stage});
         await refresh();
         return "New documents assessed.";
-      }).then(() => {
+      }, "", receiptActions.includes(action) ? `${action}-error` : undefined).then(() => {
         if (action === "snf-guide") document.querySelector("[data-action=snf-guide]")?.focus();
       });
     }
