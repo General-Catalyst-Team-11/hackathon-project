@@ -289,9 +289,9 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
     }
 
 
-def adapt(match, profile=None, risks=None, tasks=None, reason=""):
+def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True):
     fallback = _deterministic_adapt(match)
-    if not os.getenv("LLM_BASE_URL"):
+    if not use_llm or not os.getenv("LLM_BASE_URL"):
         return {**fallback, "source": "deterministic"}
     allowed_evidence = _collect_evidence(match, risks, tasks)
     payload = _build_payload(match, profile, risks, tasks, reason, allowed_evidence)

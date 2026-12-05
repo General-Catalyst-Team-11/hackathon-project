@@ -695,3 +695,10 @@ class PortalTest(unittest.TestCase):
         self.assertFalse(any("335472" in e["source"] or "Central Queens" in e["quote"]
                              for e in qb_captured["payload"]["allowed_evidence"]))
 
+        # Seeding demo placements never calls the remote LLM or auto-approves unreviewed LLM plans.
+        with (tempfile.TemporaryDirectory() as directory,
+              patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
+              patch("app.portal.agents.placement_agent.llm.chat_json", side_effect=AssertionError("LLM called during seed"))):
+            with Portal(("127.0.0.1", 0), Path(directory) / "transfers.json") as seeded_server:
+                self.assertTrue(seeded_server.profiles)
+

@@ -73,7 +73,7 @@ class Portal(ThreadingHTTPServer):
                     if state != "pending":
                         Handler.update_marketplace_offer(profile, ccn, offer, "accept-transfer", {
                             "reason": "Simulated receiving nurse review for the demo.",
-                        })
+                        }, use_llm=False)
                     if state == "accepted":
                         Handler.decide_plan(profile, "approve-plan", {"ccn": ccn, "offer": offer["offer"]})
             profile = {**profile, "reviews": profile.get("reviews") or {}, "completed": profile.get("completed") or {}}
@@ -338,7 +338,7 @@ class Handler(BaseHTTPRequestHandler):
             Handler.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("offer"))
 
     @staticmethod
-    def update_marketplace_offer(profile, ccn, offer, action, request):
+    def update_marketplace_offer(profile, ccn, offer, action, request, use_llm=True, plan=None):
         if action == "open":
             if not offer["seen"]:
                 offer["seen"] = True
@@ -356,14 +356,16 @@ class Handler(BaseHTTPRequestHandler):
             reason = request.get("reason", "")
             if not isinstance(reason, str) or len(reason) > 2000:
                 raise ValueError("Enter an acceptance rationale of up to 2,000 characters.")
-            match = next(item for item in flow.marketplace_candidates(profile) if item["ccn"] == ccn)
-            plan = placement_agent.adapt(
-                match,
-                profile=profile,
-                risks=flow.portal_risks(profile),
-                tasks=profile["assessment"]["findings"]["tasks"],
-                reason=reason.strip(),
-            )
+            if plan is None:
+                match = next(item for item in flow.marketplace_candidates(profile) if item["ccn"] == ccn)
+                plan = placement_agent.adapt(
+                    match,
+                    profile=profile,
+                    risks=flow.portal_risks(profile),
+                    tasks=profile["assessment"]["findings"]["tasks"],
+                    reason=reason.strip(),
+                    use_llm=use_llm,
+                )
             offer.update(status="provisional", plan=plan)
             Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(True, reason.strip()))
         else:
