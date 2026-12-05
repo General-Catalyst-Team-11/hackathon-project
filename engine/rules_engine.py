@@ -29,7 +29,7 @@ def _d(s):
 _GENERIC = {"new", "medication", "medications", "meds", "order", "started", "stopped", "change", "changes", "with", "from", "that", "this",
             "patient", "elevated", "increased", "decreased", "high", "worse", "improved",
             "daily", "twice", "hours", "needed", "dose", "tablet"}
-_DOSE = re.compile(r"\d+(\.\d+)?(mg|mcg|g|ml|units?|meq|mmol)?")
+_DOSE = re.compile(r"\d+(\.\d+)?(mg|mcg|g|ml|units?|meq|mmol|h|hrs?|hours?|d|days?|wks?|weeks?|min|mins|x)?")
 
 _PHRASES = {"blood pressure": "bp", "heart rate": "hr", "oxygen": "o2", "physical therapy": "pt", "occupational therapy": "ot"}
 _ABBREV = set(_PHRASES.values())
