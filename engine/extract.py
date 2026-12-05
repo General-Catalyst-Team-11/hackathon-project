@@ -15,7 +15,7 @@ from pathlib import Path
 
 from engine import llm
 
-PROMPT_VERSION = "extract-v2"
+PROMPT_VERSION = "extract-v3"
 
 MED_ACTIONS = ["new", "continue", "hold", "stop", "resume", "change", "listed"]
 FACTORS = {
@@ -48,6 +48,7 @@ Fact kinds:
    wound: needs_care (incision with staples/sutures, dressing, or open wound), healing (healing, no drainage), none.
    vitals: unstable (needs vasopressors/ICU-level), abnormal (out of range but not unstable), stable.
    readmission_risk: high, moderate, low (only if a document states it).
+   One monitoring fact per sentence; never merge sentences into one quote. Rate mobility on walking and transfers only; mention stairs in "value" but do not let stairs set the level.
    Also set "value": a short plain-language summary of the fact.
 3. "communication": a documented update, teaching or conversation with the patient or family/caregiver, OR an explicit statement that no such contact happened (no_contact=true). Fields: with (list of "patient" and/or caregiver ids such as "CG-1"), topics (list of short strings; name drugs by the same generic name used in medication facts, e.g. "warfarin" not "Coumadin"; spell out abbreviations, e.g. "blood pressure" not "BP"), teach_back (true only if teach-back/return demonstration is documented), no_contact.
 4. "change": a clinically significant change at the time of the document that the patient/family should hear about: new_medication, medication_stopped, vital_signs, function, discharge_readiness, condition, other. Field: description.
