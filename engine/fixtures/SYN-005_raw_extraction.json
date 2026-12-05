@@ -1,0 +1,24 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"inpatient","DOC-04":"inpatient","DOC-05":"inpatient","DOC-06":"hospital_discharge","DOC-07":"snf_admission","DOC-08":"snf_admission","DOC-09":"snf_day4","DOC-10":"snf_day4"},
+  "facts": [
+    {"kind":"monitoring","document":"DOC-02","quote":"Sacral ulcer stage III, 4 cm x 3 cm, full-thickness skin loss with visible subcutaneous fat, increased drainage, no exposed muscle or bone.","factor":"wound","level":"complex"},
+    {"kind":"medication","document":"DOC-02","quote":"Metformin held during the infection; resume when eating normally.","drug":"metformin","action":"hold"},
+    {"kind":"medication","document":"DOC-03","quote":"Insulin glargine reduced from 24 units to 12 units at bedtime.","drug":"insulin glargine","action":"change"},
+    {"kind":"medication","document":"DOC-04","quote":"Ceftriaxone stopped; switched to cefpodoxime 200 mg oral twice daily through 2026-11-17 to complete 7 days of antibiotics.","drug":"ceftriaxone","action":"stop"},
+    {"kind":"monitoring","document":"DOC-05","quote":"Transfers bed to chair with assist of 2 and slide board. Unable to ambulate","factor":"mobility","level":"dependent"},
+    {"kind":"care_need","document":"DOC-05","quote":"Recommend SNF for rehab and wound care.","need":"wound_care"},
+    {"kind":"monitoring","document":"DOC-06","quote":"Cognition at baseline, oriented to person only.","factor":"cognition","level":"impaired"},
+    {"kind":"medication","document":"DOC-06","quote":"Insulin glargine 12 units subcutaneous at bedtime, reduced from home dose of 24 units after hypoglycemia; do not resume the home dose.","drug":"insulin glargine","action":"continue"},
+    {"kind":"medication","document":"DOC-06","quote":"Cefpodoxime 200 mg oral twice daily, last dose 2026-11-17 to complete 7 days.","drug":"cefpodoxime","action":"continue","stop_date":"2026-11-17"},
+    {"kind":"medication","document":"DOC-06","quote":"HOLD metformin: resume at 1000 mg twice daily when eating normally (at least 75 percent of meals); SNF physician to reassess.","drug":"metformin","action":"hold"},
+    {"kind":"handoff","document":"DOC-06","quote":"Fingerstick glucose before meals and at bedtime.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-06","quote":"Niece taught signs of low blood sugar and how to treat it, in Spanish with an in-person interpreter; niece demonstrated teach-back.","with":["CG-1"],"topics":["low blood sugar"],"teach_back":true,"interpreter":"qualified"},
+    {"kind":"medication","document":"DOC-07","quote":"insulin glargine 24 units subcutaneous at bedtime.","drug":"insulin glargine","action":"change"},
+    {"kind":"monitoring","document":"DOC-08","quote":"Sacral ulcer stage III, 4 cm x 3 cm, moderate serous drainage, foam dressing applied.","factor":"wound","level":"complex"},
+    {"kind":"communication","document":"DOC-08","quote":"Spanish-speaking nurse called niece at 18:30 and updated her on arrival, room number and wound care plan.","with":["CG-1"],"topics":["arrival","wound care"],"event_time":"2026-11-15T18:30","interpreter":"unknown"},
+    {"kind":"monitoring","document":"DOC-09","quote":"Sacral ulcer stage III, 3.8 cm x 3 cm x 0.4 cm, red granulation tissue at base, small serous drainage, no odor, periwound intact.","factor":"wound","level":"complex"},
+    {"kind":"change","document":"DOC-10","quote":"Fingerstick glucose 61 at 06:00 today and 66 at 05:30 yesterday; both treated with 4 oz juice, recheck above 100.","category":"condition","description":"recurrent hypoglycemia","event_time":"2026-11-18T06:00"},
+    {"kind":"medication","document":"DOC-10","quote":"Cefpodoxime course completed yesterday as ordered.","drug":"cefpodoxime","action":"stop"},
+    {"kind":"communication","document":"DOC-10","quote":"No family contact today.","with":["CG-1"],"no_contact":true}
+  ]
+}
