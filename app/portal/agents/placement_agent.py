@@ -165,6 +165,10 @@ def _facility_profile(match):
     }
 
 
+def _scoped_risks(risks):
+    return [r for r in (risks or []) if r.get("vector") != "facility"]
+
+
 def _collect_evidence(match, risks, tasks):
     seen = set()
     pool = []
@@ -175,7 +179,7 @@ def _collect_evidence(match, risks, tasks):
                 seen.add((source, quote))
                 pool.append({"source": source, "quote": quote})
     add(match.get("evidence"))
-    for risk in risks or []:
+    for risk in _scoped_risks(risks):
         add(risk.get("evidence"))
     for task in tasks or []:
         add(task.get("evidence"))
@@ -202,7 +206,7 @@ def _build_payload(match, profile, risks, tasks, reason, allowed_evidence):
     tiers = (profile or {}).get("assessment", {}).get("findings", {}).get("tiers", {})
     hospital_reviews = (profile or {}).get("hospital_review", {})
     risk_items = []
-    for risk in risks or []:
+    for risk in _scoped_risks(risks):
         note = hospital_reviews.get(risk.get("key"), {}).get("note") or risk.get("hospital_note") or ""
         risk_items.append({
             "vector": risk.get("vector"),

@@ -681,3 +681,17 @@ class PortalTest(unittest.TestCase):
         self.assertIn("fallback_reason", fallback)
         self.assertTrue(any("CG-1 prefers Spanish" in adj["gap"] for adj in fallback["adjustments"]))
 
+        # Competing facility risks/evidence (e.g., Central Queens FAC-1) are excluded when Queens Boulevard drafts a plan.
+        queens_blvd = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == "335791")
+        qb_captured = {}
+        def capture_qb(system, user, schema=None, max_tokens=2000, timeout=30):
+            qb_captured["payload"] = json.loads(user)
+            return ({"summary": "Queens Boulevard plan.", "adjustments": [], "care_plan_items": [], "missing_information": []}, "mock-snf-model")
+        placement_agent._PLAN_CACHE.clear()
+        with (patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
+              patch("app.portal.agents.placement_agent.llm.chat_json", side_effect=capture_qb)):
+            placement_agent.adapt(queens_blvd, profile=profile, risks=risks, tasks=tasks)
+        self.assertFalse(any(r["vector"] == "facility" for r in qb_captured["payload"]["hospital_discharge_risks"]))
+        self.assertFalse(any("335472" in e["source"] or "Central Queens" in e["quote"]
+                             for e in qb_captured["payload"]["allowed_evidence"]))
+
