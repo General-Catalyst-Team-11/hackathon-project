@@ -270,6 +270,10 @@ class PortalTest(unittest.TestCase):
         self.assertNotIn(omission_check, admission["completed"])
         self.assertNotIn(admission_check, admission["completed"])
         self.assertTrue(admission["completed"][tier_check])
+        latest_tier = admission["assessment"]["tier_finding"]
+        self.assertEqual(latest_tier["stages"], ["hospital_discharge"])
+        self.assertTrue(latest_tier["evidence"])
+        self.assertIn(tier_check, {t["key"] for t in admission["assessment"]["followups"][latest_tier["key"]]})
         stale = snf("advance", stage="hospital_discharge", expect=409)
         self.assertIn("stage changed", stale["error"])
         self.assertEqual(request(inbox_path)["profiles"][0]["stage"], "snf_admission")

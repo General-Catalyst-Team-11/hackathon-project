@@ -224,8 +224,11 @@ def portal_risks(profile):
 def view(profile):
     assessment = profile["assessment"]
     findings = assessment["findings"]
+    risks = portal_risks(profile)
+    tier_finding = next((item for stage in reversed(STAGES[:STAGES.index(profile["stage"]) + 1])
+                         for item in risks if item["type"] == "tier" and stage in item["stages"]), None)
     return {**profile, "assessment": {
-        **assessment, "risks": portal_risks(profile),
+        **assessment, "risks": risks, "tier_finding": tier_finding,
         "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
         "followups": risk_followups(findings["findings"]),

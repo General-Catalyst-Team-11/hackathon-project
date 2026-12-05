@@ -239,13 +239,20 @@ function riskCard(item, profile, editable) {
   </article>`;
 }
 
-function placementTier(profile) {
+function placementTier(profile, editable = false) {
   const {assessment, stage} = profile;
   const tier = assessment.tiers[stage];
-  const blockers = assessment.findings.findings.filter((item) => item.stages.includes(stage)).flatMap((item) => item.blocked_by || []);
+  const finding = assessment.tier_finding;
+  const blockers = finding?.blocked_by ?? [];
+  const followups = assessment.followups?.[finding?.key] ?? [];
   return tier ? `<div class="tier"><strong>Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}</strong><p>Setting considered: ${esc(tier.setting)}.</p>
       ${blockers.length ? `<p class="blocked">Step-down blocked: ${esc(blockers.join(", "))} must be resolved.</p>` : ""}
-      ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}</div>` : "";
+      ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
+      ${finding ? `<p>${esc(finding.explanation)}</p>${evidence(finding.evidence)}` : ""}
+      ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>
+        <p class="muted">Draft follow-ups, pending clinician sign-off</p>
+        ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :
+          list(followups.map(({description}) => description))}</div>` : ""}</div>` : "";
 }
 
 const visibleRisks = (profile) => (profile.assessment.risks ?? profile.assessment.findings.findings).filter((item) => item.type !== "tier");
@@ -255,7 +262,6 @@ function riskProfile(profile, editable) {
   const risks = visibleRisks(profile);
   return `<section class="risk-profile">
     <h2>Risk profile</h2><p>Risks that need review and mitigation before or during transfer.</p>
-    ${editable ? placementTier(profile) : ""}
     ${changes ? `<div class="notice"><strong>What changed since the previous review</strong>
       <p>${changes.documents} new documents · ${changes.risks.length} new or changed risks · ${changes.tasks.length} new or updated tasks</p></div>` : ""}
     ${editable && assessment.findings.tasks.length ? `<section class="checklist"><h3>Tasks and follow-ups</h3>
@@ -284,6 +290,7 @@ function snf(profile) {
     ${profile ? `<section id="profile" tabindex="-1">
       <header class="section-title"><div><p class="eyebrow">Assigned transfer</p><h2>${esc(profile.name)}</h2><p>${esc(facilityName(profile.assigned))}</p></div></header>
       ${assessmentNotice(profile)}
+      ${placementTier(profile, true)}
       <div class="notice"><strong>Daily documents</strong>
       ${stageNext(profile.stage) ? `<p>Load the bundled synthetic documents for ${esc(stageNext(profile.stage))} and reassess.</p>
         <button class="primary" type="button" data-action="advance" data-stage="${esc(profile.stage)}">Load ${esc(stageNext(profile.stage))} documents</button>` :
