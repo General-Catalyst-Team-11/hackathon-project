@@ -560,12 +560,11 @@ class Session:
                 # The caregiver's statement alone is recorded as reported; "confirmed" needs the nurse's separate confirmation.
                 new_facts.append({"kind": "caregiver_supervision", "document": CALL_DOC_ID, "quote": cov["quote"],
                                   "status": "confirmed" if sup_confirmed else "unknown", "source": "witness"})
-            else:
-                topics = sorted(set(cov["topics_en"]) | set(item["keywords"]))
-                new_facts.append({"kind": "communication", "document": CALL_DOC_ID, "quote": cov["quote"], "with": [cg],
-                                  "topics": topics, "topics_source": "verified checklist item", "teach_back": item["kind"] == "teach_back",
-                                  "interpreter": interpreter,
-                                  "source": "witness", "capture": cov["input"], "mode": cov["mode"]})
+            topics = sorted(set(cov["topics_en"]) | set(item["keywords"]))
+            new_facts.append({"kind": "communication", "document": CALL_DOC_ID, "quote": cov["quote"], "with": [cg],
+                              "topics": topics, "topics_source": "verified checklist item", "teach_back": item["kind"] == "teach_back",
+                              "interpreter": interpreter,
+                              "source": "witness", "capture": cov["input"], "mode": cov["mode"]})
         record = deepcopy(self.record)
         doc = self.call_document(language_access)
         record["documents"].append(doc)

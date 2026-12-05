@@ -133,7 +133,7 @@ class AppTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             shutil.copytree(ROOT / "app/design", root / "design")
-            for file in ("portal.js", "portal.css"):
+            for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css"):
                 shutil.copy(ROOT / "app/portal" / file, root)
             html = (ROOT / "app/portal/index.html").read_text()
             script = """

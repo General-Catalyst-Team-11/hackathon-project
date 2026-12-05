@@ -126,6 +126,21 @@ class WitnessTest(unittest.TestCase):
         self.assertFalse(f["supervision_confirmed"])
         self.assertTrue(any("C-6" in m for m in f["open_items"]))
 
+    def test_supervision_only_call_includes_language_access_in_findings(self):
+        for language_access in ("neither", "qualified_bilingual_staff"):
+            with self.subTest(language_access=language_access):
+                s = session()
+                s.add_turn("caregiver", "Yo puedo quedarme con ella esas dos semanas.")
+                self.assertEqual([key for key, value in s.coverage.items() if value], ["supervision"])
+                f = s.finalize(True, "Ana", language_access, supervision_confirmed=True)
+                self.assertTrue(f["supervision_confirmed"])
+                self.assertEqual(f["quotes_rejected_on_save"], 0)
+                output = json.loads((ROOT / Path(f["saved_to"]) / "findings_after.json").read_text())
+                gap = next(r for r in output["findings"]
+                           if r["type"] == "communication_gap" and w.STAGE in r["stages"])
+                self.assertEqual("C-6" in gap["rule_ids"], language_access == "neither")
+                self.assertIn("C-3", gap["rule_ids"])
+
     def test_fabricated_quote_is_rejected(self):
         fake = {3: [{"item_id": "change-3", "turn": 3, "quote": "Le cambiamos la dosis de warfarina.",
                      "topics_en": ["ibuprofen"], "teach_back": False, "supervision": "unknown"}]}
