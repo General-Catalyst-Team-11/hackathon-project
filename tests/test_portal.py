@@ -695,6 +695,20 @@ class PortalTest(unittest.TestCase):
         self.assertFalse(any("335472" in e["source"] or "Central Queens" in e["quote"]
                              for e in qb_captured["payload"]["allowed_evidence"]))
 
+        # Receiving facility's own facility risk and hospital nurse mitigation note are preserved for that facility.
+        fac_risk = next(r for r in risks if r["vector"] == "facility" and "CCN 335472" in " ".join(r["concerns"]))
+        profile_with_note = {**profile, "hospital_review": {fac_risk["key"]: {"decision": "adjust", "note": "Verify Spanish phone interpreter on admission."}}}
+        cq_captured = {}
+        def capture_cq(system, user, schema=None, max_tokens=2000, timeout=30):
+            cq_captured["payload"] = json.loads(user)
+            return ({"summary": "Central Queens plan.", "adjustments": [], "care_plan_items": [], "missing_information": []}, "mock-snf-model")
+        placement_agent._PLAN_CACHE.clear()
+        with (patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
+              patch("app.portal.agents.placement_agent.llm.chat_json", side_effect=capture_cq)):
+            placement_agent.adapt(central_queens, profile=profile_with_note, risks=risks, tasks=tasks)
+        self.assertTrue(any(r["vector"] == "facility" and r["hospital_nurse_note"] == "Verify Spanish phone interpreter on admission."
+                            for r in cq_captured["payload"]["hospital_discharge_risks"]))
+
         # Seeding demo placements never calls the remote LLM or auto-approves unreviewed LLM plans.
         with (tempfile.TemporaryDirectory() as directory,
               patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
