@@ -36,8 +36,8 @@ const observer = new MutationObserver(() => {
     assert(getComputedStyle(document.body).backgroundColor === "rgb(242, 242, 247)", "light timeline");
     assert(stage.querySelectorAll(".lane").length === 3, "three risk lanes");
     assert(getComputedStyle(document.querySelector("#day4")).minHeight === "44px", "shared control target");
-    assert(stage.querySelector(".finding .pill.critical").textContent === "High", "high severity keeps its clinical label");
-    assert(stage.querySelector(".review-status.pill.review .icon"), "pending review uses shared icon");
+    assert(stage.querySelector(".finding .badge.critical").textContent === "High", "high severity keeps its clinical label");
+    assert(stage.querySelector(".review-status.badge.review .icon"), "pending review uses shared icon");
     assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
     assert(stage.textContent.includes("Synthetic, for demonstration"), "synthetic capabilities label");
@@ -51,6 +51,7 @@ const observer = new MutationObserver(() => {
     assert(stage.textContent.includes("0.6 miles from the patient's home"), "New York Center distance");
     const facilityA = stage.querySelector('[data-placement="335472"]');
     const facilityB = stage.querySelector('[data-placement="335791"]');
+    assert(facilityA.getBoundingClientRect().height >= 44, `placement target: ${facilityA.getBoundingClientRect().height}px`);
     facilityA.click();
     facilityA.click();
     assert(facilityA.getAttribute("aria-pressed") === "false", "can clear placement choice");
@@ -66,7 +67,7 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector(".review-status").textContent === "dismissed", "dismissed review");
     assert(stage.querySelector(".review-status .icon"), "dismissed review retains an icon");
     stage.querySelector('[aria-label="Dismiss M1"]').click();
-    assert(stage.querySelector(".review-status.pill.review").textContent === "pending", "dismissal can be undone");
+    assert(stage.querySelector(".review-status.badge.review").textContent === "pending", "dismissal can be undone");
     document.querySelector("#day4").click();
     assert(stage.textContent.includes("Step-down blocked: G-1, COM-1, COM-2, COM-3, COM-4") &&
            stage.textContent.includes("Tier 1 remains the allowed setting"), "tier block");
@@ -87,6 +88,8 @@ const observer = new MutationObserver(() => {
     assert(stage.textContent.includes("Unscored: this CCN is not in the facility dataset."), "unknown CCN unscored");
     assert(stage.textContent.includes("Excluded: Special Focus Facility"), "SFF default exclusion");
     const override = stage.querySelector('[data-placement="335744"]');
+    assert(override.getBoundingClientRect().height >= 44, "record override target");
+    assert(stage.querySelector("[data-clear-override]").getBoundingClientRect().height === 0, "clear override hidden until selected");
     override.click();
     assert(override.getAttribute("aria-pressed") === "false", "cannot override without a reason");
     stage.querySelector("[data-override-reason]").value = "Patient choice";
@@ -101,7 +104,9 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector("#placement-record").textContent.includes("Override reason: Corrected patient choice"), "corrected reason displayed");
     const updated = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]));
     assert(updated.placement === "335744" && updated.overrideReason === "Corrected patient choice", "corrected reason recorded locally");
-    stage.querySelector("[data-clear-override]").click();
+    const clearOverride = stage.querySelector("[data-clear-override]");
+    assert(clearOverride.getBoundingClientRect().height >= 44, "clear override target");
+    clearOverride.click();
     const cleared = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]));
     assert(cleared.placement === null && cleared.overrideReason === "", "explicit clear removes override and reason");
     document.body.dataset.appSmoke = "passed";
@@ -128,6 +133,13 @@ class AppTest(unittest.TestCase):
         payload = {"profiles": [flow.view(profile, ccn)],
                    "facilities": [{"ccn": ccn, "name": "Central Queens Rehab & Nursing Center"}]}
         hospital_payload = {**payload, "profiles": [flow.view(profile)]}
+        snf_profile, = payload["profiles"]
+        payload["profiles"] = [{**snf_profile, "id": "low-fit", "receiving_fit": {"score": 0, "reasons": []}},
+                               snf_profile,
+                               *[{**snf_profile, "id": status, "receipt": {"status": status, "plan": plan}}
+                                 for status, plan in [("provisional", {"status": "draft"}),
+                                                      ("accepted", {"status": "approved"}),
+                                                      ("withdrawn", None)]]]
         match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
         self.assertTrue(any(item["source"].startswith("CMS 4pq5-n9py") for item in match["evidence"]))
         with tempfile.TemporaryDirectory() as temporary:
@@ -141,13 +153,17 @@ class AppTest(unittest.TestCase):
 const payload = %s;
 const hospitalPayload = %s;
 const release = %s;
-window.fetch = async (url) => {
+const rejectError = "Enter a reason for rejecting the transfer. Use up to 2,000 characters.";
+window.fetch = async (url, options) => {
+  if (options?.body && JSON.parse(options.body).action === "reject-transfer") {
+    return new Response(JSON.stringify({error: rejectError}), {status: 400});
+  }
   if (url !== "/api/portal/epic-refresh") {
     return new Response(JSON.stringify(url.includes("role=snf") ? payload : hospitalPayload));
   }
   const checks = ["extraction", "medication", "interactions", "monitoring", "facility", "ranking"];
   const events = checks.flatMap(step => [{step, status: "running"}, {step, status: "done"}]);
-  events.push({id: payload.profiles[0].id});
+  events.push({id: hospitalPayload.profiles[0].id});
   return new Response(events.map(event => JSON.stringify(event) + "\\n").join(""));
 };
 let step = 0;
@@ -213,19 +229,62 @@ const observer = new MutationObserver(() => {
     facility.value = payload.facilities[0].ccn;
     facility.dispatchEvent(new Event("change", {bubbles: true}));
   } else if (step === 2 && document.querySelector("[data-open]")) {
+    const board = document.querySelector(".receiving-board");
+    const sections = [...board.querySelectorAll(":scope > details")];
+    const keys = ["needs-review", "awaiting-approval", "admitted", "closed"];
+    if (sections.length === keys.length && sections.every((section, i) => section.classList.contains(keys[i]))
+        && getComputedStyle(board).backgroundColor === "rgb(255, 255, 255)"
+        && sections[0].querySelector("[data-open]").dataset.open === hospitalPayload.profiles[0].id
+        && sections[1].querySelector("[data-open=provisional]")
+        && sections[2].querySelector("[data-open=accepted]")
+        && sections[3].querySelector("[data-open=withdrawn]")) {
+      document.body.dataset.snfBoard = "passed";
+    }
+    sections[3].querySelector("summary").click();
     step++;
     document.querySelector("[data-open]").click();
   } else if (step === 3 && document.querySelector("[data-action=review-transfer]")) {
-    observer.disconnect();
+    const board = document.querySelector(".receiving-board");
+    const sidebar = document.querySelector("#patient-sidebar:not([hidden])");
+    if (sidebar?.contains(document.querySelector("#profile"))
+        && board.querySelector('[data-open][aria-current="true"]')?.getAttribute("aria-controls") === "patient-sidebar"
+        && !board.querySelector(".closed").open
+        && document.querySelectorAll("#workspace .button-default").length === 1) {
+      document.body.dataset.snfSidebar = "passed";
+    }
+    const disclosure = sidebar?.querySelector(".sidebar-bar .sidebar-disclosure");
+    if (disclosure?.textContent === "Synthetic data" && disclosure.getBoundingClientRect().height > 0) {
+      document.body.dataset.snfDisclosure = "passed";
+    }
+    step = -3;
+    setTimeout(() => {
+      sidebar.querySelector("[data-action=close-sidebar]").click();
+      if (document.querySelector("#patient-sidebar[hidden]") && document.activeElement.matches(".receiving-board [data-open]")) {
+        document.body.dataset.snfClose = "passed";
+      }
+      step = 4;
+      document.activeElement.click();
+    }, 0);
+  } else if (step === 4 && !document.querySelector("#workspace").inert
+      && document.querySelector("[data-action=review-transfer]")) {
+    step++;
     document.querySelector("[data-action=review-transfer]").click();
     const evidence = [...document.querySelectorAll("#transfer-sheet .src")].find(
       (item) => item.textContent.includes("CMS 4pq5-n9py"));
     if (evidence?.textContent.includes(release) && !evidence.textContent.includes("Release date not provided")) {
       document.body.dataset.staffingSmoke = "passed";
     }
+    document.querySelector("#transfer-sheet").close();
+    document.querySelector("[data-action=reject-transfer]").click();
+  } else if (step === 5 && !document.querySelector("#workspace").inert
+      && [document.querySelector("#message"), document.querySelector("#reject-transfer-error")]
+        .some(node => node?.textContent === rejectError)) {
+    observer.disconnect();
+    const alert = document.querySelector("#patient-sidebar #reject-transfer-error[role=alert]");
+    document.body.dataset.snfRejectError = alert?.textContent === rejectError ? "passed" : "outside sidebar";
   }
 });
-observer.observe(document.querySelector("#workspace"), {childList: true});
+observer.observe(document.body, {childList: true, attributes: true, subtree: true});
 </script>
 """ % (json.dumps(payload).replace("<", "\\u003c"), json.dumps(hospital_payload).replace("<", "\\u003c"),
        json.dumps(match["periods"]["staffing"]))
@@ -251,6 +310,54 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
         self.assertIn('data-status-order="passed"', body_tag)
         self.assertIn('data-sidebar-smoke="passed"', body_tag)
         self.assertIn('data-sidebar-close="passed"', body_tag)
+        self.assertIn('data-snf-board="passed"', body_tag)
+        self.assertIn('data-snf-sidebar="passed"', body_tag)
+        self.assertIn('data-snf-close="passed"', body_tag)
+        self.assertIn('data-snf-reject-error="passed"', body_tag)
+        self.assertIn('data-snf-disclosure="passed"', body_tag)
+
+    def test_design_gallery_tabs_tooltip_and_dialog(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / "app/design", root / "design")
+            page = root / "design/index.html"
+            smoke = """<script type="module">
+const first = document.getElementById("tab-facility");
+const second = document.getElementById("tab-fit");
+first.focus();
+first.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight", bubbles: true}));
+const tabs = document.activeElement === second && second.getAttribute("aria-selected") === "true" &&
+    first.tabIndex === -1 && !document.getElementById("panel-fit").hidden;
+const tip = document.getElementById("g-tip");
+document.querySelector(".tooltip-trigger").focus();
+const opened = !tip.hidden;
+document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true}));
+const tooltip = opened && tip.hidden;
+const dialog = document.getElementById("demo-dialog");
+const opener = document.getElementById("open-dialog");
+opener.focus();
+opener.click();
+const modal = dialog.matches(":modal") && document.activeElement.textContent === "Close";
+dialog.close();
+if (tabs && tooltip && modal && document.activeElement === opener) document.body.dataset.gallerySmoke = "passed";
+</script>"""
+            page.write_text(page.read_text().replace("</body>", smoke + "</body>"))
+            handler = functools.partial(QuietHandler, directory=root)
+            with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+                thread = threading.Thread(target=server.serve_forever)
+                thread.start()
+                try:
+                    result = subprocess.run(
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage",
+                         "--no-first-run", f"--user-data-dir={root / 'profile'}", "--virtual-time-budget=3000",
+                         "--dump-dom", f"http://127.0.0.1:{server.server_port}/design/"],
+                        check=True, capture_output=True, text=True, timeout=30,
+                    )
+                finally:
+                    server.shutdown()
+                    thread.join()
+        body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
+        self.assertIn('data-gallery-smoke="passed"', body_tag)
 
     def test_review_and_day4_alert(self):
         record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())

@@ -67,6 +67,11 @@ class PortalTest(unittest.TestCase):
             other = next(item for item in initial["marketplace_candidates"] if item != ccn)
             self.assertEqual(inbox(other)[0]["receipt"]["status"], "placed_elsewhere")
             self.assertNotIn("assessment", inbox(other)[0])
+            self.assertEqual(inbox(other)[0]["receiving_fit"], {
+                "score": next(m for m in initial["assessment"]["recommendations"]
+                              if m["ccn"] == other)["placement_fit"]["score"],
+                "reasons": [],
+            })
             self.assertTrue(any("Staffing confirmed." in m["message"] for m in winner["placement_messages"]))
             act("withdraw-marketplace", offer=offer, expect=409)
             act("advance", ccn, offer="old-offer", stage="hospital_discharge", expect=409)

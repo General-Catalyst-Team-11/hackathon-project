@@ -1,7 +1,8 @@
 .inbox-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.profile-link.inbox-referral { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
-.inbox-referral .fit-reasons { grid-column: 1 / -1; }
+.inbox-toolbar .select { flex: 1 1 20rem; width: auto; min-width: 0; max-width: 100%; }
+.receiving-error { color: var(--destructive); }
+.agent > .receiving-error:empty { margin: 0; }
 .check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--hit); cursor: pointer; }
-.check input { accent-color: var(--accent); flex: none; }
+.check input { accent-color: var(--primary); flex: none; }
 .check-item { padding: var(--space-2) 0; }
 .check-item .state-icon { align-self: center; }

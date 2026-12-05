@@ -25,11 +25,11 @@
   --fill-pressed: light-dark(rgb(120 120 128 / .28), rgb(120 120 128 / .46));
 
   /* ---- Accent (team colour, deliberately not a platform blue) ---- */
-  --accent: light-dark(#2F5BD3, #7C9CFF);
+  --primary: light-dark(#2F5BD3, #7C9CFF);
   --accent-fill: light-dark(#2F5BD3, #7C9CFF);
   --on-accent: light-dark(#FFFFFF, #000000);
   --accent-tint: light-dark(rgb(47 91 211 / .12), rgb(124 156 255 / .18));
-  --focus: var(--accent);
+  --focus: var(--primary);
 
   /* ---- Status: default (icons, borders) and -ink (text on tints, IC variants) ---- */
   --status-confirmed: light-dark(#007A2C, #30D158);
@@ -43,7 +43,7 @@
   --status-critical-tint: light-dark(rgb(215 0 21 / .12), rgb(255 97 101 / .18));
   --status-neutral: var(--label-2);
   --status-neutral-tint: var(--fill-control);
-  --status-suggested: var(--accent);
+  --status-suggested: var(--primary);
   --status-suggested-tint: var(--accent-tint);
 
   /* ---- Typography (rem so browser text size and zoom scale everything) ---- */
@@ -72,6 +72,28 @@
   --radius-card: 16px;
   --radius-sheet: 20px;
   --radius-capsule: 999px;
+
+  /* ---- Semantic component tokens ---- */
+  --background: var(--bg-page);
+  --foreground: var(--label);
+  --card: var(--bg-surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--fill-control);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--bg-nested);
+  --muted-foreground: var(--label-2);
+  --accent: var(--accent-tint);
+  --accent-foreground: var(--primary);
+  --destructive: var(--status-critical-ink);
+  --destructive-muted: var(--status-critical-tint);
+  --border: var(--separator);
+  --input: var(--border-control);
+  --ring: var(--focus);
+  --radius: var(--radius-control);
+  --switch-thumb: #FFFFFF;
 
   /* ---- Elevation ---- */
   --elev-1: light-dark(0 1px 2px rgb(0 0 0 / .06), none);
@@ -102,7 +124,7 @@
     --label-3: light-dark(#545458, #AEAEB2);
     --separator: light-dark(#86868B, #7C7C80);
     --border-control: light-dark(#5C5C61, #AEAEB2);
-    --accent: light-dark(#1D47B0, #A9BEFF); --accent-fill: light-dark(#1D47B0, #A9BEFF);
+    --primary: light-dark(#1D47B0, #A9BEFF); --accent-fill: light-dark(#1D47B0, #A9BEFF);
     --status-confirmed: light-dark(#006B26, #7EE09A);
     --status-review: light-dark(#8F3B00, #FFB874);
     --status-critical: light-dark(#A30017, #FF8A8D);
@@ -115,7 +137,7 @@
   --label-3: light-dark(#545458, #AEAEB2);
   --separator: light-dark(#86868B, #7C7C80);
   --border-control: light-dark(#5C5C61, #AEAEB2);
-  --accent: light-dark(#1D47B0, #A9BEFF); --accent-fill: light-dark(#1D47B0, #A9BEFF);
+  --primary: light-dark(#1D47B0, #A9BEFF); --accent-fill: light-dark(#1D47B0, #A9BEFF);
   --status-confirmed: light-dark(#006B26, #7EE09A);
   --status-review: light-dark(#8F3B00, #FFB874);
   --status-critical: light-dark(#A30017, #FF8A8D);

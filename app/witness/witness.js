@@ -35,7 +35,7 @@ function say(text, kind = "info") {
   const m = $("message");
   if (!text) { m.hidden = true; m.textContent = ""; return; }
   m.hidden = false;
-  m.className = `banner ${kind}`;
+  m.className = `alert ${kind}`;
   m.innerHTML = `${icon(kind === "critical" ? "alert" : kind === "review" ? "alert" : "info")}<span>${esc(text)}</span>`;
 }
 let toastTimer = null;
@@ -83,10 +83,10 @@ function renderChrome() {
   const n = items().length, c = covered(), r = needsReview().length;
   const chip = $("call-chip");
   const lang = state.caregiver?.preferred_language || "Spanish";
-  if (p === "calling") { chip.className = "pill live"; chip.innerHTML = `<span class="dot"></span>Live · ${esc(lang)} <span class="tabular" id="clock"></span>`; tick(); }
-  else if (p === "ended") { chip.className = "pill"; chip.innerHTML = `${icon("phone")}Call ended · ${esc(lang)}`; }
-  else if (p === "saved") { chip.className = "pill confirmed"; chip.innerHTML = `${icon("check-circle-fill")}Saved to demo chart`; }
-  else { chip.className = "pill"; chip.innerHTML = `${icon("phone")}Ready · ${esc(lang)}`; }
+  if (p === "calling") { chip.className = "badge live"; chip.innerHTML = `<span class="dot"></span>Live · ${esc(lang)} <span class="tabular" id="clock"></span>`; tick(); }
+  else if (p === "ended") { chip.className = "badge"; chip.innerHTML = `${icon("phone")}Call ended · ${esc(lang)}`; }
+  else if (p === "saved") { chip.className = "badge confirmed"; chip.innerHTML = `${icon("check-circle-fill")}Saved to demo chart`; }
+  else { chip.className = "badge"; chip.innerHTML = `${icon("phone")}Ready · ${esc(lang)}`; }
   const shown = state.finalized ? items().filter((i) => i.status === "confirmed").length : c;
   $("coverage-bar").style.setProperty("--value", n ? shown / n : 0);
   $("coverage-label").textContent = `${shown} of ${n} ${state.finalized ? "confirmed" : "covered"}`;
@@ -101,8 +101,8 @@ function renderChrome() {
   const pill = $("model-pill");
   const fallback = state.stats.last?.mode === "keyword fallback";
   const st = fallback ? "fallback" : state.model_status;
-  pill.className = `pill ${{ready: "confirmed", warming: "review", offline: "critical", fallback: "review"}[st] || ""}`;
-  pill.innerHTML = `${icon(st === "ready" ? "shield" : st === "offline" ? "alert" : "clock")}<span class="pill-text">${
+  pill.className = `badge ${{ready: "confirmed", warming: "review", offline: "critical", fallback: "review"}[st] || ""}`;
+  pill.innerHTML = `${icon(st === "ready" ? "shield" : st === "offline" ? "alert" : "clock")}<span class="badge-text">${
     {ready: "On-device model ready", warming: "Model warming up", offline: "Model offline", fallback: "Keyword fallback", unknown: "Checking model"}[st] || st}</span>`;
   const sel = $("model");
   if (document.activeElement !== sel) {
@@ -189,7 +189,7 @@ function renderChecklist() {
 }
 
 function renderActions() {
-  const p = phase(), btn = $("primary");
+  const p = phase(), button = $("primary");
   const hints = {
     ready: "Draft the talking points, then start the call.",
     calling: "Talk naturally. Points fill in as they come up.",
@@ -197,11 +197,11 @@ function renderActions() {
     saved: "Saved. Open items stay with the clinician.",
   };
   $("hint").textContent = hints[p];
-  const labels = {ready: [icon("play") + "Start scripted call", "btn-filled"], calling: [icon("stop") + "Stop", "btn-gray"],
-    ended: [icon("doc") + "Review and save", "btn-filled"], saved: [icon("reset") + "Start a new call", "btn-gray"]};
-  btn.innerHTML = labels[p][0];
-  btn.className = `btn ${labels[p][1]} btn-capsule btn-large`;
-  btn.disabled = busy && !playing;
+  const labels = {ready: [icon("play") + "Start scripted call", "button-default"], calling: [icon("stop") + "Stop", "button-secondary"],
+    ended: [icon("doc") + "Review and save", "button-default"], saved: [icon("reset") + "Start a new call", "button-secondary"]};
+  button.innerHTML = labels[p][0];
+  button.className = `button ${labels[p][1]} button-pill button-lg`;
+  button.disabled = busy && !playing;
   $("reset-call").disabled = busy;
   $("reset-call").hidden = p === "saved" || (p === "ready" && !state.brief);
 }
@@ -253,24 +253,24 @@ function evidenceRow(i) {
   const acc = review.accepted.has(i.id), nd = review.notDiscussed.has(i.id);
   return `<div class="evidence" data-state="${st}">
     <div class="spread"><p class="t-headline">${esc(i.label)}</p>
-      <span class="pill ${nd ? "" : st === "needs_review" && !acc ? "review" : "suggested"}">${icon(nd ? "dash" : st === "needs_review" && !acc ? "dot-fill" : "ring-dashed")}${
+      <span class="badge ${nd ? "" : st === "needs_review" && !acc ? "review" : "suggested"}">${icon(nd ? "dash" : st === "needs_review" && !acc ? "dot-fill" : "ring-dashed")}${
         nd ? "Not discussed" : st === "needs_review" && !acc ? "Needs your review" : acc ? "Accepted" : "Suggested"}</span></div>
     <p class="q" lang="es">“${esc(c.quote)}”</p>
     ${t?.gloss_en ? `<p class="tr" lang="en"><span class="tag">EN</span> Machine translation: ${esc(t.gloss_en)}</p>` : ""}
     <p class="src">${t?.speaker === "caregiver" ? "Caregiver" : "Nurse"} · line ${c.turn} · ${esc(match)}</p>
     <div class="actions">
-      ${st === "needs_review" ? `<button type="button" class="btn btn-small ${acc ? "btn-filled" : "btn-tinted"}" data-accept="${esc(i.id)}" aria-pressed="${acc}">${icon("check")}Accept</button>` : ""}
-      <button type="button" class="btn btn-small btn-gray" data-nd="${esc(i.id)}" aria-pressed="${nd}">${nd ? "Undo" : "Mark not discussed"}</button>
+      ${st === "needs_review" ? `<button type="button" class="button button-sm ${acc ? "button-default" : "button-outline"}" data-accept="${esc(i.id)}" aria-pressed="${acc}">${icon("check")}Accept</button>` : ""}
+      <button type="button" class="button button-sm button-secondary" data-nd="${esc(i.id)}" aria-pressed="${nd}">${nd ? "Undo" : "Mark not discussed"}</button>
     </div></div>`;
 }
 
 function renderSheet(phaseOverride) {
   const d = $("review"), f = state.finalized;
   if (f) {
-    d.innerHTML = `<div class="sheet-bar"><span></span><h2 id="review-title">Saved</h2><button type="button" class="btn btn-plain" data-close>Done</button></div>
-      <div class="sheet-body"><div class="empty compact">${icon("check-circle-fill")}<h3 class="t-title2">Saved to the demo chart</h3>
+    d.innerHTML = `<div class="sheet-header"><span></span><h2 id="review-title">Saved</h2><button type="button" class="button button-ghost" data-close>Done</button></div>
+      <div class="sheet-content"><div class="empty compact">${icon("check-circle-fill")}<h3 class="t-title2">Saved to the demo chart</h3>
       <p class="t-subhead">${f.facts_added} point(s) recorded as ${esc(f.document.id)}. ${f.open_items.length} item(s) still need a clinician.</p></div></div>
-      <div class="sheet-foot"><button type="button" class="btn btn-filled btn-large" data-close>Done</button></div>`;
+      <div class="sheet-footer"><button type="button" class="button button-default button-lg" data-close>Done</button></div>`;
     d.querySelector(".empty .icon").style.color = "var(--status-confirmed)";
     return;
   }
@@ -288,9 +288,9 @@ function renderSheet(phaseOverride) {
   const opts = state.language_access_options || {};
   const cg = state.caregiver;
   const dur = state.transcript.length;
-  d.innerHTML = `<div class="sheet-bar"><button type="button" class="btn btn-plain" data-close>Cancel</button>
+  d.innerHTML = `<div class="sheet-header"><button type="button" class="button button-ghost" data-close>Cancel</button>
       <h2 id="review-title">Review before saving</h2><span></span></div>
-    <div class="sheet-body">
+    <div class="sheet-content">
       <p class="sheet-summary">${esc(state.patient.name)} · ${esc(state.stage_label)} · call with ${esc(cg?.name || "caregiver")} · ${dur} lines</p>
       <div class="stats">
         <div class="stat"><span class="n">${sug.length + nr.filter((i) => review.accepted.has(i.id)).length}</span><span class="k">${icon("ring-dashed")}Ready to confirm</span></div>
@@ -302,7 +302,7 @@ function renderSheet(phaseOverride) {
       ${missing.length ? `<div><p class="group-header">Not discussed</p><div class="group">${missing.map((i) =>
         `<div class="row">${icon("dash")}<div class="row-main"><p class="row-title">${esc(i.label)}</p><p class="row-sub">Stays open for follow-up</p></div></div>`).join("")}</div></div>` : ""}
       <div><p class="group-header">Language access</p>
-        <fieldset class="segmented full"><legend>Language access on this call</legend>
+        <fieldset class="radio-group full"><legend>Language access on this call</legend>
           ${Object.entries(opts).map(([k, v]) => `<label><input type="radio" name="lang-access" value="${esc(k)}" ${k === lang ? "checked" : ""}><span>${esc(v)}</span></label>`).join("")}
         </fieldset></div>
       ${supCovered ? `<div><p class="group-header">Caregiver supervision</p><div class="group"><div class="row">
@@ -312,8 +312,8 @@ function renderSheet(phaseOverride) {
       <div class="field"><label for="approver">Your name</label><input id="approver" class="input" autocomplete="name" maxlength="80" value="${esc(name)}" placeholder="Ana Torres (synthetic)"></div>
       <p class="attest">You are the author of record. Suggestions aren't chart content until you save.</p>
     </div>
-    <div class="sheet-foot">
-      <button type="button" class="btn btn-filled btn-large" id="save" ${ready && !busy ? "" : "disabled"}>${busy ? '<span class="spinner"></span>Saving…' : `${icon("doc")}Save to chart`}</button>
+    <div class="sheet-footer">
+      <button type="button" class="button button-default button-lg" id="save" ${ready && !busy ? "" : "disabled"}>${busy ? '<span class="spinner"></span>Saving…' : `${icon("doc")}Save to chart`}</button>
       <p class="why" role="status">${esc(why)}</p>
     </div>`;
 }
@@ -342,9 +342,9 @@ $("review").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.targ
 function rerenderSheet(focusEl) {
   const key = focusEl?.dataset?.accept ? `[data-accept="${focusEl.dataset.accept}"]` : focusEl?.dataset?.nd ? `[data-nd="${focusEl.dataset.nd}"]`
     : focusEl?.id ? `#${focusEl.id}` : focusEl?.name ? `input[name="${focusEl.name}"]:checked` : null;
-  const scroll = $("review").querySelector(".sheet-body")?.scrollTop;
+  const scroll = $("review").querySelector(".sheet-content")?.scrollTop;
   renderSheet();
-  if (scroll != null) $("review").querySelector(".sheet-body").scrollTop = scroll;
+  if (scroll != null) $("review").querySelector(".sheet-content").scrollTop = scroll;
   if (key) $("review").querySelector(key)?.focus();
 }
 function updateSaveOnly() {

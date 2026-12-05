@@ -16,12 +16,12 @@ export function severityPill(severity) {
   const state = severities.get(severity);
   if (!state) return "";
   const [style, glyph, label] = state;
-  return `<span class="pill ${style}">${icon(glyph)}${label}</span>`;
+  return `<span class="badge ${style}">${icon(glyph)}${label}</span>`;
 }
 
 export function renderReviewStatus(pill, status) {
   const [style, glyph] = reviews.get(status) ?? ["", "info"];
-  pill.className = `review-status pill ${style}`;
+  pill.className = `review-status badge ${style}`;
   pill.innerHTML = icon(glyph);
   pill.append(status ?? "");
 }

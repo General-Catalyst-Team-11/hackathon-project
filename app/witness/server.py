@@ -15,6 +15,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/witness.js": ("witness.js", "text/
           "/witness.css": ("witness.css", "text/css"),
           "/design/tokens.css": (DESIGN / "tokens.css", "text/css"), "/design/components.css": (DESIGN / "components.css", "text/css"),
           "/design/icons.js": (DESIGN / "icons.js", "text/javascript"),
+          "/design/components.js": (DESIGN / "components.js", "text/javascript"),
           "/design/": (DESIGN / "index.html", "text/html"), "/design/gallery.css": (DESIGN / "gallery.css", "text/css"),
           "/design/gallery.js": (DESIGN / "gallery.js", "text/javascript")}
 ALLOWED_HOSTS = {"localhost", "127.0.0.1"}
