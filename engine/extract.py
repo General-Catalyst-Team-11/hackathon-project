@@ -197,6 +197,9 @@ def clean_facts(record, raw):
         if d is None:
             rejected.append({**f, "_reject": "unknown document"})
             continue
+        if f.get("kind") == "medication" and not (f.get("drug") or "").strip():
+            rejected.append({**f, "_reject": "medication without drug name"})
+            continue
         span, how = verify_quote(f.get("quote"), d["text"])
         if span is None:
             rejected.append({**f, "_reject": how})
