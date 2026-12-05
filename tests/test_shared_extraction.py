@@ -135,7 +135,7 @@ class SharedExtractionTest(unittest.TestCase):
     def test_shared_additive_switch_is_affirmative_with_or_without_explicit_stop(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
         prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")
-        for adverb in ("merely", "simply", "only", "just"):
+        for adverb in ("merely", "simply", "only", "just", "solely", "purely", "exclusively"):
             for linked_stop in ("", " after insulin was stopped"):
                 with self.subTest(adverb=adverb, linked_stop=bool(linked_stop)):
                     quote = (f"Patient was not {adverb} switched from insulin to insulin glargine"
@@ -252,7 +252,7 @@ class SharedExtractionTest(unittest.TestCase):
         prior_doc["text"] += "\n" + prior["quote"]
         for prefix in ("Patient was never", "Patient was not", "Patient wasn't", "Patient didn’t get",
                        "Patient was no longer", "Patient had not ever been", "Patient was not to be",
-                       "Patient was not ultimately", "Patient was not successfully"):
+                       "Patient was not ultimately", "Patient was not successfully", "Patient had not yet actually"):
             with self.subTest(prefix=prefix):
                 quote = f"{prefix} switched from insulin to insulin glargine after insulin was stopped for hypoglycemia."
                 doc["text"] += "\n" + quote
