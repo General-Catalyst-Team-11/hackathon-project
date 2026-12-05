@@ -160,7 +160,9 @@ const observer = new MutationObserver(() => {
     if (matchMedia("(prefers-color-scheme: dark)").matches
         && matchMedia("(prefers-contrast: more)").matches && contrastColor === "rgb(60, 60, 67)"
         && getComputedStyle(document.body).backgroundColor === "rgb(242, 242, 247)"
-        && feed?.querySelector("[data-action=epic]") && feed.nextElementSibling === board) {
+        && feed?.querySelector("[data-action=epic]") && feed.nextElementSibling === board
+        && !document.querySelector("[data-action=transfer-profiles]")
+        && document.querySelector("[data-role=snf]")) {
       document.body.dataset.landingSmoke = "passed";
     }
     step = -1;

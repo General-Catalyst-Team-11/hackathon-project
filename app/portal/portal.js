@@ -167,8 +167,7 @@ function hospital(profile) {
       <p>Last synced: ${lastSynced ? `<time datetime="${esc(lastSynced)}">${esc(new Date(lastSynced).toLocaleString())}</time>` : "Not yet synced"}</p>
       </div><button class="btn btn-filled" type="button" data-action="epic">${icon("reset")}Refresh</button></section>`;
   return `${heading("Hospital to skilled nursing", "Discharge workspace", "Track patient transfers from discharge review through SNF admission.")}
-    <div class="landing-actions"><button class="btn btn-tinted" type="button" data-action="transfer-profiles">Transfer profiles · SNF view</button>
-    <button class="btn btn-plain" type="button" data-action="reset-demo">Reset demo</button></div>
+    <div class="landing-actions"><button class="btn btn-plain" type="button" data-action="reset-demo">Reset demo</button></div>
     ${epic}
     <div class="discharge-board">${dischargeStatuses.map(([key, label, state]) => {
       const items = profiles.filter((item) => item.discharge_status === key);
@@ -632,7 +631,6 @@ $("workspace").onclick = ({target}) => {
         active = null;
         return refresh();
       }
-      if (action === "transfer-profiles") return switchTo("snf", facility || profiles.find((item) => item.assigned)?.assigned || "");
       if (action === "refresh") return refresh();
       if (action === "epic") {
         button.disabled = true;
