@@ -1,0 +1,20 @@
+"""Scripted receiving review. The nurse owns the decision and the care plan."""
+
+def guidance(risks, limits):
+    prompts = []
+    for risk in risks:
+        if risk["type"] == "tier":
+            continue
+        title = risk.get("title") or ", ".join(risk["concerns"]) or risk["type"].replace("_", " ")
+        sources = ", ".join(dict.fromkeys(e["source"] for e in risk["evidence"]))
+        prompts.append(f"{title}: {risk['explanation']}" + (f" Sources: {sources}." if sources else ""))
+    return {"risks": prompts, "limits": limits,
+            "question": "Can your team carry out the monitoring and mitigation plan? Confirm what is missing before deciding."}
+
+
+def draft_call(synthesis):
+    return ("Hello, I’m calling to review the transfer care plan. Here is my assessment: "
+            f"{synthesis}\n\n"
+            "Can we confirm what needs follow-up, who owns each step, and when it is due? "
+            "Please clarify any missing order or monitoring detail. I’ll read back the agreed plan "
+            "and record any changes for both teams.")

@@ -8,6 +8,8 @@ from tempfile import TemporaryDirectory
 from engine import extract, facilities, pipeline, rules_engine
 from med_engine.run import run as medication
 
+from .agents import snf_agent
+
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data/synthetic"
@@ -221,11 +223,28 @@ def portal_risks(profile):
     return risks
 
 
+def receipt_for(profile):
+    return profile.get("receipt") or {
+        "status": "accepted" if profile["stage"] != STAGES[0] else "pending",
+        "offer": "",
+    }
+
+
+def eligible_recommendations(profile):
+    rejected = {item["ccn"] for item in profile.get("rejections", [])}
+    return [{**item, "top": i == 0 and item["available"] and not item["hard"]}
+            for i, item in enumerate(item for item in profile["assessment"]["recommendations"] if item["ccn"] not in rejected)]
+
+
 def view(profile):
     assessment = profile["assessment"]
     findings = assessment["findings"]
-    return {**profile, "assessment": {
-        **assessment, "risks": portal_risks(profile),
+    risks = portal_risks(profile)
+    return {**profile, "receipt": receipt_for(profile) if profile["assigned"] else None,
+            "assessment": {
+        **assessment, "risks": risks,
+        "recommendations": eligible_recommendations(profile),
+        "snf_guidance": snf_agent.guidance(risks, assessment["limits"]),
         "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
         "followups": risk_followups(findings["findings"]),

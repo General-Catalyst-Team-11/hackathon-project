@@ -5,9 +5,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
 
 from . import flow
-from .agents import hospital_agent
+from .agents import hospital_agent, snf_agent
 
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
@@ -171,22 +172,31 @@ class Handler(BaseHTTPRequestHandler):
                 profile.setdefault("hospital_review", {})[risk["key"]] = {"decision": decision, "note": note.strip()}
             return profile, False
         if role == "hospital" and action == "undo-assignment":
+            receipt = flow.receipt_for(profile)
             if (not profile["assigned"] or profile["assigned"] != request.get("ccn")
-                    or profile["stage"] != flow.STAGES[0]):
-                raise StaleProfile("The selection changed or admission has started. Refresh the profile.")
-            profile.update(assigned=None, seen=False)
+                    or receipt["status"] != "pending" or request.get("offer", "") != receipt["offer"]):
+                raise StaleProfile("The selection changed or the receiving nurse accepted it. Refresh the profile.")
+            profile.update(assigned=None, seen=False, receipt=None)
             return profile, False
         if role == "hospital" and action == "assign":
             if profile["assigned"]:
                 raise ValueError("A nurse has already recorded an SNF choice for this profile.")
-            choices = profile["assessment"]["recommendations"]
+            choices = flow.eligible_recommendations(profile)
             choice = next((item for item in choices if item["ccn"] == request.get("ccn")), None)
             if not choice or not choice["available"]:
                 raise ValueError("Select a facility with a reported open bed.")
-            profile["assigned"] = choice["ccn"]
+            profile.update(assigned=choice["ccn"], seen=False, receipt={"status": "pending", "offer": uuid4().hex})
             return profile, False
         if role != "snf" or not profile["assigned"] or profile["assigned"] != request.get("facility"):
             raise ValueError("This profile is not assigned to the selected SNF.")
+        receipt = flow.receipt_for(profile)
+        if action in ("accept-transfer", "reject-transfer", "draft-call", "finish-call", "amend-plan"):
+            if request.get("offer") != receipt["offer"]:
+                raise StaleProfile("The transfer offer changed. Review the current profile.")
+            self.update_receipt(profile, receipt, action, request)
+            return profile, False
+        if action in ("advance", "complete") and receipt["status"] != "accepted":
+            raise ValueError("Accept the transfer before acting on the care plan.")
         if action in ("advance", "complete") and request.get("stage") != profile["stage"]:
             raise StaleProfile("The transfer stage changed. Review the latest profile before trying again.")
         if action == "open":
@@ -195,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
             flow.advance(profile)
         elif action == "review":
             item, status = request.get("key"), request.get("status")
-            keys = {flow.risk_key(f) for f in profile["assessment"]["findings"]["findings"]}
+            keys = {f["key"] for f in flow.portal_risks(profile)}
             if not isinstance(item, str) or item not in keys or status not in ("approved", "dismissed", "pending"):
                 raise ValueError("Select a current risk and a review decision.")
             profile["reviews"][item] = status
@@ -212,6 +222,42 @@ class Handler(BaseHTTPRequestHandler):
         else:
             raise ValueError("Unknown portal action.")
         return profile, False
+
+    @staticmethod
+    def update_receipt(profile, receipt, action, request):
+        if action in ("accept-transfer", "reject-transfer"):
+            if receipt["status"] != "pending":
+                raise StaleProfile("The transfer decision has already been recorded.")
+            if action == "reject-transfer":
+                reason = note_from(request, "Enter a reason for rejecting the transfer.")
+                profile.setdefault("rejections", []).append({"ccn": profile["assigned"], "reason": reason})
+                profile.update(assigned=None, seen=False, receipt=None, reviews={}, completed={})
+                return
+            receipt["status"] = "accepted"
+        elif receipt["status"] != "accepted":
+            raise ValueError("Accept the transfer before editing the care plan.")
+        elif action == "draft-call":
+            synthesis = note_from(request, "Enter your risk synthesis before drafting the call.")
+            receipt.update(synthesis=synthesis, script=snf_agent.draft_call(synthesis), call_done=False)
+        elif action == "finish-call":
+            if not receipt.get("script"):
+                raise ValueError("Draft the call script before marking the call done.")
+            if request.get("script") != receipt["script"]:
+                raise StaleProfile("The call script changed. Review it before marking the call done.")
+            receipt["call_done"] = True
+        elif action == "amend-plan":
+            if not receipt.get("call_done"):
+                raise ValueError("Mark the call done before recording amendments.")
+            note = note_from(request, "Enter the agreed care-plan amendment.")
+            receipt.setdefault("amendments", []).append(note)
+        profile["receipt"] = receipt
+
+
+def note_from(request, message):
+    text = request.get("note")
+    if not isinstance(text, str) or not text.strip() or len(text) > 2000:
+        raise ValueError(message + " Use up to 2,000 characters.")
+    return text.strip()
 
 
 def main():

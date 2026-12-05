@@ -193,11 +193,12 @@ class PortalTest(unittest.TestCase):
         self.assertFalse(next(item for item in options if item["ccn"] == "335838")["available"])
         act("assign", id=pid, ccn="335838", expect=400)
         assert_failed_save_preserves(lambda: act("assign", id=pid, ccn="335791", expect=500))
-        act("assign", id=pid, ccn="335791")
-        act("undo-assignment", id=pid, ccn="335472", expect=409)
-        self.assertIsNone(act("undo-assignment", id=pid, ccn="335791")["assigned"])
+        offer = act("assign", id=pid, ccn="335791")["receipt"]["offer"]
+        act("undo-assignment", id=pid, ccn="335472", offer=offer, expect=409)
+        self.assertIsNone(act("undo-assignment", id=pid, ccn="335791", offer=offer)["assigned"])
         self.assertEqual(request("/api/portal?role=snf&facility=335791")["profiles"], [])
-        act("assign", id=pid, ccn="335791")
+        new_offer = act("assign", id=pid, ccn="335791")["receipt"]["offer"]
+        act("undo-assignment", id=pid, ccn="335791", offer=offer, expect=409)
 
         repeated = act("epic")
         self.assertTrue(repeated["already_exists"])
@@ -227,6 +228,26 @@ class PortalTest(unittest.TestCase):
         assert_failed_save_preserves(lambda: snf("open", expect=500), inbox_path)
         opened = snf("open")
         self.assertTrue(opened["seen"])
+        self.assertIn("lisinopril", " ".join(opened["assessment"]["snf_guidance"]["risks"]))
+        snf("advance", expect=400)
+        snf("draft-call", offer=new_offer, note="Before acceptance", expect=400)
+        snf("accept-transfer", offer=offer, expect=409)
+        accepted = snf("accept-transfer", offer=new_offer)
+        self.assertEqual(accepted["receipt"]["status"], "accepted")
+        act("undo-assignment", id=pid, ccn="335791", offer=new_offer, expect=409)
+        snf("reject-transfer", offer=new_offer, note="Late decision", expect=409)
+        snf("amend-plan", offer=new_offer, note="Before call done", expect=400)
+        snf("draft-call", offer=new_offer, note="  ", expect=400)
+        synthesis = "Confirm ownership of the restart check."
+        drafted = snf("draft-call", offer=new_offer, note=synthesis)
+        script = drafted["receipt"]["script"]
+        self.assertIn(synthesis, script)
+        snf("finish-call", offer=new_offer, script="stale script", expect=409)
+        self.assertTrue(snf("finish-call", offer=new_offer, script=script)["receipt"]["call_done"])
+        amendment = "Hospital and SNF will confirm the follow-up owner."
+        snf("amend-plan", offer=new_offer, note=amendment)
+        hospital = next(item for item in request()["profiles"] if item["id"] == pid)
+        self.assertEqual(hospital["receipt"]["amendments"], [amendment])
         def followups(profile, finding_type):
             assessment = profile["assessment"]
             finding = next(item for item in assessment["findings"]["findings"] if item["type"] == finding_type)
@@ -280,3 +301,18 @@ class PortalTest(unittest.TestCase):
             lambda: snf("review", key=bleeding["key"], status="approved", expect=500), inbox_path)
         snf("review", key=bleeding["key"], status="approved")
         self.assertEqual(flow.read(store)[pid]["reviews"][bleeding["key"]], "approved")
+
+        other_id = offline["id"]
+        other = act("assign", id=other_id, ccn="335791")
+        def reject(note, expect=200):
+            return act("reject-transfer", role="snf", id=other_id, facility="335791", expect=expect,
+                       offer=other["receipt"]["offer"], note=note)
+        reject("", expect=400)
+        reason = "Staffing coverage could not be confirmed."
+        rejected = reject(reason)
+        self.assertIsNone(rejected["assigned"])
+        self.assertEqual(rejected["rejections"], [{"ccn": "335791", "reason": reason}])
+        self.assertNotIn("335791", {item["ccn"] for item in rejected["assessment"]["recommendations"]})
+        self.assertNotIn(other_id, {item["id"] for item in request(inbox_path)["profiles"]})
+        act("assign", id=other_id, ccn="335791", expect=400)
+        self.assertEqual(act("assign", id=other_id, ccn="335472")["assigned"], "335472")
