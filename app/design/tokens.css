@@ -123,7 +123,7 @@
 }
 
 /* Theme override from an in-app control. */
-:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="light"] { color-scheme: only light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
 /* Reduced transparency: chrome becomes solid (Safari has no media query, so an in-app toggle exists too). */
