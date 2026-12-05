@@ -514,6 +514,8 @@ export function createSnf(portal) {
     reset() {
       snfGuides.clear();
       snfDrafts.clear();
+      filter = "best";
+      focusBeds = false;
     },
   };
 }

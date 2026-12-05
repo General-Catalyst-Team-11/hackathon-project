@@ -15,7 +15,7 @@ const reviewSteps = {extraction: "Extraction and quote verification", medication
 const refreshDuration = 5000, reviewStepCount = Object.keys(reviewSteps).length;
 
 export function createHospital(portal) {
-  const {perform, mutate, refresh, render, switchTo, resetViews, sectionToggle} = portal;
+  const {perform, mutate, refresh, render, switchTo, sectionToggle} = portal;
   let refreshChecks = null;
   let hospitalChats = {};
 
@@ -76,7 +76,6 @@ export function createHospital(portal) {
         <p>Last synced: ${lastSynced ? `<time datetime="${esc(lastSynced)}">${esc(new Date(lastSynced).toLocaleString())}</time>` : "Not yet synced"}</p>
         </div><button class="button ${profile ? "button-outline" : "button-default"}" type="button" data-action="epic">${icon("reset")}Refresh</button></section>`;
     return `${heading("Hospital to skilled nursing", "Discharge workspace", "Track patient transfers from discharge review through SNF admission.")}
-      <div class="landing-actions"><button class="button button-ghost" type="button" data-action="reset-demo">Reset demo</button></div>
       ${epic}
       ${patientLayout(statusBoard("discharge-board", dischargeStatuses, profiles, (item) => item.discharge_status,
         roster, sectionToggle), profile, "Patient actions", hospitalProfile)}`;
@@ -229,16 +228,8 @@ export function createHospital(portal) {
       closePatientSidebar(portal);
       return;
     }
-    if (action === "reset-demo" && !window.confirm("Restore the sample referrals and discard changes made during this demo?")) return;
     perform(async () => {
       const {active, activeProfile} = portal;
-      if (action === "reset-demo") {
-        await mutate(action);
-        portal.active = null;
-        resetViews();
-        await refresh();
-        return "Demo reset. Sample referrals restored.";
-      }
       if (action === "approve-plan" || action === "deny-plan") {
         const {ccn, offer, revision} = button.dataset;
         await mutate(action, {ccn, offer, revision, note: action === "deny-plan" ? $(`denial-${ccn}`).value : undefined});
@@ -279,7 +270,6 @@ export function createHospital(portal) {
       return "New documents assessed.";
     }, action === "epic" ? "Assessing documents." : "", undefined, action === "hospital-agent").then(() => {
       if (["hospital-agent", "next-risk"].includes(action)) document.querySelector("[data-action=next-risk]")?.focus();
-      if (action === "reset-demo") document.querySelector(".page-title h1")?.focus();
       if (["epic", "send-marketplace", "withdraw-marketplace", "approve-plan", "deny-plan"].includes(action)) {
         $("profile")?.focus({preventScroll: true});
       }

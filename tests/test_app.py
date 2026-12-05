@@ -159,15 +159,19 @@ class AppTest(unittest.TestCase):
 const payload = %s;
 const hospitalPayload = %s;
 let requested;
+let resets = 0;
 window.fetch = async (url, options) => {
   if (url.startsWith("/api/portal?")) requested = new URL(url, location.href).searchParams;
+  if (options?.body && JSON.parse(options.body).action === "reset-demo") resets++;
   return new Response(JSON.stringify(options?.method === "POST" ? {} :
     requested.get("role") === "hospital" ? hospitalPayload : payload));
 };
 const hospital = new MutationObserver(() => {
   if (!document.querySelector(".exchange-board")) return;
   hospital.disconnect();
-  if (requested.get("role") === "hospital" && document.querySelector('[data-exchange-role][value=hospital]').checked) {
+  const reset = document.querySelector(".app-bar #reset-demo.button-outline");
+  if (reset?.getClientRects().length && requested.get("role") === "hospital"
+      && document.querySelector('[data-exchange-role][value=hospital]').checked) {
     document.body.dataset.hospitalDefault = "passed";
     setTimeout(() => document.querySelector('[data-exchange-role][value=snf]').click(), 0);
   }
@@ -200,6 +204,22 @@ const ready = new MutationObserver(() => {
     if (!quotes.querySelector("summary svg") && quotes.querySelector("blockquote").textContent === "Original text"
         && quotes.querySelector("figcaption").textContent.trim() === "Chart note"
         && sections[0].innerText.includes("Facility profile")) document.body.dataset.snfDefault = "passed";
+    setTimeout(() => {
+      const reset = document.querySelector(".app-bar #reset-demo.button-outline");
+      if (!reset.getClientRects().length) return;
+      window.confirm = () => false;
+      reset.click();
+      if (resets !== 0) return;
+      window.confirm = () => true;
+      const refreshed = new MutationObserver(() => {
+        if (!document.querySelector("#message").textContent.startsWith("Demo reset.")) return;
+        refreshed.disconnect();
+        if (resets === 1 && requested.get("role") === "snf" && document.querySelector("#facility").value === "335791"
+            && document.querySelector("#patient-sidebar[hidden]")) document.body.dataset.snfReset = "passed";
+      });
+      refreshed.observe(document.body, {childList: true, subtree: true});
+      reset.click();
+    }, 0);
   });
   evaluation.observe(document.body, {childList: true, subtree: true});
   setTimeout(() => match.click(), 0);
@@ -226,6 +246,7 @@ ready.observe(document.body, {childList: true, subtree: true});
         body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
         self.assertIn('data-hospital-default="passed"', body_tag)
         self.assertIn('data-snf-default="passed"', body_tag)
+        self.assertIn('data-snf-reset="passed"', body_tag)
 
     def test_transfer_review_sheet_shows_staffing_release(self):
         profile = flow.create("SYN-001", "Test fixture")
