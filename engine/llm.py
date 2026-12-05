@@ -12,7 +12,7 @@ import os
 def client():
     from openai import OpenAI
 
-    return OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ.get("LLM_API_KEY", "none"), timeout=900, max_retries=2)
+    return OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ.get("LLM_API_KEY", "none"), timeout=900, max_retries=0)
 
 
 def model_name():
@@ -20,21 +20,20 @@ def model_name():
 
 
 def chat_json(system, user, schema=None, max_tokens=8000):
+    """Make one request; provider errors are not retried or downgraded."""
     c = client()
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     max_tokens = int(os.environ.get("LLM_MAX_TOKENS", max_tokens))
     kwargs = dict(model=model_name(), messages=messages, temperature=0, max_tokens=max_tokens)
     if os.environ.get("LLM_DISABLE_THINKING") == "1":
         kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
-    r = None
-    if schema is not None:
-        try:
-            r = c.chat.completions.create(
-                response_format={"type": "json_schema", "json_schema": {"name": "output", "schema": schema, "strict": True}}, **kwargs)
-        except Exception as e:  # provider without json_schema support
-            print(f"json_schema request failed ({e}); retrying with json_object")
-    if r is None:
-        r = c.chat.completions.create(response_format={"type": "json_object"}, **kwargs)
+    response_format = (
+        {"type": "json_schema", "json_schema": {"name": "output", "schema": schema, "strict": True}}
+        if schema is not None else {"type": "json_object"}
+    )
+    r = c.chat.completions.create(response_format=response_format, **kwargs)
     if r.choices[0].finish_reason == "length":
         raise ValueError(f"output truncated at max_tokens={max_tokens}; raise LLM_MAX_TOKENS")
+    if not r.choices[0].message.content:
+        raise ValueError("Extraction returned no JSON content")
     return json.loads(r.choices[0].message.content), r.model

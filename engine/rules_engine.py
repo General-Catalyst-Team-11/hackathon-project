@@ -8,6 +8,8 @@ from datetime import date
 from pathlib import Path
 
 from engine import facilities as fac
+from med_engine.intent import quotes_stop, quotes_switch
+from med_engine.normalize import same_drug_name
 
 RULES = json.loads((Path(__file__).parent / "rules.json").read_text())
 LEVEL_RANK = {"mobility": ["independent", "supervised", "assisted", "dependent"]}
@@ -79,12 +81,29 @@ class Context:
 
     def _med_state(self):
         """Carry-forward medication status per stage: {stage: {drug: {"status", "fact", "started_here"}}}."""
+        documents = {doc["id"]: doc["text"] for doc in self.record.get("documents", [])}
         state, out = {}, {}
         for s in self.stage_ids:
             started = set()
-            for f in self.facts_at(s, "medication"):
+            meds = self.facts_at(s, "medication")
+            for f in meds:
                 a = f.get("action", "listed")
                 status = {"hold": "held", "stop": "stopped"}.get(a, "active")
+                if a == "stop" and quotes_stop(f["quote"], f["drug"]):
+                    for name in state:
+                        if name == f["drug"] or not same_drug_name(name, f["drug"]):
+                            continue
+                        if quotes_switch(f["quote"], f["drug"], name, stop_quote=f["quote"]) or (
+                            documents.get(f["document"], "").count(f["quote"]) == 1
+                            and any(
+                                order["document"] == f["document"] and order["drug"] == name
+                                and order.get("action") in ("new", "continue", "resume", "change")
+                                and quotes_switch(order["quote"], f["drug"], name, stop_quote=f["quote"])
+                                for order in meds
+                            )
+                        ):
+                            continue
+                        state[name] = {"status": status, "fact": f}
                 if a in ("new",) or (a in ("continue", "resume", "change") and f["drug"] not in state and s != self.stage_ids[0]):
                     if f["drug"] not in state or state[f["drug"]]["status"] == "stopped":
                         started.add(f["drug"])
