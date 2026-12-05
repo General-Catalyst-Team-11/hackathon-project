@@ -1,13 +1,19 @@
 """Scripted receiving review. The nurse owns the decision and the care plan."""
 
-def guidance(risks, limits):
+def guidance(risks, limits, assigned_match):
     prompts = []
     for risk in risks:
-        if risk["type"] == "tier":
+        if risk["type"] == "tier" or risk["vector"] == "facility":
             continue
         title = risk.get("title") or ", ".join(risk["concerns"]) or risk["type"].replace("_", " ")
         sources = ", ".join(dict.fromkeys(e["source"] for e in risk["evidence"]))
         prompts.append(f"{title}: {risk['explanation']}" + (f" Sources: {sources}." if sources else ""))
+    if assigned_match:
+        flags = assigned_match["hard"] + assigned_match["fit"] + assigned_match["other"]
+        sources = ", ".join(dict.fromkeys(item["source"] for item in assigned_match["evidence"]))
+        summary = "; ".join(flags) if flags else "No flags in the available facility checks."
+        prompts.append(f"{assigned_match['name']} (CCN {assigned_match['ccn']}): {summary}"
+                       + (f" Sources: {sources}." if sources else ""))
     return {"risks": prompts, "limits": limits,
             "question": "Can your team carry out the monitoring and mitigation plan? Confirm what is missing before deciding."}
 

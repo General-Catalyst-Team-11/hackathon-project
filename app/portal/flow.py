@@ -242,11 +242,12 @@ def view(profile):
     risks = portal_risks(profile)
     tier_finding = next((item for stage in reversed(STAGES[:STAGES.index(profile["stage"]) + 1])
                          for item in risks if item["type"] == "tier" and stage in item["stages"]), None)
+    assigned_match = next((item for item in assessment["recommendations"] if item["ccn"] == profile["assigned"]), None)
     return {**profile, "receipt": receipt_for(profile) if profile["assigned"] else None,
             "assessment": {
         **assessment, "risks": risks, "tier_finding": tier_finding,
         "recommendations": eligible_recommendations(profile),
-        "snf_guidance": snf_agent.guidance(risks, assessment["limits"]),
+        "snf_guidance": snf_agent.guidance(risks, assessment["limits"], assigned_match),
         "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
         "followups": risk_followups(findings["findings"]),
