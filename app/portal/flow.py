@@ -195,12 +195,18 @@ def create(pid, source):
             "reviews": {}, "completed": {}, "changes": None, "assessment": assess(pid, STAGES[0])}
 
 
-def advance(profile):
+def next_stage(profile):
     idx = STAGES.index(profile["stage"])
-    if idx + 1 == len(STAGES) or not any(
+    if idx + 1 < len(STAGES) and any(
             item["stage"] == STAGES[idx + 1] for item in RECORDS[profile["patient_id"]]["episode"]["stages"]):
+        return STAGES[idx + 1]
+    return None
+
+
+def advance(profile):
+    stage = next_stage(profile)
+    if stage is None:
         raise ValueError("No later documents are bundled for this patient.")
-    stage = STAGES[idx + 1]
     current = assess(profile["patient_id"], stage, profile["assigned"], reviews=profile.get("reviews"))
     changes = delta(profile["assessment"], current)
     for key in changes["tasks"]:
@@ -294,6 +300,7 @@ def view(profile, receiving_ccn=None):
     assigned_match = next((item for item in assessment["recommendations"] if item["ccn"] == ccn), None)
     receipt = receipt_for(profile) if profile["assigned"] else None
     result = {**profile, "receipt": receipt, "discharge_status": discharge_status(profile),
+        "next_stage": next_stage(profile),
         "referral": referral, "receiving_fit": placement_agent.fit(assigned_match),
         "marketplace_candidates": [item["ccn"] for item in marketplace_candidates(profile)],
         "assessment": {

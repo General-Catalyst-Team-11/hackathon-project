@@ -80,7 +80,9 @@ export function createSnf(portal) {
       </section>
       ${closed ? `<section id="profile" class="panel card" tabindex="-1"><h2>${esc(patientName(profile))}</h2>
         <p>${esc(offerLabels[profile.receipt.status])}</p>${profile.receipt.reason ? `<p>${esc(profile.receipt.reason)}</p>` : ""}</section>` : profile ? `<section id="profile" tabindex="-1">
-        <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(facility))}</p></div></header>
+        <header class="section-title"${accepted ? ' id="snf-assessment" tabindex="-1"' : ""}><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(facility))} · ${esc(labels[profile.stage])}</p></div>
+          ${accepted && profile.next_stage ? `<button class="btn btn-filled" type="button" data-action="advance" data-stage="${esc(profile.stage)}">Load ${esc(labels[profile.next_stage])} assessment</button>` : ""}
+        </header>
         ${assessmentNotice(profile)}
         ${sectionToggle("placement", "SNF Placement")}${placementTier(profile, accepted, true)}</details>
         ${profile.receipt?.status === "pending" ? snfReview(profile) : ""}
@@ -154,6 +156,13 @@ export function createSnf(portal) {
     };
   }
 
+  function focusAssessment() {
+    const assessment = $("snf-assessment");
+    if (!assessment) return $("profile")?.focus();
+    assessment.focus({preventScroll: true});
+    assessment.scrollIntoView({block: "center"});
+  }
+
   function click({target}) {
     const button = target.closest("button");
     if (!button) return;
@@ -166,7 +175,7 @@ export function createSnf(portal) {
         }
         portal.active = open;
         await refresh();
-      }).then(() => $("profile")?.focus());
+      }).then(focusAssessment);
     } else if (review) {
       perform(async () => {
         await mutate("review", {key: review, status});
@@ -202,8 +211,9 @@ export function createSnf(portal) {
         await mutate(action, {stage: button.dataset.stage});
         await refresh();
         return "New documents assessed.";
-      }).then(() => {
+      }).then((message) => {
         if (action === "snf-guide") document.querySelector("[data-action=snf-guide]")?.focus();
+        if (action === "advance" && message) focusAssessment();
       });
     }
   }
