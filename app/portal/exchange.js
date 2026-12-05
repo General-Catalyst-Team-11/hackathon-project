@@ -271,7 +271,8 @@ export function createExchange(portal) {
   const workspace = new URLSearchParams(location.search).get("workspace");
   const legacy = workspace === "legacy" || workspace === "";
   const showing = () => !legacy && (portal.role === "hospital" || ["patient", "personas"].includes(view()));
-  const agentView = () => !legacy && ["patient", "personas"].includes(view());
+  const agentView = () => !legacy && (["patient", "personas"].includes(view()) ||
+    (portal.role === "snf" && portal.snfMarket && view() === "our-criteria"));
 
   async function load() {
     const key = showing() && ["patient", "personas"].includes(view()) && `${portal.role}/${portal.facility}/${selected()}/${view()}`;

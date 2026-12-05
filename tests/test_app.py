@@ -152,7 +152,7 @@ class AppTest(unittest.TestCase):
             root = Path(temporary)
             shutil.copytree(ROOT / "app/design", root / "design")
             for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
-                         "exchange.js", "exchange.css"):
+                         "exchange.js", "exchange.css", "snf-market.js"):
                 shutil.copy(ROOT / "app/portal" / file, root)
             html = (ROOT / "app/portal/index.html").read_text()
             script = """
@@ -335,7 +335,7 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
             root = Path(temporary)
             shutil.copytree(ROOT / "app/design", root / "design")
             for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
-                         "exchange.js", "exchange.css"):
+                         "exchange.js", "exchange.css", "snf-market.js"):
                 shutil.copy(ROOT / "app/portal" / file, root)
             html = (ROOT / "app/portal/index.html").read_text()
             payload = {"profiles": [flow.view(profile) for profile in profiles], "facilities": []}

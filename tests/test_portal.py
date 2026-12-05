@@ -15,6 +15,53 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
+    def test_receiving_marketplace_criteria_fit_and_offer(self):
+        def exercise(request):
+            ccn = "335791"
+            path = f"/api/portal?role=snf&facility={ccn}"
+            request(payload={"action": "send-marketplace", "id": "SYN-005", "role": "hospital"})
+            inbox = request(path)
+            facility = inbox["snf_market"]
+            criteria = facility["criteria"]
+            self.assertEqual(set(criteria["payers_accepted"]["value"]), {"Medicare", "Medicare Advantage", "Medicaid"})
+            for key in ("programs_to_fill", "tier_1_admissions_per_day", "bed_hold"):
+                self.assertEqual(criteria[key]["status"], "placeholder")
+            self.assertEqual(criteria["readmission_risk"]["value"], "show, don't filter")
+            public = {row["key"]: row for row in facility["public_record"]}
+            self.assertEqual(public["overall_rating"]["value"], 4)
+            self.assertEqual(public["qrp_dtc_rs_rate_pct"]["value"], 62.41)
+            self.assertTrue(all(row["period"] and "CMS" in row["source"] for row in public.values()))
+            cases = {row["id"]: row for row in inbox["profiles"]}
+            for patient, support in (("SYN-003", "with_plan"), ("SYN-005", "yes")):
+                referral = cases[patient]
+                self.assertEqual(referral["can_support"], support)
+                self.assertEqual(referral["criteria_fit"], "unknown")
+                self.assertIsNone(referral["exchange_patient"]["payer"])
+                kinds = [item["kind"] for item in referral["snf_next_actions"]]
+                self.assertEqual(kinds[0], "ask_hospital")
+                self.assertIn("decide", kinds)
+                self.assertIn("send_offer", kinds)
+                self.assertEqual(next(row for row in referral["needs"] if row["need"] == "Memory care")["verdict"], "Your call")
+            blocked = request("/api/portal?role=snf&facility=335838")
+            self.assertEqual(blocked["snf_market"]["capabilities"]["beds_open_today"], 0)
+            self.assertTrue(any(row["patient_id"] == "SYN-005" and "No open beds" in row["support_reason"]
+                                for row in blocked["snf_excluded"]))
+            request(payload={"action": "save-snf-profile", "role": "snf", "facility": ccn,
+                             "profile": {"max_monitoring_tier": 3}})
+            offer = {"role": "snf", "facility": ccn, "id": "SYN-003", "offer": cases["SYN-003"]["receipt"]["offer"]}
+            draft = request(payload={**offer, "action": "draft-plan"})["receipt"]
+            sent = request(payload={**offer, "action": "accept-transfer", "use_draft": True,
+                                    "draft_id": draft["draft_id"]})["receipt"]
+            self.assertEqual(sent["status"], "provisional")
+            self.assertTrue(sent["plan"]["snf_reviewed"])
+            self.assertTrue(any(row["evidence"] for row in sent["plan"]["adjustments"]))
+            self.assertEqual(request(path)["snf_market"]["held"], facility["held"] + 1)
+            denied = request(payload={"role": "snf", "facility": ccn, "id": "SYN-005", "action": "reject-transfer",
+                                      "offer": cases["SYN-005"]["receipt"]["offer"], "note": "Needs clarification."})
+            self.assertEqual(denied["receipt"]["status"], "rejected")
+        with patch("app.portal.server.SEED_PLACEMENTS", {"SYN-003": "pending"}):
+            self.run_marketplace(exercise, ("SYN-003", "SYN-005"))
+
     def test_exchange_actions_follow_current_offers_and_cite_evidence(self):
         def exercise(request):
             def act(action, expect=200, **fields):

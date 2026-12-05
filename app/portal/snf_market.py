@@ -88,10 +88,10 @@ def assessment(profile, record, match, facility, admissions_today):
                 hard.append(f"{label} is needed and is not offered.")
             elif have is None:
                 gaps.append(f"{label} capability not reported.")
-    cadence = profile["assessment"]["findings"]["tiers"].get(profile["stage"], {}).get("cadence")
+    cadence = rules_engine.RULES["tiers"].get(str(tier), {}).get("cadence")
     rn_hours = staffing["value"]
     row(f"Tier {tier} · {cadence}" if tier is not None else "Monitoring tier not assessed",
-        f"Adjusted RN {rn_hours:g} h per resident day" if rn_hours is not None else "Not reported",
+        f"Adjusted RN {rn_hours:.2f} h per resident day" if rn_hours is not None else "Not reported",
         f"{staffing['source']} · {staffing['period']}",
         "Unknown" if tier is None or rn_hours is None else "Your call" if gaps else "Fits")
     if tier is None or rn_hours is None:
@@ -123,8 +123,6 @@ def assessment(profile, record, match, facility, admissions_today):
         row("Memory care", "No memory care unit" if caps["memory_care_unit"] is False else "Not reported",
             CAPABILITIES, "Your call", proof)
         judgment.append(("Decide on memory care", "Confirm whether this patient needs a dedicated unit.", proof))
-        if cognition and cognition.get("level") == "impaired":
-            gaps.append("Documented cognitive impairment: confirm support without a memory care unit.")
     programs = set(criteria["programs_to_fill"]["value"] or []) & set(care_programs)
     if programs:
         row("Program we want to fill", ", ".join(sorted(programs)), "snf_business_criteria.json", "Fits")
