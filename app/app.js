@@ -1,5 +1,6 @@
 import {icon} from "./design/icons.js";
 import {renderReviewStatus, reviewPill, severityPill} from "./design/finding-pills.js";
+import {periodLabel, publicRecord, sourceLabels} from "./design/source-labels.js";
 
 const stageLabels = {
   home: "Before admission",
@@ -21,21 +22,21 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
 }[c]));
 const words = (key) => key.replaceAll("_", " ");
 const displayAnnotation = (text) => text.replaceAll(" (synthetic capability data)", "")
-  .replace(/(?:SYNTHETIC )?snf_capabilities_synthetic\.csv/g, "Facility capability CSV");
+  .replace(/(?:SYNTHETIC )?snf_capabilities_synthetic\.csv/g, "Facility profile");
 const stageName = (key) => stageLabels[key] ?? words(key);
 const present = (value) => value !== "" && value != null;
 const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
 const flaggedPlan = (item) => item.role === "planned" && (item.hard.length || item.fit.length || item.other.length);
 
 function providerCitation(periods) {
-  return `<a href="${cmsProvider}">CMS 4pq5-n9py</a> · ${esc(periods?.staffing || "Release date not provided")} · Measurement dates not supplied`;
+  return `<a href="${cmsProvider}">${publicRecord}</a> · ${esc(periodLabel(periods?.staffing) || "Release date not provided")} · Measurement dates not supplied`;
 }
 
 function evidence(items, periods) {
   return `<details><summary>Evidence quotes (${items.length})</summary>
     ${items.map(({ source, quote }) => `<figure>
       <blockquote>${esc(quote)}</blockquote>
-      <figcaption>${esc(displayAnnotation(source))}${source.startsWith("CMS 4pq5-n9py") ? `<br>${providerCitation(periods)}` : ""}</figcaption>
+      <figcaption>${source.startsWith("CMS 4pq5-n9py") ? providerCitation(periods) : esc(sourceLabels(source))}</figcaption>
     </figure>`).join("")}
   </details>`;
 }
@@ -72,11 +73,11 @@ function facilityCard(facility, role, distance, selected, overrideReason) {
     <dl class="metrics"><div><dt>Discharged to community</dt><dd>${present(context.discharge_to_community_pct) ?
       esc(context.discharge_to_community_pct) + "%" : "Not reported"}</dd></div></dl>
     <p>${esc(context.discharge_to_community_vs_national)}</p>
-    <p class="source"><a href="${cmsQrp}">CMS fykj-qjee</a> · Measurement period: ${esc(periods?.qrp_dtc || "Not provided")}</p>
+    <p class="source"><a href="${cmsQrp}">${publicRecord}</a> · Measurement period: ${esc(periods?.qrp_dtc || "Not provided")}</p>
     <dl class="metrics"><div><dt>Infections requiring hospitalization (info only)</dt><dd>${present(context.hai_pct) ?
       esc(context.hai_pct) + "%" : "Not reported"}</dd></div></dl>
     <p>${esc(context.hai_vs_national)}</p>
-    <p class="source"><a href="${cmsQrp}">CMS fykj-qjee</a> · Measurement period: ${esc(periods?.qrp_hai || "Not provided")}</p>
+    <p class="source"><a href="${cmsQrp}">${publicRecord}</a> · Measurement period: ${esc(periods?.qrp_hai || "Not provided")}</p>
     <div class="capabilities">
       <dl class="metrics">
         <div><dt>Staff languages</dt><dd>${esc(context.staff_languages_synthetic?.join(", ") || "Not reported")}</dd></div>
@@ -122,7 +123,7 @@ function show(data, tierRules, distances) {
       <h4>${esc(type === "communication_gap" ? "Caregiver update missing" : displayAnnotation(concerns.join(", ") || words(type)))}</h4>
       <p>${esc(displayAnnotation(explanation))}</p>
       ${providerEvidence ? `<p class="source">${providerCitation(periods)}</p>` : ""}
-      ${qrpPeriods.length ? `<p class="source"><a href="${cmsQrp}">CMS fykj-qjee</a> · Measurement period: ${esc(qrpPeriods.join("; "))}</p>` : ""}
+      ${qrpPeriods.length ? `<p class="source"><a href="${cmsQrp}">${publicRecord}</a> · Measurement period: ${esc(qrpPeriods.join("; "))}</p>` : ""}
       <div class="missing"><strong>Missing information</strong>${missing_information.length ? list(missing_information) : "<p>None reported.</p>"}</div>
       ${(item.risk_factors || []).length ? `<div class="missing"><strong>Risk factors</strong>${list(item.risk_factors.map(({ reason }) => reason))}</div>` : ""}
       ${evidence([...item.evidence, ...(item.risk_factors || []).map((factor) => factor.evidence).filter(Boolean)], periods)}

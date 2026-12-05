@@ -12,6 +12,7 @@ from . import witness
 
 DESIGN = Path(__file__).resolve().parent.parent / "design"
 ASSETS = {"/": ("index.html", "text/html"), "/witness.js": ("witness.js", "text/javascript"),
+          "/enlace-icon.png": (DESIGN.parent / "portal" / "enlace-icon.png", "image/png"),
           "/witness.css": ("witness.css", "text/css"),
           "/design/tokens.css": (DESIGN / "tokens.css", "text/css"), "/design/components.css": (DESIGN / "components.css", "text/css"),
           "/design/icons.js": (DESIGN / "icons.js", "text/javascript"),
@@ -47,7 +48,7 @@ class Handler(BaseHTTPRequestHandler):
         if content_type == "application/json":
             payload = json.dumps(payload, ensure_ascii=False).encode()
         self.send_response(status)
-        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        self.send_header("Content-Type", content_type if content_type.startswith("image/") else content_type + "; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")

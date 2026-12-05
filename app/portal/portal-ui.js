@@ -1,5 +1,6 @@
 import {icon, STATES} from "/design/icons.js";
 import {reviewPill, severityPill} from "/design/finding-pills.js";
+import {periodLabel, publicRecord, sourceLabels} from "/design/source-labels.js";
 
 export const labels = {hospital_discharge: "Hospital discharge", snf_admission: "SNF admission", snf_day4: "SNF day 4"};
 const lanes = [["medication", "Medication"], ["monitoring", "Monitoring and communication"], ["facility", "Facility"]];
@@ -10,19 +11,19 @@ export const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
 export const words = (value) => String(value ?? "").replaceAll("_", " ");
 export const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
 export const pill = (label, kind = "", glyph = "info") => `<span class="badge ${kind}">${icon(glyph)}${esc(label)}</span>`;
-export const cms = (id) => `<a href="https://data.cms.gov/provider-data/dataset/${id}">CMS ${id}</a>`;
+export const cms = (id) => `<a href="https://data.cms.gov/provider-data/dataset/${id}">${publicRecord}</a>`;
 export const displayName = (name) => name?.replace(/ \(synthetic\)$/i, "");
 export const patientName = (profile) => displayName(profile.name);
 export const displayAnnotation = (text) => String(text ?? "").replaceAll(" (synthetic capability data)", "")
   .replace("Simulated receiving nurse review for the demo.", "Receiving review recorded.")
   .replace(/; synthetic (?:SNF-managed )?profile\)/g, ")")
   .replace("and synthetic SNF-managed profile", "and the SNF-managed profile")
-  .replace(/(?:SYNTHETIC )?snf_capabilities_synthetic\.csv/g, "Facility capability CSV");
+  .replace(/(?:SYNTHETIC )?snf_capabilities_synthetic\.csv/g, "Facility profile");
 export function evidence(items, periods = {}) {
   if (!items.length) return "";
-  return `<details><summary>${icon("quote")} Source quotes (${items.length})</summary><div class="group">${items.map(({source, quote}) => `<figure class="evidence" data-state="suggested">
-    <blockquote class="q">${esc(quote)}</blockquote><figcaption class="src">${esc(displayAnnotation(source))}
-    ${source.startsWith("CMS 4pq5-n9py") ? `<br>${esc(periods.staffing || "Release date not provided")}. Measurement dates not supplied.` : ""}
+  return `<details><summary>Source quotes (${items.length})</summary><div class="group">${items.map(({source, quote}) => `<figure class="evidence" data-state="suggested">
+    <blockquote class="q">${esc(quote)}</blockquote><figcaption class="src">${esc(sourceLabels(source))}
+    ${source.startsWith("CMS 4pq5-n9py") ? `<br>${esc(periodLabel(periods.staffing) || "Release date not provided")}. Measurement dates not supplied.` : ""}
     </figcaption>
   </figure>`).join("")}</div></details>`;
 }
@@ -116,7 +117,7 @@ export function planCard(plan, receivingName, actions = "", options = {}) {
     ${cmi ? `<div class="evidence" data-state="suggested">
       <div class="badges"><strong>Case Mix Index &amp; patient fit</strong>${cmiFitLabel ? pill(cmiFitLabel, cmiFitTone, cmi.fit_level === "strong" ? "check" : "alert") : ""}</div>
       <p><strong>Facility CMS Case-Mix Ratio:</strong> ${cmi.facility_cms_cmi_ratio != null ? esc(cmi.facility_cms_cmi_ratio) : "Not available"}
-        (NYC metro median ${esc(cmi.metro_cmi_median)}, p75 ${esc(cmi.metro_cmi_p75)}; ${cms("4pq5-n9py")}${cmi.cms_period ? ` · ${esc(cmi.cms_period)}` : ""})</p>
+        (NYC metro median ${esc(cmi.metro_cmi_median)}, p75 ${esc(cmi.metro_cmi_p75)}; ${cms("4pq5-n9py")}${cmi.cms_period ? ` · ${esc(periodLabel(cmi.cms_period))}` : ""})</p>
       <p><strong>SNF-managed target:</strong> ${esc(cmi.target_cmi_band)} · Routine up to Tier ${esc(cmi.max_monitoring_tier)}</p>
       ${cmi.patient_acuity_summary ? `<p><strong>Target patient acuity:</strong> ${esc(cmi.patient_acuity_summary)}</p>` : ""}
       ${cmi.rationale ? `<p>${esc(cmi.rationale)}</p>` : ""}
@@ -177,7 +178,7 @@ function riskCard(item, profile, editable, receiving) {
     <p>${esc(displayAnnotation(item.explanation))}</p>
     ${hospitalNote ? `<p><strong>Hospital note:</strong> ${esc(hospitalNote)}</p>` : ""}
     ${item.evidence.some(({source}) => source.startsWith("CMS 4pq5-n9py")) ?
-      `<p class="citation">${cms("4pq5-n9py")} · ${esc(periods?.staffing || "Release date not provided")} · Measurement dates not supplied</p>` : ""}
+      `<p class="citation">${cms("4pq5-n9py")} · ${esc(periodLabel(periods?.staffing) || "Release date not provided")} · Measurement dates not supplied</p>` : ""}
     ${qrpPeriods.length ? `<p class="citation">${cms("fykj-qjee")} · Measurement period: ${esc(qrpPeriods.join("; "))}</p>` : ""}
     ${item.risk_factors?.length ? `<div class="follow-up"><strong>Risk factors</strong>${list(item.risk_factors.map(({reason}) => reason))}</div>` : ""}
     ${evidence([...item.evidence, ...(item.risk_factors ?? []).map((factor) => factor.evidence).filter(Boolean)], periods)}

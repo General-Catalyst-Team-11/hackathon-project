@@ -1,4 +1,5 @@
 import {icon, STATES} from "/design/icons.js";
+import {periodLabel, sourceLabels} from "/design/source-labels.js";
 import {$, assessmentNotice, capturePatientSidebar, carePlanAmendments, closePatientSidebar, cms, displayAnnotation, esc, evidence, heading, labels,
   list, patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar,
   riskProfile, statusBoard, visibleRisks, words} from "./portal-ui.js";
@@ -23,7 +24,7 @@ export function createHospital(portal) {
     const flags = [...item.hard, ...item.fit, ...item.other];
     return `<article class="row match-card">
       <div class="row-main">
-      <strong class="row-title">${esc(item.name)}</strong><span class="row-sub">${esc(item.city)} · CCN ${esc(item.ccn)} · CMS 4pq5-n9py</span>
+      <strong class="row-title">${esc(item.name)}</strong><span class="row-sub">${esc(item.city)} · CCN ${esc(item.ccn)}</span>
       <div class="badges">
         ${item.top ? pill("Top pick", "suggested", "sparkle") : ""}
         ${pill(item.available ? "Open beds reported" : "No open bed reported", item.available ? "" : "critical")}
@@ -33,7 +34,7 @@ export function createHospital(portal) {
       <details class="match-details"><summary>Facility details and evidence</summary>
       <dl class="metrics"><div><dt>Adjusted RN hours per resident day</dt><dd>${context.adjusted_rn_hours == null ? "Not reported" : esc(context.adjusted_rn_hours.toFixed(2))}</dd></div>
         <div><dt>Overall rating</dt><dd>${esc(context.overall_rating || "Not reported")}${context.overall_rating ? " / 5" : ""}</dd></div></dl>
-      <p class="citation">${cms("4pq5-n9py")} · ${esc(periods.staffing)} · Measurement dates not supplied</p>
+      <p class="citation">${cms("4pq5-n9py")} · ${esc(periodLabel(periods.staffing))} · Measurement dates not supplied</p>
       <dl class="metrics"><div><dt>Discharged to community</dt><dd>${context.discharge_to_community_pct ? esc(context.discharge_to_community_pct) + "%" : "Not reported"}</dd></div></dl>
       <p class="citation">${cms("fykj-qjee")} · Measurement period: ${esc(periods.qrp_dtc || "Not provided")}</p>
       <dl class="metrics"><div><dt>Infections requiring hospitalization (info only)</dt><dd>${context.hai_pct ? esc(context.hai_pct) + "%" : "Not reported"}</dd></div></dl>
@@ -145,7 +146,10 @@ export function createHospital(portal) {
       <p class="agent-message"><strong>Assistant:</strong> ${esc(risk.title ?? (risk.concerns.join(", ") || words(risk.type)))}.
         ${esc(displayAnnotation(risk.explanation))} Review the mitigation before recording your decision.</p>
       <a href="#risk-${esc(risk.key)}">See risk and mitigation tasks</a>
-      ${chat.reply ? `<p class="agent-message" role="status"><strong>Assistant:</strong> ${esc(displayAnnotation(chat.reply))}</p>` : ""}
+      ${chat.reply ? `<p class="agent-message" role="status"><strong>Assistant:</strong> ${esc(chat.reply.split("\n").map((line) => {
+        const index = line.indexOf(": “");
+        return index < 0 ? displayAnnotation(line) : sourceLabels(line.slice(0, index)) + line.slice(index);
+      }).join("\n"))}</p>` : ""}
       ${review ? `<p class="agent-message"><strong>Your review:</strong> ${review.decision === "accept" ? "Accepted for handoff" : esc(review.note)}</p>` : ""}
       <label for="hospital-note">Proposed mitigation note</label>
       <textarea class="textarea" id="hospital-note" maxlength="2000" rows="2">${esc(review?.note)}</textarea>
