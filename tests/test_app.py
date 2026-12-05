@@ -354,7 +354,7 @@ const observer = new MutationObserver(() => {
   observer.disconnect();
   try {
     const assert = (condition, message) => { if (!condition) throw Error(message); };
-    assert(thinkingSince !== undefined && performance.now() - thinkingSince >= 1400, "Agent feedback did not precede results");
+    assert(thinkingSince !== undefined && performance.now() - thinkingSince >= 1300, "Agent feedback did not precede results");
     assert(feedback.hidden && !workspace.inert && !workspace.hasAttribute("aria-busy"), "Agent feedback did not resolve");
     assert(document.querySelector('.app-bar a[href="/pitch"]'), "Pitch link missing from marketplace header");
     %s

@@ -11,9 +11,9 @@ export async function withAgentThinking(region, status, work, {lock = true} = {}
     progress.setAttribute("aria-label", "Agent activity");
     status.replaceChildren(label, progress);
     status.hidden = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    setTimeout(() => {
       label.textContent = "Agent is thinking…";
-    }));
+    }, 50);
     region.setAttribute("aria-busy", "true");
     if (lock) region.inert = true;
   }
