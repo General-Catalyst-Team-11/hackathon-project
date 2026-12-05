@@ -1,0 +1,120 @@
+{
+  "_synthetic": "Fictional portal-only demo patient SYN-101. Not a real person. Not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-101",
+    "display_name": "Nora Ellis (synthetic)",
+    "age": 72,
+    "sex": "F",
+    "languages": [
+      "English"
+    ],
+    "home_area": "Astoria, Queens",
+    "lives_with": "Spouse",
+    "history": [
+      "Hypertension"
+    ]
+  },
+  "episode": {
+    "reason": "Hip fracture rehabilitation",
+    "stages": [
+      {
+        "stage": "home",
+        "label": "Home medication list",
+        "date": "2026-11-20"
+      },
+      {
+        "stage": "inpatient",
+        "label": "Inpatient medication reconciliation",
+        "date": "2026-11-21"
+      },
+      {
+        "stage": "hospital_discharge",
+        "label": "Hospital discharge summary",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-20",
+      "text": "Home medication list. Lisinopril 10 mg, oral, daily. Acetaminophen 500 mg, oral, every 8 hours as needed."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Inpatient medication reconciliation",
+      "date": "2026-11-21",
+      "text": "Inpatient medication reconciliation. Lisinopril 10 mg, oral, daily. Acetaminophen 500 mg, oral, every 8 hours as needed."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-25",
+      "text": "Hospital discharge summary. Hip fracture rehabilitation. Short-term skilled nursing rehabilitation planned. Lisinopril 10 mg, oral, daily. Acetaminophen 500 mg, oral, every 8 hours as needed."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "lisinopril",
+        "dose": "10 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "lisinopril",
+        "dose": "10 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      },
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "lisinopril",
+        "dose": "10 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ]
+  }
+}

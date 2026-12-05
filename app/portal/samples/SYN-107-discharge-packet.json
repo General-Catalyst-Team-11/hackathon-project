@@ -1,0 +1,120 @@
+{
+  "_synthetic": "Fictional portal-only demo patient SYN-107. Not a real person. Not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-107",
+    "display_name": "Peter Novak (synthetic)",
+    "age": 74,
+    "sex": "M",
+    "languages": [
+      "Polish"
+    ],
+    "home_area": "Ridgewood, Queens",
+    "lives_with": "Spouse",
+    "history": [
+      "Reflux"
+    ]
+  },
+  "episode": {
+    "reason": "Rehabilitation after a wrist fracture",
+    "stages": [
+      {
+        "stage": "home",
+        "label": "Home medication list",
+        "date": "2026-11-20"
+      },
+      {
+        "stage": "inpatient",
+        "label": "Inpatient medication reconciliation",
+        "date": "2026-11-21"
+      },
+      {
+        "stage": "hospital_discharge",
+        "label": "Hospital discharge summary",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-20",
+      "text": "Home medication list. Pantoprazole 20 mg, oral, daily. Amlodipine 5 mg, oral, daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Inpatient medication reconciliation",
+      "date": "2026-11-21",
+      "text": "Inpatient medication reconciliation. Pantoprazole 20 mg, oral, daily. Amlodipine 5 mg, oral, daily."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-25",
+      "text": "Hospital discharge summary. Rehabilitation after a wrist fracture. Short-term skilled nursing rehabilitation planned. Pantoprazole 20 mg, oral, daily. Amlodipine 5 mg, oral, daily."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "pantoprazole",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "amlodipine",
+        "dose": "5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "pantoprazole",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      },
+      {
+        "drug": "amlodipine",
+        "dose": "5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "pantoprazole",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "amlodipine",
+        "dose": "5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ]
+  }
+}

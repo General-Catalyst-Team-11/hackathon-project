@@ -1,0 +1,111 @@
+{
+  "_synthetic": "Fictional portal-only demo patient SYN-108. Not a real person. Not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-108",
+    "display_name": "Elena Marin (synthetic)",
+    "age": 83,
+    "sex": "F",
+    "languages": [
+      "Spanish"
+    ],
+    "home_area": "Corona, Queens",
+    "lives_with": "Alone",
+    "history": [
+      "Hypertension"
+    ]
+  },
+  "episode": {
+    "reason": "Rehabilitation after dehydration",
+    "stages": [
+      {
+        "stage": "home",
+        "label": "Home medication list",
+        "date": "2026-11-20"
+      },
+      {
+        "stage": "inpatient",
+        "label": "Inpatient medication reconciliation",
+        "date": "2026-11-21"
+      },
+      {
+        "stage": "hospital_discharge",
+        "label": "Hospital discharge summary",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-20",
+      "text": "Home medication list. Amlodipine 2.5 mg, oral, daily. Atorvastatin 10 mg, oral, daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Inpatient medication reconciliation",
+      "date": "2026-11-21",
+      "text": "Inpatient medication reconciliation. Amlodipine 2.5 mg, oral, daily. Atorvastatin 10 mg, oral, daily."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-25",
+      "text": "Hospital discharge summary. Rehabilitation after dehydration. Short-term skilled nursing rehabilitation planned. Amlodipine 2.5 mg, oral, daily."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "amlodipine",
+        "dose": "2.5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "10 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "amlodipine",
+        "dose": "2.5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "10 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "amlodipine",
+        "dose": "2.5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ]
+  }
+}

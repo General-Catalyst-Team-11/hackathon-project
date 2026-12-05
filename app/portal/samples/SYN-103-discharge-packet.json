@@ -1,0 +1,120 @@
+{
+  "_synthetic": "Fictional portal-only demo patient SYN-103. Not a real person. Not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-103",
+    "display_name": "Asha Mehta (synthetic)",
+    "age": 78,
+    "sex": "F",
+    "languages": [
+      "Hindi"
+    ],
+    "home_area": "Flushing, Queens",
+    "lives_with": "Adult son",
+    "history": [
+      "Hypothyroidism"
+    ]
+  },
+  "episode": {
+    "reason": "Rehabilitation after a fall",
+    "stages": [
+      {
+        "stage": "home",
+        "label": "Home medication list",
+        "date": "2026-11-20"
+      },
+      {
+        "stage": "inpatient",
+        "label": "Inpatient medication reconciliation",
+        "date": "2026-11-21"
+      },
+      {
+        "stage": "hospital_discharge",
+        "label": "Hospital discharge summary",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-20",
+      "text": "Home medication list. Levothyroxine 50 mcg, oral, daily. Cholecalciferol 1000 units, oral, daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Inpatient medication reconciliation",
+      "date": "2026-11-21",
+      "text": "Inpatient medication reconciliation. Levothyroxine 50 mcg, oral, daily. Cholecalciferol 1000 units, oral, daily."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-25",
+      "text": "Hospital discharge summary. Rehabilitation after a fall. Short-term skilled nursing rehabilitation planned. Levothyroxine 50 mcg, oral, daily. Cholecalciferol 1000 units, oral, daily."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "levothyroxine",
+        "dose": "50 mcg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "cholecalciferol",
+        "dose": "1000 units",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "levothyroxine",
+        "dose": "50 mcg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      },
+      {
+        "drug": "cholecalciferol",
+        "dose": "1000 units",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "levothyroxine",
+        "dose": "50 mcg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "cholecalciferol",
+        "dose": "1000 units",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ]
+  }
+}
