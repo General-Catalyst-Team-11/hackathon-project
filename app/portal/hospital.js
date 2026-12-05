@@ -1,6 +1,7 @@
 import {icon, STATES} from "/design/icons.js";
-import {$, assessmentNotice, cms, esc, evidence, heading, labels, list, patientName, pill,
-  placementLog, placementTier, planCard, riskProfile, visibleRisks, words} from "./portal-ui.js";
+import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, cms, esc, evidence, heading, labels,
+  list, patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar,
+  riskProfile, statusBoard, visibleRisks, words} from "./portal-ui.js";
 
 const dischargeStatuses = [
   ["needs_new_discharge", "Needs new discharge", "not_yet"],
@@ -72,20 +73,12 @@ export function createHospital(portal) {
     const lastSynced = profiles.find((item) => item.patient_id === "SYN-001")?.epic_synced_at;
     const epic = `<section class="feed panel" aria-labelledby="epic-feed"><div><h2 id="epic-feed">Epic live feed · FHIR</h2>
         <p>Last synced: ${lastSynced ? `<time datetime="${esc(lastSynced)}">${esc(new Date(lastSynced).toLocaleString())}</time>` : "Not yet synced"}</p>
-        </div><button class="btn btn-filled" type="button" data-action="epic">${icon("reset")}Refresh</button></section>`;
+        </div><button class="button ${profile ? "button-outline" : "button-default"}" type="button" data-action="epic">${icon("reset")}Refresh</button></section>`;
     return `${heading("Hospital to skilled nursing", "Discharge workspace", "Track patient transfers from discharge review through SNF admission.")}
-      <div class="landing-actions"><button class="btn btn-plain" type="button" data-action="reset-demo">Reset demo</button></div>
+      <div class="landing-actions"><button class="button button-ghost" type="button" data-action="reset-demo">Reset demo</button></div>
       ${epic}
-      <div class="hospital-layout${profile ? " has-sidebar" : ""}">
-      <div class="discharge-board card">${dischargeStatuses.map(([key, label, state]) => {
-        const items = profiles.filter((item) => item.discharge_status === key);
-        return `${sectionToggle(`status-section ${key}`, `${label} ${pill(items.length, STATES[state].pill, STATES[state].icon)}`)}
-          ${roster(items)}</details>`;
-      }).join("")}</div>
-      <aside id="patient-sidebar"${profile ? ' aria-labelledby="sidebar-title"' : " hidden"}>${profile ? `
-        <div class="sidebar-bar"><strong id="sidebar-title">Patient actions</strong>
-          <button class="btn btn-tinted" type="button" data-action="close-sidebar">Close</button></div>
-        ${hospitalProfile(profile)}` : ""}</aside></div>`;
+      ${patientLayout(statusBoard("discharge-board", dischargeStatuses, profiles, (item) => item.discharge_status,
+        roster, sectionToggle), profile, "Patient actions", hospitalProfile)}`;
   }
 
   function patientSummary(profile) {
@@ -113,26 +106,26 @@ export function createHospital(portal) {
       ${profile.receipt?.amendments?.length ? `<section class="notice card"><h3>Care plan amended by SNF</h3>
         ${list(profile.receipt.amendments)}</section>` : ""}
       ${hospitalAgent(profile)}
-      ${drafts.map(([ccn, offer]) => planCard(offer.plan, facilityName(ccn), `<div class="plan-decisions">
+      ${drafts.map(([ccn, offer], index) => planCard(offer.plan, facilityName(ccn), `<div class="plan-decisions">
         <label for="denial-${esc(ccn)}">Reason for denial (required to deny)</label>
-        <textarea id="denial-${esc(ccn)}" class="input" maxlength="2000" rows="2"></textarea>
-        <div class="agent-actions"><button class="btn btn-filled" type="button" data-action="approve-plan" data-ccn="${esc(ccn)}" data-offer="${esc(offer.offer)}">Approve plan</button>
-        <button class="btn btn-tinted" type="button" data-action="deny-plan" data-ccn="${esc(ccn)}" data-offer="${esc(offer.offer)}">Deny plan</button></div></div>`)).join("")}
+        <textarea id="denial-${esc(ccn)}" class="textarea" maxlength="2000" rows="2"></textarea>
+        <div class="agent-actions"><button class="button ${index ? "button-outline" : "button-default"}" type="button" data-action="approve-plan" data-ccn="${esc(ccn)}" data-offer="${esc(offer.offer)}">Approve plan</button>
+        <button class="button button-outline" type="button" data-action="deny-plan" data-ccn="${esc(ccn)}" data-offer="${esc(offer.offer)}">Deny plan</button></div></div>`)).join("")}
       ${profile.receipt?.plan ? planCard(profile.receipt.plan, facilityName(profile.assigned)) : ""}
       ${placementLog(profile, facilityName)}
       ${riskProfile(profile, false, sectionToggle)}
       ${sectionToggle("placement", "SNF Placement")}
       ${placementTier(profile)}
       ${profile.assigned ? `<div class="notice card"><strong>Receiving facility: ${esc(facilityName(profile.assigned))}</strong><p>This profile is in the receiving SNF inbox. No real placement was changed.</p>
-        ${profile.receipt?.status === "pending" ? `<button class="btn btn-tinted" type="button" data-action="undo-assignment" data-ccn="${esc(profile.assigned)}" data-offer="${esc(profile.receipt.offer)}">Undo SNF selection</button>` : ""}
-        <button class="btn btn-tinted" type="button" data-action="receiving-inbox">Open receiving SNF inbox</button></div>` : pending.length || drafts.length ?
+        ${profile.receipt?.status === "pending" ? `<button class="button button-outline" type="button" data-action="undo-assignment" data-ccn="${esc(profile.assigned)}" data-offer="${esc(profile.receipt.offer)}">Undo SNF selection</button>` : ""}
+        <button class="button button-outline" type="button" data-action="receiving-inbox">Open receiving SNF inbox</button></div>` : pending.length || drafts.length ?
         `<section class="notice card"><h3>Marketplace offers</h3>${pending.length ? list(pending.map(([ccn]) => facilityName(ccn))) : "<p>No other offers are open.</p>"}
-          ${drafts.length ? "" : '<button class="btn btn-tinted" type="button" data-action="withdraw-marketplace">Withdraw marketplace offer</button>'}</section>` : `<section class="match">
+          ${drafts.length ? "" : '<button class="button button-outline" type="button" data-action="withdraw-marketplace">Withdraw marketplace offer</button>'}</section>` : `<section class="match">
         <h3>Eligible marketplace recipients</h3>
         ${candidates.length ? `<p>${candidates.length} eligible facilities will receive this offer. Placement is recorded only after the hospital approves a receiving facility’s plan.</p>` : "<p>No eligible recommended SNFs have a reported open bed.</p>"}
         ${assessment.recommendations.length ? `<div class="group">${assessment.recommendations.map(matchCard).join("")}</div>` : ""}
         <div class="action-bar chrome decision"><div class="container"><span class="hint">Offers do not reserve a bed or change orders.</span>
-          <button class="btn btn-filled" type="button" data-action="send-marketplace" ${candidates.length ? "" : "disabled"}>Send to SNF marketplace</button></div></div>
+          <button class="button button-default" type="button" data-action="send-marketplace" ${candidates.length ? "" : "disabled"}>Send to SNF marketplace</button></div></div>
       </section>`}
       </details>
     </section>`;
@@ -156,11 +149,11 @@ export function createHospital(portal) {
       ${chat.reply ? `<p class="agent-message" role="status"><strong>Assistant:</strong> ${esc(chat.reply)}</p>` : ""}
       ${review ? `<p class="agent-message"><strong>Your review:</strong> ${review.decision === "accept" ? "Accepted for handoff" : esc(review.note)}</p>` : ""}
       <label for="hospital-note">Proposed mitigation note</label>
-      <textarea class="input" id="hospital-note" maxlength="2000" rows="2">${esc(review?.note)}</textarea>
+      <textarea class="textarea" id="hospital-note" maxlength="2000" rows="2">${esc(review?.note)}</textarea>
       <div class="agent-actions">
         ${[["accept", "Accept risk review"], ["why", "Ask why"], ["adjust", "Record adjustment"]].map(([decision, label]) =>
-          `<button class="btn btn-tinted" type="button" data-action="hospital-agent" data-decision="${decision}" data-key="${esc(risk.key)}">${label}</button>`).join("")}
-        <button class="btn btn-tinted" type="button" data-action="next-risk" data-key="${esc(risks[(index + 1) % risks.length].key)}">Next risk</button>
+          `<button class="button button-outline" type="button" data-action="hospital-agent" data-decision="${decision}" data-key="${esc(risk.key)}">${label}</button>`).join("")}
+        <button class="button button-outline" type="button" data-action="next-risk" data-key="${esc(risks[(index + 1) % risks.length].key)}">Next risk</button>
       </div>
     </section>`;
   }
@@ -171,7 +164,7 @@ export function createHospital(portal) {
     $("refresh-checks").hidden = !refreshChecks;
     if (!refreshChecks) return;
     $("refresh-checks").innerHTML = `<h2>Assessment checks</h2>
-      <progress aria-label="Assessment checks" value="${completedChecks()}" max="${reviewStepCount}"></progress>
+      <progress class="progress" aria-label="Assessment checks" value="${completedChecks()}" max="${reviewStepCount}"></progress>
       <ol>${Object.entries(reviewSteps).map(([key, label]) =>
         `<li class="${refreshChecks[key] === "running" ? "running" : ""}">${label}: ${esc(refreshChecks[key] ?? "waiting")}</li>`).join("")}</ol>`;
   }
@@ -230,11 +223,7 @@ export function createHospital(portal) {
     }
     if (!action) return;
     if (action === "close-sidebar") {
-      const previous = portal.active;
-      portal.active = null;
-      render();
-      const row = $("workspace").querySelector(`[data-open="${CSS.escape(previous)}"]`);
-      (row?.closest("details")?.open ? row : row?.closest("details")?.querySelector("summary"))?.focus();
+      closePatientSidebar(portal);
       return;
     }
     if (action === "reset-demo" && !window.confirm("Restore the sample referrals and discard changes made during this demo?")) return;
@@ -297,9 +286,9 @@ export function createHospital(portal) {
   return {
     render: hospital,
     events: {click},
-    beforeRender: () => ({patient: $("profile")?.dataset.patient, scroll: $("patient-sidebar")?.scrollTop}),
-    afterRender(profile, {patient, scroll}) {
-      if (profile?.id === patient && scroll) $("patient-sidebar").scrollTop = scroll;
+    beforeRender: capturePatientSidebar,
+    afterRender(profile, previous) {
+      restorePatientSidebar(profile, previous);
       renderChecks();
     },
     leave() { $("refresh-checks").hidden = true; },

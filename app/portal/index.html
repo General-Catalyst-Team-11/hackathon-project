@@ -13,14 +13,14 @@
 </head>
 <body>
   <header class="app-bar">
-    <div class="container"><span class="title">Transfer Portal</span><span class="badge-synthetic">Synthetic data · Epic feed simulated · Facility capabilities: Synthetic, for demonstration</span></div>
+    <div class="container"><span class="title">Transfer Portal</span><span class="badge badge-outline">Synthetic data · Epic feed simulated · Facility capabilities: Synthetic, for demonstration</span></div>
   </header>
   <div class="glance chrome">
     <div class="container rolebar">
       <nav id="roles" aria-label="Nurse role">
-        <button class="btn btn-tinted" type="button" data-role="hospital" aria-pressed="true">Hospital discharge nurse</button>
-        <button class="btn btn-tinted" type="button" data-role="snf" aria-pressed="false">SNF nurse</button>
-        <a class="btn btn-plain" href="/pitch">Pitch</a>
+        <button class="button button-outline" type="button" data-role="hospital" aria-pressed="true">Hospital discharge nurse</button>
+        <button class="button button-outline" type="button" data-role="snf" aria-pressed="false">SNF nurse</button>
+        <a class="button button-ghost" href="/pitch">Pitch</a>
       </nav>
       <span class="next" id="glance-status" role="status">Role preview. No live login.</span>
     </div>
@@ -31,14 +31,14 @@
     <div id="workspace">Loading transfer portal.</div>
   </main>
   <dialog id="transfer-sheet" class="sheet" aria-labelledby="transfer-sheet-title">
-    <header class="sheet-bar">
-      <form method="dialog"><button class="btn btn-plain" type="submit" autofocus>Cancel</button></form>
+    <header class="sheet-header">
+      <form method="dialog"><button class="button button-ghost" type="submit" autofocus>Cancel</button></form>
       <h2 id="transfer-sheet-title">Review transfer</h2>
     </header>
-    <div class="sheet-body" id="transfer-sheet-body"></div>
-    <div class="sheet-foot">
+    <div class="sheet-content" id="transfer-sheet-body"></div>
+    <div class="sheet-footer">
       <p id="transfer-sheet-message" role="status"></p>
-      <button class="btn btn-filled" type="button" id="confirm-transfer">Confirm</button>
+      <button class="button button-default" type="button" id="confirm-transfer">Confirm</button>
     </div>
   </dialog>
 </body>

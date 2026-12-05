@@ -9,7 +9,7 @@ export const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
 }[c]));
 export const words = (value) => String(value ?? "").replaceAll("_", " ");
 export const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
-export const pill = (label, kind = "", glyph = "info") => `<span class="pill ${kind}">${icon(glyph)}${esc(label)}</span>`;
+export const pill = (label, kind = "", glyph = "info") => `<span class="badge ${kind}">${icon(glyph)}${esc(label)}</span>`;
 export const cms = (id) => `<a href="https://data.cms.gov/provider-data/dataset/${id}">CMS ${id}</a>`;
 export const patientName = (profile) => profile.name.replace(/ \(synthetic\)$/i, "");
 export function evidence(items, periods = {}) {
@@ -25,8 +25,42 @@ export function heading(kicker, title, text) {
   return `<header class="page-title"><p class="eyebrow">${kicker}</p><h1 tabindex="-1">${esc(title)}</h1><p>${text}</p></header>`;
 }
 
+export function statusBoard(className, sections, items, statusOf, roster, sectionToggle) {
+  return `<div class="${className} patient-board card">${sections.map(([key, label, state]) => {
+    const group = items.filter((item) => statusOf(item) === key);
+    return `${sectionToggle(`status-section ${key}`, `${label} ${pill(group.length, STATES[state].badge, STATES[state].icon)}`)}
+      ${roster(group)}</details>`;
+  }).join("")}</div>`;
+}
+
+export function patientLayout(board, profile, title, content) {
+  return `<div class="patient-layout${profile ? " has-sidebar" : ""}">
+    ${board}
+    <aside id="patient-sidebar" class="scroll-area"${profile ? ' aria-labelledby="sidebar-title"' : " hidden"}>${profile ? `
+      <div class="sidebar-bar"><div class="sidebar-heading"><strong id="sidebar-title">${title}</strong>
+        <span class="badge badge-outline sidebar-disclosure">Synthetic data</span></div>
+        <button class="button button-outline" type="button" data-action="close-sidebar">Close</button></div>
+      ${content(profile)}` : ""}</aside></div>`;
+}
+
+export function closePatientSidebar(portal) {
+  const previous = portal.active;
+  portal.active = null;
+  portal.render();
+  const row = $("workspace").querySelector(`[data-open="${CSS.escape(previous)}"]`);
+  (row?.closest("details")?.open ? row : row?.closest("details")?.querySelector("summary"))?.focus();
+}
+
+export function capturePatientSidebar() {
+  return {patient: $("profile")?.dataset.patient, scroll: $("patient-sidebar")?.scrollTop};
+}
+
+export function restorePatientSidebar(profile, {patient, scroll}) {
+  if (profile?.id === patient && scroll) $("patient-sidebar").scrollTop = scroll;
+}
+
 export function assessmentNotice(profile) {
-  if (profile.assessment.limits.length) return `<div class="banner review">${icon("alert")}<div><strong>Partial assessment</strong>${list(profile.assessment.limits)}</div></div>`;
+  if (profile.assessment.limits.length) return `<div class="alert review">${icon("alert")}<div><strong>Partial assessment</strong>${list(profile.assessment.limits)}</div></div>`;
   return `<p class="muted">Findings use verified source quotes. Rules determine flags and monitoring tiers.</p>`;
 }
 
@@ -82,8 +116,8 @@ function taskCard(task, profile, editable) {
 function reviewControls(item, profile) {
   const status = profile.reviews?.[item.key] ?? item.review_status;
   return `<div class="review">${reviewPill(status)}
-    <button class="btn btn-tinted" type="button" data-review="${esc(item.key)}" data-status="${status === "approved" ? "pending" : "approved"}" aria-pressed="${status === "approved"}" aria-label="Approve ${esc(item.id)}">Approve</button>
-    <button class="btn btn-tinted" type="button" data-review="${esc(item.key)}" data-status="${status === "dismissed" ? "pending" : "dismissed"}" aria-pressed="${status === "dismissed"}" aria-label="Dismiss ${esc(item.id)}">Dismiss</button>
+    <button class="button button-outline" type="button" data-review="${esc(item.key)}" data-status="${status === "approved" ? "pending" : "approved"}" aria-pressed="${status === "approved"}" aria-label="Approve ${esc(item.id)}">Approve</button>
+    <button class="button button-outline" type="button" data-review="${esc(item.key)}" data-status="${status === "dismissed" ? "pending" : "dismissed"}" aria-pressed="${status === "dismissed"}" aria-label="Dismiss ${esc(item.id)}">Dismiss</button>
   </div>`;
 }
 
@@ -129,7 +163,7 @@ export function placementTier(profile, editable = false, receiving = false) {
   const followups = assessment.followups?.[finding?.key] ?? [];
   const savedReview = receiving && profile.reviews?.[finding?.key];
   return tier ? `<div class="tier card"><strong>${tierLabel(tier)}</strong>${tier.setting ? `<p>Setting considered: ${esc(tier.setting)}.</p>` : ""}
-      ${blockers.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
+      ${blockers.length ? `<div class="alert critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
       ${finding ? `<p>${esc(finding.explanation)}</p>${evidence(finding.evidence)}` : ""}
       ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>
