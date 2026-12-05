@@ -1,0 +1,152 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Fictional test fixture for med_engine tests. Not a real person, not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-005",
+    "display_name": "Dolores Reyes (synthetic)",
+    "age": 75,
+    "sex": "F",
+    "allergies": [
+      "No known drug allergies"
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-01",
+      "text": "Active fills: insulin glargine 24 units at bedtime. Metformin 1000 mg tablet, 1 twice daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Admission note",
+      "date": "2026-11-02",
+      "text": "75F with urinary tract infection, weakness and worsening stage III sacral ulcer. Metformin held during the infection; resume when eating normally. Blood glucose 52 overnight."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Inpatient progress note",
+      "date": "2026-11-03",
+      "text": "Recurrent hypoglycemia. Insulin glargine reduced to 12 units at bedtime."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-07",
+      "text": "Discharge to SNF for wound care. Insulin glargine 12 units at bedtime, reduced after hypoglycemia. Metformin remains on hold; resume when eating normally."
+    },
+    {
+      "id": "DOC-05",
+      "type": "SNF admission orders",
+      "date": "2026-11-07",
+      "text": "Admission medication orders, transcribed from home medication list: insulin glargine 24 units at bedtime. Metformin on hold. Wound care daily."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "insulin glargine",
+        "dose": "24 units",
+        "route": "subcutaneous",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "metformin",
+        "dose": "1000 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "insulin glargine",
+        "dose": "12 units",
+        "route": "subcutaneous",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "metformin",
+        "dose": "1000 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "held",
+        "reason": "Infection; resume when eating normally",
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "insulin glargine",
+        "dose": "12 units",
+        "route": "subcutaneous",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-04"
+      },
+      {
+        "drug": "metformin",
+        "dose": "1000 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "held",
+        "reason": "Resume when eating normally",
+        "source": "DOC-04"
+      }
+    ],
+    "snf_admission": [
+      {
+        "drug": "insulin glargine",
+        "dose": "24 units",
+        "route": "subcutaneous",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-05"
+      },
+      {
+        "drug": "metformin",
+        "dose": "1000 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "held",
+        "reason": "Resume when eating normally",
+        "source": "DOC-05"
+      }
+    ]
+  },
+  "_test_expectations": {
+    "findings": [
+      [
+        "dose",
+        [
+          "insulin glargine"
+        ]
+      ]
+    ],
+    "high": [
+      [
+        "dose",
+        [
+          "insulin glargine"
+        ]
+      ]
+    ],
+    "dose_stages": [
+      "hospital_discharge",
+      "snf_admission"
+    ],
+    "must_not_flag": [
+      "metformin"
+    ]
+  }
+}

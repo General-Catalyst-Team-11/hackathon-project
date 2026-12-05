@@ -125,18 +125,29 @@ def omission(rec, g):
     return out
 
 
+CHANGE_WORDS = re.compile(r"\b(reduc|decreas|increas|lower|rais|adjust|titrat|chang|convert|switch)\w*", re.I)
+
+
+def _dose_explained(rec, item):
+    """True if the document that ordered the new dose names the drug with a change word."""
+    q = item_quote(rec, item)
+    return bool(q and CHANGE_WORDS.search(q["quote"]))
+
+
 def dose(rec, g):
+    """Every adjacent stage pair, compared by ingredient; documented changes are not errors."""
     out, st = [], rec["_stages"]
     for ing, by_stage in g.items():
         for s, t in zip(st, st[1:]):
             a, b = active(by_stage.get(s)), active(by_stage.get(t))
-            if len(a) == 1 and len(b) == 1 and a[0]["drug"] == b[0]["drug"] and a[0].get("dose") and b[0].get("dose") \
-                    and a[0]["dose"] != b[0]["dose"]:
-                sev = "high" if classes_of(ing) & HIGH_RISK else None
-                out.append(_f("dose", [a[0]["drug"]], [s, t],
-                              f"{a[0]['drug'].capitalize()} changed from {a[0]['dose']} at {LABEL[s]} to {b[0]['dose']} at {LABEL[t]}. No document explains the change.",
-                              [item_quote(rec, a[0]), item_quote(rec, b[0])], severity=sev))
-                break
+            if len(a) != 1 or len(b) != 1 or not a[0].get("dose") or not b[0].get("dose"):
+                continue
+            if a[0]["dose"] == b[0]["dose"] or _dose_explained(rec, b[0]):
+                continue
+            sev = "high" if classes_of(ing) & HIGH_RISK else None
+            out.append(_f("dose", [b[0]["drug"]], [s, t],
+                          f"{b[0]['drug'].capitalize()} changed from {a[0]['dose']} at {LABEL[s]} to {b[0]['dose']} at {LABEL[t]}. No document explains the change.",
+                          [item_quote(rec, a[0]), item_quote(rec, b[0])], severity=sev))
     return out
 
 

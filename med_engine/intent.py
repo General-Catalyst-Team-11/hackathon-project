@@ -40,8 +40,9 @@ def _stub(rec, question, drug, docs):
     for d in docs:
         for s in sentences(d["text"]):
             low = s.lower()
-            if re.search(rf"\b{word}\b[^.]*\b(stopped|discontinued)\b", low) or \
-               re.search(rf"\b(stop|discontinue)\b[^.]*\b{word}\b", low):
+            # The stop word must sit next to this drug, not elsewhere in the sentence.
+            if re.search(rf"\b{word}\s+(\w+\s+){{0,2}}(was\s+)?(stopped|discontinued)\b", low) or \
+               re.search(rf"\b(stop|discontinue)\s+{word}\b", low):
                 return {"answer": "intended", "evidence": [{"source": d["id"], "quote": s}],
                         "missing_information": [], "explanation": f"A document records that {drug} was stopped."}
     return {"answer": "unknown", "evidence": [], "missing_information": [f"Whether stopping {drug} was intended"],

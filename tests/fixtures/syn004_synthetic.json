@@ -1,0 +1,187 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Fictional test fixture for med_engine tests. Not a real person, not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-004",
+    "display_name": "Irina Sokolova (synthetic)",
+    "age": 72,
+    "sex": "F",
+    "allergies": [
+      "Heparin - heparin-induced thrombocytopenia",
+      "Enoxaparin - heparin-induced thrombocytopenia",
+      "Dalteparin - heparin-induced thrombocytopenia"
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-01",
+      "text": "Active fills: dabigatran 150 mg capsule, 1 twice daily. Atorvastatin 80 mg tablet, 1 at bedtime."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Admission note",
+      "date": "2026-11-02",
+      "text": "72F with new small left stroke and right-sided weakness. Dabigatran held for 2 days after the stroke, plan to resume on day 3. Atorvastatin continued."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-06",
+      "text": "Discharge to SNF for stroke rehab. Dabigatran resumed 2026-11-04 per neurology plan, 150 mg twice daily. Atorvastatin 80 mg at bedtime. No heparin products: history of heparin-induced thrombocytopenia."
+    },
+    {
+      "id": "DOC-04",
+      "type": "SNF admission orders",
+      "date": "2026-11-06",
+      "text": "Admission medication orders: dabigatran 150 mg twice daily. Atorvastatin 80 mg at bedtime. Enoxaparin 40 mg subcutaneous daily for clot prevention."
+    },
+    {
+      "id": "DOC-05",
+      "type": "SNF day 4 nursing note",
+      "date": "2026-11-09",
+      "text": "Enoxaparin given this morning. Dabigatran given. Preferred language not recorded on intake."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "dabigatran",
+        "dose": "150 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "80 mg",
+        "route": "oral",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "dabigatran",
+        "dose": "150 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "held",
+        "reason": "Held 2 days after stroke; resume day 3",
+        "source": "DOC-02"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "80 mg",
+        "route": "oral",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "dabigatran",
+        "dose": "150 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "80 mg",
+        "route": "oral",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ],
+    "snf_admission": [
+      {
+        "drug": "dabigatran",
+        "dose": "150 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-04"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "80 mg",
+        "route": "oral",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-04"
+      },
+      {
+        "drug": "enoxaparin",
+        "dose": "40 mg",
+        "route": "subcutaneous",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-04"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "dabigatran",
+        "dose": "150 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-05"
+      },
+      {
+        "drug": "enoxaparin",
+        "dose": "40 mg",
+        "route": "subcutaneous",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-05"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "80 mg",
+        "route": "oral",
+        "frequency": "at bedtime",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-04"
+      }
+    ]
+  },
+  "_test_expectations": {
+    "findings": [
+      [
+        "allergy_conflict",
+        [
+          "enoxaparin"
+        ]
+      ],
+      [
+        "interaction",
+        [
+          "dabigatran",
+          "enoxaparin"
+        ]
+      ]
+    ],
+    "must_not_flag": [
+      "dabigatran"
+    ]
+  }
+}
