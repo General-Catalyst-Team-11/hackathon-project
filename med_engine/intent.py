@@ -68,6 +68,7 @@ def _openai(rec, question, drug, docs):
 
 
 BACKENDS = {"stub": _stub, "openai": _openai}
+STOP_WORDS = re.compile(r"\b(?:stop|stopped|stopping|discontinue|discontinued|discontinuing|d/c|dc)\b", re.I)
 
 
 def judge(rec, question, drug):
@@ -85,12 +86,21 @@ def judge(rec, question, drug):
 
 
 def shared_intent(rec, drug, stage):
+    name = drug.strip().casefold()
+    words = name.split()
     for fact in rec["_shared_facts"]:
-        if (fact["kind"] == "medication" and fact["action"] == "stop"
-                and fact["stage"] == stage and fact["drug"].casefold() == drug.strip().casefold()):
-            ev = {"source": fact["document"], "quote": fact["quote"]}
-            if verify(rec, ev):
-                return {"answer": "intended", "evidence": [ev]}
+        if fact["kind"] != "medication" or fact["action"] != "stop" or fact["stage"] != stage:
+            continue
+        extracted = fact["drug"].strip()
+        extracted_words = extracted.casefold().split()
+        if (not words or not extracted_words or
+                (extracted.casefold() != name
+                 and not (min(len(words), len(extracted_words)) == 1 and words[0] == extracted_words[0]))):
+            continue
+        ev = {"source": fact["document"], "quote": fact["quote"]}
+        if (verify(rec, ev) and re.search(rf"\b{re.escape(extracted)}\b", ev["quote"], re.I)
+                and STOP_WORDS.search(ev["quote"])):
+            return {"answer": "intended", "evidence": [ev]}
     return {"answer": "unknown", "evidence": [],
             "missing_information": [f"Whether stopping {drug} was intended"],
             "explanation": f"No verified stop for {drug} was extracted at this transition."}

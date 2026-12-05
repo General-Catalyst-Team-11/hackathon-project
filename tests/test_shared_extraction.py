@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from engine import extract, llm, pipeline
+from med_engine.intent import shared_intent
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,10 +89,14 @@ class SharedExtractionTest(unittest.TestCase):
     def test_shared_stop_suppresses_only_a_verified_same_transition_omission(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
         quote = "Atorvastatin was permanently discontinued."
-        doc["text"] += "\n" + quote
+        unrelated = "Furosemide was stopped."
+        no_stop = "Atorvastatin was reviewed."
+        doc["text"] += "\n" + "\n".join((quote, unrelated, no_stop))
         fact = {"kind": "medication", "document": doc["id"], "quote": quote,
                 "drug": "atorvastatin", "action": "stop"}
         for facts, omitted in (([], True), ([{**fact, "quote": quote.upper()}], True),
+                               ([{**fact, "quote": unrelated}], True),
+                               ([{**fact, "quote": no_stop}], True),
                                ([{**fact, "action": "hold"}], True), ([fact], False)):
             with self.subTest(facts=facts):
                 _, verified, rejected = extract.clean_facts(
@@ -99,6 +104,20 @@ class SharedExtractionTest(unittest.TestCase):
                 output = pipeline.run(self.record, {"facts": verified, "rejected": rejected})
                 self.assertEqual(any(f["type"] == "omission" and f["concerns"] == ["atorvastatin"]
                                      for f in output["findings"]), omitted)
+
+    def test_shared_stop_accepts_base_name_but_not_a_different_formulation(self):
+        stage = "hospital_discharge"
+        fact = {"kind": "medication", "action": "stop", "stage": stage, "document": "DOC"}
+        for drug, quote, expected in (
+            ("insulin", "INSULIN stopped", "intended"),
+            ("INSULIN LISPRO", "d/c insulin lispro", "intended"),
+            ("insulin glargine", "insulin glargine stopped", "unknown"),
+            ("insulin", "Proinsulin stopped", "unknown"),
+        ):
+            with self.subTest(drug=drug, quote=quote):
+                rec = {"_docs": {"DOC": {"text": quote}},
+                       "_shared_facts": [{**fact, "drug": drug, "quote": quote}]}
+                self.assertEqual(shared_intent(rec, "insulin lispro", stage)["answer"], expected)
 
     def test_legacy_medication_artifact_replaces_default_findings_and_tasks(self):
         _, facts, rejected = extract.clean_facts(self.record, self.raw)
