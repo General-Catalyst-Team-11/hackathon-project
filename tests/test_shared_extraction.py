@@ -180,9 +180,12 @@ class SharedExtractionTest(unittest.TestCase):
         switch = "Switched from insulin to insulin glargine."
         stop_only = "Insulin stopped."
         replacement_with_dose = "Insulin stopped and was replaced by insulin glargine 10 units nightly."
+        timed_stop = "At discharge, insulin stopped"
+        timed_switch = f"{timed_stop} and was replaced by insulin glargine 10 units nightly."
         original_text = doc["text"]
         base = {"kind": "medication", "document": doc["id"]}
         for stop_quote, new_quote in ((switch, switch), ("Insulin stopped", replacement_with_dose),
+                                     (timed_stop, timed_switch),
                                      (replacement_with_dose, replacement_with_dose), (stop_only, None)):
             doc["text"] = original_text + "\n" + (new_quote or stop_quote)
             stop = {**base, "quote": stop_quote, "drug": "insulin", "action": "stop"}

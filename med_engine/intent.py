@@ -84,18 +84,26 @@ _MEDICATION_SUFFIX = (
 
 
 def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
+    stop_span = None
+    if stop_quote is not None:
+        start = quote.find(stop_quote)
+        if start == -1:
+            return False
+        stop_span = (start, start + len(stop_quote))
     replacement = r"\w" if incoming is None else rf"\b{re.escape(incoming)}\b{_MEDICATION_SUFFIX}"
     for candidate in dict.fromkeys((outgoing, outgoing.split()[0])):
-        name = rf"\b{re.escape(candidate)}\b"
-        matches = re.finditer(
-            rf"{name}\s+(?:{STOP_TERM}\s+and\s+)?(?:was\s+)?replaced\s+by\s+{replacement}"
-            rf"|\b(?:switched|changed)\s+(?:from\s+)?{name}\s+to\s+{replacement}"
-            rf"|\breplaced\s+{name}\s+with\s+{replacement}"
-            rf"|{STOP_TERM}\s+{name}\s+and\s+replaced\s+(?:it\s+)?with\s+{replacement}",
-            quote, re.I
-        )
-        if any(stop_quote is None or stop_quote in match.group() for match in matches):
-            return True
+        name = rf"(?P<outgoing>\b{re.escape(candidate)}\b)"
+        for pattern in (
+            rf"{name}\s+(?:{STOP_TERM}\s+and\s+)?(?:was\s+)?replaced\s+by\s+{replacement}",
+            rf"\b(?:switched|changed)\s+(?:from\s+)?{name}\s+to\s+{replacement}",
+            rf"\breplaced\s+{name}\s+with\s+{replacement}",
+            rf"{STOP_TERM}\s+{name}\s+and\s+replaced\s+(?:it\s+)?with\s+{replacement}",
+        ):
+            for match in re.finditer(pattern, quote, re.I):
+                if stop_span is None or (
+                    stop_span[0] < match.end("outgoing") and match.start("outgoing") < stop_span[1]
+                ):
+                    return True
     return False
 
 
