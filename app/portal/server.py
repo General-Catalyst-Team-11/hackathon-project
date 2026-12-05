@@ -10,7 +10,9 @@ from . import flow
 
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
-          "/portal.css": ("portal.css", "text/css")}
+          "/portal.css": ("portal.css", "text/css"),
+          **{f"/samples/{pid}-discharge-packet.json":
+             (f"samples/{pid}-discharge-packet.json", "application/json") for pid in flow.DEMO_PATIENTS}}
 
 
 class StaleProfile(Exception):
@@ -19,10 +21,28 @@ class StaleProfile(Exception):
 
 class Portal(ThreadingHTTPServer):
     def __init__(self, address, store):
-        super().__init__(address, Handler)
         self.store = store
         self.lock = Lock()
-        self.profiles = flow.read(store) if store.exists() else {}
+        super().__init__(address, Handler)
+        try:
+            self.profiles = self.load_profiles()
+        except Exception:
+            self.server_close()
+            raise
+
+    def load_profiles(self):
+        saved = flow.read(self.store) if self.store.exists() else {}
+        profiles = {}
+        for pid in flow.DEMO_PATIENTS:
+            profile = next((p for p in saved.values() if p["patient_id"] == pid), None)
+            if profile is None:
+                source = "Simulated Epic import" if pid == flow.EPIC_PATIENT else "Bundled demo packet"
+                profile = flow.create(pid, source)
+            profile = {**profile, "reviews": profile.get("reviews") or {}, "completed": profile.get("completed") or {}}
+            profiles[profile["id"]] = profile
+        if profiles != saved:
+            self.save(profiles)
+        return profiles
 
     def save(self, profiles):
         self.store.parent.mkdir(parents=True, exist_ok=True)
@@ -33,7 +53,7 @@ class Portal(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, payload, content_type="application/json"):
-        if content_type == "application/json":
+        if content_type == "application/json" and not isinstance(payload, bytes):
             payload = json.dumps(payload).encode()
         self.send_response(status)
         self.send_header("Content-Type", content_type + "; charset=utf-8")
@@ -47,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path in ASSETS:
             filename, media = ASSETS[url.path]
-            self.reply(200, Path(__file__).with_name(filename).read_bytes(), media)
+            self.reply(200, (Path(__file__).parent / filename).read_bytes(), media)
         elif url.path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
@@ -96,7 +116,7 @@ class Handler(BaseHTTPRequestHandler):
     def update(self, request):
         action, role = request.get("action"), request.get("role")
         if role == "hospital" and action in ("upload", "epic"):
-            pid = flow.record_for(request.get("record")) if action == "upload" else "SYN-001"
+            pid = flow.record_for(request.get("record")) if action == "upload" else flow.EPIC_PATIENT
             # Each patient ID has one accepted packet, and profiles do not expire.
             existing = next((p for p in self.server.profiles.values() if p["patient_id"] == pid), None)
             if existing is not None:

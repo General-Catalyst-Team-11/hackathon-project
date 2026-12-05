@@ -117,7 +117,7 @@ function hospital(profile) {
       <section class="panel"><h2>New discharge</h2>
         <form id="upload"><label for="record">Synthetic discharge packet</label>
           <input id="record" type="file" accept=".json,application/json" required>
-          <p class="muted">Use an unmodified patient_record.json from the repository.</p>
+          <p class="muted">Download a synthetic packet to upload: <a href="/samples/SYN-001-discharge-packet.json" download>SYN-001</a> or <a href="/samples/SYN-002-discharge-packet.json" download>SYN-002</a>.</p>
           <button class="primary" type="submit">Upload and assess</button>
         </form>
       </section>
@@ -126,7 +126,10 @@ function hospital(profile) {
         <button class="primary" type="button" data-action="epic">Import from Epic</button>
       </section>
     </div>
-    <section class="panel"><h2>Transfer profiles</h2>${roster(profiles, false)}</section>
+    <section class="panel">
+      <h2><button type="button" data-action="transfer-profiles">Transfer profiles</button></h2>
+      ${roster(profiles, false)}
+    </section>
     ${profile ? hospitalProfile(profile) : ""}`;
 }
 
@@ -149,7 +152,7 @@ function hospitalProfile(profile) {
 }
 
 function checklistItem(key, description, profile, version = key) {
-  return `<label class="check"><input type="checkbox" data-complete="${esc(key)}" data-stage="${esc(profile.stage)}" data-version="${esc(version)}" ${profile.completed[key] ? "checked" : ""}> ${esc(description)}</label>`;
+  return `<label class="check"><input type="checkbox" data-complete="${esc(key)}" data-stage="${esc(profile.stage)}" data-version="${esc(version)}" ${profile.completed?.[key] ? "checked" : ""}> ${esc(description)}</label>`;
 }
 
 function taskCard(task, profile, editable) {
@@ -166,8 +169,8 @@ function taskCard(task, profile, editable) {
 }
 
 function riskCard(item, profile, editable) {
-  const status = profile.reviews[item.key] ?? item.review_status;
-  const followups = profile.assessment.followups[item.key];
+  const status = profile.reviews?.[item.key] ?? item.review_status;
+  const followups = profile.assessment.followups?.[item.key] ?? [];
   const relevant = profile.assessment.findings.tasks.filter((task) =>
     task.concerns.some((concern) => item.concerns.includes(concern)));
   const ccn = item.concerns.join(" ").match(/\bCCN (\d+)\b/)?.[1];
@@ -186,12 +189,13 @@ function riskCard(item, profile, editable) {
     ${item.evidence.some(({source}) => source.startsWith("SYNTHETIC ")) ? '<p class="citation">Facility capabilities: Synthetic, for demonstration</p>' : ""}
     ${item.risk_factors?.length ? `<div class="follow-up"><strong>Risk factors</strong>${list(item.risk_factors.map(({reason}) => reason))}</div>` : ""}
     ${evidence([...item.evidence, ...(item.risk_factors ?? []).map((factor) => factor.evidence).filter(Boolean)], periods)}
-    <div class="follow-up"><strong>Draft follow-ups, pending clinician sign-off</strong>
-      ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :
-        list(followups.map(({description}) => description))}
+    ${followups.length || item.missing_information.length || relevant.length ? `<div class="follow-up">
+      ${followups.length ? `<strong>Draft follow-ups, pending clinician sign-off</strong>
+        ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :
+          list(followups.map(({description}) => description))}` : ""}
       ${item.missing_information.length ? `<p>Confirm missing information:</p>${list(item.missing_information)}` : ""}
       ${relevant.length ? `<p>Related checklist items:</p>${list(relevant.map((task) => task.concerns.join(", ") + " · " + words(task.type) + " (" + task.status + ")"))}` : ""}
-    </div>
+    </div>` : ""}
     ${editable ? `<div class="review"><span>${esc(status)}</span>
       <button type="button" data-review="${esc(item.key)}" data-status="${status === "approved" ? "pending" : "approved"}" aria-pressed="${status === "approved"}" aria-label="Approve ${esc(item.id)}">Approve</button>
       <button type="button" data-review="${esc(item.key)}" data-status="${status === "dismissed" ? "pending" : "dismissed"}" aria-pressed="${status === "dismissed"}" aria-label="Dismiss ${esc(item.id)}">Dismiss</button>
@@ -278,8 +282,10 @@ function openProfile(id) {
 
 async function submitPacket(action, args, success) {
   const result = await mutate(action, args);
+  active = result.id;
+  selected = null;
+  await refresh();
   if (result.already_exists) {
-    await refresh();
     const notice = document.createDocumentFragment();
     const link = document.createElement("a");
     link.href = "#profile";
@@ -291,9 +297,6 @@ async function submitPacket(action, args, success) {
     notice.append("Profile already exists. ", link);
     return notice;
   }
-  active = result.id;
-  selected = null;
-  await refresh();
   return success;
 }
 
@@ -311,7 +314,9 @@ $("workspace").addEventListener("submit", (event) => {
     let record;
     try { record = JSON.parse(await file.text()); } catch { throw Error("The packet is not valid JSON."); }
     return submitPacket("upload", {record}, "Synthetic upload assessed. Review the facility recommendations.");
-  }, "Assessing discharge packet.");
+  }, "Assessing discharge packet.").then((message) => {
+    if (message) $("profile")?.focus();
+  });
 });
 $("workspace").onclick = ({target}) => {
   const button = target.closest("button");
@@ -335,6 +340,7 @@ $("workspace").onclick = ({target}) => {
     const resetFocus = ["epic", "advance"].includes(action);
     perform(async () => {
       if (action === "receiving-inbox") return switchTo("snf", profiles.find((item) => item.id === active)?.assigned);
+      if (action === "transfer-profiles") return switchTo("snf", facility || profiles.find((item) => item.assigned)?.assigned || "");
       if (action === "refresh") return refresh();
       if (action === "epic") {
         return submitPacket(action, {}, "Simulated Epic import assessed. No live connection.");
@@ -346,7 +352,7 @@ $("workspace").onclick = ({target}) => {
       if (action === "assign") return "Nurse's choice recorded. The profile is visible in the receiving SNF inbox.";
       return "New documents assessed.";
     }, resetFocus ? "Assessing synthetic documents." : "").then((message) => {
-      if (resetFocus && typeof message === "string") $("profile")?.focus();
+      if (resetFocus && message) $("profile")?.focus();
     });
   }
 };

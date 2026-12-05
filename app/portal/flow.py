@@ -2,9 +2,9 @@ import hashlib
 import json
 import os
 import re
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from uuid import uuid4
 
 from engine import extract, facilities, pipeline, rules_engine
 from med_engine.run import run as medication
@@ -13,9 +13,9 @@ from med_engine.run import run as medication
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data/synthetic"
 STAGES = ("hospital_discharge", "snf_admission", "snf_day4")
-RECORDS = {"SYN-001": DATA / "patient_record.json", **{
-    path.parent.name: path for path in DATA.glob("patients/*/patient_record.json")
-}}
+SAMPLES = Path(__file__).with_name("samples")
+EPIC_PATIENT = "SYN-001"
+DEMO_PATIENTS = (EPIC_PATIENT, "SYN-002")
 FOLLOWUPS = {
     "interaction": (
         "Verify both orders and the last doses in the medication administration record.",
@@ -61,17 +61,19 @@ def read(path):
     return json.loads(path.read_text())
 
 
+RECORDS = {pid: read(SAMPLES / f"{pid}-discharge-packet.json") for pid in DEMO_PATIENTS}
+
+
 def record_for(upload):
     patient = upload.get("patient") if isinstance(upload, dict) else None
     pid = patient.get("id") if isinstance(patient, dict) else None
-    path = RECORDS.get(pid) if isinstance(pid, str) else None
-    if not path or upload != read(path):
-        raise ValueError("Upload an unmodified synthetic patient_record.json from this repository.")
+    if pid not in DEMO_PATIENTS or upload != RECORDS[pid]:
+        raise ValueError("Upload an unmodified SYN-001 or SYN-002 demo packet.")
     return pid
 
 
 def assess(pid, stage, selected=None):
-    record = read(RECORDS[pid])
+    record = deepcopy(RECORDS[pid])
     raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == "SYN-001" else {}
     document_stages, _, _ = extract.clean_facts(record, {**raw, "facts": []})
     episode = record["episode"]
@@ -177,8 +179,8 @@ def delta(previous, current):
 
 
 def create(pid, source):
-    patient = read(RECORDS[pid])["patient"]
-    return {"id": uuid4().hex, "patient_id": pid, "name": patient["display_name"],
+    patient = RECORDS[pid]["patient"]
+    return {"id": pid, "patient_id": pid, "name": patient["display_name"],
             "source": source, "stage": STAGES[0], "assigned": None, "seen": False,
             "reviews": {}, "completed": {}, "changes": None, "assessment": assess(pid, STAGES[0])}
 

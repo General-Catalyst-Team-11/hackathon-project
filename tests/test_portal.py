@@ -45,6 +45,11 @@ class PortalTest(unittest.TestCase):
 
     @patch.dict("os.environ", {"LLM_BASE_URL": ""})
     def test_new_task_evidence_clears_completion_without_status_change(self):
+        packet = flow.read(flow.DATA / "patients/SYN-005/patient_record.json")
+        with patch.dict(flow.RECORDS, {"SYN-005": packet}):
+            self.exercise_metformin_evidence()
+
+    def exercise_metformin_evidence(self):
         profile = flow.create("SYN-005", "Synthetic upload")
         profile["assigned"] = "335791"
         flow.advance(profile)
@@ -67,8 +72,41 @@ class PortalTest(unittest.TestCase):
         self.assertIn(day4["key"], profile["changes"]["tasks"])
         self.assertNotIn(day4["key"], profile["completed"])
 
+    @patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"})
+    def test_demo_store_keeps_one_profile_per_bundled_patient(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = Path(directory) / "transfers.json"
+            with Portal(("127.0.0.1", 0), store) as server:
+                self.assertEqual(set(server.profiles), {"SYN-001", "SYN-002"})
+                original = flow.read(store)
+                self.assertEqual(server.profiles, original)
+            original["SYN-002"].pop("reviews")
+            original["SYN-002"]["assigned"] = "335791"
+            flow.advance(original["SYN-002"])
+            flow.advance(original["SYN-002"])
+            original["duplicate"] = {**original["SYN-001"], "id": "duplicate"}
+            original["outside-demo"] = {"id": "outside-demo", "patient_id": "SYN-003"}
+            store.write_text(json.dumps(original))
+            with Portal(("127.0.0.1", 0), store) as server:
+                self.assertEqual(set(flow.read(store)), {"SYN-001", "SYN-002"})
+                self.assertEqual(server.profiles["SYN-002"]["reviews"], {})
+                handler = Handler.__new__(Handler)
+                handler.server = server
+                packet = flow.read(flow.SAMPLES / "SYN-001-discharge-packet.json")
+                for action in ("epic", "upload"):
+                    profile, reused = handler.update({"role": "hospital", "action": action, "record": packet})
+                    self.assertTrue(reused)
+                    self.assertEqual(profile, original["SYN-001"])
+                with self.assertRaisesRegex(ValueError, "SYN-001 or SYN-002"):
+                    handler.update({"role": "hospital", "action": "upload", "record": {"patient": {"id": "SYN-003"}}})
+                legacy = flow.view(server.profiles["SYN-002"])["assessment"]
+                self.assertTrue(legacy["followups"])
+                for item in legacy["findings"]["findings"]:
+                    self.assertIn(item["key"], legacy["followups"])
+
     def test_transfer_and_daily_documents(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": ""}):
+        with (tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": ""}),
+              patch.object(Portal, "load_profiles", return_value={})):
             store = Path(directory) / "transfers.json"
             with Portal(("127.0.0.1", 0), store) as server, patch.object(Handler, "log_message"):
                 worker = threading.Thread(target=server.serve_forever)
@@ -109,11 +147,11 @@ class PortalTest(unittest.TestCase):
         with patch.object(server, "save", side_effect=OSError("simulated disk failure")) as failed_save:
             failure = {"error": "Could not save the transfer. Try again."}
             self.assertEqual(act("epic", expect=500), failure)
-            self.assertEqual(act("upload", record=flow.read(flow.RECORDS["SYN-001"]), expect=500), failure)
+            self.assertEqual(act("upload", record=flow.RECORDS["SYN-001"], expect=500), failure)
             self.assertEqual(failed_save.call_count, 2)
             self.assertEqual(request()["profiles"], [])
             self.assertFalse(store.exists())
-        packet = flow.read(flow.RECORDS["SYN-002"])
+        packet = flow.RECORDS["SYN-002"]
         offline = act("upload", record=packet)
         self.assertEqual(offline["patient_id"], "SYN-002")
         self.assertIn("not scored", " ".join(offline["assessment"]["limits"]))
@@ -142,7 +180,7 @@ class PortalTest(unittest.TestCase):
         self.assertTrue(repeated["already_exists"])
         self.assertEqual(repeated["id"], pid)
         self.assertEqual(repeated["assigned"], "335791")
-        self.assertEqual(act("upload", record=flow.read(flow.RECORDS["SYN-001"])), repeated)
+        self.assertEqual(act("upload", record=flow.RECORDS["SYN-001"]), repeated)
         self.assertEqual({item["id"] for item in request()["profiles"]}, {offline["id"], pid})
         self.assertEqual(set(flow.read(store)), {offline["id"], pid})
 
