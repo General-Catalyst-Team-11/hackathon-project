@@ -24,6 +24,13 @@ python -m engine.score out/SYN-001/findings.json data/synthetic/expected_finding
 python -m engine.pipeline data/synthetic/patient_record.json --raw-extraction engine/fixtures/SYN-001_raw_extraction.json
 ```
 
+The scorer looks for `patient_record.json` beside the key (or accepts `--record`).
+It checks exact patient-document quotes and reports external CMS and synthetic facility
+citations separately. It checks severity on matched findings when specified and supports
+`tier`, `calculated_tier`, `allowed_tier` and `blocked_by` in a finding or a stage under
+`tiers` in a key. Expected blocker IDs may refer to the key's finding IDs or to gates
+such as `G-1`. The CLI reports discrepancies without changing its exit status.
+
 Any OpenAI-compatible endpoint works (hosted fallback: change the three env vars).
 
 ### Modal Endpoint (current setup)
