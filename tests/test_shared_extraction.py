@@ -200,6 +200,8 @@ class SharedExtractionTest(unittest.TestCase):
             "After insulin was stopped for hypoglycemia, switched from insulin to insulin glargine.",
             "No dizziness reported; switched from insulin to insulin glargine after insulin was stopped.",
             "Patient had no further hypoglycemia and insulin stopped and was replaced by insulin glargine",
+            "Patient was not only switched from insulin to insulin glargine after insulin was stopped "
+            "but also received counseling.",
         )
         original_text = doc["text"]
         base = {"kind": "medication", "document": doc["id"]}
@@ -230,7 +232,8 @@ class SharedExtractionTest(unittest.TestCase):
         prior = {**prior, "quote": "Continue insulin glargine.", "drug": "insulin glargine", "action": "continue"}
         prior_doc["text"] += "\n" + prior["quote"]
         for prefix in ("Patient was never", "Patient was not", "Patient wasn't", "Patient didn’t get",
-                       "Patient was no longer", "Patient had not ever been"):
+                       "Patient was no longer", "Patient had not ever been", "Patient was not to be",
+                       "Patient was not ultimately"):
             with self.subTest(prefix=prefix):
                 quote = f"{prefix} switched from insulin to insulin glargine after insulin was stopped for hypoglycemia."
                 doc["text"] += "\n" + quote

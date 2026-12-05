@@ -107,8 +107,8 @@ def _switch_includes_stop(quote, switch, start, end):
 def _switch_is_negated(prefix):
     return bool(re.search(
         r"\b(?:never|not|no\s+longer|\w+n['’]t)\s+"
-        r"(?:(?:am|is|are|was|were|be|been|being|has|have|had|get|gets|got|gotten"
-        r"|ever|yet|actually|formally|immediately|previously|recently)\s+)*\Z",
+        r"(?:(?:am|is|are|was|were|to|be|been|being|has|have|had|get|gets|got|gotten"
+        r"|ever|yet|(?!only\b)\w+ly)\s+)*\Z",
         prefix, re.I
     ))
 
