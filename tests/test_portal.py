@@ -3,6 +3,7 @@ import json
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -168,12 +169,34 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(discharge["assessment"]["tiers"]["hospital_discharge"]["tier"], 1)
         self.assertNotIn("DOC-07", discharge["assessment"]["documents"])
         self.assertNotIn("DOC-10", discharge["assessment"]["documents"])
+        hold = next(r for r in discharge["assessment"]["risks"] if r["type"] == "hold_handoff")
+        self.assertIsNone(hold["severity"])
+        self.assertIn("The discharge record gives a restart condition", hold["explanation"])
+        self.assertIn(hold["mitigation_task"], [t["key"] for t in discharge["assessment"]["findings"]["tasks"]])
+        self.assertNotIn(hold["key"], [r["key"] for r in discharge["assessment"]["findings"]["findings"]])
+        why = act("hospital-agent", id=pid, key=hold["key"], decision="why")
+        self.assertIn("DOC-06", why["hospital_reply"])
+        act("hospital-agent", id=pid, key=hold["key"], decision="adjust", expect=400)
+        adjusted = act("hospital-agent", id=pid, key=hold["key"], decision="adjust", note="Confirm the restart threshold.")
+        self.assertEqual(adjusted["hospital_review"][hold["key"]]["note"], "Confirm the restart threshold.")
+        with closing(http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)) as connection:
+            connection.request("POST", "/api/portal/epic-refresh")
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            updates = [json.loads(line) for line in response.read().splitlines()]
+        self.assertEqual([e["step"] for e in updates if e.get("status") == "done"],
+                         ["extraction", "medication", "interactions", "monitoring", "facility", "ranking"])
+        self.assertEqual(updates[-1], {"id": pid})
         options = discharge["assessment"]["recommendations"]
         self.assertEqual(len(options), 3)
         self.assertEqual((options[0]["ccn"], options[0]["top"]), ("335791", True))
         self.assertFalse(next(item for item in options if item["ccn"] == "335838")["available"])
         act("assign", id=pid, ccn="335838", expect=400)
         assert_failed_save_preserves(lambda: act("assign", id=pid, ccn="335791", expect=500))
+        act("assign", id=pid, ccn="335791")
+        act("undo-assignment", id=pid, ccn="335472", expect=409)
+        self.assertIsNone(act("undo-assignment", id=pid, ccn="335791")["assigned"])
+        self.assertEqual(request("/api/portal?role=snf&facility=335791")["profiles"], [])
         act("assign", id=pid, ccn="335791")
 
         repeated = act("epic")

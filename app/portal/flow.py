@@ -71,7 +71,8 @@ def record_for(upload):
     return pid
 
 
-def assess(pid, stage, selected=None):
+def assess(pid, stage, selected=None, progress=lambda *_: None):
+    progress("extraction", "running")
     record = deepcopy(RECORDS[pid])
     raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == "SYN-001" else {}
     document_stages, _, _ = extract.clean_facts(record, {**raw, "facts": []})
@@ -89,8 +90,6 @@ def assess(pid, stage, selected=None):
     with TemporaryDirectory() as tmp:
         path = Path(tmp) / "record.json"
         path.write_text(json.dumps(record))
-        med = medication(path)
-        path.write_text(json.dumps(med))
         extraction = {"facts": [], "rejected": []}
         if raw:
             scoped = {**raw, "facts": [f for f in raw["facts"] if f.get("document") in docs]}
@@ -101,13 +100,32 @@ def assess(pid, stage, selected=None):
                 extraction = extract.extract(record)
             except Exception:
                 limits.append("The configured extraction service did not return a usable result.")
+        progress("extraction", "done" if extraction["facts"] else "not assessed")
+        progress("medication", "running")
+        progress("interactions", "running")
+        med = medication(path)
+        path.write_text(json.dumps(med))
+        progress("medication", "done")
+        progress("interactions", "done")
         if extraction["facts"]:
+            progress("monitoring", "running")
+            progress("facility", "running")
             output = pipeline.run(record, extraction, path)
+            progress("monitoring", "done")
+            progress("facility", "done")
         else:
+            progress("monitoring", "not assessed")
+            progress("facility", "not assessed")
             output = {**med, "tiers": {}, "facilities": [], "facility_alternatives": []}
             limits.append("Monitoring, communication, and tier-based facility assessment were not scored. No verified extraction was available.")
-    return {"findings": output, "limits": limits, "documents": docs,
-            "recommendations": rank(record, extraction, output, stage) if stage == STAGES[0] else []}
+    recommendations = []
+    if stage == STAGES[0]:
+        progress("ranking", "running")
+        recommendations = rank(record, extraction, output, stage)
+        progress("ranking", "done")
+    else:
+        progress("ranking", "not applicable")
+    return {"findings": output, "limits": limits, "documents": docs, "recommendations": recommendations}
 
 
 def rank(record, extraction, output, stage):
@@ -183,11 +201,32 @@ def advance(profile):
     profile.update(stage=stage, changes=changes, assessment=current)
 
 
+def portal_risks(profile):
+    findings = profile["assessment"]["findings"]
+    risks = [{**item, "key": risk_key(item)} for item in findings["findings"]]
+    for task in findings["tasks"]:
+        stage = profile["stage"]
+        if task["type"] != "resume_check" or "lisinopril" not in task["concerns"]:
+            continue
+        details = task.get("stage_details", {}).get(stage, task)
+        if not details["evidence"]:
+            continue
+        risks.append({"id": task["id"], "key": "hold:" + task_version(task), "vector": "medication",
+                      "type": "hold_handoff", "concerns": task["concerns"], "stages": [stage],
+                      "title": "Held medication: lisinopril restart plan",
+                      "severity": None, "review_status": "pending", "missing_information": [],
+                      "explanation": ("The discharge record gives a restart condition. The receiving team must "
+                                      "verify that the plan is carried into its orders and confirm who will reassess."),
+                      "evidence": details["evidence"], "mitigation_task": task_key(task)})
+    return risks
+
+
 def view(profile):
     assessment = profile["assessment"]
     findings = assessment["findings"]
     return {**profile, "assessment": {
-        **assessment, "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
+        **assessment, "risks": portal_risks(profile),
+        "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
         "followups": risk_followups(findings["findings"]),
         "findings": {**findings, "findings": [{**item, "key": risk_key(item)} for item in findings["findings"]],

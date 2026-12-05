@@ -99,6 +99,15 @@ figcaption { color: var(--muted); font-size: .82rem; }
 .follow-up .check input { flex-shrink: 0; }
 .inbox-toolbar select { border: 1px solid var(--line); color: var(--ink); background: var(--paper); padding-inline: .55rem; border-radius: 6px; }
 footer { font-size: .86rem; padding-block: 1.1rem; }
+.placement, .risk-profile { margin-block: 1rem; }
+.risk { scroll-margin-top: 70px; }
+.agent-message { white-space: pre-line; background: var(--soft); border-radius: 8px; padding: .7rem; }
+.agent textarea { display: block; width: 100%; font: inherit; }
+.agent-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+#refresh-checks progress { width: 100%; accent-color: var(--accent); }
+#refresh-checks .running { font-weight: 750; animation: check-pulse .85s ease-in-out infinite alternate; }
+@keyframes check-pulse { to { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { #refresh-checks .running { animation: none; } }
 @media (max-width: 900px) {
   .match-grid, .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wrap { width: calc(100% - 1.7rem); }

@@ -7,6 +7,7 @@ from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
 from . import flow
+from .agents import hospital_agent
 
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
@@ -85,6 +86,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(404, {"error": "Not found."})
 
     def do_POST(self):
+        if self.path == "/api/portal/epic-refresh":
+            self.refresh_epic()
+            return
         if self.path != "/api/portal":
             self.reply(404, {"error": "Not found."})
             return
@@ -113,6 +117,32 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.reply(200, result)
 
+    def refresh_epic(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+        def emit(event):
+            self.wfile.write((json.dumps(event) + "\n").encode())
+            self.wfile.flush()
+
+        try:
+            with self.server.lock:
+                profile = deepcopy(next(p for p in self.server.profiles.values() if p["patient_id"] == flow.EPIC_PATIENT))
+                profile["assessment"] = flow.assess(
+                    flow.EPIC_PATIENT, profile["stage"], profile["assigned"],
+                    lambda step, status: emit({"step": step, "status": status}),
+                )
+                profiles = {**self.server.profiles, profile["id"]: profile}
+                self.server.save(profiles)
+                self.server.profiles = profiles
+            emit({"id": profile["id"]})
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except (ValueError, OSError):
+            emit({"error": "Could not refresh the profile. Try again."})
+
     def update(self, request):
         action, role = request.get("action"), request.get("role")
         if role == "hospital" and action in ("upload", "epic"):
@@ -128,6 +158,24 @@ class Handler(BaseHTTPRequestHandler):
         if not profile:
             raise ValueError("Transfer profile not found.")
         profile = deepcopy(profile)
+        if role == "hospital" and action == "hospital-agent":
+            risk = next((r for r in flow.portal_risks(profile) if r["key"] == request.get("key")), None)
+            if risk is None:
+                raise StaleProfile("The risk changed. Review the latest assessment.")
+            decision = request.get("decision")
+            note = request.get("note", "")
+            if not isinstance(note, str) or len(note) > 2000 or (decision == "adjust" and not note.strip()):
+                raise ValueError("Enter a mitigation note of up to 2,000 characters.")
+            profile["hospital_reply"] = hospital_agent.respond(risk, decision, note.strip())
+            if decision != "why":
+                profile.setdefault("hospital_review", {})[risk["key"]] = {"decision": decision, "note": note.strip()}
+            return profile, False
+        if role == "hospital" and action == "undo-assignment":
+            if (not profile["assigned"] or profile["assigned"] != request.get("ccn")
+                    or profile["stage"] != flow.STAGES[0]):
+                raise StaleProfile("The selection changed or admission has started. Refresh the profile.")
+            profile.update(assigned=None, seen=False)
+            return profile, False
         if role == "hospital" and action == "assign":
             if profile["assigned"]:
                 raise ValueError("A nurse has already recorded an SNF choice for this profile.")
