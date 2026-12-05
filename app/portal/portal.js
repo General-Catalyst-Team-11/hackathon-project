@@ -107,9 +107,9 @@ function roster(items, isSnf = false) {
       offerLabels[item.receipt?.status] || (item.seen ? "Awaiting decision" : "New")) :
       item.assigned ? facilityName(item.assigned) : "";
     const fit = isSnf && item.receiving_fit;
-    return `<button type="button" class="row profile-link" data-open="${esc(item.id)}"${active === item.id ? ' aria-current="true"' : ""}>
-      <span class="row-main"><strong class="row-title">${esc(patientName(item))}</strong><small class="row-sub">${esc(item.patient_id)} · ${esc(labels[item.stage])}</small></span>
-      ${item.referral && isSnf ? `<span class="row-sub">${esc(item.referral.hospital)}</span>` : ""}
+    return `<button type="button" class="row profile-link${isSnf ? " inbox-referral" : ""}" data-open="${esc(item.id)}"${active === item.id ? ' aria-current="true"' : ""}>
+      <span class="row-main"><strong class="row-title">${esc(patientName(item))}</strong><small class="row-sub">${esc(item.patient_id)} · ${esc(labels[item.stage])}
+        ${item.referral && isSnf ? ` · ${esc(item.referral.hospital)}` : ""}</small></span>
       ${status ? pill(status, accepted ? "confirmed" : "review", accepted ? "check" : "clock") : ""}
       ${!isSnf && item.discharge_status === "awaiting_snf_placement" ? pill("Hospital review needed", "review", "clock") : ""}
       ${!isSnf && item.referral?.hero ? pill("Care-plan walkthrough", "suggested", "sparkle") : ""}
