@@ -322,6 +322,8 @@ class PortalTest(unittest.TestCase):
                     pitch = response.read()
                     self.assertIn(b'href="/">Workspace</a>', pitch)
                     self.assertIn(b'<img src="/pitch.png"', pitch)
+                    self.assertIn(b'href="/">Open live demo</a>', pitch)
+                    self.assertLess(pitch.index(b'id="pitch-title"'), pitch.index(b'<img src="/pitch.png"'))
                     connection.request("GET", "/pitch.png")
                     response = connection.getresponse()
                     self.assertEqual(response.status, 200)

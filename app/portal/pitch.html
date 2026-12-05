@@ -9,7 +9,30 @@
   <style>
     .app-bar .container, .app-bar nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .app-bar a[aria-current="page"] { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .pitch-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-6);
+      margin-block: var(--space-4);
+      padding: clamp(1.25rem, 4vw, 3rem);
+      background: var(--accent-tint);
+    }
+    .pitch-hero > div > * + * { margin-top: var(--space-4); }
+    .pitch-hero h1 {
+      font: var(--type-large-title);
+      font-size: clamp(2rem, 4vw, 3.75rem);
+      line-height: 1.02;
+      letter-spacing: -.035em;
+    }
+    .pitch-hero .secondary { max-width: 42ch; }
+    .pitch-illustration { width: 100%; max-width: 26rem; justify-self: center; color: var(--primary); }
+    .pitch-illustration rect { fill: var(--bg-surface); stroke: currentColor; }
     main img { display: block; width: 100%; height: auto; }
+    @media (max-width: 37rem) {
+      .pitch-hero { grid-template-columns: minmax(0, 1fr); }
+      .pitch-illustration { max-width: 18rem; }
+    }
   </style>
 </head>
 <body>
@@ -23,6 +46,25 @@
     </div>
   </header>
   <main>
+    <section class="container card pitch-hero" aria-labelledby="pitch-title">
+      <div>
+        <p class="eyebrow">Health Frontier NYC · Hackathon</p>
+        <h1 id="pitch-title">Match the patient.<br>Agree on the plan.</h1>
+        <p class="secondary">An AI-assisted marketplace for hospital-to-SNF transfers. A placement is final only when both care teams agree on what the receiving facility can deliver.</p>
+        <a class="button button-default" href="/">Open live demo</a>
+      </div>
+      <svg class="pitch-illustration" viewBox="0 0 360 150" fill="none" aria-hidden="true">
+        <path d="M93 75h174" stroke="currentColor" stroke-width="2" stroke-dasharray="5 7"/>
+        <rect x="8" y="32" width="86" height="86" rx="22"/>
+        <rect x="137" y="20" width="86" height="110" rx="20" stroke-width="2"/>
+        <rect x="266" y="32" width="86" height="86" rx="22"/>
+        <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M31 99h40V52H31zM51 61v16m-8-8h16m-12 30V86h8v13"/>
+          <path d="M286 72l23-20 23 20m-40-3v30h34V69m-21 30V85h8v14"/>
+          <path d="M160 49h40m-40 12h28m-28 28 8 8 19-20"/>
+        </g>
+      </svg>
+    </section>
     <img src="/pitch.png" width="1376" height="768" alt="Hospital-to-SNF smart matching and safe transitions. The infographic shows the needs of discharge planners, SNF admissions teams, and families; a $472 million annual U.S. market estimate; and a two-sided marketplace that uses clinical extraction and risk assessment to match patient needs to facility case mix and availability.">
   </main>
 </body>
