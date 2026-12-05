@@ -466,5 +466,10 @@ export function createExchange(portal) {
     });
   }
 
-  return {showing, agentView, chrome, load, render, mount, events: {click, change}, legacy};
+  function reset() {
+    data = dictionary = loadedKey = ccn = undefined;
+    showExcluded = false;
+  }
+
+  return {showing, agentView, chrome, load, render, mount, reset, events: {click, change}, legacy};
 }

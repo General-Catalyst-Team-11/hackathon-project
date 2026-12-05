@@ -6,8 +6,9 @@ import {$} from "./portal-ui.js";
 import {withAgentThinking} from "/design/agent-thinking.js";
 
 const workspace = new URLSearchParams(location.search).get("workspace");
-const hospitalLink = workspace === "" || workspace === "legacy" || /^#(?:patient|personas)(?:\/|$)/.test(location.hash);
-let role = hospitalLink ? "hospital" : "snf", facility = hospitalLink ? "" : "335791", active = null;
+const defaultFacility = "335791";
+const snfLink = workspace !== "" && workspace !== "legacy" && location.hash === "#our-criteria";
+let role = snfLink ? "snf" : "hospital", facility = snfLink ? defaultFacility : "", active = null;
 let profiles = [], facilities = [], snfProfile = null, snfMarket = null, snfExcluded = [], busy = false;
 const activeProfile = () => profiles.find((item) => item.id === active);
 const sectionStates = new Map();
@@ -98,7 +99,7 @@ function render() {
   else $("refresh-checks").hidden = true;
 }
 
-async function switchTo(nextRole, nextFacility = facility) {
+async function switchTo(nextRole, nextFacility = facility || (nextRole === "snf" ? defaultFacility : "")) {
   const previous = {role, facility, active};
   role = nextRole;
   facility = nextFacility;
@@ -125,11 +126,23 @@ const portal = {
   get snfExcluded() { return snfExcluded; },
   activeProfile, facilityName, mutate, perform, refresh, render, request, sectionToggle, switchTo,
   performAgent: (work, errorTarget) => perform(work, "", errorTarget, true),
-  resetViews() { Object.values(views).forEach((view) => view.reset?.()); },
 };
 const views = {hospital: createHospital(portal), snf: createSnf(portal)};
 const exchange = createExchange(portal);
 
+$("reset-demo").onclick = () => {
+  if (busy || !window.confirm("Reset all demo patients, offers, plans, and facility settings? This cannot be undone.")) return;
+  perform(async () => {
+    await request("/api/portal", {action: "reset-demo", role: "hospital"});
+    active = null;
+    exchange.reset();
+    Object.values(views).forEach((view) => view.reset());
+    await refresh();
+    sectionStates.clear();
+    $("workspace").replaceChildren();
+    return "Demo reset. Sample referrals and facility settings restored.";
+  });
+};
 $("roles").onclick = ({target}) => {
   const next = target.closest("[data-role]")?.dataset.role;
   if (next && next !== role) perform(() => switchTo(next));

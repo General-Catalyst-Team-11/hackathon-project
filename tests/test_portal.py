@@ -15,6 +15,43 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
+    def test_demo_reset_restores_marcus_brooks_and_snf_settings(self):
+        def exercise(request):
+            ccn, pid = "335791", "SYN-109"
+            path = f"/api/portal?role=snf&facility={ccn}"
+            def marcus(inbox):
+                return next(row for row in inbox["profiles"] if row["id"] == pid)
+
+            initial = request(path)
+            original = marcus(initial)["receipt"]
+            self.assertEqual(original["status"], "pending")
+            self.assertFalse(original.get("plan"))
+            receiving = {"role": "snf", "facility": ccn}
+            request(payload={**receiving, "action": "save-snf-marketplace", "capabilities": {"beds_open_today": 50},
+                             "criteria": {"programs_to_fill": ["Stroke rehab"], "tier_1_admissions_per_day": 20}})
+            offer = {**receiving, "id": pid, "offer": original["offer"]}
+            draft = request(payload={**offer, "action": "draft-plan"})["receipt"]
+            sent = request(payload={**offer, "action": "accept-transfer", "use_draft": True,
+                                    "draft_id": draft["draft_id"]})["receipt"]
+            self.assertEqual(sent["status"], "provisional")
+            self.assertTrue(sent["plan"])
+            edited = request(path)["snf_market"]
+            self.assertEqual(edited["held"], initial["snf_market"]["held"] + 1)
+            self.assertEqual(edited["capabilities"]["beds_open_today"], 50)
+            self.assertEqual(edited["criteria"]["tier_1_admissions_per_day"]["value"], 20)
+
+            self.assertEqual(request(payload={"role": "hospital", "action": "reset-demo"}), {"reset": True})
+            restored = request(path)
+            self.assertEqual(restored["snf_market"], initial["snf_market"])
+            self.assertEqual({row["id"] for row in request()["profiles"]}, set(flow.DEMO_PATIENTS))
+            receipt = marcus(restored)["receipt"]
+            self.assertEqual(receipt["status"], "pending")
+            for key in ("plan", "draft_plan", "draft_id"):
+                self.assertFalse(receipt.get(key))
+            self.assertFalse(receipt.get("seen"))
+
+        self.run_marketplace(exercise, flow.DEMO_PATIENTS)
+
     def test_receiving_marketplace_criteria_fit_and_offer(self):
         def exercise(request):
             ccn = "335791"

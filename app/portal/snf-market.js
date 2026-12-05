@@ -131,7 +131,7 @@ export function marketLanding(facility, profiles, excluded, active, filter, sect
 export function evaluation(profile, sectionToggle) {
   const rows = profile.needs;
   if (!rows) return "";
-  return `${sectionToggle("snf-evaluation-needs", "Needs and facility fit")}
+  return `${sectionToggle("snf-evaluation-needs", "Needs and facility fit", true)}
     <div class="collapsible-content scroll-area snf-needs" role="region" aria-label="Needs compared with facility capabilities" tabindex="0">
       <table class="table"><thead><tr>${["Patient needs", "What we offer", "Source", "Verdict"].map((item) =>
         `<th class="table-head" scope="col">${item}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr class="table-row">
