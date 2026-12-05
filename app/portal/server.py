@@ -14,6 +14,11 @@ from .agents import hospital_agent, placement_agent, snf_agent
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
           "/portal.css": ("portal.css", "text/css"),
+          "/portal-ui.js": ("portal-ui.js", "text/javascript"),
+          "/hospital.js": ("hospital.js", "text/javascript"),
+          "/hospital.css": ("hospital.css", "text/css"),
+          "/snf.js": ("snf.js", "text/javascript"),
+          "/snf.css": ("snf.css", "text/css"),
           "/design/tokens.css": ("../design/tokens.css", "text/css"),
           "/design/components.css": ("../design/components.css", "text/css"),
           "/design/icons.js": ("../design/icons.js", "text/javascript"),
