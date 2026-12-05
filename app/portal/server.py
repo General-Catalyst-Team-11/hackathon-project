@@ -87,6 +87,14 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(404, {"error": "Not found."})
 
     def do_POST(self):
+        if self.headers.get_content_type() != "application/json":
+            self.reply(415, {"error": "Send an application/json request."})
+            return
+        origin = self.headers.get("Origin")
+        host = self.headers.get("Host")
+        if origin is not None and (not host or origin.lower() not in (f"http://{host.lower()}", f"https://{host.lower()}")):
+            self.reply(403, {"error": "Request origin does not match the portal host."})
+            return
         if self.path == "/api/portal/epic-refresh":
             self.refresh_epic()
             return
@@ -95,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if self.headers.get_content_type() != "application/json" or not 0 < size <= 1_000_000:
+            if not 0 < size <= 1_000_000:
                 raise ValueError("Send a JSON request smaller than 1 MB.")
             request = json.loads(self.rfile.read(size))
             if not isinstance(request, dict):

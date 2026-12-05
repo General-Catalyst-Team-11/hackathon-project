@@ -339,7 +339,9 @@ function renderChecks() {
 async function refreshEpic() {
   refreshChecks = {};
   renderChecks();
-  const response = await fetch("/api/portal/epic-refresh", {method: "POST"});
+  const response = await fetch("/api/portal/epic-refresh", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: "{}",
+  });
   if (!response.ok || !response.body) throw Error("Could not refresh the profile. Try again.");
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "", id;

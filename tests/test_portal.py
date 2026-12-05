@@ -120,12 +120,12 @@ class PortalTest(unittest.TestCase):
                     worker.join()
 
     def exercise(self, server, store):
-        def request(path="/api/portal", payload=None, expect=200):
+        def request(path="/api/portal", payload=None, expect=200, headers=None):
             with_connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
             try:
                 with_connection.request("POST" if payload is not None else "GET", path,
                                         body=json.dumps(payload) if payload is not None else None,
-                                        headers={"Content-Type": "application/json"})
+                                        headers={"Content-Type": "application/json", **(headers or {})})
                 response = with_connection.getresponse()
                 self.assertEqual(response.status, expect)
                 body = response.read()
@@ -135,6 +135,10 @@ class PortalTest(unittest.TestCase):
 
         def act(action, role="hospital", expect=200, **fields):
             return request(payload={"action": action, "role": role, **fields}, expect=expect)
+
+        for path in ("/api/portal", "/api/portal/epic-refresh"):
+            request(path, {}, expect=415, headers={"Content-Type": "text/plain"})
+            request(path, {}, expect=403, headers={"Origin": "https://other.example"})
 
         def assert_failed_save_preserves(action, path="/api/portal"):
             before = request(path)
@@ -181,7 +185,9 @@ class PortalTest(unittest.TestCase):
         adjusted = act("hospital-agent", id=pid, key=hold["key"], decision="adjust", note="Confirm the restart threshold.")
         self.assertEqual(adjusted["hospital_review"][hold["key"]]["note"], "Confirm the restart threshold.")
         with closing(http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)) as connection:
-            connection.request("POST", "/api/portal/epic-refresh")
+            connection.request("POST", "/api/portal/epic-refresh", body="{}", headers={
+                "Content-Type": "application/json", "Origin": f"http://127.0.0.1:{server.server_port}",
+            })
             response = connection.getresponse()
             self.assertEqual(response.status, 200)
             updates = [json.loads(line) for line in response.read().splitlines()]
