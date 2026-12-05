@@ -70,6 +70,9 @@ def _openai(rec, question, drug, docs):
 
 BACKENDS = {"stub": _stub, "openai": _openai}
 STOP_TERM = r"\b(?:stop|stopped|stopping|discontinue|discontinued|discontinuing|d/c|dc)\b"
+_AUXILIARY = r"am|is|are|was|were|to|be|been|being|has|have|had|get|gets|got|gotten"
+_NEGATOR = r"never|not|no\s+longer|\w+n['’]t"
+_STOP_NEGATION = re.compile(rf"\b(?:{_NEGATOR}|no)\s+(?:(?:{_AUXILIARY}|permanently)\s+)*\Z", re.I)
 _CONCENTRATION_DENOMINATOR = (
     r"(?:\d+(?:\.\d+)?\s*)?(?:[mcdµμu]?l|cc|(?:milli|micro|deci|centi)?lit(?:er|re)s?|"
     r"mg|g|kg|(?:milli|kilo)?grams?)\b"
@@ -78,7 +81,7 @@ _MEDICATION_SUFFIX = (
     r"(?:\s+\d+(?:\.\d+)?\s*(?:mcg|mg|g|ml|units?|iu|u)\b)?"
     r"(?:\s+(?:daily|nightly|weekly|once daily|twice daily|three times daily|"
     r"every \d+ hours?|bid|tid|qid|qhs|prn)\b)?"
-    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|at|on|now|today|before|after|following|because|due to)\b"
+    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|but|at|on|now|today|before|after|following|because|due to)\b"
     rf"|\s+per\b(?!\s+{_CONCENTRATION_DENOMINATOR}))"
 )
 
@@ -86,11 +89,13 @@ _MEDICATION_SUFFIX = (
 def _stop_matches(quote, drug):
     for candidate in dict.fromkeys((drug, drug.split()[0])):
         name = rf"\b{re.escape(candidate)}\b"
-        yield from re.finditer(
-            rf"{name}\s+(?:(?:was|is|has been|had been)\s+)?(?:permanently\s+)?{STOP_TERM}"
-            rf"|{STOP_TERM}\s+{name}{_MEDICATION_SUFFIX}",
+        for match in re.finditer(
+            rf"{name}\s+(?:(?:was|is|has been|had been)\s+)?(?:permanently\s+)?(?P<after_name>{STOP_TERM})"
+            rf"|(?P<before_name>{STOP_TERM})\s+{name}{_MEDICATION_SUFFIX}",
             quote, re.I
-        )
+        ):
+            if not _STOP_NEGATION.search(quote, 0, match.start(match.lastgroup)):
+                yield match
 
 
 def _switch_includes_stop(quote, switch, start, end):
@@ -105,17 +110,20 @@ def _switch_includes_stop(quote, switch, start, end):
 
 
 def _switch_is_negated(prefix, suffix):
-    auxiliary = r"am|is|are|was|were|to|be|been|being|has|have|had|get|gets|got|gotten"
     adverb = r"\w+ly|ever|yet|just"
     negation = re.search(
-        rf"\b(?:never|not|no\s+longer|\w+n['’]t)\s+(?:(?:{auxiliary}|{adverb})\s+)*\Z",
+        rf"\b(?:{_NEGATOR})\s+(?:(?:{_AUXILIARY}|{adverb})\s+)*\Z",
         prefix, re.I
     )
     if not negation:
         return False
+    focus_adverb = r"merely|simply|only|just|solely|purely|exclusively"
+    sentence_text = r"(?:[^.!?;]|\.(?=\d))*"
+    trailing_qualifier = r"(?:before|after|at|on|during|prior\s+to)\s+\w"
+    additive_marker = rf"(?:also|as\s+well|additionally)\b|too\b(?=\s*(?:[.,;:!?]|\Z)|\s+{trailing_qualifier})"
     return not (
-        re.fullmatch(r"not\s+(?:merely|simply|only|just|solely|purely|exclusively)\s+", negation[0], re.I)
-        and re.match(r"(?:[^.!?;]|\.(?=\d))*\bbut\s+also\b", suffix, re.I)
+        re.fullmatch(rf"not\s+(?:{focus_adverb})\s+(?:(?:{_AUXILIARY})\s+)*", negation[0], re.I)
+        and re.match(rf"{sentence_text}\bbut\b{sentence_text}\b(?:{additive_marker})", suffix, re.I)
     )
 
 

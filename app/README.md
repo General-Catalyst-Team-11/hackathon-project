@@ -1,12 +1,17 @@
 # Care manager app
 
+## Caregiver call (Handoff Witness)
+
+From the repository root, run `python3 -m app.witness.server` and open <http://localhost:8899/>. It needs a local Ollama model (default `qwen3-coder:30b`, override with `--model` or `WITNESS_MODEL`); without one it falls back to a labeled keyword matcher. On SNF day 4 for SYN-001, the nurse drafts a bilingual brief, runs the scripted Spanish call with the caregiver, reviews the AI's suggestions and saves the call. The engine then reruns and the communication gap (COM-1) resolves. The model only proposes; code verifies every quote against the call, enforces who may say what, and requires the nurse to resolve every "Needs review" item before saving. Saved calls go to `out/witness/` (gitignored); source files are never changed. The design gallery is at <http://localhost:8899/design/>.
+
 ## Two-role transfer portal
 
-From the repository root, run `python3 -m app.portal.server --port 8877` and open <http://localhost:8877/>. It runs on loopback and stores synthetic transfer state in `out/portal/transfers.json`. Use `--store` to start a separate demo workspace.
+From the repository root, run `python3 -m app.portal.server --port 8877` and open <http://localhost:8877/>. It runs on loopback and stores synthetic transfer state in `out/portal/transfers.json`. The store contains only SYN-001 and SYN-002. On startup, the portal retains the first saved profile per demo patient and seeds any missing profile. To start both patients at discharge without changing the old store, pass a new path such as `--store out/portal/fresh-demo.json`.
 
-1. In the hospital role, select **Import from Epic** to open the simulated SYN-001 transfer. Under **New discharge**, download the SYN-001 or SYN-002 packet and upload it unchanged. The portal also accepts the other unmodified synthetic `patient_record.json` files in the repository.
+1. In the hospital role, select **Refresh** under **Epic live feed · FHIR** to reassess the bundled SYN-001 record and watch the assessment checks. The **Last synced** time updates after a successful refresh. The file upload is not exposed in the workspace; the bundled [SYN-001](portal/samples/SYN-001-discharge-packet.json) and [SYN-002](portal/samples/SYN-002-discharge-packet.json) packets are available in the repository. Use the risk review assistant to ask for evidence, record a review, or note a proposed mitigation.
 2. Review the three demo SNFs. Rank order uses the existing facility checks, synthetic availability, monitoring tier, and source-backed distance when known. Choose a facility and record the nurse's decision.
-3. Open the receiving SNF inbox, open the transfer, and load the SNF admission and day 4 documents. Review changed risks, their source quotes, and the task checklist. Reviews and task marks are saved across roles and refreshes.
+3. Select the **SNF nurse** tab. Open the incoming transfer and review its risks and the receiving assistant's guidance. Reject with a reason to return it to the hospital queue, or accept to open the care-plan and daily-document workflow.
+4. To review the care plan with the hospital, write your synthesis, draft the call script, mark the call done, and record agreed amendments. The hospital sees amendments read-only. Both assistants are scripted and work offline.
 
 The portal uses demo roles and is not an authenticated clinical system. Do not upload real patient files. The saved extraction for SYN-001 works offline. The other included records receive medication findings only if no extraction service is configured. Configured extraction uses the existing engine (see `engine/README.md`); if extraction is unavailable, the portal labels unscored risks. The daily update action reveals the next bundled synthetic documents, not a live feed. No medications, beds, or real placements are changed.
 
