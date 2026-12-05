@@ -78,7 +78,8 @@ def record_for(upload):
 def assess(pid, stage, selected=None, progress=lambda *_: None, *, reviews=None, saved_extraction=None):
     progress("extraction", "running")
     record = deepcopy(RECORDS[pid])
-    raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == "SYN-001" else {}
+    fixture = ROOT / "engine/fixtures" / f"{pid}_raw_extraction.json"
+    raw = read(fixture) if fixture.is_file() else {}
     document_stages, _, _ = extract.clean_facts(record, {**raw, "facts": []})
     episode = record["episode"]
     index = next(i for i, item in enumerate(episode["stages"]) if item["stage"] == stage)

@@ -6,6 +6,8 @@
     {"kind":"monitoring","document":"DOC-04","quote":"Bed-to-chair transfer with moderate assist of 1.","factor":"mobility","level":"moderate_assist"},
     {"kind":"care_need","document":"DOC-04","quote":"Recommend stroke rehab at SNF.","need":"stroke_rehab"},
     {"kind":"medication","document":"DOC-05","quote":"dabigatran 150 mg twice daily; held 2026-11-11 to 2026-11-12 for the new infarct and resumed 2026-11-13 after repeat MRI showed no hemorrhage, continue long term.","drug":"dabigatran","action":"continue"},
+    {"kind":"handoff","document":"DOC-05","quote":"resumed 2026-11-13 after repeat MRI showed no hemorrhage","handoff_item":"hold_resume_criteria"},
+    {"kind":"handoff","document":"DOC-05","quote":"Atorvastatin 80 mg at bedtime (increased from 40 mg for secondary stroke prevention).","handoff_item":"medication_list_with_reasons"},
     {"kind":"handoff","document":"DOC-05","quote":"Follow-up: neurology in 4 weeks.","handoff_item":"pending_tasks"},
     {"kind":"communication","document":"DOC-05","quote":"Stroke warning signs (BE FAST) and bleeding warning signs taught to son in English; son demonstrated teach-back.","with":["CG-1"],"topics":["stroke warning signs","bleeding warning signs"],"teach_back":true},
     {"kind":"communication","document":"DOC-05","quote":"Teach-back with patient not done; Russian interpreter not available at time of discharge.","with":["patient"],"topics":["stroke warning signs"],"no_contact":true,"interpreter":"none"},

@@ -1,0 +1,30 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"hospital_discharge","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"medication","document":"DOC-01","quote":"Levothyroxine 50 mcg, oral, daily.","drug":"levothyroxine","dose":"50 mcg","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-01","quote":"Cholecalciferol 1000 units, oral, daily.","drug":"cholecalciferol","dose":"1000 units","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-02","quote":"Levothyroxine 50 mcg, oral, daily.","drug":"levothyroxine","dose":"50 mcg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-02","quote":"Cholecalciferol 1000 units, oral, daily.","drug":"cholecalciferol","dose":"1000 units","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Levothyroxine 50 mcg, oral, daily.","drug":"levothyroxine","dose":"50 mcg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Cholecalciferol 1000 units, oral, daily.","drug":"cholecalciferol","dose":"1000 units","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Needs contact guard to walk 35 feet and hands-on assistance on stairs.","factor":"mobility","level":"assisted"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Needs contact guard to walk 35 feet and hands-on assistance on stairs.","factor":"stairs","level":"assisted"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Alert and oriented; can repeat the call-bell plan in Hindi.","factor":"cognition","level":"intact"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Vital signs stable: BP 130/74, heart rate 68, and oxygen saturation 98% on room air.","factor":"vitals","level":"stable"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Bruising without skin breakdown; no open wound.","factor":"wound","level":"none"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Her son works away from home on weekdays; daytime hands-on supervision is not available.","factor":"caregiver","level":"limited"},
+    {"kind":"measure","document":"DOC-03","quote":"BP 130/74","metric":"systolic_bp","number":130},
+    {"kind":"caregiver_supervision","document":"DOC-03","quote":"Her son works away from home on weekdays; daytime hands-on supervision is not available.","status":"not_available"},
+    {"kind":"handoff","document":"DOC-03","quote":"Continue the home levothyroxine dose for hypothyroidism and continue cholecalciferol as her existing supplement; no medication change was made for the fall.","handoff_item":"medication_list_with_reasons"},
+    {"kind":"handoff","document":"DOC-03","quote":"Authorized caregiver: Ravi Mehta (adult son), 718-555-0103 (fictional contact for this synthetic case).","handoff_item":"caregiver_contact"},
+    {"kind":"handoff","document":"DOC-03","quote":"Ask therapy to assess bathroom equipment and the home stairs. Case management to confirm daytime supervision before a home discharge is offered.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"Asha Mehta and Ravi Mehta received teaching on call-bell use, waiting for help before standing, and taking levothyroxine before breakfast using a qualified Hindi interpreter. Teach-back: Asha demonstrated the call bell and explained why she should wait for help. Ravi repeated the daytime coverage gap.","with":["patient","CG-1"],"topics":["call-bell use","waiting for help before standing","taking levothyroxine before breakfast"],"teach_back":true,"interpreter":"qualified"},
+    {"kind":"communication","document":"DOC-05","quote":"The nurse notified Ravi Mehta of the SNF transfer and reviewed the reason for rehabilitation using a qualified Hindi interpreter.","with":["CG-1"],"topics":["transfer to SNF","rehabilitation"],"teach_back":false,"interpreter":"qualified","transfer_notification":true},
+    {"kind":"medication","document":"DOC-06","quote":"Levothyroxine 50 mcg, oral, daily.","drug":"levothyroxine","dose":"50 mcg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-06","quote":"Cholecalciferol 1000 units, oral, daily.","drug":"cholecalciferol","dose":"1000 units","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-07","quote":"Contact guard required for turning with a walker and for toilet transfers.","factor":"mobility","level":"assisted"},
+    {"kind":"communication","document":"DOC-07","quote":"At 18:00 the SNF nurse spoke with Asha Mehta and Ravi Mehta using a qualified Hindi interpreter to confirm arrival, the unit contact, and the first therapy visit.","with":["patient","CG-1"],"topics":["SNF arrival","therapy"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-25T18:00"},
+    {"kind":"monitoring","document":"DOC-08","quote":"Walks 70 feet with a walker and standby supervision; still requires hands-on help on stairs.","factor":"mobility","level":"supervised"},
+    {"kind":"communication","document":"DOC-09","quote":"At 14:00 the SNF nurse updated Asha Mehta and Ravi Mehta using a qualified Hindi interpreter about stair training and the remaining daytime supervision gap.","with":["patient","CG-1"],"topics":["stair training and the remaining daytime supervision gap"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-28T14:00"}
+  ]
+}

@@ -13,6 +13,17 @@
     "lives_with": "Adult daughter",
     "history": [
       "Type 2 diabetes"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Adult daughter",
+        "name": "Hana Park (synthetic)",
+        "preferred_language": "Korean",
+        "availability": "Her daughter can supervise meals and mobility during mornings and evenings; a plan for midday support has not been confirmed.",
+        "phone": "718-555-0110",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Metformin 500 mg, oral, twice daily. Losartan 25 mg, oral, daily."
+      "text": "Inpatient medication reconciliation. Metformin 500 mg, oral, twice daily. Losartan 25 mg, oral, daily.\n\nAdmission history: Has been mostly in bed since admission and now requests help to stand. Daughter reports she prepared meals independently before this illness."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Rehabilitation after hospital-associated weakness. Short-term skilled nursing rehabilitation planned. Metformin 500 mg, oral, twice daily. Losartan 25 mg, oral, daily."
+      "text": "Hospital discharge summary. Rehabilitation after hospital-associated weakness. Short-term skilled nursing rehabilitation planned. Metformin 500 mg, oral, twice daily. Losartan 25 mg, oral, daily.\n\nAcute illness has stabilized, but prolonged bed rest has left her weak. Oral intake and renal function are stable for the existing metformin regimen. She still needs support to prepare meals and get to the bathroom.\n\nDischarge exam: Alert and oriented; demonstrates the first transfer step after instructions in Korean. Vital signs stable: BP 124/72, heart rate 70, and oxygen saturation 97% on room air. Heels and sacrum intact; no open wound.\n\nMedication reconciliation: Continue metformin with meals for diabetes at the reconciled dose and losartan for blood pressure; no new glucose-lowering drug is ordered.\n\nAuthorized caregiver: Hana Park (adult daughter), 718-555-0110 (fictional contact for this synthetic case). Her daughter can supervise meals and mobility during mornings and evenings; a plan for midday support has not been confirmed.\n\nFacility requirements: Receiving SNF must provide meal and glucose monitoring as ordered, bathroom-transfer practice, and a qualified Korean interpreter.\n\nReceiving-team follow-up: Track meal intake and ordered glucose readings, and ask case management to confirm accessible meal preparation and midday support before home discharge."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Walks 40 feet with a rolling walker and contact guard; tires before she reaches the distance needed at home. Receiving SNF must provide meal and glucose monitoring as ordered, bathroom-transfer practice, and a qualified Korean interpreter."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Mina Park and Hana Park received teaching on metformin with meals, reporting poor intake, and waiting for help with bathroom transfers using a qualified Korean interpreter. Teach-back: Mina repeated what to do if she cannot finish a meal. Hana repeated the need to arrange midday support and when to contact the nurse.\n\nThe nurse notified Hana Park of the SNF transfer and reviewed the reason for rehabilitation using a qualified Korean interpreter."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Metformin 500 mg, oral, twice daily. Losartan 25 mg, oral, daily.\n\nReceiving SNF must provide meal and glucose monitoring as ordered, bathroom-transfer practice, and a qualified Korean interpreter."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Uses a rolling walker with contact guard and needs help setting up the bedside commode.\n\nAt 18:00 the SNF nurse spoke with Mina Park and Hana Park using a qualified Korean interpreter to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks 85 feet with the walker and standby supervision; performs a commode transfer with cues about hand placement. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. Meal intake consistent today; no dizziness or new weakness reported. Daughter can practice the meal setup on her next visit, but midday coverage is still unresolved.\n\nAt 14:00 the SNF nurse updated Mina Park and Hana Park using a qualified Korean interpreter about commode setup, meal support, and the midday coverage gap."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,139 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "metformin",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "metformin",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Walks 40 feet with a rolling walker and contact guard; tires before she reaches the distance needed at home.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; demonstrates the first transfer step after instructions in Korean.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable: BP 124/72, heart rate 70, and oxygen saturation 97% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "Heels and sacrum intact; no open wound.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "Her daughter can supervise meals and mobility during mornings and evenings; a plan for midday support has not been confirmed.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Uses a rolling walker with contact guard and needs help setting up the bedside commode.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks 85 feet with the walker and standby supervision; performs a commode transfer with cues about hand placement.",
+        "source": "DOC-08"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "metformin with meals",
+        "reporting poor intake",
+        "waiting for help with bathroom transfers"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "commode setup, meal support, and the midday coverage gap"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }
