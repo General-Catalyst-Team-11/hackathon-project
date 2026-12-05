@@ -41,7 +41,7 @@ Deploy the model: `modal secret create team11-llm-key LLM_API_KEY=<key>` once, t
 | `care_need` | `need` (wound_care, iv_therapy, dialysis, respiratory_therapy, ...) |
 | `caregiver_supervision` | `status` (confirmed, not_available, unknown) |
 
-The medication engine plugs in as `engine/medication.py` exposing `run(record, extraction, ctx) -> [finding]` (`ctx.med_state[stage]` gives carry-forward medication status), or pass `--medication-findings file.json`.
+The medication engine plugs in as `engine/medication.py` exposing `run(record, extraction, ctx) -> [finding]` or `{"findings": [...], "tasks": [...]}` (`ctx.med_state[stage]` gives carry-forward medication status), or pass `--medication-findings file.json` (a findings list or `{"findings", "tasks"}`). Tasks are written to `findings.json` under `tasks`.
 
 ## Rules (draft, pending clinician)
 
