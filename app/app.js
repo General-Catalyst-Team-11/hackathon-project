@@ -36,7 +36,7 @@ function evidence(items, periods) {
   </details>`;
 }
 
-function facilityCard(facility, role) {
+function facilityCard(facility, role, distance, selected) {
   const { name, city, ccn, context, periods } = facility;
   const metrics = [
     ["Overall rating", context.overall_rating, " / 5"],
@@ -48,6 +48,10 @@ function facilityCard(facility, role) {
   return `<article class="card facility-card">
     <p class="eyebrow">${esc(role)}</p><h4>${esc(name)}</h4>
     <p class="muted">${esc(city)} · CCN ${esc(ccn)}</p>
+    <p class="source">Distance: ${distance ? `${esc(distance)} · <a href="../data/synthetic/facility_profiles_synthetic.json">Synthetic demo profile</a>` : "Not reported"}</p>
+    <div class="actions">
+      <button type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="Record placement choice: ${esc(name)}">Record placement choice</button>
+    </div>
     <dl class="metrics">${metrics.map(([label, value, unit = ""]) =>
       `<div><dt>${label}</dt><dd>${present(value) ? esc(value) + unit : "Not reported"}</dd></div>`).join("")}</dl>
     <p class="source">${providerCitation(periods)}</p>
@@ -64,24 +68,24 @@ function facilityCard(facility, role) {
   </article>`;
 }
 
-function show(data, tierRules) {
+function show(data, tierRules, distances) {
   const { findings, tasks, tiers, facilities, facility_alternatives: alternatives } = data;
   const stagesPresent = new Set([
     ...findings.flatMap((item) => item.stages),
     ...Object.keys(tiers),
-    ...tasks.map((task) => task.due_stage).filter(Boolean),
+    ...tasks.flatMap((task) => [...Object.keys(task.stage_statuses ?? {}), task.due_stage].filter(Boolean)),
     ...facilities.map((facility) => facility.stage),
   ]);
   const stages = [...Object.keys(stageLabels).filter((key) => stagesPresent.delete(key)), ...stagesPresent];
   const key = `transition-review:${data.patient_id}:${data.generated_at}`;
-  let reviews = {}, completed = {};
+  let reviews = {}, completed = {}, placement = null;
   try {
-    ({ reviews = {}, completed = {} } = JSON.parse(localStorage.getItem(key) || "{}"));
+    ({ reviews = {}, completed = {}, placement = null } = JSON.parse(localStorage.getItem(key) || "{}"));
   } catch {
     // Review still works in memory if browser storage is unavailable.
   }
   function save() {
-    try { localStorage.setItem(key, JSON.stringify({ reviews, completed })); } catch {}
+    try { localStorage.setItem(key, JSON.stringify({ reviews, completed, placement })); } catch {}
   }
   const reviewStatus = (finding) => reviews[finding.id] ?? finding.review_status;
   const findingsAt = (stage) => findings.filter((item) => item.stages.includes(stage));
@@ -128,16 +132,20 @@ function show(data, tierRules) {
   }
 
   function taskList(stage) {
-    const stageTasks = tasks.filter((task) => !task.due_stage || stages.indexOf(task.due_stage) <= stages.indexOf(stage));
+    const stageTasks = tasks.flatMap((task) => {
+      const latest = !task.due_stage || stages.indexOf(task.due_stage) <= stages.indexOf(stage);
+      const status = task.stage_statuses?.[stage] ?? (latest ? task.status : null);
+      return status ? [{ task, latest, status }] : [];
+    });
     if (!stageTasks.length) return "";
     return `<section class="checklist" aria-labelledby="checklist-title">
       <h3 id="checklist-title">Tasks checklist</h3>
-      ${stageTasks.map((task) => `<article class="card task">
+      ${stageTasks.map(({ task, latest, status }) => `<article class="card task">
         <label><input type="checkbox" data-task="${esc(task.id)}" ${completed[task.id] ? "checked" : ""}>
           <strong>${esc(task.concerns.join(", "))}</strong> · ${esc(words(task.type))}</label>
-        <span class="badge ${task.status === "overdue" ? "high" : ""}">Engine status: ${esc(words(task.status))}</span>
-        <p>${task.due_stage ? `<strong>Due: ${esc(stageName(task.due_stage))}.</strong> ` : ""}${esc(task.description)}</p>
-        ${evidence(task.evidence)}
+        <span class="badge ${status === "overdue" ? "high" : ""}">Engine status: ${esc(words(status))}</span>
+        <p>${latest ? `${task.due_stage ? `<strong>Due: ${esc(stageName(task.due_stage))}.</strong> ` : ""}${esc(task.description)}` : esc(task.condition)}</p>
+        ${evidence(latest ? task.evidence : task.evidence.slice(0, 1))}
       </article>`).join("")}
     </section>`;
   }
@@ -146,6 +154,10 @@ function show(data, tierRules) {
     const stageFindings = findingsAt(stage);
     const stageFacilities = facilities.filter((item) => item.stage === stage);
     const showAlternatives = facilities.find(flaggedPlan)?.stage === stage;
+    const facilityCards = [
+      ...stageFacilities.map((item) => [item, item.role + " facility"]),
+      ...(showAlternatives ? alternatives.map((item) => [item, "Alternative"]) : []),
+    ];
     for (const button of $("timeline").querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(button.dataset.stage === stage));
     }
@@ -155,23 +167,39 @@ function show(data, tierRules) {
       <span id="pending" role="status"></span>
     </header>
     ${tierCard(stage, stageFindings)}
-    ${stage === "snf_day4" ? taskList(stage) : ""}
+    ${taskList(stage)}
     <div class="lanes">${lanes.map(([vector, label]) => {
       const laneFindings = stageFindings.filter((item) => item.vector === vector);
       return `<section class="lane ${vector}" aria-label="${label}">
         <header class="lane-heading"><h3>${label}</h3><span class="count">${laneFindings.length}</span></header>
         ${laneFindings.length ? laneFindings.map((item) => findingCard(item, stageFacilities)).join("") : '<p class="empty">No findings reported at this stage.</p>'}
-        ${vector === "facility" ? stageFacilities.map((item) => facilityCard(item, item.role + " facility")).join("") : ""}
-        ${vector === "facility" && showAlternatives ? alternatives.map((item) => facilityCard(item, "Alternative")).join("") : ""}
+        ${vector === "facility" && facilityCards.length ? `<p class="placement-record" id="placement-record" role="status"></p>
+          ${facilityCards.map(([item, role]) => facilityCard(item, role, distances.get(item.ccn), placement === item.ccn)).join("")}` : ""}
       </section>`;
-    }).join("")}</div>
-    ${stage !== "snf_day4" ? taskList(stage) : ""}`;
+    }).join("")}</div>`;
     function updatePending() {
       const pending = stageFindings.filter((item) => reviewStatus(item) === "pending").length;
       $("pending").textContent = `${pending} of ${stageFindings.length} pending review`;
     }
     updatePending();
+    function updatePlacement() {
+      const record = $("placement-record");
+      if (!record) return;
+      const selected = [...facilities, ...alternatives].find((item) => item.ccn === placement);
+      record.textContent = selected ? `Placement decision record: ${selected.name}. This app does not change placement.` : "No placement choice recorded. Recording a choice does not change placement.";
+      for (const button of $("stage").querySelectorAll("[data-placement]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.placement === placement));
+      }
+    }
+    updatePlacement();
     $("stage").onclick = (event) => {
+      const choice = event.target.closest("button[data-placement]");
+      if (choice) {
+        placement = placement === choice.dataset.placement ? null : choice.dataset.placement;
+        save();
+        updatePlacement();
+        return;
+      }
       const button = event.target.closest("button[data-review]");
       if (!button) return;
       const { id, review } = button.dataset;
@@ -223,9 +251,17 @@ async function load() {
     return response.json();
   }
   try {
-    const [data, rules] = await Promise.all([read(`../out/${patient}/findings.json`), read("../engine/rules.json")]);
+    const demoProfiles = patient === "SYN-001"
+      ? read("../data/synthetic/facility_profiles_synthetic.json").catch(() => null)
+      : null;
+    const [data, rules, profiles] = await Promise.all([
+      read(`../out/${patient}/findings.json`), read("../engine/rules.json"), demoProfiles,
+    ]);
     if (!data._synthetic || data.patient_id !== patient) throw new Error("Synthetic patient ID does not match");
-    show(data, rules.tiers);
+    const distances = new Map((profiles?.facilities ?? []).map(({ ccn, location_note }) => [
+      ccn, location_note?.split("; ")[1],
+    ]));
+    show(data, rules.tiers, distances);
   } catch {
     $("notice").textContent = `Could not load findings for ${patient}. Generate the engine output and serve the repository root as described in the app README.`;
   }

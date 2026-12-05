@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 from engine import extract, pipeline
+from med_engine.run import run as run_medication
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,21 @@ const observer = new MutationObserver(() => {
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
     assert(stage.textContent.includes("Synthetic, for demonstration"), "synthetic capabilities label");
     assert(stage.querySelectorAll(".facility-card").length === 3, "planned facility and two alternatives");
+    assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "discharge task status");
+    assert(!stage.querySelector(".task").textContent.includes("158"), "no day 4 evidence at discharge");
+    assert(stage.textContent.includes("2.9 miles from Astoria"), "planned facility distance");
+    assert(stage.textContent.includes("1.7 miles from Astoria"), "Queens Boulevard distance");
+    assert(stage.textContent.includes("0.6 miles from the patient's home"), "New York Center distance");
+    const facilityA = stage.querySelector('[data-placement="335472"]');
+    const facilityB = stage.querySelector('[data-placement="335791"]');
+    facilityA.click();
+    facilityA.click();
+    assert(facilityA.getAttribute("aria-pressed") === "false", "can clear placement choice");
+    facilityA.click();
+    facilityB.click();
+    assert(facilityA.getAttribute("aria-pressed") === "false", "replaces prior placement choice");
+    assert(facilityB.getAttribute("aria-pressed") === "true", "placement choice selected");
+    assert(stage.querySelector("#placement-record").textContent.includes("Queens Boulevard"), "placement decision record");
     stage.querySelector('[aria-label="Approve M1"]').click();
     document.querySelector('[data-stage="inpatient"]').click();
     assert(stage.querySelector('[aria-label="Approve M1"]').getAttribute("aria-pressed") === "true", "shared stage review");
@@ -39,6 +55,8 @@ const observer = new MutationObserver(() => {
     assert(stage.textContent.includes("Engine status: overdue"), "overdue task");
     stage.querySelector('[data-task="T1"]').click();
     document.querySelector('[data-stage="snf_admission"]').click();
+    assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "admission task status");
+    assert(stage.querySelector('[data-placement="335791"]').getAttribute("aria-pressed") === "true", "choice shared across stages");
     document.querySelector('[data-stage="snf_day4"]').click();
     assert(stage.querySelector('[data-task="T1"]').checked, "task completion recorded");
     document.body.dataset.appSmoke = "passed";
@@ -62,14 +80,16 @@ class AppTest(unittest.TestCase):
         record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())
         raw = json.loads((ROOT / "engine/fixtures/SYN-001_raw_extraction.json").read_text())
         _, facts, rejected = extract.clean_facts(record, raw)
-        findings = pipeline.run(
-            record, {"facts": facts, "rejected": rejected}, ROOT / "output/SYN-001.medication.json"
-        )
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
+            medications = root / "medication.json"
+            medications.write_text(json.dumps(run_medication(ROOT / "data/synthetic/patient_record.json")))
+            findings = pipeline.run(record, {"facts": facts, "rejected": rejected}, medications)
             shutil.copytree(ROOT / "app", root / "app")
             (root / "engine").mkdir()
             shutil.copy(ROOT / "engine/rules.json", root / "engine")
+            (root / "data/synthetic").mkdir(parents=True)
+            shutil.copy(ROOT / "data/synthetic/facility_profiles_synthetic.json", root / "data/synthetic")
             out = root / "out/SYN-001"
             out.mkdir(parents=True)
             (out / "findings.json").write_text(json.dumps(findings))

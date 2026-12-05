@@ -161,6 +161,11 @@
       ],
       "type": "resume_check",
       "status": "overdue",
+      "stage_statuses": {
+        "hospital_discharge": "open",
+        "snf_admission": "open",
+        "snf_day4": "overdue"
+      },
       "due_stage": "snf_day4",
       "condition": "Resume when systolic BP consistently above 130; SNF physician to reassess",
       "description": "Reassess lisinopril: resume when systolic BP consistently above 130; SNF physician to reassess. The SNF admission orders record the hold without the resume condition. The SNF day 4 orders record the hold without the resume condition. Systolic BP 158, 154 is above 130, so the resume condition looks met.",

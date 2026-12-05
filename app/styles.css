@@ -89,6 +89,7 @@ figcaption { color: var(--muted); font-size: .8rem; }
 .actions button { background: var(--paper); color: var(--teal); border: 1px solid #b4caca; border-radius: 4px; padding: .24rem .52rem; font-weight: 650; }
 .actions button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
 .empty { padding: .3rem; }
+.placement-record { margin: .55rem 0; color: var(--muted); font-size: .86rem; }
 .metrics { display: grid; gap: .2rem; margin-bottom: 0; }
 .metrics div { display: flex; justify-content: space-between; gap: .5rem; }
 .metrics dd { margin: 0; text-align: right; font-weight: 650; }
