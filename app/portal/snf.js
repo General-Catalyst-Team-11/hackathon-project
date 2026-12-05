@@ -224,7 +224,12 @@ export function createSnf(portal) {
             await refresh();
             return "Draft discarded.";
           }
-          await mutate("accept-transfer", {offer: receipt.offer, reason, use_draft: true});
+          await mutate("accept-transfer", {
+            offer: receipt.offer,
+            reason,
+            use_draft: true,
+            draft_id: receipt.draft_id,
+          });
           const drafts = snfDrafts.get(draftKey(profile));
           if (drafts) delete drafts["snf-draft-reason"];
           await refresh();

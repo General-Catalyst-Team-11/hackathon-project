@@ -804,14 +804,21 @@ class PortalTest(unittest.TestCase):
                 request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
                                  "facility": "335472", "offer": offer, "use_draft": True}, expect=409)
 
-                # Regenerate draft, then send reviewed draft to hospital without calling LLM again.
-                request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
-                                 "facility": "335472", "offer": offer, "reason": "RN assigned."})
+                # Regenerate draft, verify stale draft_id is rejected, then send reviewed draft without calling LLM again.
+                second = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                          "facility": "335472", "offer": offer, "reason": "RN assigned."})
                 self.assertEqual(len(calls), 2)
+                third = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                         "facility": "335472", "offer": offer, "reason": "Updated shift plan.",
+                                         "regenerate": True})
+                self.assertNotEqual(second["receipt"]["draft_id"], third["receipt"]["draft_id"])
+                request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                 "facility": "335472", "offer": offer, "reason": "Stale tab send.",
+                                 "use_draft": True, "draft_id": second["receipt"]["draft_id"]}, expect=409)
                 pushed = request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
                                           "facility": "335472", "offer": offer, "reason": "Confirmed by charge RN.",
-                                          "use_draft": True})
-                self.assertEqual(len(calls), 2)
+                                          "use_draft": True, "draft_id": third["receipt"]["draft_id"]})
+                self.assertEqual(len(calls), 3)
                 self.assertEqual(pushed["receipt"]["status"], "provisional")
                 self.assertNotIn("draft_plan", pushed["receipt"])
                 self.assertTrue(pushed["receipt"]["plan"]["snf_reviewed"])

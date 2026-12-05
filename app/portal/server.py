@@ -411,15 +411,18 @@ class Handler(BaseHTTPRequestHandler):
             offer["draft_plan"] = plan
             offer["draft_reason"] = reason.strip()
             offer["draft_context_version"] = context_version or Handler._plan_context_version(profile)
+            offer["draft_id"] = uuid4().hex
         elif action == "discard-draft":
             offer.pop("draft_plan", None)
             offer.pop("draft_reason", None)
             offer.pop("draft_context_version", None)
+            offer.pop("draft_id", None)
         elif action == "reject-transfer":
             reason = note_from(request, "Enter a reason for rejecting the transfer.")
             offer.pop("draft_plan", None)
             offer.pop("draft_reason", None)
             offer.pop("draft_context_version", None)
+            offer.pop("draft_id", None)
             offer.update(status="rejected", reason=reason)
             profile.setdefault("rejections", []).append({"ccn": ccn, "reason": reason})
             Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(False, reason))
@@ -431,6 +434,8 @@ class Handler(BaseHTTPRequestHandler):
             if request.get("use_draft"):
                 if not offer.get("draft_plan"):
                     raise StaleProfile("Generate an updated care plan draft before sending it to the hospital.")
+                if not request.get("draft_id") or request.get("draft_id") != offer.get("draft_id"):
+                    raise StaleProfile("The draft care plan was updated in another session. Review the latest draft before sending.")
                 current_version = context_version or Handler._plan_context_version(profile)
                 if offer.get("draft_context_version") != current_version:
                     raise StaleProfile("The discharge assessment or hospital mitigation notes changed since this draft was generated. Regenerate the draft plan before sending.")
@@ -450,6 +455,7 @@ class Handler(BaseHTTPRequestHandler):
             offer.pop("draft_plan", None)
             offer.pop("draft_reason", None)
             offer.pop("draft_context_version", None)
+            offer.pop("draft_id", None)
             offer.update(status="provisional", plan=plan)
             Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(True, note))
         else:
