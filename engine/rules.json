@@ -223,7 +223,10 @@
     "T1-c_thresholds": {
       "systolic_bp_low": 90,
       "systolic_bp_high": 180,
-      "vasopressor_within_hours": 24
+      "vasopressor_within_hours": 24,
+      "new_continuous_oxygen": true,
+      "spo2_rest_below": 88,
+      "spo2_exertion_at_or_below": 85
     },
     "T1-d": {
       "rule": "Complex wound (aseptic dressing with prescription treatment, stage 3 or 4, wound vac) -> Tier 1",
@@ -285,6 +288,10 @@
         "FAC-6",
         "FAC-8"
       ]
+    },
+    "T1-a_moderate_assist": {
+      "rule": "Transfers need moderate assist of 1 or more -> Tier 1; minimal assist -> Tier 2",
+      "needs": "mobility level 'moderate_assist' from extraction, separate from minimal assist"
     }
   }
 }

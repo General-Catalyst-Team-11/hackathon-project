@@ -12,11 +12,11 @@ Evaluated at every stage. The highest triggered tier wins. A factor never docume
 
 | Id | Condition | Output | Basis | Status |
 |---|---|---|---|---|
-| T1-a | Transfers need assist of 2 or more, or unable to walk | Tier 1 | Team; skilled-need definition is Reg (42 CFR 409.33, 409.34) | Coded (`mobility_dependent`) |
+| T1-a | Transfers need moderate assist of 1 or more (including assist of 2), or unable to walk | Tier 1 | Team; skilled-need definition is Reg (42 CFR 409.33, 409.34) | Partial: assist of 2 and unable to walk coded (`mobility_dependent`); moderate assist pending |
 | T1-b | Delirium positive in the last 48 hours (4AT 4 or more, or CAM positive) | Tier 1 | Evid (4AT 4 or more predicts poor outcome after hip fracture) | Partial: impaired cognition with no caregiver is Tier 1 |
-| T1-c | Systolic BP below 90, vasopressor in the last 24 hours, or systolic BP 180 or higher | Tier 1 | Reg (observation of a changing condition is skilled care) + Team cutoffs | Partial: extraction labels vitals "unstable"; numeric cutoffs pending |
+| T1-c | Systolic BP below 90, vasopressor in the last 24 hours, systolic BP 180 or higher, new continuous oxygen, or SpO2 below 88% at rest or 85% or less on exertion | Tier 1 | Reg (observation of a changing condition is skilled care) + Team cutoffs | Partial: extraction labels vitals "unstable"; numeric cutoffs pending |
 | T1-d | Complex wound: aseptic dressing with prescription treatment, stage 3 or 4 pressure injury, or wound vac | Tier 1 | Reg (409.33) | Pending (wound needing care is Tier 2 now) |
-| T2-a | Walks with a device and standby or contact-guard assist, or stairs need contact guard | Tier 2 | Team | Coded (`mobility_needs_help`) |
+| T2-a | Walks with a device and standby, contact-guard or minimal assist, or stairs need contact guard | Tier 2 | Team | Coded (`mobility_needs_help`) |
 | T2-b | Any active high-alert medication: anticoagulant, insulin or sulfonylurea, opioid | Tier 2 at minimum | Evid (HHS ADE Action Plan priority classes) | Coded (`high_risk_meds`) |
 | T2-c | Delirium during this admission, now resolved, or cognition impaired | Tier 2 at minimum | Evid factor, Team floor | Coded (`cognition_impaired`) |
 | T2 other | Wound needing nursing care; abnormal vitals; high readmission risk (HOSPITAL score 7 or more) | Tier 2 | Evid / Team | Coded |
@@ -73,6 +73,11 @@ Wording: "potential for harm" or "unexplained difference", never "error", until 
 2. The 24-hour window stands in for "immediately" in 42 CFR 483.10(g)(14); CMS's F580 guidance was not confirmed to say 24 hours.
 3. A Special Focus Facility is excluded from default ranking with a documented override, not hidden.
 4. T1-c vital sign cutoffs and the C-5 72-hour window are accepted as demo values.
+
+5. Reconciling PR #7 (Dec 4, 2026): T1-c adds a respiratory trigger (SYN-003 new oxygen, exertional SpO2 85%); T1-a covers moderate assist of 1 or more (SYN-004 at discharge). SYN-004 day 4 (minimal assist) is Tier 2, blocked by its communication gap.
+6. No "critical" level: the scale stays at 4 levels, and enoxaparin given with documented heparin-induced thrombocytopenia (SYN-004) is High.
+7. Two different anticoagulants at once are labeled "interaction", not "duplication".
+8. The tiers have no "return to hospital" outcome. This is a stated demo limit (SYN-002 worsens on day 4 and stays Tier 1).
 
 ## Not verified (check before citing as law on stage)
 

@@ -10,6 +10,19 @@
 2. **Two different blood thinners at once** (dabigatran plus enoxaparin): label it "interaction" (current) or "duplication"?
 3. **Worsening patient:** SYN-002 is getting worse on SNF day 4 (weight up 2.5 kg, oxygen 89% on exertion). Our tiers have no "send back to hospital" outcome. Acceptable for the demo if we name it as a limit?
 
+## Clinician answers, Dec 4, 2026 (reconciled with `docs/clinical_rules.md`)
+
+1. **Severity scale:** no "critical" level. Enoxaparin with documented heparin-induced thrombocytopenia (SYN-004) stays **high**, the top of the 4-level scale.
+2. **Two different anticoagulants:** keep **"interaction"**.
+3. **Worsening patient:** no "return to hospital" outcome; named as a demo limit. SYN-002 stays Tier 1 on day 4.
+4. **Tier answer keys checked against the rules table:**
+   - SYN-002: Tier 1 at both stages (lives alone, nephew phone only, so G-1 keeps the Tier 1 setting). Agrees.
+   - SYN-003: Tier 1 at both stages. Agrees after adding the respiratory trigger to T1-c (new continuous oxygen, or SpO2 85% or less on exertion).
+   - SYN-004: Tier 1 at discharge (T1-a now covers moderate assist of 1). **Day 4 changed to Tier 2** (minimal assist, on an anticoagulant), blocked by the communication gap F5; the son's ability to supervise is named as missing.
+   - SYN-005: Tier 1 at both stages (assist of 2, stage III ulcer). Agrees.
+5. **Severities:** every medication, communication and facility severity in the 4 answer keys matches the rules table and the engine output.
+6. **Still open:** the per-patient plausibility questions below (doses, prophylaxis choices, antibiotic courses) are not yet answered. Answer them before quoting these cases on stage.
+
 ## SYN-002: Walter Brandt (synthetic), 68M, Ridgewood, Queens, NY (ZIP 11385)
 
 **Episode:** Acute decompensated heart failure. Planned facility: Queens Boulevard Extended Care Facility (CCN 335791); admitted to: Queens Boulevard Extended Care Facility (CCN 335791).

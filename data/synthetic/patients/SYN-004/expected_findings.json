@@ -59,16 +59,15 @@
       "id": "F4",
       "vector": "monitoring",
       "type": "tier",
-      "concerns": ["tier 1"],
+      "concerns": ["tier 2"],
       "stages": ["snf_day4"],
       "severity": "info",
-      "explanation": "Stays Tier 1. Mobility is improving but still needs minimal assist, PT expects 2 to 3 more weeks, and she is now on two anticoagulants including one she is allergic to, with a new bruise and no platelet check.",
+      "explanation": "Tier 2: daily check-in at home with home health and a caregiver. Transfers now need only minimal assist of 1, and she is on an anticoagulant. She should not step down yet: the communication gap (F5) blocks the move home, the two anticoagulant findings (F1, F2) need review first, and whether her son can supervise her is not documented.",
       "evidence": [
         {"source": "DOC-09", "quote": "Bed-to-chair transfer with minimal assist of 1."},
-        {"source": "DOC-09", "quote": "Continue PT 5 days per week; estimated SNF stay 2 to 3 weeks."},
-        {"source": "DOC-08", "quote": "Small bruise at left abdominal injection site."}
+        {"source": "DOC-09", "quote": "Continue PT 5 days per week; estimated SNF stay 2 to 3 weeks."}
       ],
-      "missing_information": [],
+      "missing_information": ["Whether her son can supervise her at home for the first 1 to 2 weeks; he works weekday daytime hours"],
       "review_status": "pending"
     },
     {
