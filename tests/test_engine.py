@@ -158,6 +158,21 @@ class TestSYN005(Base, unittest.TestCase):
     def test_must_not_flag_metformin(self):
         self.assertNotFlagged("metformin")
 
+    def test_metformin_hold_retains_discharge_condition_and_stage_evidence(self):
+        packet = os.path.join(ROOT, "data", "synthetic", "patients", "SYN-005", "patient_record.json")
+        task = next(t for t in run(packet)["tasks"] if t["concerns"] == ["metformin"])
+        for stage, sources in (
+            ("hospital_discharge", ["DOC-06"]),
+            ("snf_admission", ["DOC-06", "DOC-07"]),
+            ("snf_day4", ["DOC-06", "DOC-07", "DOC-10"]),
+        ):
+            with self.subTest(stage=stage):
+                details = task["stage_details"][stage]
+                self.assertEqual(task["stage_statuses"][stage], "open")
+                self.assertIn("at least 75 percent of meals", details["description"])
+                self.assertEqual([e["source"] for e in details["evidence"]], sources)
+                self.assertIn("at least 75 percent of meals", details["evidence"][0]["quote"])
+
 
 if __name__ == "__main__":
     unittest.main()

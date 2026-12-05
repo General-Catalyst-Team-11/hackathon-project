@@ -13,6 +13,10 @@ ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/ja
           "/portal.css": ("portal.css", "text/css")}
 
 
+class StaleProfile(Exception):
+    pass
+
+
 class Portal(ThreadingHTTPServer):
     def __init__(self, address, store):
         super().__init__(address, Handler)
@@ -80,6 +84,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = flow.view(profile)
                 if already_exists:
                     result["already_exists"] = True
+        except StaleProfile as error:
+            self.reply(409, {"error": str(error)})
         except (ValueError, TypeError) as error:
             self.reply(400, {"error": str(error) if not isinstance(error, (json.JSONDecodeError, TypeError)) else "Invalid JSON request."})
         except OSError:
@@ -113,6 +119,8 @@ class Handler(BaseHTTPRequestHandler):
             return profile, False
         if role != "snf" or not profile["assigned"] or profile["assigned"] != request.get("facility"):
             raise ValueError("This profile is not assigned to the selected SNF.")
+        if action in ("advance", "complete") and request.get("stage") != profile["stage"]:
+            raise StaleProfile("The transfer stage changed. Review the latest profile before trying again.")
         if action == "open":
             profile["seen"] = True
         elif action == "advance":
@@ -126,9 +134,12 @@ class Handler(BaseHTTPRequestHandler):
         elif action == "complete":
             item, done = request.get("key"), request.get("done")
             findings = profile["assessment"]["findings"]
-            keys = {flow.task_key(t) for t in findings["tasks"]} | flow.followup_keys(findings["findings"])
-            if not isinstance(item, str) or item not in keys or not isinstance(done, bool):
+            if not isinstance(item, str) or not isinstance(done, bool):
                 raise ValueError("Select a current checklist item.")
+            versions = {flow.task_key(t): flow.task_version(t) for t in findings["tasks"]}
+            versions.update({key: key for key in flow.followup_keys(findings["findings"])})
+            if item not in versions or request.get("version") != versions[item]:
+                raise StaleProfile("The checklist item changed. Review the latest profile before trying again.")
             profile["completed"][item] = done
         else:
             raise ValueError("Unknown portal action.")

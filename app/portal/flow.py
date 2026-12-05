@@ -162,6 +162,10 @@ def task_state(item):
     return item["status"], item["description"], item["evidence"]
 
 
+def task_version(item):
+    return hashlib.sha256(json.dumps(task_state(item), sort_keys=True).encode()).hexdigest()
+
+
 def delta(previous, current):
     old, new = previous["findings"], current["findings"]
     previous_risks = {risk_key(item) for item in old["findings"]}
@@ -203,5 +207,6 @@ def view(profile):
                                for stage, tier in findings["tiers"].items()},
         "followups": risk_followups(findings["findings"]),
         "findings": {**findings, "findings": [{**item, "key": risk_key(item)} for item in findings["findings"]],
-                     "tasks": [{**item, "key": task_key(item)} for item in findings["tasks"]]},
+                     "tasks": [{**item, "key": task_key(item), "version": task_version(item)}
+                               for item in findings["tasks"]]},
     }}

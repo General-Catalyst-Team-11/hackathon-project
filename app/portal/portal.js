@@ -15,7 +15,7 @@ async function request(url, body) {
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
   } : {});
   const result = await response.json();
-  if (!response.ok) throw Error(result.error || "The request failed.");
+  if (!response.ok) throw Object.assign(Error(result.error || "The request failed."), {status: response.status});
   return result;
 }
 
@@ -38,6 +38,14 @@ async function perform(work, loading = "") {
     return message;
   } catch (error) {
     $("message").textContent = error.message;
+    if (error.status === 409) {
+      try {
+        await refresh();
+        render();
+      } catch {
+        $("message").textContent += " The refresh failed. Refresh the inbox and reopen the profile.";
+      }
+    }
   } finally {
     $("workspace").inert = false;
     $("workspace").removeAttribute("aria-busy");
@@ -140,8 +148,8 @@ function hospitalProfile(profile) {
   </section>`;
 }
 
-function checklistItem(key, description, profile) {
-  return `<label class="check"><input type="checkbox" data-complete="${esc(key)}" ${profile.completed[key] ? "checked" : ""}> ${esc(description)}</label>`;
+function checklistItem(key, description, profile, version = key) {
+  return `<label class="check"><input type="checkbox" data-complete="${esc(key)}" data-stage="${esc(profile.stage)}" data-version="${esc(version)}" ${profile.completed[key] ? "checked" : ""}> ${esc(description)}</label>`;
 }
 
 function taskCard(task, profile, editable) {
@@ -153,7 +161,7 @@ function taskCard(task, profile, editable) {
       ${profile.changes?.tasks.includes(task.key) ? '<span class="badge new">Updated</span>' : ""}</div>
     <p>${esc(details.description)}</p>
     ${evidence(details.evidence)}
-    ${editable ? checklistItem(task.key, "Mark checked", profile) : ""}
+    ${editable ? checklistItem(task.key, "Mark checked", profile, task.version) : ""}
   </article>`;
 }
 
@@ -227,7 +235,7 @@ function snf(profile) {
       ${assessmentNotice(profile)}
       <div class="notice"><strong>Daily documents</strong>
       ${stageNext(profile.stage) ? `<p>Load the bundled synthetic documents for ${esc(stageNext(profile.stage))} and reassess.</p>
-        <button class="primary" type="button" data-action="advance">Load ${esc(stageNext(profile.stage))} documents</button>` :
+        <button class="primary" type="button" data-action="advance" data-stage="${esc(profile.stage)}">Load ${esc(stageNext(profile.stage))} documents</button>` :
         "<p>No later documents are bundled for this demo profile.</p>"}</div>
       ${riskProfile(profile, true)}
     </section>` : ""}`;
@@ -331,7 +339,8 @@ $("workspace").onclick = ({target}) => {
       if (action === "epic") {
         return submitPacket(action, {}, "Simulated Epic import assessed. No live connection.");
       }
-      const result = await mutate(action, action === "assign" ? {ccn: selected} : {});
+      const args = action === "assign" ? {ccn: selected} : {stage: button.dataset.stage};
+      const result = await mutate(action, args);
       if (action === "assign") facility = result.assigned;
       await refresh();
       if (action === "assign") return "Nurse's choice recorded. The profile is visible in the receiving SNF inbox.";
@@ -347,8 +356,9 @@ $("workspace").onchange = ({target}) => {
     perform(() => switchTo("snf", value));
   } else if (target.dataset.complete) {
     const done = target.checked;
+    const {complete: key, stage, version} = target.dataset;
     perform(async () => {
-      await mutate("complete", {key: target.dataset.complete, done});
+      await mutate("complete", {key, done, stage, version});
       await refresh();
       return "Checklist updated.";
     });
