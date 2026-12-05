@@ -12,9 +12,12 @@ from med_engine.run import run as medication
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data/synthetic"
 STAGES = ("hospital_discharge", "snf_admission", "snf_day4")
-RECORDS = {"SYN-001": DATA / "patient_record.json", **{
-    path.parent.name: path for path in DATA.glob("patients/*/patient_record.json")
-}}
+EPIC_PATIENT = "SYN-001"
+SAMPLE_PACKETS = {pid: f"samples/{pid}-discharge-packet.json" for pid in (EPIC_PATIENT, "SYN-002")}
+RECORDS = {
+    **{path.parent.name: path for path in DATA.glob("patients/*/patient_record.json")},
+    **{pid: Path(__file__).parent / filename for pid, filename in SAMPLE_PACKETS.items()},
+}
 FOLLOWUPS = {
     "interaction": (
         "Verify both orders and the last doses in the medication administration record.",
@@ -65,13 +68,13 @@ def record_for(upload):
     pid = patient.get("id") if isinstance(patient, dict) else None
     path = RECORDS.get(pid) if isinstance(pid, str) else None
     if not path or upload != read(path):
-        raise ValueError("Upload an unmodified synthetic patient_record.json from this repository.")
+        raise ValueError("Upload an unmodified demo packet or synthetic patient_record.json from this repository.")
     return pid
 
 
 def assess(pid, stage, selected=None):
     record = read(RECORDS[pid])
-    raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == "SYN-001" else {}
+    raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == EPIC_PATIENT else {}
     document_stages, _, _ = extract.clean_facts(record, {**raw, "facts": []})
     episode = record["episode"]
     index = next(i for i, item in enumerate(episode["stages"]) if item["stage"] == stage)

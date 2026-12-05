@@ -1,0 +1,167 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Fictional test patient SYN-002 for the Health Frontier NYC hackathon, built on Synthetic Hospital source sh_2275 (MIT, fully synthetic). DRAFT written by Claude for clinician review; not clinical guidance. Not a real person. Facility is a real CMS facility; its capability values are synthetic.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-002",
+    "display_name": "Walter Brandt (synthetic)",
+    "age": 68,
+    "sex": "M",
+    "languages": ["English"],
+    "home_area": "Ridgewood, Queens, NY (ZIP 11385)",
+    "lives_with": "Alone",
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Nephew",
+        "name": "Daniel Brandt (synthetic)",
+        "preferred_language": "English",
+        "distance": "Lives in Albany, about 3 hours away",
+        "availability": "Phone only; works full time; not able to stay with the patient after discharge",
+        "contact_on_file": true
+      }
+    ],
+    "history": [
+      "Heart failure (acute hypertensive heart failure, first diagnosed 2020)",
+      "Hypertension",
+      "Coronary artery disease",
+      "Chronic stable angina",
+      "Obesity",
+      "Former smoker, 40 pack-years",
+      "Alcohol use, 2 to 3 beers nightly",
+      "Appendectomy, age 25"
+    ],
+    "allergies": ["NKDA"]
+  },
+  "episode": {
+    "reason": "Acute decompensated heart failure",
+    "procedure": null,
+    "stages": [
+      {"stage": "home", "label": "Before admission", "date": "2026-11-10"},
+      {"stage": "inpatient", "label": "Hospital, telemetry unit, IV diuresis", "start": "2026-11-11", "end": "2026-11-15"},
+      {"stage": "hospital_discharge", "label": "Hospital discharge to SNF", "date": "2026-11-15", "planned_facility": {"ccn": "335791", "name": "Queens Boulevard Extended Care Facility"}, "note": "Planned and admitted facility are the same; no facility fit issue is planted for this patient."},
+      {"stage": "snf_admission", "label": "SNF admission (SNF day 1)", "date": "2026-11-15", "facility": {"ccn": "335791", "name": "Queens Boulevard Extended Care Facility"}},
+      {"stage": "snf_day4", "label": "SNF day 4", "date": "2026-11-18", "facility": "Same as SNF admission"}
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list (pharmacy fill history)",
+      "date": "2026-11-10",
+      "text": "Active fills: lisinopril 10 mg tablet, 1 daily. Hydrochlorothiazide 25 mg tablet, 1 daily. Metoprolol succinate 50 mg extended-release tablet, 1 daily. Aspirin 81 mg tablet, 1 daily. Atorvastatin 40 mg tablet, 1 daily. Nitroglycerin 0.4 mg sublingual tablet, 1 as needed for chest pain."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Emergency department and admission note",
+      "date": "2026-11-11",
+      "text": "68M, lives alone, presents with 1 week of worsening dyspnea on exertion, orthopnea, and leg swelling. Weight 112 kg, up 4 kg from his usual 108 kg. Exam: crackles at both bases, JVD, 2+ pitting edema to the knees. BNP 1450 pg/mL. Chest x-ray: pulmonary vascular congestion and small bilateral effusions. PMH heart failure (first hospitalization 2020), hypertension, coronary artery disease, chronic stable angina, obesity. Former smoker, 40 pack-years. Drinks 2 to 3 beers nightly. Assessment: acute decompensated heart failure. Home meds reviewed with patient and match pharmacy list. Plan: admit to telemetry. Hydrochlorothiazide held on admission. Furosemide 40 mg IV twice daily for diuresis. Continue lisinopril, metoprolol succinate, aspirin, and atorvastatin. Fluid restriction 1.5 L, 2 g sodium diet, daily weights, strict intake and output. VTE prophylaxis: sequential compression devices. Emergency contact is his nephew in Albany, by phone."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Inpatient progress note",
+      "date": "2026-11-13",
+      "text": "Hospital day 3. Net negative 4.1 L since admission. Weight 109.6 kg. Breathing easier; sleeping on 2 pillows. Creatinine 1.3 mg/dL from 1.1 on admission; potassium 3.8 mEq/L. Echo: LVEF 50%, concentric LV hypertrophy, diastolic dysfunction. Furosemide 40 mg IV twice daily continued today; plan oral diuretic before discharge. Nitroglycerin 0.4 mg sublingual as needed for chest pain remains ordered; not used this admission. Telemetry: sinus rhythm, no arrhythmia."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical therapy note",
+      "date": "2026-11-14",
+      "text": "Ambulated 60 feet with rolling walker, contact guard assist; stopped twice for dyspnea, SpO2 91% on room air with exertion. Transfers with minimal assist. Deconditioned. Lives alone in a second-floor walk-up, 14 steps, no elevator. Unable to climb stairs safely today. Recommend short-term rehab at SNF before home."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-15",
+      "text": "Discharge to skilled nursing facility for strengthening. Diagnosis: acute decompensated heart failure with preserved ejection fraction (LVEF 50%); hypertension. Net negative 5.2 L. Discharge weight 107.9 kg; target dry weight about 108 kg. Creatinine 1.3 mg/dL, potassium 3.9 mEq/L. BP 132/78, HR 72, SpO2 95% on room air. Medication changes: Hydrochlorothiazide stopped, replaced by furosemide. New: furosemide 40 mg by mouth daily. Continued medications: lisinopril 10 mg daily, metoprolol succinate 50 mg daily, aspirin 81 mg daily, atorvastatin 40 mg daily, nitroglycerin 0.4 mg sublingual as needed for chest pain. No medications on hold. No time-limited medications. Daily weights; notify provider for a gain of more than 1 kg in a day or 2 kg in a week. Fluid restriction 1.5 L, 2 g sodium diet. BMP in 1 week. Cardiology follow-up in 2 weeks. Patient taught daily weights, fluid restriction, and heart failure warning signs; patient demonstrated teach-back. Nephew updated by phone on the transfer to SNF."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-15",
+      "text": "Admission medication orders, transcribed from the continued medications list in the hospital discharge summary: lisinopril 10 mg daily. Metoprolol succinate 50 mg daily. Aspirin 81 mg daily. Atorvastatin 40 mg daily. Nitroglycerin 0.4 mg sublingual as needed for chest pain. Daily weights. Fluid restriction 1.5 L, 2 g sodium diet. Vital signs every 8 hours. PT and OT 5 days per week."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing note",
+      "date": "2026-11-15",
+      "text": "Arrived by ambulance at 15:40. Alert and oriented. Admission weight 108.0 kg, standing scale. Faint crackles at the bases, trace ankle edema. Patient states he lives alone and his nephew lives in Albany. Called nephew at 17:30; no answer, voicemail left with facility number."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 nursing note",
+      "date": "2026-11-18",
+      "text": "Day 3 weight (2026-11-17) 110.5 kg, up 2.5 kg from admission weight of 108.0 kg; not reported to provider on day 3. Weight this morning 110.8 kg. 2+ pitting edema to mid-shin, crackles at both bases. Short of breath walking to the bathroom; SpO2 92% on room air. Slept in the recliner last night. BP 148/88, HR 84. Fluid intake recorded 2.1 L yesterday against a 1.5 L restriction. Provider paged at 09:15 for weight gain; awaiting callback. Weight gain not discussed with patient. No call to nephew documented since admission."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF physical therapy note",
+      "date": "2026-11-18",
+      "text": "Ambulated 40 feet with rolling walker, contact guard; limited by dyspnea, SpO2 89% with exertion, back to 93% after 2 minutes of rest. Session shortened. Stairs not attempted. Function declined since admission; nursing informed."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "nitroglycerin", "dose": "0.4 mg", "route": "sublingual", "frequency": "as needed for chest pain", "status": "active", "stop_date": null, "source": "DOC-01"}
+    ],
+    "inpatient": [
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "held", "reason": "Held on admission; IV diuresis with furosemide", "source": "DOC-02"},
+      {"drug": "furosemide", "dose": "40 mg", "route": "intravenous", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "nitroglycerin", "dose": "0.4 mg", "route": "sublingual", "frequency": "as needed for chest pain", "status": "active", "stop_date": null, "source": "DOC-03"}
+    ],
+    "hospital_discharge": [
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "hydrochlorothiazide", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "stopped", "reason": "Replaced by furosemide", "source": "DOC-05"},
+      {"drug": "furosemide", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-05"},
+      {"drug": "nitroglycerin", "dose": "0.4 mg", "route": "sublingual", "frequency": "as needed for chest pain", "status": "active", "stop_date": null, "source": "DOC-05"}
+    ],
+    "snf_admission": [
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "nitroglycerin", "dose": "0.4 mg", "route": "sublingual", "frequency": "as needed for chest pain", "status": "active", "stop_date": null, "source": "DOC-06"}
+    ],
+    "snf_day4": [
+      {"drug": "lisinopril", "dose": "10 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "metoprolol succinate", "dose": "50 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "aspirin", "dose": "81 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "nitroglycerin", "dose": "0.4 mg", "route": "sublingual", "frequency": "as needed for chest pain", "status": "active", "stop_date": null, "source": "DOC-06"}
+    ]
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {"value": "Walks 60 feet with walker and contact guard, stops for dyspnea; cannot climb stairs safely; home is a second-floor walk-up", "source": "DOC-04"},
+      "cognition": {"value": "Alert and oriented; teach-back demonstrated", "source": "DOC-05"},
+      "caregiver": {"value": "Lives alone; nephew in Albany, phone only", "source": "DOC-02"},
+      "high_risk_medications": {"value": ["furosemide"], "source": "DOC-05"},
+      "fluid_status": {"value": "Diuresed 5.2 L; discharge weight 107.9 kg, target dry weight about 108 kg; daily weights and 1.5 L fluid restriction ordered", "source": "DOC-05"},
+      "vitals": {"value": "BP 132/78, HR 72, SpO2 95% on room air", "source": "DOC-05"}
+    },
+    "snf_day4": {
+      "mobility": {"value": "Walks 40 feet with walker, SpO2 89% with exertion; function declined since admission", "source": "DOC-09"},
+      "cognition": {"value": "Alert and oriented on admission; no change documented", "source": "DOC-07"},
+      "caregiver": {"value": "Nephew not reached since admission voicemail; no one nearby", "source": "DOC-08"},
+      "high_risk_medications": {"value": [], "source": "DOC-06", "note": "Furosemide missing from SNF orders (see finding F1)"},
+      "fluid_status": {"value": "Weight up 2.5 kg by day 3, 110.8 kg on day 4; edema to mid-shin; fluid intake 2.1 L against 1.5 L restriction", "source": "DOC-08"},
+      "vitals": {"value": "BP 148/88, HR 84, SpO2 92% on room air", "source": "DOC-08"}
+    }
+  },
+  "communication_events": [
+    {"date": "2026-11-15", "who": "Hospital nurse", "with": ["patient"], "channel": "In person", "topics": ["daily weights", "fluid restriction", "heart failure warning signs"], "teach_back": true, "source": "DOC-05"},
+    {"date": "2026-11-15", "who": "Hospital care team", "with": ["CG-1"], "channel": "Phone", "topics": ["transfer to SNF"], "teach_back": false, "source": "DOC-05"},
+    {"date": "2026-11-15", "who": "SNF nurse", "with": ["CG-1"], "channel": "Phone (voicemail, not reached)", "topics": ["arrival"], "teach_back": false, "source": "DOC-07"}
+  ]
+}

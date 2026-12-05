@@ -4,7 +4,7 @@
 
 From the repository root, run `python3 -m app.portal.server --port 8877` and open <http://localhost:8877/>. It runs on loopback and stores synthetic transfer state in `out/portal/transfers.json`. Use `--store` to start a separate demo workspace.
 
-1. In the hospital role, upload an unmodified `patient_record.json` from `data/synthetic` or `data/synthetic/patients`, or select **Import from Epic**. Epic import is simulated and uses SYN-001.
+1. In the hospital role, select **Import from Epic** to open the simulated SYN-001 transfer. Under **New discharge**, download the SYN-001 or SYN-002 packet and upload it unchanged. The portal also accepts the other unmodified synthetic `patient_record.json` files in the repository.
 2. Review the three demo SNFs. Rank order uses the existing facility checks, synthetic availability, monitoring tier, and source-backed distance when known. Choose a facility and record the nurse's decision.
 3. Open the receiving SNF inbox, open the transfer, and load the SNF admission and day 4 documents. Review changed risks, their source quotes, and the task checklist. Reviews and task marks are saved across roles and refreshes.
 
