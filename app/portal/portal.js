@@ -136,7 +136,7 @@ function hospital(profile) {
       <button class="btn ${profile && !profile.assigned ? "btn-tinted" : "btn-filled"}" type="button" data-action="epic">${icon("reset")}Refresh</button>
     </section>
     <section class="panel">
-      <h2><button type="button" data-action="transfer-profiles">Transfer profiles</button></h2>
+      <h2>Transfer profiles</h2>
       ${roster(profiles, false)}
     </section>
     ${profile ? hospitalProfile(profile) : ""}`;
@@ -424,7 +424,6 @@ $("workspace").onclick = ({target}) => {
     const resetFocus = ["epic", "advance"].includes(action);
     perform(async () => {
       if (action === "receiving-inbox") return switchTo("snf", profiles.find((item) => item.id === active)?.assigned);
-      if (action === "transfer-profiles") return switchTo("snf", facility || profiles.find((item) => item.assigned)?.assigned || "");
       if (action === "refresh") return refresh();
       if (action === "epic") return refreshEpic();
       if (action === "next-risk") {
