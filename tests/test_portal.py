@@ -171,12 +171,12 @@ class PortalTest(unittest.TestCase):
             ccn = "335472"
             path = f"/api/portal?role=snf&facility={ccn}"
             inbox = request(path)["profiles"]
-            self.assertEqual([p["id"] for p in inbox], ["SYN-001", "SYN-002"])
+            self.assertEqual([p["id"] for p in inbox], ["SYN-002", "SYN-001"])
             self.assertGreater(inbox[0]["receiving_fit"]["score"], inbox[1]["receiving_fit"]["score"])
-            self.assertEqual(inbox[1]["receiving_fit"], {
-                "score": 63,
-                "reasons": ["Tier-based staffing and outcome checks not assessed",
-                            "Patient-specific care capability checks not assessed", "Reported open beds: 3"],
+            self.assertEqual(inbox[0]["receiving_fit"], {
+                "score": 83,
+                "reasons": ["adjusted RN hours 0.36 per resident day, bottom quarter of NYC metro (below 0.49; median 0.65)",
+                            "discharge to community 30.86%, worse than the national rate", "Reported open beds: 3"],
             })
             self.assertNotEqual(inbox[0]["referral"]["hospital"], inbox[1]["referral"]["hospital"])
             for referral in inbox:
@@ -247,18 +247,110 @@ class PortalTest(unittest.TestCase):
             self.assertEqual({p["discharge_status"] for p in profiles.values()}, {
                 "needs_new_discharge", "tasks_pending_from_snf_nurse", "awaiting_snf_placement", "placed_in_snf",
             })
+            discharge_tiers = {
+                "SYN-001": 1, "SYN-002": 2, "SYN-003": 1, "SYN-004": 1, "SYN-005": 1,
+                "SYN-101": 1, "SYN-102": 2, "SYN-103": 2, "SYN-104": 2, "SYN-105": 2,
+                "SYN-106": 2, "SYN-107": 2, "SYN-108": 2, "SYN-109": 1, "SYN-110": 2,
+            }
             for pid, p in profiles.items():
-                if pid not in ("SYN-001", "SYN-002"):
-                    self.assertEqual(p["assessment"]["tiers"], {})
-                    self.assertIn("not scored", " ".join(p["assessment"]["limits"]))
-                    self.assertTrue(all(r["tier"] is None for r in p["assessment"]["recommendations"]))
-                    self.assertTrue(all(f["vector"] == "medication" for f in p["assessment"]["findings"]["findings"]))
+                with self.subTest(pid=pid):
+                    assessment = p["assessment"]
+                    self.assertEqual(assessment["limits"], [])
+                    self.assertEqual(assessment["tiers"]["hospital_discharge"]["tier"], discharge_tiers[pid])
+                    self.assertTrue(any(f["vector"] == "monitoring" for f in assessment["findings"]["findings"]))
             self.assertTrue(profiles["SYN-108"]["assessment"]["findings"]["findings"])
+            self.assertTrue(any(f["type"] == "omission" and "atorvastatin" in f["concerns"]
+                                for f in profiles["SYN-108"]["assessment"]["findings"]["findings"]))
+            for pid, need in (("SYN-106", "respiratory therapy"), ("SYN-109", "stroke rehab")):
+                assessment = profiles[pid]["assessment"]
+                self.assertTrue(any(f["type"] == "fit" and need in f["explanation"]
+                                    for f in assessment["findings"]["findings"]))
+                self.assertNotIn("335472", profiles[pid]["marketplace_candidates"])
+            mina_tier = profiles["SYN-110"]["assessment"]["tiers"]["hospital_discharge"]
+            self.assertTrue(any("a plan for midday support has not been confirmed" in item
+                                for item in mina_tier["missing"]))
             request(payload={"role": "hospital", "action": "send-marketplace", "id": "SYN-001"})
             request(payload={"role": "hospital", "action": "reset-demo"})
             self.assertEqual({p["id"]: p["discharge_status"] for p in request()["profiles"]},
                              {pid: p["discharge_status"] for pid, p in profiles.items()})
         self.run_marketplace(exercise, flow.DEMO_PATIENTS)
+
+    @patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"})
+    def test_short_record_fixtures_verify_and_use_only_documents_through_current_stage(self):
+        for number in range(101, 111):
+            pid = f"SYN-{number}"
+            with self.subTest(pid=pid):
+                record = flow.RECORDS[pid]
+                raw = flow.read(flow.ROOT / "engine/fixtures" / f"{pid}_raw_extraction.json")
+                documents = {doc["id"]: doc["text"] for doc in record["documents"]}
+                self.assertEqual(set(raw["document_stages"]), set(documents))
+                stages = [s["stage"] for s in record["episode"]["stages"]]
+                profile = flow.create(pid, "Bundled demo packet")
+                profile["assigned"] = "335791"
+                for stage in flow.STAGES:
+                    if profile["stage"] != stage:
+                        flow.advance(profile)
+                    self.assertEqual(profile["stage"], stage)
+                    assessment = profile["assessment"]
+                    included = stages[:stages.index(stage) + 1]
+                    self.assertEqual(set(assessment["documents"]),
+                                     {d for d, s in raw["document_stages"].items() if s in included})
+                    self.assertIn(stage, assessment["findings"]["tiers"])
+                    extraction = assessment["_extraction"]
+                    self.assertEqual(extraction["rejected"], [])
+                    self.assertTrue(any(f["stage"] == stage and f["kind"] == "communication"
+                                        for f in extraction["facts"]))
+                    self.assertEqual(len(extraction["facts"]),
+                                     sum(f["document"] in assessment["documents"] for f in raw["facts"]))
+                    for fact in extraction["facts"]:
+                        self.assertIn(fact["document"], assessment["documents"])
+                        self.assertIn(fact["quote"], documents[fact["document"]])
+
+    @patch.dict("os.environ", {"LLM_BASE_URL": ""})
+    def test_bundled_patient_without_fixture_still_gets_medication_checks(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(flow, "ROOT", Path(directory)):
+            assessment = flow.view(flow.create("SYN-108", "Bundled demo packet"))["assessment"]
+        self.assertEqual(assessment["tiers"], {})
+        self.assertIn("not scored", " ".join(assessment["limits"]))
+        self.assertTrue(all(r["tier"] is None for r in assessment["recommendations"]))
+        self.assertTrue(assessment["findings"]["findings"])
+        self.assertTrue(all(f["vector"] == "medication" for f in assessment["findings"]["findings"]))
+
+    @patch.dict("os.environ", {"LLM_BASE_URL": ""})
+    def test_discharge_gap_does_not_repeat_documented_medication_instructions(self):
+        for pid in ("SYN-002", "SYN-004", "SYN-005"):
+            with self.subTest(pid=pid):
+                assessment = flow.assess(pid, "hospital_discharge")
+                gap = next(f for f in assessment["findings"]["findings"]
+                           if f["type"] == "communication_gap" and f["stages"] == ["hospital_discharge"])
+                if pid == "SYN-005":
+                    self.assertIn("medication list with change reasons", gap["missing_information"])
+                else:
+                    self.assertNotIn("medication list with change reasons", gap["missing_information"])
+                if pid == "SYN-004":
+                    self.assertNotIn("resume criteria for held medications", gap["missing_information"])
+
+    @patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1"})
+    def test_saved_patient_fixture_is_scoped_and_quote_verified(self):
+        pid = "SYN-002"
+        fixture = flow.ROOT / "engine/fixtures" / f"{pid}_raw_extraction.json"
+        raw = flow.read(fixture)
+        invalid = {**next(f for f in raw["facts"] if f["document"] == "DOC-05"),
+                   "quote": "This quotation is not in the discharge summary."}
+        raw["facts"].append(invalid)
+        with (patch.object(flow, "read", return_value=raw) as read_fixture,
+              patch.object(flow.extract, "extract") as live_extract):
+            assessment = flow.assess(pid, "hospital_discharge")
+        read_fixture.assert_called_once_with(fixture)
+        live_extract.assert_not_called()
+        extraction = assessment["_extraction"]
+        self.assertTrue(extraction["facts"])
+        self.assertEqual([fact["quote"] for fact in extraction["rejected"]], [invalid["quote"]])
+        self.assertEqual(set(assessment["documents"]), {"DOC-01", "DOC-02", "DOC-03", "DOC-04", "DOC-05"})
+        documents = {d["id"]: d["text"] for d in flow.RECORDS[pid]["documents"]
+                     if d["id"] in assessment["documents"]}
+        for fact in extraction["facts"]:
+            self.assertIn(fact["quote"], documents[fact["document"]])
 
     def run_marketplace(self, exercise, patients=flow.ORIGINAL_PATIENTS):
         with (tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"}),
@@ -493,10 +585,13 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(packet, request("/samples/SYN-002-discharge-packet.json"))
         offline = act("upload", record=packet)
         self.assertEqual(offline["patient_id"], "SYN-002")
-        self.assertIn("not scored", " ".join(offline["assessment"]["limits"]))
-        self.assertEqual(offline["assessment"]["tiers"], {})
+        self.assertEqual(offline["assessment"]["limits"], [])
+        discharge_tier = offline["assessment"]["tiers"]["hospital_discharge"]
+        self.assertEqual(discharge_tier["tier"], 2)
+        self.assertEqual(discharge_tier["allowed_tier"], 1)
         self.assertNotIn("DOC-10", offline["assessment"]["documents"])
-        self.assertTrue(all(r["tier"] is None for r in offline["assessment"]["recommendations"]))
+        self.assertTrue(all(r["tier"] == discharge_tier["allowed_tier"]
+                            for r in offline["assessment"]["recommendations"]))
         self.assertEqual(act("upload", record=packet), {**offline, "already_exists": True})
 
         discharge = act("epic")

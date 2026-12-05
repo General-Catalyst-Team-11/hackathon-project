@@ -1,0 +1,29 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"hospital_discharge","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"medication","document":"DOC-01","quote":"Furosemide 20 mg, oral, daily.","drug":"furosemide","dose":"20 mg","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-01","quote":"Metoprolol succinate 25 mg, oral, daily.","drug":"metoprolol succinate","dose":"25 mg","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-02","quote":"Furosemide 20 mg, oral, daily.","drug":"furosemide","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-02","quote":"Metoprolol succinate 25 mg, oral, daily.","drug":"metoprolol succinate","dose":"25 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Furosemide 20 mg, oral, daily.","drug":"furosemide","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Metoprolol succinate 25 mg, oral, daily.","drug":"metoprolol succinate","dose":"25 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Walks 45 feet with a walker and contact guard after stopping once for fatigue.","factor":"mobility","level":"assisted"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Alert and oriented; explains the difference between daily and symptom-triggered checks.","factor":"cognition","level":"intact"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Vital signs stable: BP 118/68, heart rate 72, and oxygen saturation 96% on room air.","factor":"vitals","level":"stable"},
+    {"kind":"monitoring","document":"DOC-03","quote":"No open wound; trace ankle edema with intact skin.","factor":"wound","level":"none"},
+    {"kind":"monitoring","document":"DOC-03","quote":"His sister can check in by phone and bring groceries twice weekly, but she cannot provide daily in-person supervision.","factor":"caregiver","level":"limited"},
+    {"kind":"measure","document":"DOC-03","quote":"BP 118/68","metric":"systolic_bp","number":118},
+    {"kind":"caregiver_supervision","document":"DOC-03","quote":"His sister can check in by phone and bring groceries twice weekly, but she cannot provide daily in-person supervision.","status":"not_available"},
+    {"kind":"handoff","document":"DOC-03","quote":"Continue furosemide for maintenance diuresis and metoprolol succinate for chronic heart failure; no discharge dose change.","handoff_item":"medication_list_with_reasons"},
+    {"kind":"handoff","document":"DOC-03","quote":"Authorized caregiver: Ada Okafor (sister), 718-555-0104 (fictional contact for this synthetic case).","handoff_item":"caregiver_contact"},
+    {"kind":"handoff","document":"DOC-03","quote":"Compare standing weight to the discharge baseline and call the provider for a rapid rise, new edema, or breathlessness. Obtain the ordered renal function and electrolyte panel and confirm cardiology follow-up.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"James Okafor and Ada Okafor received teaching on daily standing weights, furosemide, and when to call about weight gain or breathlessness. Teach-back: James explained when to weigh himself and repeated whom to call if breathing worsens. Ada repeated the transfer location and the limits of her support.","with":["patient","CG-1"],"topics":["daily standing weights","furosemide","when to call about weight gain or breathlessness"],"teach_back":true,"interpreter":"none"},
+    {"kind":"communication","document":"DOC-05","quote":"The nurse notified Ada Okafor of the SNF transfer and reviewed the reason for rehabilitation.","with":["CG-1"],"topics":["transfer to SNF","rehabilitation"],"teach_back":false,"interpreter":"none","transfer_notification":true},
+    {"kind":"medication","document":"DOC-06","quote":"Furosemide 20 mg, oral, daily.","drug":"furosemide","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-06","quote":"Metoprolol succinate 25 mg, oral, daily.","drug":"metoprolol succinate","dose":"25 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-07","quote":"Requires contact guard while stepping onto the scale and while walking with the walker.","factor":"mobility","level":"assisted"},
+    {"kind":"communication","document":"DOC-07","quote":"At 18:00 the SNF nurse spoke with James Okafor and Ada Okafor to confirm arrival, the unit contact, and the first therapy visit.","with":["patient","CG-1"],"topics":["SNF arrival","therapy"],"teach_back":false,"interpreter":"none","event_time":"2026-11-25T18:00"},
+    {"kind":"monitoring","document":"DOC-08","quote":"Walks 90 feet with the walker and standby supervision; takes a seated break before practicing scale transfers.","factor":"mobility","level":"supervised"},
+    {"kind":"communication","document":"DOC-09","quote":"At 14:00 the SNF nurse updated James Okafor and Ada Okafor about the weight trend, symptom reporting, and the upcoming lab draw.","with":["patient","CG-1"],"topics":["the weight trend, symptom reporting, and the upcoming lab draw"],"teach_back":false,"interpreter":"none","event_time":"2026-11-28T14:00"}
+  ]
+}

@@ -13,6 +13,17 @@
     "lives_with": "Adult daughter",
     "history": [
       "Type 2 diabetes"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Adult daughter",
+        "name": "Lucía Silva (synthetic)",
+        "preferred_language": "Spanish",
+        "availability": "His daughter confirms she can supervise meals and walking after training; she can stay with him after SNF discharge.",
+        "phone": "718-555-0102",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Metformin 500 mg, oral, twice daily. Atorvastatin 20 mg, oral, daily."
+      "text": "Inpatient medication reconciliation. Metformin 500 mg, oral, twice daily. Atorvastatin 20 mg, oral, daily.\n\nAdmission history: Admitted with cough, fever, and poor meal intake. Hospital team started treatment for pneumonia and checked renal function."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Deconditioning after pneumonia. Short-term skilled nursing rehabilitation planned. Metformin 500 mg, oral, twice daily. Atorvastatin 20 mg, oral, daily."
+      "text": "Hospital discharge summary. Deconditioning after pneumonia. Short-term skilled nursing rehabilitation planned. Metformin 500 mg, oral, twice daily. Atorvastatin 20 mg, oral, daily.\n\nCompleted the inpatient antibiotic course for pneumonia. Breathing comfortably on room air at rest, but fatigue and slow transfers prevent a safe return home yet. Eating regular meals again; creatinine is back at the documented baseline.\n\nDischarge exam: Alert and oriented; answers questions appropriately in Spanish. Vital signs stable: BP 122/70, heart rate 80, and oxygen saturation 95% on room air at rest. Skin intact; no wound requiring treatment.\n\nMedication reconciliation: Continue metformin with meals now that oral intake and renal function are at baseline; continue atorvastatin at the home dose for lipid management.\n\nAuthorized caregiver: Lucía Silva (adult daughter), 718-555-0102 (fictional contact for this synthetic case). His daughter confirms she can supervise meals and walking after training; she can stay with him after SNF discharge.\n\nFacility requirements: Receiving SNF must provide paced rehabilitation, meal and hydration monitoring, and a qualified Spanish interpreter for medication teaching.\n\nReceiving-team follow-up: Record meal intake and check glucose as ordered. Arrange primary care follow-up for recovery from pneumonia and review exertional tolerance before a home trial."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Walks 55 feet with a rolling walker and contact guard, then rests for fatigue. Receiving SNF must provide paced rehabilitation, meal and hydration monitoring, and a qualified Spanish interpreter for medication teaching."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Mateo Silva and Lucía Silva received teaching on metformin with meals, hydration, and when to report worsening cough or breathlessness using a qualified Spanish interpreter. Teach-back: Mateo explained what he would report if poor intake recurred; Lucía repeated the plan for meals and walking supervision.\n\nThe nurse notified Lucía Silva of the SNF transfer and reviewed the reason for rehabilitation using a qualified Spanish interpreter."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Metformin 500 mg, oral, twice daily. Atorvastatin 20 mg, oral, daily.\n\nReceiving SNF must provide paced rehabilitation, meal and hydration monitoring, and a qualified Spanish interpreter for medication teaching."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Walks 45 feet with contact guard and rests before the return walk.\n\nAt 18:00 the SNF nurse spoke with Mateo Silva and Lucía Silva using a qualified Spanish interpreter to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks 120 feet with a rolling walker and standby supervision, using seated breaks without prompting. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. Completing meals and participating in therapy. No new breathlessness at rest. The daughter will practice pacing and stair supervision with therapy before the home decision.\n\nAt 14:00 the SNF nurse updated Mateo Silva and Lucía Silva using a qualified Spanish interpreter about rest breaks, meal intake, and when to call about worsening breathing."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,139 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "metformin",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "metformin",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "atorvastatin",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Walks 55 feet with a rolling walker and contact guard, then rests for fatigue.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; answers questions appropriately in Spanish.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable: BP 122/70, heart rate 80, and oxygen saturation 95% on room air at rest.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "Skin intact; no wound requiring treatment.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "His daughter confirms she can supervise meals and walking after training; she can stay with him after SNF discharge.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Walks 45 feet with contact guard and rests before the return walk.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks 120 feet with a rolling walker and standby supervision, using seated breaks without prompting.",
+        "source": "DOC-08"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "metformin with meals",
+        "hydration",
+        "when to report worsening cough or breathlessness"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "rest breaks, meal intake, and when to call about worsening breathing"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }

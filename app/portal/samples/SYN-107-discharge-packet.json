@@ -13,6 +13,17 @@
     "lives_with": "Spouse",
     "history": [
       "Reflux"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Spouse",
+        "name": "Ewa Novak (synthetic)",
+        "preferred_language": "Polish",
+        "availability": "His spouse can supervise and help with dressing once she practices the adaptive equipment with occupational therapy.",
+        "phone": "718-555-0107",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Pantoprazole 20 mg, oral, daily. Amlodipine 5 mg, oral, daily."
+      "text": "Inpatient medication reconciliation. Pantoprazole 20 mg, oral, daily. Amlodipine 5 mg, oral, daily.\n\nAdmission history: Wrist injury limits dressing and toilet transfers. Right hand is dominant; injured wrist is the left. Orthopedics to review the splint and activity precautions."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Rehabilitation after a wrist fracture. Short-term skilled nursing rehabilitation planned. Pantoprazole 20 mg, oral, daily. Amlodipine 5 mg, oral, daily."
+      "text": "Hospital discharge summary. Rehabilitation after a wrist fracture. Short-term skilled nursing rehabilitation planned. Pantoprazole 20 mg, oral, daily. Amlodipine 5 mg, oral, daily.\n\nDistal radius fracture reduced and splinted. Orthopedics requests no loading through the injured wrist until reviewed. New one-handed dressing and toilet transfers are the main barriers to returning home.\n\nDischarge exam: Alert and oriented; repeats the splint precautions in Polish. Vital signs stable: BP 132/76, heart rate 72, and oxygen saturation 97% on room air. Splint edges intact; visible skin intact with no open wound.\n\nMedication reconciliation: Continue pantoprazole for reflux and amlodipine at the home dose for blood pressure; no medication change is ordered in the fracture handoff.\n\nAuthorized caregiver: Ewa Novak (spouse), 718-555-0107 (fictional contact for this synthetic case). His spouse can supervise and help with dressing once she practices the adaptive equipment with occupational therapy.\n\nFacility requirements: Receiving SNF must provide occupational therapy for one-handed self-care and nursing checks of finger sensation, color, and swelling under the splint.\n\nReceiving-team follow-up: Arrange the orthopedic splint review and check finger movement, sensation, and color as directed. Confirm toilet-transfer safety with occupational therapy."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Walks under standby supervision using a cane in the uninjured hand; uses help for low-chair transfers. Receiving SNF must provide occupational therapy for one-handed self-care and nursing checks of finger sensation, color, and swelling under the splint."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Peter Novak and Ewa Novak received teaching on splint protection, avoiding weight through the injured wrist, and reporting numb or discolored fingers using a qualified Polish interpreter. Teach-back: Peter showed how he protects the splint while dressing; Ewa repeated the signs that require urgent contact.\n\nThe nurse notified Ewa Novak of the SNF transfer and reviewed the reason for rehabilitation using a qualified Polish interpreter."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Pantoprazole 20 mg, oral, daily. Amlodipine 5 mg, oral, daily.\n\nReceiving SNF must provide occupational therapy for one-handed self-care and nursing checks of finger sensation, color, and swelling under the splint."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Uses cane in the uninjured hand with standby supervision and needs help moving objects at bedside.\n\nAt 18:00 the SNF nurse spoke with Peter Novak and Ewa Novak using a qualified Polish interpreter to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks independently with the cane on level surfaces and completes a simulated toilet transfer without loading the injured wrist. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. Fingers warm with sensation unchanged; splint dry. Occupational therapy reviewed a one-handed dressing aid with his spouse. Orthopedic follow-up remains scheduled.\n\nAt 14:00 the SNF nurse updated Peter Novak and Ewa Novak using a qualified Polish interpreter about splint precautions and one-handed dressing."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,139 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "pantoprazole",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "amlodipine",
+        "dose": "5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "pantoprazole",
+        "dose": "20 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "amlodipine",
+        "dose": "5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Walks under standby supervision using a cane in the uninjured hand; uses help for low-chair transfers.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; repeats the splint precautions in Polish.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable: BP 132/76, heart rate 72, and oxygen saturation 97% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "Splint edges intact; visible skin intact with no open wound.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "His spouse can supervise and help with dressing once she practices the adaptive equipment with occupational therapy.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Uses cane in the uninjured hand with standby supervision and needs help moving objects at bedside.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks independently with the cane on level surfaces and completes a simulated toilet transfer without loading the injured wrist.",
+        "source": "DOC-08"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "splint protection",
+        "avoiding weight through the injured wrist",
+        "reporting numb or discolored fingers"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "splint precautions and one-handed dressing"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }

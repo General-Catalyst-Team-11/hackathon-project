@@ -13,6 +13,17 @@
     "lives_with": "Adult daughter",
     "history": [
       "Osteoarthritis"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Adult daughter",
+        "name": "Mei Zhao (synthetic)",
+        "preferred_language": "Mandarin",
+        "availability": "Her daughter confirms she can supervise at home after therapy training and can attend the dressing and walker teaching visit.",
+        "phone": "718-555-0105",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Acetaminophen 500 mg, oral, every 8 hours as needed. Losartan 25 mg, oral, daily."
+      "text": "Inpatient medication reconciliation. Acetaminophen 500 mg, oral, every 8 hours as needed. Losartan 25 mg, oral, daily.\n\nAdmission history: Prior to knee replacement, she walked short distances at home and used a rail on the entry steps. Daughter will join recovery teaching."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Rehabilitation after knee replacement. Short-term skilled nursing rehabilitation planned. Acetaminophen 500 mg, oral, every 8 hours as needed. Losartan 25 mg, oral, daily."
+      "text": "Hospital discharge summary. Rehabilitation after knee replacement. Short-term skilled nursing rehabilitation planned. Acetaminophen 500 mg, oral, every 8 hours as needed. Losartan 25 mg, oral, daily.\n\nTransferred after knee replacement with postoperative weakness and limited knee flexion. Surgery documented weight bearing as tolerated with a walker. No active drainage at discharge, but the dressing needs scheduled checks.\n\nDischarge exam: Alert and oriented; remembers the steps of the exercise with prompting in Mandarin. Vital signs stable: BP 128/76, heart rate 74, and oxygen saturation 98% on room air. Knee incision requires a daily nursing dressing and skin check.\n\nMedication reconciliation: Continue acetaminophen as needed for knee pain and losartan at the home dose for blood pressure.\n\nAuthorized caregiver: Mei Zhao (adult daughter), 718-555-0105 (fictional contact for this synthetic case). Her daughter confirms she can supervise at home after therapy training and can attend the dressing and walker teaching visit.\n\nFacility requirements: Receiving SNF must provide wound care, knee range-of-motion therapy, and qualified Mandarin interpretation for recovery instructions.\n\nReceiving-team follow-up: The hospital team must reconcile postoperative clot prevention against the signed surgical orders before transfer. At SNF, record knee range of motion and arrange the scheduled orthopedic review."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Walks 50 feet with a rolling walker and contact guard; needs help getting up from a low chair. Receiving SNF must provide wound care, knee range-of-motion therapy, and qualified Mandarin interpretation for recovery instructions."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Lin Zhao and Mei Zhao received teaching on acetaminophen use, walker safety, and warning signs at the incision using a qualified Mandarin interpreter. Teach-back: Lin used the chair arms to stand under supervision; Mei repeated the warning signs that require a call.\n\nThe nurse notified Mei Zhao of the SNF transfer and reviewed the reason for rehabilitation using a qualified Mandarin interpreter."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Acetaminophen 500 mg, oral, every 8 hours as needed. Losartan 25 mg, oral, daily.\n\nReceiving SNF must provide wound care, knee range-of-motion therapy, and qualified Mandarin interpretation for recovery instructions."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Needs contact guard to sit and stand using the armrests; can walk with the rolling walker and one helper.\n\nAt 18:00 the SNF nurse spoke with Lin Zhao and Mei Zhao using a qualified Mandarin interpreter to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks 100 feet with a rolling walker and standby supervision; practices a raised toilet transfer with therapy. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. Surgical incision is dry and healing. Reports that the existing as-needed pain medicine helps her participate in therapy. Clot-prevention instructions are not reproduced in this sample; check the separately reconciled surgical orders.\n\nAt 14:00 the SNF nurse updated Lin Zhao and Mei Zhao using a qualified Mandarin interpreter about bathroom-transfer setup and the incision check."
     }
   ],
   "medication_lists": {
@@ -115,6 +180,143 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Walks 50 feet with a rolling walker and contact guard; needs help getting up from a low chair.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; remembers the steps of the exercise with prompting in Mandarin.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable: BP 128/76, heart rate 74, and oxygen saturation 98% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "Knee incision requires a daily nursing dressing and skin check.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "Her daughter confirms she can supervise at home after therapy training and can attend the dressing and walker teaching visit.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Needs contact guard to sit and stand using the armrests; can walk with the rolling walker and one helper.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks 100 feet with a rolling walker and standby supervision; practices a raised toilet transfer with therapy.",
+        "source": "DOC-08"
+      },
+      "wound": {
+        "value": "Surgical incision is dry and healing.",
+        "source": "DOC-09"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "acetaminophen use",
+        "walker safety",
+        "warning signs at the incision"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "bathroom-transfer setup and the incision check"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }

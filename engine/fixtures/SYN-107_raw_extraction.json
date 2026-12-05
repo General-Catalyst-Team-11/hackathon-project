@@ -1,0 +1,29 @@
+{
+  "document_stages": {"DOC-01":"home","DOC-02":"inpatient","DOC-03":"hospital_discharge","DOC-04":"inpatient","DOC-05":"hospital_discharge","DOC-06":"snf_admission","DOC-07":"snf_admission","DOC-08":"snf_day4","DOC-09":"snf_day4"},
+  "facts": [
+    {"kind":"medication","document":"DOC-01","quote":"Pantoprazole 20 mg, oral, daily.","drug":"pantoprazole","dose":"20 mg","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-01","quote":"Amlodipine 5 mg, oral, daily.","drug":"amlodipine","dose":"5 mg","route":"oral","frequency":"daily","action":"listed"},
+    {"kind":"medication","document":"DOC-02","quote":"Pantoprazole 20 mg, oral, daily.","drug":"pantoprazole","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-02","quote":"Amlodipine 5 mg, oral, daily.","drug":"amlodipine","dose":"5 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Pantoprazole 20 mg, oral, daily.","drug":"pantoprazole","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-03","quote":"Amlodipine 5 mg, oral, daily.","drug":"amlodipine","dose":"5 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-04","quote":"Walks under standby supervision using a cane in the uninjured hand; uses help for low-chair transfers.","factor":"mobility","level":"supervised"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Alert and oriented; repeats the splint precautions in Polish.","factor":"cognition","level":"intact"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Vital signs stable: BP 132/76, heart rate 72, and oxygen saturation 97% on room air.","factor":"vitals","level":"stable"},
+    {"kind":"monitoring","document":"DOC-03","quote":"Splint edges intact; visible skin intact with no open wound.","factor":"wound","level":"none"},
+    {"kind":"monitoring","document":"DOC-03","quote":"His spouse can supervise and help with dressing once she practices the adaptive equipment with occupational therapy.","factor":"caregiver","level":"available"},
+    {"kind":"measure","document":"DOC-03","quote":"BP 132/76","metric":"systolic_bp","number":132},
+    {"kind":"caregiver_supervision","document":"DOC-03","quote":"His spouse can supervise and help with dressing once she practices the adaptive equipment with occupational therapy.","status":"confirmed"},
+    {"kind":"handoff","document":"DOC-03","quote":"Continue pantoprazole for reflux and amlodipine at the home dose for blood pressure; no medication change is ordered in the fracture handoff.","handoff_item":"medication_list_with_reasons"},
+    {"kind":"handoff","document":"DOC-03","quote":"Authorized caregiver: Ewa Novak (spouse), 718-555-0107 (fictional contact for this synthetic case).","handoff_item":"caregiver_contact"},
+    {"kind":"handoff","document":"DOC-03","quote":"Arrange the orthopedic splint review and check finger movement, sensation, and color as directed. Confirm toilet-transfer safety with occupational therapy.","handoff_item":"pending_tasks"},
+    {"kind":"communication","document":"DOC-05","quote":"Peter Novak and Ewa Novak received teaching on splint protection, avoiding weight through the injured wrist, and reporting numb or discolored fingers using a qualified Polish interpreter. Teach-back: Peter showed how he protects the splint while dressing; Ewa repeated the signs that require urgent contact.","with":["patient","CG-1"],"topics":["splint protection","avoiding weight through the injured wrist","reporting numb or discolored fingers"],"teach_back":true,"interpreter":"qualified"},
+    {"kind":"communication","document":"DOC-05","quote":"The nurse notified Ewa Novak of the SNF transfer and reviewed the reason for rehabilitation using a qualified Polish interpreter.","with":["CG-1"],"topics":["transfer to SNF","rehabilitation"],"teach_back":false,"interpreter":"qualified","transfer_notification":true},
+    {"kind":"medication","document":"DOC-06","quote":"Pantoprazole 20 mg, oral, daily.","drug":"pantoprazole","dose":"20 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"medication","document":"DOC-06","quote":"Amlodipine 5 mg, oral, daily.","drug":"amlodipine","dose":"5 mg","route":"oral","frequency":"daily","action":"continue"},
+    {"kind":"monitoring","document":"DOC-07","quote":"Uses cane in the uninjured hand with standby supervision and needs help moving objects at bedside.","factor":"mobility","level":"supervised"},
+    {"kind":"communication","document":"DOC-07","quote":"At 18:00 the SNF nurse spoke with Peter Novak and Ewa Novak using a qualified Polish interpreter to confirm arrival, the unit contact, and the first therapy visit.","with":["patient","CG-1"],"topics":["SNF arrival","therapy"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-25T18:00"},
+    {"kind":"monitoring","document":"DOC-08","quote":"Walks independently with the cane on level surfaces and completes a simulated toilet transfer without loading the injured wrist.","factor":"mobility","level":"independent"},
+    {"kind":"communication","document":"DOC-09","quote":"At 14:00 the SNF nurse updated Peter Novak and Ewa Novak using a qualified Polish interpreter about splint precautions and one-handed dressing.","with":["patient","CG-1"],"topics":["splint precautions and one-handed dressing"],"teach_back":false,"interpreter":"qualified","event_time":"2026-11-28T14:00"}
+  ]
+}

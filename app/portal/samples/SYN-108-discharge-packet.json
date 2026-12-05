@@ -13,6 +13,17 @@
     "lives_with": "Alone",
     "history": [
       "Hypertension"
+    ],
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Niece",
+        "name": "Carmen Marin (synthetic)",
+        "preferred_language": "Spanish",
+        "availability": "Her niece can bring fluids and shop on weekends only; no one is available for daily supervision.",
+        "phone": "718-555-0108",
+        "contact_on_file": true
+      }
     ]
   },
   "episode": {
@@ -31,7 +42,25 @@
       {
         "stage": "hospital_discharge",
         "label": "Hospital discharge summary",
-        "date": "2026-11-25"
+        "date": "2026-11-25",
+        "planned_facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_admission",
+        "label": "SNF admission (SNF day 1)",
+        "date": "2026-11-25",
+        "facility": {
+          "ccn": "335791",
+          "name": "Queens Boulevard Extended Care Facility"
+        }
+      },
+      {
+        "stage": "snf_day4",
+        "label": "SNF day 4",
+        "date": "2026-11-28"
       }
     ]
   },
@@ -46,13 +75,49 @@
       "id": "DOC-02",
       "type": "Inpatient medication reconciliation",
       "date": "2026-11-21",
-      "text": "Inpatient medication reconciliation. Amlodipine 2.5 mg, oral, daily. Atorvastatin 10 mg, oral, daily."
+      "text": "Inpatient medication reconciliation. Amlodipine 2.5 mg, oral, daily. Atorvastatin 10 mg, oral, daily.\n\nAdmission history: Admitted with poor intake, light-headedness on standing, and reduced activity. Atorvastatin is listed on the preadmission and inpatient medication lists."
     },
     {
       "id": "DOC-03",
       "type": "Hospital discharge summary",
       "date": "2026-11-25",
-      "text": "Hospital discharge summary. Rehabilitation after dehydration. Short-term skilled nursing rehabilitation planned. Amlodipine 2.5 mg, oral, daily."
+      "text": "Hospital discharge summary. Rehabilitation after dehydration. Short-term skilled nursing rehabilitation planned. Amlodipine 2.5 mg, oral, daily.\n\nAdmitted after poor oral intake and orthostatic symptoms. Symptoms improved after rehydration; intake now improving with reminders. She remains unsteady when she first stands. The two pre-transfer medication lists include atorvastatin.\n\nDischarge exam: Alert and oriented; needs written reminders for the intake log. Vital signs stable while seated: BP 128/72, heart rate 74, and oxygen saturation 97% on room air. Skin intact; no wound requiring treatment.\n\nMedication reconciliation: Continue low-dose amlodipine for hypertension and monitor for recurrent dizziness. Atorvastatin is absent from the discharge orders; the hospital packet contains no signed stop or hold instruction.\n\nAuthorized caregiver: Carmen Marin (niece), 718-555-0108 (fictional contact for this synthetic case). Her niece can bring fluids and shop on weekends only; no one is available for daily supervision.\n\nFacility requirements: Receiving SNF must be able to track oral intake and orthostatic symptoms and provide supervised transfers and qualified Spanish interpretation.\n\nReceiving-team follow-up: The receiving pharmacist must clarify the unresolved atorvastatin discrepancy with the hospital prescriber before any change. Arrange review of intake, standing symptoms, and home support."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Physical and occupational therapy assessment",
+      "date": "2026-11-24",
+      "text": "Walks 30 feet with a rolling walker and contact guard; pauses after standing for balance. Receiving SNF must be able to track oral intake and orthostatic symptoms and provide supervised transfers and qualified Spanish interpretation."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Hospital nursing handoff and teach-back",
+      "date": "2026-11-25",
+      "text": "Elena Marin and Carmen Marin received teaching on fluid reminders, rising slowly, and asking for help if dizzy using a qualified Spanish interpreter. Teach-back: Elena described how she would track drinks and ask for help. Carmen repeated the warning signs and explained when she can check in.\n\nThe nurse notified Carmen Marin of the SNF transfer and reviewed the reason for rehabilitation using a qualified Spanish interpreter."
+    },
+    {
+      "id": "DOC-06",
+      "type": "SNF admission orders",
+      "date": "2026-11-25",
+      "text": "Reconciled from the signed hospital packet. Amlodipine 2.5 mg, oral, daily.\n\nReceiving SNF must be able to track oral intake and orthostatic symptoms and provide supervised transfers and qualified Spanish interpretation. Pharmacy will clarify the discrepancy with the hospital prescriber."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission nursing assessment",
+      "date": "2026-11-25",
+      "text": "Walks with contact guard and pauses at the bedside before taking steps.\n\nAt 18:00 the SNF nurse spoke with Elena Marin and Carmen Marin using a qualified Spanish interpreter to confirm arrival, the unit contact, and the first therapy visit."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF day 4 therapy progress note",
+      "date": "2026-11-28",
+      "text": "Walks 65 feet with the walker and contact guard; still needs a reminder to pause after standing. Continue working toward safe function at the anticipated discharge setting."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing follow-up",
+      "date": "2026-11-28",
+      "text": "Medication list reviewed against admission orders; no new medication order documented. Drinking with reminders; no dizziness this morning. The atorvastatin query is still open; the nurse has requested prescriber clarification and has not changed the order.\n\nAt 14:00 the SNF nurse updated Elena Marin and Carmen Marin using a qualified Spanish interpreter about fluid intake, fall precautions, and the open medication question."
     }
   ],
   "medication_lists": {
@@ -106,6 +171,121 @@
         "stop_date": null,
         "source": "DOC-03"
       }
+    ],
+    "snf_admission": [
+      {
+        "drug": "amlodipine",
+        "dose": "2.5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
+    ],
+    "snf_day4": [
+      {
+        "drug": "amlodipine",
+        "dose": "2.5 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-06"
+      }
     ]
-  }
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {
+        "value": "Walks 30 feet with a rolling walker and contact guard; pauses after standing for balance.",
+        "source": "DOC-04"
+      },
+      "cognition": {
+        "value": "Alert and oriented; needs written reminders for the intake log.",
+        "source": "DOC-03"
+      },
+      "vitals": {
+        "value": "Vital signs stable while seated: BP 128/72, heart rate 74, and oxygen saturation 97% on room air.",
+        "source": "DOC-03"
+      },
+      "wound": {
+        "value": "Skin intact; no wound requiring treatment.",
+        "source": "DOC-03"
+      },
+      "caregiver": {
+        "value": "Her niece can bring fluids and shop on weekends only; no one is available for daily supervision.",
+        "source": "DOC-03"
+      }
+    },
+    "snf_admission": {
+      "mobility": {
+        "value": "Walks with contact guard and pauses at the bedside before taking steps.",
+        "source": "DOC-07"
+      }
+    },
+    "snf_day4": {
+      "mobility": {
+        "value": "Walks 65 feet with the walker and contact guard; still needs a reminder to pause after standing.",
+        "source": "DOC-08"
+      }
+    }
+  },
+  "communication_events": [
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "fluid reminders",
+        "rising slowly",
+        "asking for help if dizzy"
+      ],
+      "teach_back": true,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "Hospital nurse",
+      "with": [
+        "CG-1"
+      ],
+      "topics": [
+        "transfer to SNF",
+        "rehabilitation"
+      ],
+      "teach_back": false,
+      "source": "DOC-05"
+    },
+    {
+      "date": "2026-11-25",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "SNF arrival",
+        "therapy"
+      ],
+      "teach_back": false,
+      "source": "DOC-07"
+    },
+    {
+      "date": "2026-11-28",
+      "who": "SNF nurse",
+      "with": [
+        "patient",
+        "CG-1"
+      ],
+      "topics": [
+        "fluid intake, fall precautions, and the open medication question"
+      ],
+      "teach_back": false,
+      "source": "DOC-09"
+    }
+  ]
 }

@@ -127,15 +127,22 @@ class WitnessTest(unittest.TestCase):
         self.assertTrue(any("C-6" in m for m in f["open_items"]))
 
     def test_supervision_only_call_includes_language_access_in_findings(self):
+        quote = "Yo puedo quedarme con ella esas dos semanas."
+        proposal = {"item_id": "supervision", "turn": 1, "quote": quote, "supervision": "confirmed",
+                    "topics_en": ["ibuprofen", "bp"]}
         for language_access in ("neither", "qualified_bilingual_staff"):
             with self.subTest(language_access=language_access):
-                s = session()
-                s.add_turn("caregiver", "Yo puedo quedarme con ella esas dos semanas.")
+                s = session(forced={1: [proposal]})
+                s.add_turn("caregiver", quote)
                 self.assertEqual([key for key, value in s.coverage.items() if value], ["supervision"])
                 f = s.finalize(True, "Ana", language_access, supervision_confirmed=True)
                 self.assertTrue(f["supervision_confirmed"])
                 self.assertEqual(f["quotes_rejected_on_save"], 0)
-                output = json.loads((ROOT / Path(f["saved_to"]) / "findings_after.json").read_text())
+                saved = ROOT / Path(f["saved_to"])
+                decisions = json.loads((saved / "decisions.json").read_text())
+                communication, = [fact for fact in decisions["facts_added"] if fact["kind"] == "communication"]
+                self.assertEqual(communication["topics"], ["supervision"])
+                output = json.loads((saved / "findings_after.json").read_text())
                 gap = next(r for r in output["findings"]
                            if r["type"] == "communication_gap" and w.STAGE in r["stages"])
                 self.assertEqual("C-6" in gap["rule_ids"], language_access == "neither")
