@@ -4,7 +4,7 @@ import {createExchange} from "./exchange.js";
 import {$} from "./portal-ui.js";
 
 let role = "hospital", facility = "", active = null;
-let profiles = [], facilities = [], snfProfile = null, busy = false;
+let profiles = [], facilities = [], snfProfile = null, snfMarket = null, snfExcluded = [], busy = false;
 const activeProfile = () => profiles.find((item) => item.id === active);
 const sectionStates = new Map();
 const sectionToggle = (section, title, expanded = true) => {
@@ -26,6 +26,8 @@ async function refresh() {
   const data = await request(`/api/portal?${new URLSearchParams({role, facility})}`);
   ({profiles, facilities} = data);
   snfProfile = data.snf_profile ?? null;
+  snfMarket = data.snf_market ?? null;
+  snfExcluded = data.snf_excluded ?? [];
   if (active && !profiles.some((item) => item.id === active)) active = null;
   await exchange.load();
 }
@@ -111,6 +113,8 @@ const portal = {
   get facilities() { return facilities; },
   get facility() { return facility; },
   get snfProfile() { return snfProfile; },
+  get snfMarket() { return snfMarket; },
+  get snfExcluded() { return snfExcluded; },
   activeProfile, facilityName, mutate, perform, refresh, render, request, sectionToggle, switchTo,
   resetViews() { Object.values(views).forEach((view) => view.reset?.()); },
 };

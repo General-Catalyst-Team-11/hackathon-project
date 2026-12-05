@@ -4,9 +4,11 @@ import json
 from engine import facilities, rules_engine
 
 HOSPITALS = facilities.ROOT / "data/synthetic/hospital_personas.json"
+BUSINESS_CRITERIA = facilities.ROOT / "data/synthetic/snf_business_criteria.json"
 SYNTHETIC = "Synthetic, for demonstration"
 PROGRAMS = {"wound_care_program": "Wound care", "respiratory_therapy": "Respiratory therapy",
             "iv_therapy": "IV therapy", "dialysis_on_site": "Dialysis"}
+SNF_PROGRAMS = {**PROGRAMS, "stroke_rehab_program": "Stroke rehab", "memory_care_unit": "Memory care"}
 
 
 def parameter(key, label, value, source, effect, **details):
@@ -49,14 +51,14 @@ def patient_facts(record, extraction, stage):
     supervision = context.supervision(stage)
     meds = context.high_risk_meds(stage)
     needs = [fact for fact in context.facts_through(stage, "care_need")
-             if rules_engine.NEED_TO_CAPABILITY.get(fact["need"]) in PROGRAMS]
+             if rules_engine.NEED_TO_CAPABILITY.get(fact["need"]) in SNF_PROGRAMS]
     return {
         "mobility": chart(mobility["level"] if mobility else None, [mobility] if mobility else []),
         "caregiver_supervision": chart({"confirmed": True, "not_available": False}.get(
             (supervision or {}).get("status")), [supervision] if supervision else []),
         "high_alert_medications": chart(list(dict.fromkeys(drug for drug, _, _ in meds)) or None,
                                       [fact for _, _, fact in meds]),
-        "needed_programs": chart(list(dict.fromkeys(PROGRAMS[rules_engine.NEED_TO_CAPABILITY[f["need"]]]
+        "needed_programs": chart(list(dict.fromkeys(SNF_PROGRAMS[rules_engine.NEED_TO_CAPABILITY[f["need"]]]
                                                     for f in needs)) or None, needs),
     }
 
@@ -86,7 +88,45 @@ def patient_persona(profile, record):
     ])
     return {"persona": "patient", "id": patient["id"], "parameters": items,
             "age": patient.get("age"), "reason": record.get("episode", {}).get("reason"),
+            "sex": patient.get("sex"), "payer": patient.get("payer") or None,
             "caregiver": ", ".join(dict.fromkeys(c["relationship"] for c in caregivers if c.get("relationship"))) or None}
+
+
+def snf_criteria(ccn, caps):
+    defaults = json.loads(BUSINESS_CRITERIA.read_text()).get(ccn, {})
+    if not defaults:
+        return {}
+    return {
+        "payers_accepted": {
+            "value": ["Medicare", *(payer for key, payer in (
+                ("accepts_medicare_advantage", "Medicare Advantage"), ("accepts_medicaid", "Medicaid"))
+                if caps.get(key) is True)],
+            "source": "snf_capabilities_synthetic.csv",
+        },
+        **{key: {**item, "source": "snf_business_criteria.json"} for key, item in defaults.items()},
+    }
+
+
+def snf_public_record(facility):
+    cms = facility["cms"]
+    return [
+        parameter(key, label, facilities._num(cms[key]), f"{source} · snf_nyc_metro.csv", "read_only",
+                  period=facility["periods"][period], unit=unit,
+                  **({"comparison": cms[comparison] or None} if comparison else {}))
+        for key, label, period, source, unit, comparison in (
+            ("overall_rating", "Overall rating", "staffing", facilities.CMS_SOURCE, " stars", None),
+            ("staffing_rating", "Staffing rating", "staffing", facilities.CMS_SOURCE, " stars", None),
+            ("shortstay_qm_rating", "Short-stay rating", "staffing", facilities.CMS_SOURCE, " stars", None),
+            ("adjusted_rn_staffing_hours_per_resident_per_day", "Adjusted RN hours per resident day",
+             "staffing", facilities.CMS_SOURCE, "", None),
+            ("registered_nurse_hours_per_resident_per_day_on_the_weekend", "Weekend RN hours per resident day",
+             "staffing", facilities.CMS_SOURCE, "", None),
+            ("qrp_dtc_rs_rate_pct", "Discharge to community", "qrp_dtc", facilities.QRP_SOURCE, "%", "qrp_dtc_vs_national"),
+            ("qrp_ppr_rsrr_pct", "Preventable readmissions", "qrp_ppr", facilities.QRP_SOURCE, "%", "qrp_ppr_vs_national"),
+            ("total_nursing_staff_turnover", "Nursing staff turnover", "staffing", facilities.CMS_SOURCE, "%", None),
+            ("number_of_certified_beds", "Certified beds", "staffing", facilities.CMS_SOURCE, "", None),
+        )
+    ]
 
 
 def snf_persona(ccn):
@@ -127,7 +167,11 @@ def snf_persona(ccn):
     ):
         items.append(parameter(key, label, value, "snf_capabilities_synthetic.csv", effect,
                                field=key, rule=rule, disclosure=SYNTHETIC))
-    return {"persona": "snf", "id": ccn, "name": facility["name"], "parameters": items}
+    return {"persona": "snf", "id": ccn, "name": facility["name"], "parameters": items,
+            "criteria": snf_criteria(ccn, caps),
+            "public_record": snf_public_record(facility),
+            "capabilities": {key: caps.get(key) for key in (*SNF_PROGRAMS, "beds_open_today",
+                             "staff_languages", "interpreter_access", "synthetic_as_of")}}
 
 
 def build(profile, record, ccns):

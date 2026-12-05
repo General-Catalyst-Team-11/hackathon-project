@@ -6,3 +6,34 @@
 .check input { accent-color: var(--primary); flex: none; }
 .check-item { padding: var(--space-2) 0; }
 .check-item .state-icon { align-self: center; }
+
+.snf-market-grid, .snf-persona-grid, .snf-market-cards, .snf-evaluation-grid { display: grid; gap: var(--space-3); align-items: start; }
+.snf-market-grid { grid-template-columns: minmax(0, 3fr) minmax(15rem, 1fr); }
+.snf-persona-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: var(--space-4); }
+.snf-market-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; margin-block: var(--space-3); }
+.snf-market-rail { display: grid; gap: var(--space-3); }
+.snf-market-referral .section-title, .snf-market-rail .section-title { padding: 0; }
+.snf-market-best { border-color: var(--primary); }
+.snf-market-referral > button { width: 100%; }
+.snf-market-rail .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.snf-market-rail .stat span { display: block; }
+.snf-market-rail dd, .snf-persona-grid dd { margin: 0; text-align: end; }
+.snf-market-referral small, .snf-persona-grid small, .snf-market-agent small { display: block; color: var(--muted-foreground); }
+.snf-market-referral .row, .snf-persona-grid .row, .snf-market-rail .row { flex-wrap: wrap; overflow-wrap: anywhere; }
+.snf-market-closed { margin-block-end: var(--space-3); }
+.snf-market-layout .has-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); }
+.snf-market-layout .has-sidebar .snf-market-grid, .snf-market-layout .has-sidebar .snf-market-cards { grid-template-columns: minmax(0, 1fr); }
+.snf-evaluation-grid { grid-template-columns: minmax(0, 3fr) minmax(12rem, 1fr); }
+.snf-needs { padding: 0; overflow: auto; }
+.snf-needs table { min-width: 33rem; }
+.snf-persona-grid section > h2 { margin-block-end: var(--space-2); }
+.snf-persona-grid .input { width: min(100%, 9rem); }
+.snf-programs { border: 0; padding: var(--space-2) var(--space-3); }
+.snf-programs legend { padding-top: var(--space-2); }
+@media (max-width: 1040px) {
+  .snf-market-grid, .snf-evaluation-grid { grid-template-columns: minmax(0, 1fr); }
+  .snf-market-layout #patient-sidebar { width: min(48rem, 94vw); }
+}
+@media (max-width: 680px) {
+  .snf-persona-grid, .snf-market-cards { grid-template-columns: minmax(0, 1fr); }
+}
