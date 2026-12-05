@@ -7,6 +7,7 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<
 let state = null, busy = false, playing = false, playStarted = 0, recognizer = null, picked = null, poll = null, voiceList = [];
 let review = {accepted: new Set(), notDiscussed: new Set()};   // nurse decisions in the review sheet
 let callStartedAt = null, timer = null;
+let pendingTurns = 0;
 
 // ---------------------------------------------------------------- server
 
@@ -202,7 +203,7 @@ function renderActions() {
     ended: [icon("doc") + "Review and save", "button-default"], saved: [icon("reset") + "Start a new call", "button-secondary"]};
   button.innerHTML = labels[p][0];
   button.className = `button ${labels[p][1]} button-pill button-lg`;
-  button.disabled = busy && !playing;
+  button.disabled = !playing && (busy || pendingTurns > 0);
   $("reset-call").disabled = busy;
   $("reset-call").hidden = p === "saved" || (p === "ready" && !state.brief);
 }
@@ -320,6 +321,7 @@ function renderSheet(phaseOverride) {
 }
 
 function openSheet() {
+  if (pendingTurns) return;
   review = {accepted: new Set(), notDiscussed: new Set()};
   renderSheet();
   $("review").showModal();
@@ -359,6 +361,7 @@ function updateSaveOnly() {
 }
 
 async function save() {
+  if (pendingTurns) return;
   const d = $("review");
   const body = {approved: true, approver: d.querySelector("#approver").value.trim(),
     language_access: d.querySelector('input[name="lang-access"]:checked')?.value,
@@ -398,6 +401,17 @@ async function act(work, loading) {
 }
 
 async function sendTurn(who, text, input) {
+  pendingTurns++;
+  renderActions();
+  try {
+    return await checkTurn(who, text, input);
+  } finally {
+    pendingTurns--;
+    renderActions();
+  }
+}
+
+async function checkTurn(who, text, input) {
   const send = async () => {
     const result = await api("/api/turn", {speaker: who, text, input});
     return [result, await api("/api/state")];
@@ -474,7 +488,7 @@ function toggleMic() {
   r.onresult = (e) => {
     const res = e.results[e.results.length - 1];
     const text = res[0].transcript.trim();
-    if (res.isFinal && text && !state.finalized) sendTurn(speaker(), text, "mic").catch((err) => say(err.message, "critical"));
+    if (res.isFinal && text && !state.finalized && !$("review").open) sendTurn(speaker(), text, "mic").catch((err) => say(err.message, "critical"));
   };
   r.onerror = (e) => {
     say(`Microphone: ${e.error}. You can type lines instead.`, "review");
