@@ -62,8 +62,8 @@ function facilityCard(facility, role, distance, selected, overrideReason) {
       <p><label>Override reason <input type="text" data-override-reason required value="${esc(selected ? overrideReason : "")}"></label></p>` : ""}
     <p class="source">Distance: ${distance ? `${esc(distance)} · <a href="../data/synthetic/facility_profiles_synthetic.json">Synthetic demo profile</a>` : "Not reported"}</p>
     <div class="actions">
-      <button type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="${excluded ? "Record override" : "Record placement choice"}: ${esc(name)}">${excluded ? "Record override" : "Record placement choice"}</button>
-      ${excluded ? `<button type="button" data-clear-override="${esc(ccn)}"${selected ? "" : " hidden"}>Clear override</button>` : ""}
+      <button class="button button-outline" type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="${excluded ? "Record override" : "Record placement choice"}: ${esc(name)}">${excluded ? "Record override" : "Record placement choice"}</button>
+      ${excluded ? `<button class="button button-ghost" type="button" data-clear-override="${esc(ccn)}"${selected ? "" : " hidden"}>Clear override</button>` : ""}
     </div>
     <dl class="metrics">${metrics.map(([label, value, unit = ""]) =>
       `<div><dt>${label}</dt><dd>${present(value) ? esc(value) + unit : "Not reported"}</dd></div>`).join("")}</dl>

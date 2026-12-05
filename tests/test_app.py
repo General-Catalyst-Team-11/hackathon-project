@@ -51,6 +51,7 @@ const observer = new MutationObserver(() => {
     assert(stage.textContent.includes("0.6 miles from the patient's home"), "New York Center distance");
     const facilityA = stage.querySelector('[data-placement="335472"]');
     const facilityB = stage.querySelector('[data-placement="335791"]');
+    assert(facilityA.getBoundingClientRect().height >= 44, `placement target: ${facilityA.getBoundingClientRect().height}px`);
     facilityA.click();
     facilityA.click();
     assert(facilityA.getAttribute("aria-pressed") === "false", "can clear placement choice");
@@ -87,6 +88,8 @@ const observer = new MutationObserver(() => {
     assert(stage.textContent.includes("Unscored: this CCN is not in the facility dataset."), "unknown CCN unscored");
     assert(stage.textContent.includes("Excluded: Special Focus Facility"), "SFF default exclusion");
     const override = stage.querySelector('[data-placement="335744"]');
+    assert(override.getBoundingClientRect().height >= 44, "record override target");
+    assert(stage.querySelector("[data-clear-override]").getBoundingClientRect().height === 0, "clear override hidden until selected");
     override.click();
     assert(override.getAttribute("aria-pressed") === "false", "cannot override without a reason");
     stage.querySelector("[data-override-reason]").value = "Patient choice";
@@ -101,7 +104,9 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector("#placement-record").textContent.includes("Override reason: Corrected patient choice"), "corrected reason displayed");
     const updated = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]));
     assert(updated.placement === "335744" && updated.overrideReason === "Corrected patient choice", "corrected reason recorded locally");
-    stage.querySelector("[data-clear-override]").click();
+    const clearOverride = stage.querySelector("[data-clear-override]");
+    assert(clearOverride.getBoundingClientRect().height >= 44, "clear override target");
+    clearOverride.click();
     const cleared = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]));
     assert(cleared.placement === null && cleared.overrideReason === "", "explicit clear removes override and reason");
     document.body.dataset.appSmoke = "passed";

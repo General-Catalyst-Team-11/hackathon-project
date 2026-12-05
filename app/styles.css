@@ -47,6 +47,8 @@ figcaption { color: var(--label-2); font-size: .8rem; }
 div.review { border-top: 1px solid var(--separator); padding-top: var(--space-2); flex-wrap: wrap; }
 .review-status { text-transform: capitalize; }
 .actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.actions .button { white-space: normal; }
+.actions .button[hidden] { display: none; }
 .actions button[aria-pressed="true"] { background: var(--accent); box-shadow: inset 0 0 0 1px var(--primary); }
 .empty { padding: .3rem; }
 .placement-record { margin: .55rem 0; color: var(--label-2); font-size: .86rem; }
