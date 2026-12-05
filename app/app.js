@@ -1,3 +1,5 @@
+import {icon, STATES} from "./design/icons.js";
+
 const stageLabels = {
   home: "Before admission",
   inpatient: "Inpatient",
@@ -21,18 +23,24 @@ const stageName = (key) => stageLabels[key] ?? words(key);
 const present = (value) => value !== "" && value != null;
 const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
 const flaggedPlan = (item) => item.role === "planned" && (item.hard.length || item.fit.length || item.other.length);
+const severityPill = (severity, text = severity) =>
+  `<span class="pill ${severity === "high" ? "critical" : severity === "medium" ? "review" : ""}">${icon(severity === "high" ? "alert" : "info")}${esc(text)}</span>`;
+function reviewPill(status) {
+  const state = STATES[status === "approved" ? "confirmed" : status === "dismissed" ? "not_discussed" : "suggested"];
+  return `<span class="pill ${state.pill}">${icon(state.icon)}<span class="review-status">${esc(status)}</span></span>`;
+}
 
 function providerCitation(periods) {
   return `<a href="${cmsProvider}">CMS 4pq5-n9py</a> · ${esc(periods?.staffing || "Release date not provided")} · Measurement dates not supplied`;
 }
 
 function evidence(items, periods) {
-  return `<details><summary>Evidence quotes (${items.length})</summary>
-    ${items.map(({ source, quote }) => `<figure>
-      <blockquote>${esc(quote)}</blockquote>
-      <figcaption>${esc(source)}${source.startsWith("CMS 4pq5-n9py") ? `<br>${providerCitation(periods)}` : ""}
+  return `<details><summary>${icon("quote")} Evidence quotes (${items.length})</summary><div class="group">
+    ${items.map(({ source, quote }) => `<figure class="evidence" data-state="suggested">
+      <blockquote class="q">${esc(quote)}</blockquote>
+      <figcaption class="src">${esc(source)}${source.startsWith("CMS 4pq5-n9py") ? `<br>${providerCitation(periods)}` : ""}
         ${source.startsWith("SYNTHETIC ") ? '<br>Synthetic, for demonstration' : ""}</figcaption>
-    </figure>`).join("")}
+    </figure>`).join("")}</div>
   </details>`;
 }
 
@@ -55,12 +63,12 @@ function facilityCard(facility, role, distance, selected, overrideReason) {
   return `<article class="card facility-card">
     <p class="eyebrow">${esc(role)}</p><h4>${esc(name)}</h4>
     <p class="muted">${esc(city)} · CCN ${esc(ccn)}</p>
-    ${excluded ? `<p class="badge high">Excluded: Special Focus Facility</p>
-      <p><label>Override reason <input type="text" data-override-reason required value="${esc(selected ? overrideReason : "")}"></label></p>` : ""}
+    ${excluded ? `${severityPill("high", "Excluded: Special Focus Facility")}
+      <p><label class="field">Override reason <input class="input" type="text" data-override-reason required value="${esc(selected ? overrideReason : "")}"></label></p>` : ""}
     <p class="source">Distance: ${distance ? `${esc(distance)} · <a href="../data/synthetic/facility_profiles_synthetic.json">Synthetic demo profile</a>` : "Not reported"}</p>
     <div class="actions">
-      <button type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="${excluded ? "Record override" : "Record placement choice"}: ${esc(name)}">${excluded ? "Record override" : "Record placement choice"}</button>
-      ${excluded ? `<button type="button" data-clear-override="${esc(ccn)}"${selected ? "" : " hidden"}>Clear override</button>` : ""}
+      <button class="btn btn-tinted" type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="${excluded ? "Record override" : "Record placement choice"}: ${esc(name)}">${excluded ? "Record override" : "Record placement choice"}</button>
+      ${excluded ? `<button class="btn btn-plain" type="button" data-clear-override="${esc(ccn)}"${selected ? "" : " hidden"}>Clear override</button>` : ""}
     </div>
     <dl class="metrics">${metrics.map(([label, value, unit = ""]) =>
       `<div><dt>${label}</dt><dd>${present(value) ? esc(value) + unit : "Not reported"}</dd></div>`).join("")}</dl>
@@ -113,8 +121,8 @@ function show(data, tierRules, distances) {
     const qrpPeriods = [...new Set(item.evidence
       .filter(({ source }) => source.startsWith("CMS fykj-qjee"))
       .map(({ quote }) => quote.match(/\(([^()]+)\)$/)?.[1] ?? "Not provided"))];
-    return `<article class="card finding">
-      <div class="card-meta"><span class="badge ${esc(severity)}">${esc(severity)}</span><span>${esc(id)} · ${esc(words(subtype === "communication" ? type : (subtype ?? type)))}</span></div>
+    return `<article class="row timeline-row finding">
+      <div class="card-meta">${severityPill(severity)}<span class="row-sub">${esc(id)} · ${esc(words(subtype === "communication" ? type : (subtype ?? type)))}</span></div>
       <h4>${esc(type === "communication_gap" ? "Caregiver update missing" : concerns.join(", ") || words(type))}</h4>
       <p>${esc(explanation)}</p>
       ${providerEvidence ? `<p class="source">${providerCitation(periods)}</p>` : ""}
@@ -124,9 +132,9 @@ function show(data, tierRules, distances) {
       ${(item.risk_factors || []).length ? `<div class="missing"><strong>Risk factors</strong>${list(item.risk_factors.map(({ reason }) => reason))}</div>` : ""}
       ${evidence([...item.evidence, ...(item.risk_factors || []).map((factor) => factor.evidence).filter(Boolean)], periods)}
       <div class="review">
-        <span class="review-status" aria-live="polite">${esc(status)}</span>
+        <span class="review-state" aria-live="polite">${reviewPill(status)}</span>
         <div class="actions">${[["approved", "Approve"], ["dismissed", "Dismiss"]].map(([value, label]) =>
-          `<button type="button" data-id="${esc(id)}" data-review="${value}" aria-pressed="${status === value}" aria-label="${label} ${esc(id)}">${label}</button>`).join("")}</div>
+          `<button class="btn btn-tinted" type="button" data-id="${esc(id)}" data-review="${value}" aria-pressed="${status === value}" aria-label="${label} ${esc(id)}">${label}</button>`).join("")}</div>
       </div>
     </article>`;
   }
@@ -136,8 +144,8 @@ function show(data, tierRules, distances) {
     if (!tier) return "";
     const rule = tierRules[tier.tier];
     const blocks = stageFindings.filter((item) => item.type === "tier").flatMap((item) => item.blocked_by || []);
-    return `<aside class="tier" aria-label="Monitoring tier">
-      <div class="tier-main"><span class="badge tier-badge">Tier ${esc(tier.tier)}</span>
+    return `<aside class="tier card" aria-label="Monitoring tier">
+      <div class="tier-main"><span class="pill review">${icon("clock")}Tier ${esc(tier.tier)}</span>
         ${rule ? `<div><strong>${esc(rule.cadence)}</strong><p>Setting considered: ${esc(rule.setting)}</p></div>` : ""}
       </div>
       ${blocks.length ? `<p class="blocked"><strong>Step-down blocked:</strong> ${esc(blocks.join(", "))} must be resolved.</p>` : ""}
@@ -157,13 +165,14 @@ function show(data, tierRules, distances) {
     if (!stageTasks.length) return "";
     return `<section class="checklist" aria-labelledby="checklist-title">
       <h3 id="checklist-title">Tasks checklist</h3>
-      ${stageTasks.map(({ task, latest, status, details }) => `<article class="card task">
-        <label><input type="checkbox" data-task="${esc(task.id)}" ${completed[task.id] ? "checked" : ""}>
+      <ul class="group checklist">${stageTasks.map(({ task, latest, status, details }) => `<li class="check-item" data-state="${completed[task.id] ? "confirmed" : "not_yet"}">
+        <div class="state-icon" aria-hidden="true">${icon(STATES[completed[task.id] ? "confirmed" : "not_yet"].icon)}</div><article class="task">
+        <label class="cluster"><input type="checkbox" data-task="${esc(task.id)}" ${completed[task.id] ? "checked" : ""}>
           <strong>${esc(task.concerns.join(", "))}</strong> · ${esc(words(task.type))}</label>
-        <span class="badge ${status === "overdue" ? "high" : ""}">Engine status: ${esc(words(status))}</span>
+        <div>${severityPill(status === "overdue" ? "high" : "", `Engine status: ${words(status)}`)}</div>
         <p>${latest && task.due_stage ? `<strong>Due: ${esc(stageName(task.due_stage))}.</strong> ` : ""}${esc(details.description)}</p>
         ${evidence(details.evidence)}
-      </article>`).join("")}
+      </article></li>`).join("")}</ul>
     </section>`;
   }
 
@@ -188,8 +197,8 @@ function show(data, tierRules, distances) {
     <div class="lanes">${lanes.map(([vector, label]) => {
       const laneFindings = stageFindings.filter((item) => item.vector === vector);
       return `<section class="lane ${vector}" aria-label="${label}">
-        <header class="lane-heading"><h3>${label}</h3><span class="count">${laneFindings.length}</span></header>
-        ${laneFindings.length ? laneFindings.map((item) => findingCard(item, stageFacilities)).join("") : '<p class="empty">No findings reported at this stage.</p>'}
+        <header class="lane-heading"><h3>${label}</h3><span class="count tabular">${laneFindings.length}</span></header>
+        ${laneFindings.length ? `<div class="group">${laneFindings.map((item) => findingCard(item, stageFacilities)).join("")}</div>` : '<p class="empty">No findings reported at this stage.</p>'}
         ${vector === "facility" && facilityCards.length ? `<p class="placement-record" id="placement-record" role="status"></p>
           ${facilityCards.map(([item, role]) => facilityCard(item, role, distances.get(item.ccn), placement === item.ccn, overrideReason)).join("")}` : ""}
       </section>`;
@@ -246,7 +255,7 @@ function show(data, tierRules, distances) {
       reviews[id] = reviews[id] === review ? "pending" : review;
       save();
       const card = button.closest(".finding");
-      card.querySelector(".review-status").textContent = reviews[id];
+      card.querySelector(".review-state").innerHTML = reviewPill(reviews[id]);
       for (const action of card.querySelectorAll("[data-review]")) {
         action.setAttribute("aria-pressed", String(action.dataset.review === reviews[id]));
       }
@@ -255,6 +264,10 @@ function show(data, tierRules, distances) {
     $("stage").onchange = ({ target }) => {
       if (!target.dataset.task) return;
       completed[target.dataset.task] = target.checked;
+      const item = target.closest(".check-item");
+      const state = target.checked ? "confirmed" : "not_yet";
+      item.dataset.state = state;
+      item.querySelector(".state-icon").innerHTML = icon(STATES[state].icon);
       save();
     };
     if (focusStage) $("stage-title").focus();
@@ -265,13 +278,14 @@ function show(data, tierRules, distances) {
     $("notice").textContent = "No care stages reported.";
     return;
   }
-  $("timeline").innerHTML = stages.map((stage, index) => `<button type="button" data-stage="${esc(stage)}">
+  $("timeline").innerHTML = stages.map((stage, index) => `<button class="btn btn-tinted" type="button" data-stage="${esc(stage)}">
     <span>${String(index + 1).padStart(2, "0")}</span>${esc(stageName(stage))}</button>`).join("");
   $("timeline").onclick = (event) => {
     const stage = event.target.closest("button")?.dataset.stage;
     if (stage) select(stage);
   };
-  $("day4").hidden = !stages.includes("snf_day4");
+  $("day4-banner").hidden = !stages.includes("snf_day4");
+  $("day4-status").innerHTML = `${icon("alert")} SNF day 4 alert`;
   $("day4").onclick = () => select("snf_day4", true);
   $("notice").hidden = true;
   $("timeline").hidden = false;

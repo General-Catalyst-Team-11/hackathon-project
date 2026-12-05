@@ -5,25 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transition Review</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="design/tokens.css">
+  <link rel="stylesheet" href="design/components.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <span class="brand">Transition Review</span>
-      <span class="synthetic">Synthetic data</span>
+  <header class="app-bar">
+    <div class="container">
+      <span class="title">Transition Review</span>
+      <span class="badge-synthetic synthetic">Synthetic data</span>
     </div>
   </header>
-  <main class="wrap">
+  <main class="container">
     <header class="intro">
       <div>
         <p class="eyebrow">Care manager workspace</p>
         <h1>Care transition timeline</h1>
         <p id="patient" class="patient"></p>
       </div>
-      <button id="day4" class="alert-button" type="button" hidden>Open SNF day 4 alert</button>
     </header>
+    <div id="day4-banner" class="day4-banner banner critical spread" hidden>
+      <strong id="day4-status">SNF day 4 alert</strong>
+      <button id="day4" class="btn btn-critical" type="button">Open SNF day 4 alert</button>
+    </div>
     <p id="notice" role="status">Loading findings.</p>
     <nav id="timeline" class="timeline" aria-label="Care stages" hidden></nav>
     <section id="stage" aria-labelledby="stage-title" hidden></section>

@@ -149,6 +149,15 @@ class PortalTest(unittest.TestCase):
             self.assertEqual(flow.read(store), saved)
 
         request("/favicon.ico", expect=204)
+        with closing(http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)) as connection:
+            for filename, media, marker in (("tokens.css", "text/css", b"--bg-page"),
+                                             ("components.css", "text/css", b".app-bar"),
+                                             ("icons.js", "text/javascript", b"export function icon")):
+                connection.request("GET", f"/design/{filename}")
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.headers.get_content_type(), media)
+                self.assertIn(marker, response.read())
         act("upload", record={"patient": {"id": "SYN-001"}}, expect=400)
         with patch.object(server, "save", side_effect=OSError("simulated disk failure")) as failed_save:
             failure = {"error": "Could not save the transfer. Try again."}

@@ -23,6 +23,9 @@ const observer = new MutationObserver(() => {
   observer.disconnect();
   try {
     assert(document.querySelector(".synthetic").textContent === "Synthetic data", "synthetic label");
+    assert(getComputedStyle(document.body).getPropertyValue("--bg-page").trim(), "shared design tokens");
+    assert(stage.querySelector(".group .timeline-row .pill .icon"), "shared timeline finding row and icon");
+    assert(!document.querySelector(".banner.critical").hidden, "day 4 inline banner");
     assert(stage.querySelectorAll(".lane").length === 3, "three risk lanes");
     assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");

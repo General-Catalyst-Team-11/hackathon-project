@@ -14,6 +14,9 @@ from .agents import hospital_agent, snf_agent
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
           "/portal.css": ("portal.css", "text/css"),
+          "/design/tokens.css": ("../design/tokens.css", "text/css"),
+          "/design/components.css": ("../design/components.css", "text/css"),
+          "/design/icons.js": ("../design/icons.js", "text/javascript"),
           **{f"/samples/{pid}-discharge-packet.json":
              (f"samples/{pid}-discharge-packet.json", "application/json") for pid in flow.DEMO_PATIENTS}}
 
