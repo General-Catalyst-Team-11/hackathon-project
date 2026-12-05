@@ -3,6 +3,7 @@
 AI extracted the facts (engine/extract.py); these rules make every call. Thresholds live in engine/rules.json.
 """
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -23,6 +24,18 @@ def _ev(f):
 
 def _d(s):
     return date.fromisoformat(s[:10])
+
+
+_GENERIC = {"new", "medication", "medications", "order", "started", "stopped", "change", "changes", "with", "from", "that", "this", "patient"}
+
+
+def _keywords(text):
+    return {w for w in re.findall(r"[a-z]+", (text or "").lower()) if len(w) >= 4 and w not in _GENERIC}
+
+
+def _mentions(comm, words):
+    text = " ".join(comm.get("topics") or []) + " " + (comm.get("quote") or "")
+    return bool(_keywords(text) & words)
 
 
 class Context:
@@ -197,7 +210,8 @@ def communication_findings(ctx):
         # 1. significant change with no update within the window
         uncovered = []
         for c in changes:
-            ok = any(0 <= (_d(m["date"]) - _d(c["date"])).days * 24 <= window for m in stage_comms)
+            words = _keywords(c.get("drug")) or _keywords(c.get("description")) or _keywords(c.get("category"))
+            ok = any(0 <= (_d(m["date"]) - _d(c["date"])).days * 24 <= window and _mentions(m, words) for m in stage_comms)
             if not ok:
                 uncovered.append(c)
         if uncovered:
@@ -208,7 +222,10 @@ def communication_findings(ctx):
         # 2. high-risk item with no teach-back
         active_anticoag = any(c == "anticoagulant" for _, c, _ in ctx.high_risk_meds(s))
         need_tb = [(d, f) for d, f in new_meds if ctx.drug_class(d) or (active_anticoag and any(b in d for b in bleeding))]
-        if need_tb and not any(m.get("teach_back") for m in stage_comms):
+        teach = [m for m in stage_comms if m.get("teach_back")]
+        need_tb = [(d, f) for d, f in need_tb
+                   if not any(_mentions(m, _keywords(d) | ({"bleeding"} if active_anticoag and not ctx.drug_class(d) else set())) for m in teach)]
+        if need_tb:
             flags.append("No teach-back documented for " + ", ".join(d for d, _ in need_tb) + (" (bleeding risk with anticoagulant)" if active_anticoag else "") + ".")
             for _, f in need_tb:
                 if _ev(f) not in evidence:
