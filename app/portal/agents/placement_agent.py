@@ -498,7 +498,7 @@ def _scoped_risks(risks, ccn=None):
     return scoped
 
 
-def _collect_evidence(match, risks, tasks):
+def _collect_evidence(match, risks, tasks, baseline_adjustments):
     seen = set()
     pool = []
     def add(items):
@@ -514,6 +514,8 @@ def _collect_evidence(match, risks, tasks):
         add(task.get("evidence"))
         for detail in (task.get("stage_details") or {}).values():
             add(detail.get("evidence"))
+    for adjustment in baseline_adjustments:
+        add(adjustment["evidence"])
     return pool
 
 
@@ -633,7 +635,7 @@ def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True, 
     fallback = _deterministic_adapt(match, profile=profile, risks=risks, tasks=tasks, snf_profile=snf_profile)
     if not use_llm or not os.getenv("LLM_BASE_URL"):
         return {**fallback, "source": "deterministic"}
-    allowed_evidence = _collect_evidence(match, risks, tasks)
+    allowed_evidence = _collect_evidence(match, risks, tasks, fallback["adjustments"])
     payload = _build_payload(match, profile, risks, tasks, reason, allowed_evidence, snf_profile=snf_profile)
     cache_key = hashlib.sha256(
         json.dumps([PROMPT_VERSION, os.getenv("LLM_MODEL", ""), payload], sort_keys=True).encode()
