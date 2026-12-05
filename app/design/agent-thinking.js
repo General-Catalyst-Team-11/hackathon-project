@@ -6,12 +6,14 @@ export async function withAgentThinking(region, status, work, {lock = true} = {}
     state = {count: 0, inert: region.inert, busy: region.getAttribute("aria-busy")};
     active.set(status, state);
     const label = document.createElement("span");
-    label.textContent = "Agent is thinking…";
     const progress = document.createElement("progress");
     progress.className = "progress";
     progress.setAttribute("aria-label", "Agent activity");
     status.replaceChildren(label, progress);
     status.hidden = false;
+    setTimeout(() => {
+      label.textContent = "Agent is thinking…";
+    }, 50);
     region.setAttribute("aria-busy", "true");
     if (lock) region.inert = true;
   }
