@@ -115,7 +115,7 @@ class AppTest(unittest.TestCase):
         profile = flow.create("SYN-001", "Test fixture")
         ccn = "335472"
         profile.update(assigned=ccn, receipt={"status": "pending", "offer": "fixture"})
-        payload = {"profiles": [flow.view(profile, ccn)],
+        payload = {"profiles": [flow.view(profile)],
                    "facilities": [{"ccn": ccn, "name": "Central Queens Rehab & Nursing Center"}]}
         match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
         self.assertTrue(any(item["source"].startswith("CMS 4pq5-n9py") for item in match["evidence"]))
