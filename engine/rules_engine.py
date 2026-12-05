@@ -81,6 +81,7 @@ class Context:
 
     def _med_state(self):
         """Carry-forward medication status per stage: {stage: {drug: {"status", "fact", "started_here"}}}."""
+        documents = {doc["id"]: doc["text"] for doc in self.record["documents"]}
         state, out = {}, {}
         for s in self.stage_ids:
             started = set()
@@ -92,11 +93,14 @@ class Context:
                     for name in state:
                         if name == f["drug"] or not same_drug_name(name, f["drug"]):
                             continue
-                        if quotes_switch(f["quote"], f["drug"], name) or any(
-                            order["document"] == f["document"] and order["drug"] == name
-                            and order.get("action") in ("new", "continue", "resume", "change")
-                            and quotes_switch(order["quote"], f["drug"], name)
-                            for order in meds
+                        if quotes_switch(f["quote"], f["drug"], name) or (
+                            documents.get(f["document"], "").count(f["quote"]) == 1
+                            and any(
+                                order["document"] == f["document"] and order["drug"] == name
+                                and order.get("action") in ("new", "continue", "resume", "change")
+                                and quotes_switch(order["quote"], f["drug"], name, stop_quote=f["quote"])
+                                for order in meds
+                            )
                         ):
                             continue
                         state[name] = {"status": status, "fact": f}

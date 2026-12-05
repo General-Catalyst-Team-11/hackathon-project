@@ -180,10 +180,11 @@ class SharedExtractionTest(unittest.TestCase):
         switch = "Switched from insulin to insulin glargine."
         stop_only = "Insulin stopped."
         replacement_with_dose = "Insulin stopped and was replaced by insulin glargine 10 units nightly."
-        doc["text"] += "\n" + "\n".join((switch, stop_only, replacement_with_dose))
+        original_text = doc["text"]
         base = {"kind": "medication", "document": doc["id"]}
-        for stop_quote, new_quote in ((switch, switch), (stop_only, switch),
+        for stop_quote, new_quote in ((switch, switch), ("Insulin stopped", replacement_with_dose),
                                      (replacement_with_dose, replacement_with_dose), (stop_only, None)):
+            doc["text"] = original_text + "\n" + (new_quote or stop_quote)
             stop = {**base, "quote": stop_quote, "drug": "insulin", "action": "stop"}
             orders = [stop]
             if new_quote:
@@ -198,6 +199,28 @@ class SharedExtractionTest(unittest.TestCase):
                                      ["insulin glargine"] if new_quote else [])
                     self.assertEqual(pipeline.run(self.record, extraction)["tiers"][stage]["tier"],
                                      2 if new_quote else 3)
+
+    def test_monitoring_stops_replacement_after_a_separate_later_stop_in_the_same_note(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")
+        stage = "hospital_discharge"
+        switch = "Switched from insulin to insulin glargine on hospital day 2."
+        later_stop = "Insulin discontinued at discharge."
+        both = f"{switch} {later_stop}"
+        repeated_stop = "Insulin stopped"
+        repeated_switch = f"{repeated_stop} and was replaced by insulin glargine."
+        doc["text"] += f"\n{both}\n{repeated_switch} {repeated_stop} at discharge."
+        base = {"kind": "medication", "document": doc["id"]}
+        for order_quote, stop_quote in ((switch, later_stop), (both, later_stop), (repeated_switch, repeated_stop)):
+            with self.subTest(order_quote=order_quote, stop_quote=stop_quote):
+                order = {**base, "quote": order_quote, "drug": "insulin glargine", "action": "new"}
+                stop = {**base, "quote": stop_quote, "drug": "insulin", "action": "stop"}
+                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, order, stop]})
+                self.assertEqual(rejected, [])
+                extraction = {"facts": facts, "rejected": rejected}
+                ctx = rules_engine.Context(self.record, extraction)
+                self.assertEqual(ctx.high_risk_meds(stage), [])
+                self.assertEqual(pipeline.run(self.record, extraction)["tiers"][stage]["tier"], 3)
 
     def test_monitoring_does_not_propagate_another_formulations_stop(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")

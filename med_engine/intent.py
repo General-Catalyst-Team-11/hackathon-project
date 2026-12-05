@@ -83,17 +83,18 @@ _MEDICATION_SUFFIX = (
 )
 
 
-def quotes_switch(quote, outgoing, incoming=None):
+def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
     replacement = r"\w" if incoming is None else rf"\b{re.escape(incoming)}\b{_MEDICATION_SUFFIX}"
     for candidate in dict.fromkeys((outgoing, outgoing.split()[0])):
         name = rf"\b{re.escape(candidate)}\b"
-        if re.search(
+        matches = re.finditer(
             rf"{name}\s+(?:{STOP_TERM}\s+and\s+)?(?:was\s+)?replaced\s+by\s+{replacement}"
             rf"|\b(?:switched|changed)\s+(?:from\s+)?{name}\s+to\s+{replacement}"
             rf"|\breplaced\s+{name}\s+with\s+{replacement}"
             rf"|{STOP_TERM}\s+{name}\s+and\s+replaced\s+(?:it\s+)?with\s+{replacement}",
             quote, re.I
-        ):
+        )
+        if any(stop_quote is None or stop_quote in match.group() for match in matches):
             return True
     return False
 
