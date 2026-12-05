@@ -11,6 +11,19 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
+    def test_followup_table_covers_current_finding_types_and_falls_back(self):
+        types = {"interaction", "duplication", "duration", "allergy_conflict", "omission",
+                 "dose", "tier", "communication_gap", "fit"}
+        for finding_type in types | {"unknown"}:
+            with self.subTest(finding_type=finding_type):
+                finding = {"type": finding_type}
+                tasks = flow.risk_followups([finding])[flow.risk_key(finding)]
+                if finding_type == "unknown":
+                    self.assertEqual([task["description"] for task in tasks],
+                                     ["Verify the cited record and document your review."])
+                else:
+                    self.assertIn(len(tasks), range(2, 5))
+
     def test_facility_findings_at_distinct_stages_have_separate_reviews(self):
         profile = flow.create("SYN-001", "Simulated Epic import")
         profile["assigned"] = "335472"
@@ -126,10 +139,28 @@ class PortalTest(unittest.TestCase):
 
         opened = snf("open")
         self.assertTrue(opened["seen"])
+        def followups(profile, finding_type):
+            assessment = profile["assessment"]
+            finding = next(item for item in assessment["findings"]["findings"] if item["type"] == finding_type)
+            return assessment["followups"][finding["key"]]
+
+        omission_check = followups(opened, "omission")[0]["key"]
+        tier_check = followups(opened, "tier")[0]["key"]
+        for key in (omission_check, tier_check):
+            snf("complete", key=key, done=True)
+        stored = request("/api/portal?role=snf&facility=335791")["profiles"][0]["completed"]
+        self.assertTrue(stored[omission_check])
+        self.assertTrue(stored[tier_check])
         admission = snf("advance")
         self.assertEqual(admission["stage"], "snf_admission")
         self.assertIn("DOC-07", admission["assessment"]["documents"])
         self.assertNotIn("DOC-10", admission["assessment"]["documents"])
+        admission_check = followups(admission, "omission")[0]["key"]
+        self.assertNotEqual(admission_check, omission_check)
+        self.assertNotIn(omission_check, admission["completed"])
+        self.assertNotIn(admission_check, admission["completed"])
+        self.assertTrue(admission["completed"][tier_check])
+        snf("complete", key=omission_check, done=True, expect=400)
         task = admission["assessment"]["findings"]["tasks"][0]
         self.assertIn("SNF admission orders record the hold", task["description"])
         snf("complete", key=task["key"], done=True)
@@ -142,6 +173,8 @@ class PortalTest(unittest.TestCase):
         findings = day4["assessment"]["findings"]["findings"]
         bleeding = next(item for item in findings if item["type"] == "interaction" and "ibuprofen" in item["concerns"])
         self.assertIn(bleeding["key"], day4["changes"]["risks"])
+        interaction_tasks = day4["assessment"]["followups"][bleeding["key"]]
+        self.assertTrue(any("bleeding each shift" in task["description"] for task in interaction_tasks))
         self.assertTrue(any(item["type"] == "communication_gap" for item in findings))
         snf("review", key=bleeding["key"], status="approved")
         self.assertEqual(flow.read(store)[pid]["reviews"][bleeding["key"]], "approved")

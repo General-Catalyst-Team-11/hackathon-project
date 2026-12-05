@@ -119,7 +119,8 @@ class Handler(BaseHTTPRequestHandler):
             profile["reviews"][item] = status
         elif action == "complete":
             item, done = request.get("key"), request.get("done")
-            keys = {flow.task_key(t) for t in profile["assessment"]["findings"]["tasks"]}
+            findings = profile["assessment"]["findings"]
+            keys = {flow.task_key(t) for t in findings["tasks"]} | flow.followup_keys(findings["findings"])
             if not isinstance(item, str) or item not in keys or not isinstance(done, bool):
                 raise ValueError("Select a current checklist item.")
             profile["completed"][item] = done

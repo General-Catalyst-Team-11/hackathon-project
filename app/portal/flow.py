@@ -16,6 +16,45 @@ STAGES = ("hospital_discharge", "snf_admission", "snf_day4")
 RECORDS = {"SYN-001": DATA / "patient_record.json", **{
     path.parent.name: path for path in DATA.glob("patients/*/patient_record.json")
 }}
+FOLLOWUPS = {
+    "interaction": (
+        "Verify both orders and the last doses in the medication administration record.",
+        "Ask the prescriber whether to hold or replace the newly added medication. Document the decision.",
+        "Ask the clinician to confirm a plan to check for signs of bleeding each shift. Document observations under the approved plan.",
+    ),
+    "duplication": (
+        "Compare the listed formulations, schedules, and last doses against the transfer orders.",
+        "Ask the prescriber which order is intended and document the clarification.",
+    ),
+    "duration": (
+        "Compare the intended stop date in the discharge packet with the SNF order.",
+        "Ask the prescriber to confirm the stop date or review date. Document the response.",
+    ),
+    "allergy_conflict": (
+        "Verify the recorded allergy and reaction against the transfer packet.",
+        "Flag the order for prescriber review and document the confirmed plan.",
+    ),
+    "omission": (
+        "Check the transfer orders for an intended stop, hold, or resume condition.",
+        "Ask the prescriber to confirm the medication plan and document who will follow up.",
+    ),
+    "dose": (
+        "Compare the dose, units, and schedule across the transfer and SNF orders.",
+        "Ask the prescriber to verify the intended dose and document the reason for any change.",
+    ),
+    "tier": (
+        "Review the cited risk factors and confirm the monitoring cadence with the care team.",
+        "Document who will perform the checks and when the clinician will reassess.",
+    ),
+    "communication_gap": (
+        "Verify the authorized contact, preferred language, and interpreter needs.",
+        "Review what update is due, then document outreach, the outcome, and any next attempt.",
+    ),
+    "fit": (
+        "Verify the flagged capability and coverage for this patient's needs with the receiving team.",
+        "Escalate any unresolved gap to the care team and document its decision.",
+    ),
+}
 
 
 def read(path):
@@ -101,6 +140,20 @@ def risk_key(item):
     return hashlib.sha256(json.dumps([item.get(key) for key in fields], sort_keys=True).encode()).hexdigest()[:20]
 
 
+def risk_followups(findings):
+    result = {}
+    for item in findings:
+        key = risk_key(item)
+        descriptions = FOLLOWUPS.get(item["type"], ("Verify the cited record and document your review.",))
+        result[key] = [{"key": f"followup:{key}:{index}", "description": description}
+                       for index, description in enumerate(descriptions)]
+    return result
+
+
+def followup_keys(findings):
+    return {task["key"] for tasks in risk_followups(findings).values() for task in tasks}
+
+
 def task_key(item):
     return json.dumps([item["type"], item["concerns"]])
 
@@ -135,6 +188,10 @@ def advance(profile):
     changes = delta(profile["assessment"], current)
     for key in changes["tasks"]:
         profile["completed"].pop(key, None)
+    previous = followup_keys(profile["assessment"]["findings"]["findings"])
+    remaining = followup_keys(current["findings"]["findings"])
+    for key in previous - remaining:
+        profile["completed"].pop(key, None)
     profile.update(stage=stage, changes=changes, assessment=current)
 
 
@@ -144,6 +201,7 @@ def view(profile):
     return {**profile, "assessment": {
         **assessment, "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
+        "followups": risk_followups(findings["findings"]),
         "findings": {**findings, "findings": [{**item, "key": risk_key(item)} for item in findings["findings"]],
                      "tasks": [{**item, "key": task_key(item)} for item in findings["tasks"]]},
     }}

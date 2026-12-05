@@ -140,6 +140,10 @@ function hospitalProfile(profile) {
   </section>`;
 }
 
+function checklistItem(key, description, profile) {
+  return `<label class="check"><input type="checkbox" data-complete="${esc(key)}" ${profile.completed[key] ? "checked" : ""}> ${esc(description)}</label>`;
+}
+
 function taskCard(task, profile, editable) {
   const details = task.stage_details?.[profile.stage] ?? task;
   const status = task.stage_statuses?.[profile.stage] ?? task.status;
@@ -149,12 +153,13 @@ function taskCard(task, profile, editable) {
       ${profile.changes?.tasks.includes(task.key) ? '<span class="badge new">Updated</span>' : ""}</div>
     <p>${esc(details.description)}</p>
     ${evidence(details.evidence)}
-    ${editable ? `<label class="check"><input type="checkbox" data-complete="${esc(task.key)}" ${profile.completed[task.key] ? "checked" : ""}> Mark checked</label>` : ""}
+    ${editable ? checklistItem(task.key, "Mark checked", profile) : ""}
   </article>`;
 }
 
 function riskCard(item, profile, editable) {
   const status = profile.reviews[item.key] ?? item.review_status;
+  const followups = profile.assessment.followups[item.key];
   const relevant = profile.assessment.findings.tasks.filter((task) =>
     task.concerns.some((concern) => item.concerns.includes(concern)));
   const ccn = item.concerns.join(" ").match(/\bCCN (\d+)\b/)?.[1];
@@ -173,7 +178,9 @@ function riskCard(item, profile, editable) {
     ${item.evidence.some(({source}) => source.startsWith("SYNTHETIC ")) ? '<p class="citation">Facility capabilities: Synthetic, for demonstration</p>' : ""}
     ${item.risk_factors?.length ? `<div class="follow-up"><strong>Risk factors</strong>${list(item.risk_factors.map(({reason}) => reason))}</div>` : ""}
     ${evidence([...item.evidence, ...(item.risk_factors ?? []).map((factor) => factor.evidence).filter(Boolean)], periods)}
-    <div class="follow-up"><strong>Nurse follow-up</strong><p>Verify the cited record and document your review.</p>
+    <div class="follow-up"><strong>Draft follow-ups, pending clinician sign-off</strong>
+      ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :
+        list(followups.map(({description}) => description))}
       ${item.missing_information.length ? `<p>Confirm missing information:</p>${list(item.missing_information)}` : ""}
       ${relevant.length ? `<p>Related checklist items:</p>${list(relevant.map((task) => task.concerns.join(", ") + " · " + words(task.type) + " (" + task.status + ")"))}` : ""}
     </div>
