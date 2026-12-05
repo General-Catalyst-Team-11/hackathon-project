@@ -19,10 +19,10 @@ class Portal(ThreadingHTTPServer):
         self.lock = Lock()
         self.profiles = flow.read(store) if store.exists() else {}
 
-    def save(self):
+    def save(self, profiles):
         self.store.parent.mkdir(parents=True, exist_ok=True)
         temp = self.store.with_suffix(".tmp")
-        temp.write_text(json.dumps(self.profiles, indent=2))
+        temp.write_text(json.dumps(profiles, indent=2))
         temp.replace(self.store)
 
 
@@ -73,13 +73,20 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 profile, already_exists = self.update(request)
                 if not already_exists:
-                    self.server.save()
+                    profiles = self.server.profiles
+                    if profile["id"] not in profiles:
+                        profiles = {**profiles, profile["id"]: profile}
+                    self.server.save(profiles)
+                    self.server.profiles = profiles
                 result = flow.view(profile)
                 if already_exists:
                     result["already_exists"] = True
-            self.reply(200, result)
         except (ValueError, TypeError) as error:
             self.reply(400, {"error": str(error) if not isinstance(error, (json.JSONDecodeError, TypeError)) else "Invalid JSON request."})
+        except OSError:
+            self.reply(500, {"error": "Could not save the transfer. Try again."})
+        else:
+            self.reply(200, result)
 
     def update(self, request):
         action, role = request.get("action"), request.get("role")
@@ -90,7 +97,6 @@ class Handler(BaseHTTPRequestHandler):
             if existing is not None:
                 return existing, True
             profile = flow.create(pid, "Synthetic upload" if action == "upload" else "Simulated Epic import")
-            self.server.profiles[profile["id"]] = profile
             return profile, False
         key = request.get("id")
         profile = self.server.profiles.get(key) if isinstance(key, str) else None

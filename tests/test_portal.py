@@ -74,14 +74,14 @@ class PortalTest(unittest.TestCase):
                 worker = threading.Thread(target=server.serve_forever)
                 worker.start()
                 try:
-                    self.exercise(server.server_port, store)
+                    self.exercise(server, store)
                 finally:
                     server.shutdown()
                     worker.join()
 
-    def exercise(self, port, store):
+    def exercise(self, server, store):
         def request(path="/api/portal", payload=None, expect=200):
-            with_connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            with_connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
             try:
                 with_connection.request("POST" if payload is not None else "GET", path,
                                         body=json.dumps(payload) if payload is not None else None,
@@ -98,6 +98,13 @@ class PortalTest(unittest.TestCase):
 
         request("/favicon.ico", expect=204)
         act("upload", record={"patient": {"id": "SYN-001"}}, expect=400)
+        with patch.object(server, "save", side_effect=OSError("simulated disk failure")) as failed_save:
+            failure = {"error": "Could not save the transfer. Try again."}
+            self.assertEqual(act("epic", expect=500), failure)
+            self.assertEqual(act("upload", record=flow.read(flow.RECORDS["SYN-001"]), expect=500), failure)
+            self.assertEqual(failed_save.call_count, 2)
+            self.assertEqual(request()["profiles"], [])
+            self.assertFalse(store.exists())
         packet = flow.read(flow.RECORDS["SYN-002"])
         offline = act("upload", record=packet)
         self.assertEqual(offline["patient_id"], "SYN-002")
@@ -109,6 +116,8 @@ class PortalTest(unittest.TestCase):
 
         discharge = act("epic")
         pid = discharge["id"]
+        self.assertNotIn("already_exists", discharge)
+        self.assertIn(pid, flow.read(store))
         self.assertEqual(discharge["source"], "Simulated Epic import")
         self.assertEqual(discharge["assessment"]["tiers"]["hospital_discharge"]["tier"], 1)
         self.assertNotIn("DOC-07", discharge["assessment"]["documents"])
