@@ -649,8 +649,13 @@ class PortalTest(unittest.TestCase):
             cached_plan = placement_agent.adapt(
                 central_queens, profile=profile, risks=risks, tasks=tasks, reason="Shift RN coverage confirmed."
             )
+            self.assertEqual(mock_llm.call_count, 1)
+            placement_agent.adapt(
+                central_queens, profile=profile, risks=risks, tasks=tasks,
+                reason="Shift RN coverage confirmed.", force_refresh=True,
+            )
 
-        self.assertEqual(mock_llm.call_count, 1)
+        self.assertEqual(mock_llm.call_count, 2)
         self.assertEqual(plan, cached_plan)
         self.assertEqual(plan["status"], "draft")
         self.assertEqual(plan["source"], "llm")

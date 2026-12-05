@@ -213,7 +213,11 @@ export function createSnf(portal) {
           if (!receipt) throw Error("Reopen the current transfer.");
           const reason = $("snf-draft-reason")?.value ?? "";
           if (action === "draft-plan") {
-            await mutate("draft-plan", {offer: receipt.offer, reason});
+            await mutate("draft-plan", {
+              offer: receipt.offer,
+              reason,
+              regenerate: Boolean(receipt.draft_plan),
+            });
             await refresh();
             return "Updated care plan draft ready for SNF review. Not yet sent to the hospital.";
           }

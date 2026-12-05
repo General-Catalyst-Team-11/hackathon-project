@@ -295,7 +295,7 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
     }
 
 
-def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True):
+def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True, force_refresh=False):
     fallback = _deterministic_adapt(match)
     if not use_llm or not os.getenv("LLM_BASE_URL"):
         return {**fallback, "source": "deterministic"}
@@ -304,10 +304,11 @@ def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True):
     cache_key = hashlib.sha256(
         json.dumps([PROMPT_VERSION, os.getenv("LLM_MODEL", ""), payload], sort_keys=True).encode()
     ).hexdigest()
-    with _CACHE_LOCK:
-        cached = _PLAN_CACHE.get(cache_key)
-    if cached is not None:
-        return json.loads(json.dumps(cached))
+    if not force_refresh:
+        with _CACHE_LOCK:
+            cached = _PLAN_CACHE.get(cache_key)
+        if cached is not None:
+            return json.loads(json.dumps(cached))
     timeout = int(os.getenv("SNF_PLAN_TIMEOUT", "30"))
     try:
         raw, model_id = llm.chat_json(

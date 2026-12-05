@@ -244,6 +244,7 @@ class Handler(BaseHTTPRequestHandler):
             risks=flow.portal_risks(snapshot),
             tasks=snapshot["assessment"]["findings"]["tasks"],
             reason=reason.strip(),
+            force_refresh=bool(request.get("regenerate")),
         )
         return plan, context_version
 
@@ -407,6 +408,7 @@ class Handler(BaseHTTPRequestHandler):
                     tasks=profile["assessment"]["findings"]["tasks"],
                     reason=reason.strip(),
                     use_llm=use_llm,
+                    force_refresh=bool(request.get("regenerate")),
                 )
             offer["draft_plan"] = plan
             offer["draft_reason"] = reason.strip()
