@@ -6,16 +6,14 @@ Every quote is checked against its source document; facts whose quote is not fou
 Usage: python -m engine.extract data/synthetic/patient_record.json [-o out/SYN-001/extraction.json]
 """
 import argparse
-import difflib
 import hashlib
 import json
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 
 from engine import llm
 
-PROMPT_VERSION = "extract-v3"
+PROMPT_VERSION = "extract-v4"
 
 MED_ACTIONS = ["new", "continue", "hold", "stop", "resume", "change", "listed"]
 FACTORS = {
@@ -41,6 +39,7 @@ Hard rules:
 Fact kinds:
 1. "medication": one fact per drug mention per document. Fields: drug (generic name, lowercase, include formulation such as "metoprolol tartrate"), dose, route, frequency, stop_date (YYYY-MM-DD if stated or computable from the document; otherwise null), reason (only if stated), action:
    new = started for the first time in this document; continue = continued/ordered as before; hold = held/paused; stop = discontinued (including when converted to another drug: the old drug is "stop", the new one "new"); resume = restarted after a hold; change = dose/frequency changed; listed = appears on a home/pharmacy list.
+   For holds, stops and switches, quote the explicit action and its stated reason when they appear together. Never mark a drug stopped just because it is absent from a list or temporarily held.
 2. "monitoring": factor and level. Factors and allowed levels:
    mobility: dependent (assist of 2, unable to walk), assisted (hands-on help such as contact guard or min assist for walking/transfers), supervised (standby assist or supervision only), independent.
    cognition: impaired (current confusion, delirium, dementia), intact (oriented; delirium resolved).
@@ -115,57 +114,46 @@ def _user_prompt(record):
             f"Documents:\n\n{docs}\n\nExtract all facts.")
 
 
-_TRANS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
-
-
-def _norm_with_map(text):
-    """Lowercase, unify punctuation, collapse whitespace; return normalized text and index map to the original."""
-    out, idx, prev_space = [], [], False
-    for i, ch in enumerate(text.translate(_TRANS)):
-        if ch.isspace():
-            if prev_space:
-                continue
-            ch, prev_space = " ", True
-        else:
-            prev_space = False
-        low = ch.lower()
-        out.append(low)
-        idx.extend([i] * len(low))
-    return "".join(out), idx
-
-
-def _numbers(text):
-    return re.findall(r"\d+(?:\.\d+)?", text)
-
-
-def verify_quote(quote, doc_text, fuzzy_threshold=0.9):
+def verify_quote(quote, doc_text):
     """Return (exact_span_from_document, method) or (None, reason)."""
-    q = (quote or "").strip().strip('"').strip()
-    if not q:
-        return None, "empty"
-    if q in doc_text:
-        return q, "exact"
-    nt, idx = _norm_with_map(doc_text)
-    nq, _ = _norm_with_map(q)
-    nq = nq.strip().rstrip(".")
-    pos = nt.find(nq)
-    if pos >= 0:
-        return doc_text[idx[pos]: idx[pos + len(nq) - 1] + 1], "normalized"
-    # fuzzy: best window of the same length over the document
-    best, best_pos = 0.0, -1
-    n = len(nq)
-    if n < 12:
-        return None, "not_found"
-    nums = _numbers(nq)
-    for start in range(0, max(1, len(nt) - n + 1)):
-        if _numbers(nt[start:start + n]) != nums:
+    if not isinstance(quote, str) or not quote.strip():
+        return None, "invalid quote"
+    return (quote, "exact") if quote in doc_text else (None, "not_found")
+
+
+_REQUIRED_FACT_FIELDS = {
+    "medication": ("drug", "action"),
+    "monitoring": ("factor", "level"),
+    "communication": (),
+    "change": ("category", "description"),
+    "care_need": ("need",),
+    "caregiver_supervision": ("status",),
+}
+_TYPES = {"string": str, "array": list, "boolean": bool}
+
+
+def _fact_error(fact, properties):
+    if not isinstance(fact, dict):
+        return "fact must be an object"
+    kind = fact.get("kind")
+    if not isinstance(kind, str) or kind not in _REQUIRED_FACT_FIELDS:
+        return "invalid kind"
+    for key in ("document", "quote", *_REQUIRED_FACT_FIELDS[kind]):
+        if not isinstance(fact.get(key), str) or not fact[key].strip():
+            return f"invalid {key}"
+    for key, spec in properties.items():
+        value = fact.get(key)
+        if value is None:
             continue
-        r = difflib.SequenceMatcher(None, nq, nt[start:start + n], autojunk=False).ratio()
-        if r > best:
-            best, best_pos = r, start
-    if best >= fuzzy_threshold:
-        return doc_text[idx[best_pos]: idx[min(best_pos + n, len(idx)) - 1] + 1], f"fuzzy:{best:.2f}"
-    return None, f"not_found(best {best:.2f})"
+        field_type = spec["type"]
+        expected = _TYPES[field_type[0] if isinstance(field_type, list) else field_type]
+        if (not isinstance(value, expected)
+                or ("enum" in spec and value not in spec["enum"])
+                or (expected is list and any(not isinstance(item, str) for item in value))):
+            return f"invalid {key}"
+    if kind == "monitoring" and fact["level"] not in FACTORS[fact["factor"]]:
+        return "invalid level for factor"
+    return None
 
 
 def _stage_by_date(record, doc):
@@ -187,30 +175,33 @@ def _stage_by_date(record, doc):
 
 
 def clean_facts(record, raw):
+    if not isinstance(raw, dict) or not isinstance(raw.get("facts"), list):
+        raise ValueError("Extraction must be an object with a facts array")
     docs = {d["id"]: d for d in record["documents"]}
     stage_ids = [s["stage"] for s in record["episode"]["stages"]]
+    properties = _schema(stage_ids, list(docs))["properties"]["facts"]["items"]["properties"]
     ds = raw.get("document_stages") or []
-    pairs = ds.items() if isinstance(ds, dict) else ((x.get("document"), x.get("stage")) for x in ds if isinstance(x, dict))
-    stages = {doc: st for doc, st in pairs if doc in docs and st in stage_ids}
+    if isinstance(ds, dict):
+        pairs = ds.items()
+    elif isinstance(ds, list):
+        pairs = ((x.get("document"), x.get("stage")) for x in ds if isinstance(x, dict))
+    else:
+        pairs = ()
+    stages = {doc: st for doc, st in pairs if isinstance(doc, str) and doc in docs and st in stage_ids}
     for did, d in docs.items():
         stages.setdefault(did, _stage_by_date(record, d))
     facts, rejected = [], []
-    for f in raw.get("facts", []):
-        d = docs.get(f.get("document"))
-        if d is None:
-            rejected.append({**f, "_reject": "unknown document"})
+    for f in raw["facts"]:
+        reason = _fact_error(f, properties)
+        if reason:
+            rejected.append({**(f if isinstance(f, dict) else {"fact": f}), "_reject": reason})
             continue
-        if f.get("kind") == "medication" and not (f.get("drug") or "").strip():
-            rejected.append({**f, "_reject": "medication without drug name"})
-            continue
+        d = docs[f["document"]]
         span, how = verify_quote(f.get("quote"), d["text"])
         if span is None:
             rejected.append({**f, "_reject": how})
             continue
-        if f.get("kind") == "medication" and how.startswith("fuzzy") and f["drug"].lower().split()[0] not in span.lower():
-            rejected.append({**f, "_reject": f"drug not in fuzzy-matched span ({how})"})
-            continue
-        f = {k: v for k, v in f.items() if v not in (None, [], "")}
+        f = {k: v for k, v in f.items() if k in properties and v not in (None, [], "")}
         f.update(quote=span, quote_check=how, date=d["date"], stage=stages[d["id"]])
         if f.get("drug"):
             f["drug"] = f["drug"].lower().strip()
@@ -223,8 +214,7 @@ def clean_facts(record, raw):
 def doc_hash(record):
     h = hashlib.sha256()
     h.update(PROMPT_VERSION.encode())
-    h.update(json.dumps(record["documents"], sort_keys=True).encode())
-    h.update(json.dumps(record["episode"]["stages"], sort_keys=True).encode())
+    h.update(_user_prompt(record).encode())
     return h.hexdigest()[:16]
 
 
