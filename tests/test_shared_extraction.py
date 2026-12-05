@@ -135,11 +135,22 @@ class SharedExtractionTest(unittest.TestCase):
     def test_shared_additive_switch_is_affirmative_with_or_without_explicit_stop(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
         prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")
-        for adverb in ("merely", "simply", "only", "just", "solely", "purely", "exclusively"):
+        additive_clauses = [
+            (f"Patient was not {adverb}", "also received counseling")
+            for adverb in ("merely", "simply", "only", "just", "solely", "purely", "exclusively")
+        ]
+        additive_clauses.extend((
+            ("Patient has not only been", "also received counseling"),
+            ("Patient was not only", "was also counseled"),
+            ("Patient was not only", "additionally received counseling"),
+            ("Patient was not only", "received counseling too"),
+            ("Patient was not only", "received counseling as well"),
+        ))
+        for prefix, additive_clause in additive_clauses:
             for linked_stop in ("", " after insulin was stopped"):
-                with self.subTest(adverb=adverb, linked_stop=bool(linked_stop)):
-                    quote = (f"Patient was not {adverb} switched from insulin to insulin glargine"
-                             f"{linked_stop}, but also received counseling.")
+                with self.subTest(prefix=prefix, additive_clause=additive_clause, linked_stop=bool(linked_stop)):
+                    quote = (f"{prefix} switched from insulin to insulin glargine"
+                             f"{linked_stop}, but {additive_clause}.")
                     doc["text"] += "\n" + quote
                     base = {"kind": "medication", "document": doc["id"], "quote": quote}
                     order = {**base, "drug": "insulin glargine", "action": "new"}
@@ -256,7 +267,8 @@ class SharedExtractionTest(unittest.TestCase):
                     "Patient was not exclusively")
         switch = "switched from insulin to insulin glargine after insulin was stopped for hypoglycemia"
         for quote in (*(f"{prefix} {switch}." for prefix in prefixes),
-                      f"Patient was never exclusively {switch}; the team decided to use metformin instead."):
+                      f"Patient was never exclusively {switch}; the team decided to use metformin instead.",
+                      f"Patient was not only {switch}, but started metformin instead. The patient also got counseling."):
             with self.subTest(quote=quote):
                 doc["text"] += "\n" + quote
                 stop = {"kind": "medication", "document": doc["id"], "quote": quote,

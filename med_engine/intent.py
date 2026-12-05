@@ -113,9 +113,11 @@ def _switch_is_negated(prefix, suffix):
     )
     if not negation:
         return False
+    focus_adverb = r"merely|simply|only|just|solely|purely|exclusively"
+    sentence_text = r"(?:[^.!?;]|\.(?=\d))*"
     return not (
-        re.fullmatch(r"not\s+(?:merely|simply|only|just|solely|purely|exclusively)\s+", negation[0], re.I)
-        and re.match(r"(?:[^.!?;]|\.(?=\d))*\bbut\s+also\b", suffix, re.I)
+        re.fullmatch(rf"not\s+(?:{focus_adverb})\s+(?:(?:{auxiliary})\s+)*", negation[0], re.I)
+        and re.match(rf"{sentence_text}\bbut\b{sentence_text}\b(?:also|too|as\s+well|additionally)\b", suffix, re.I)
     )
 
 
