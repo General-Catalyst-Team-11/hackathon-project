@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 from app.portal import flow
+from app.portal.server import Handler
 from engine import extract, pipeline
 from med_engine.run import run as run_medication
 
@@ -130,6 +131,11 @@ class AppTest(unittest.TestCase):
         profile = flow.create("SYN-001", "Test fixture")
         ccn = "335472"
         profile.update(assigned=ccn, receipt={"status": "pending", "offer": "fixture"})
+        task = next(item for item in profile["assessment"]["findings"]["tasks"] if item["status"] == "open" and item["evidence"])
+        Handler.update_exchange_plan(profile, "update-plan", {
+            "key": flow.task_key(task), "version": flow.task_version(task),
+            "previous": task["description"], "note": "Confirm the monitoring owner at handoff.",
+        })
         payload = {"profiles": [flow.view(profile, ccn)],
                    "facilities": [{"ccn": ccn, "name": "Central Queens Rehab & Nursing Center"}]}
         hospital_payload = {**payload, "profiles": [flow.view(profile)]}
@@ -260,6 +266,9 @@ const observer = new MutationObserver(() => {
         && !/synthetic/i.test(document.querySelector("main").textContent)) {
       document.body.dataset.snfDisclosure = "passed";
     }
+    if ([...sidebar.querySelectorAll(".task-card p")].some(item => item.textContent === "Confirm the monitoring owner at handoff.")) {
+      document.body.dataset.snfMitigationNote = "passed";
+    }
     step = -3;
     setTimeout(() => {
       sidebar.querySelector("[data-action=close-sidebar]").click();
@@ -319,6 +328,7 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
         self.assertIn('data-snf-close="passed"', body_tag)
         self.assertIn('data-snf-reject-error="passed"', body_tag)
         self.assertIn('data-snf-disclosure="passed"', body_tag)
+        self.assertIn('data-snf-mitigation-note="passed"', body_tag)
 
     def test_design_gallery_tabs_tooltip_and_dialog(self):
         with tempfile.TemporaryDirectory() as temporary:

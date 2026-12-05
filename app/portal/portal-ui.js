@@ -110,7 +110,7 @@ function taskCard(task, profile, editable) {
     <div class="badges"><strong>${esc(task.concerns.join(", "))} · ${esc(words(task.type))}</strong>
       ${pill(status, status === "overdue" ? "critical" : "", status === "overdue" ? "alert" : "clock")}
       ${profile.changes?.tasks.includes(task.key) ? pill("Updated", "review", "alert") : ""}</div>
-    <p>${esc(details.description)}</p>
+    <p>${esc(profile.hospital_task_notes?.[task.key] ?? details.description)}</p>
     ${evidence(details.evidence)}
     ${editable ? checklistItem(task.key, "Mark checked", profile, task.version) : ""}
   </article>`;
