@@ -15,6 +15,11 @@ const reviewSteps = {extraction: "Extraction and quote verification", medication
 let refreshChecks = null;
 let hospitalChats = {};
 let snfGuides = new Set();
+const snfDrafts = new Map();
+const draftFields = {"reject-transfer": "rejection-note", "draft-call": "risk-synthesis", "amend-plan": "amendment-note"};
+const activeProfile = () => profiles.find((item) => item.id === active);
+const draftKey = (profile) => profile.receipt.offer || `${profile.id}:${profile.assigned}`;
+const draftValue = (profile, field, fallback = "") => snfDrafts.get(draftKey(profile))?.[field] ?? fallback;
 const latestRejection = (profile) => profile.rejections?.at(-1);
 
 async function request(url, body) {
@@ -301,7 +306,7 @@ function snfReview(profile) {
       ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
     <div class="agent-actions"><button class="primary" type="button" data-action="accept-transfer">Accept transfer</button></div>
     <label for="rejection-note">Reason for rejection (required to reject)</label>
-    <textarea id="rejection-note" maxlength="2000" rows="2"></textarea>
+    <textarea id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
     <button type="button" data-action="reject-transfer">Reject transfer</button>
   </section>`;
 }
@@ -312,13 +317,13 @@ function snfCarePlan(profile) {
     <h3 id="snf-plan">Review and amend the care plan</h3>
     <p class="agent-message"><strong>Assistant:</strong> Write your synthesis of the risks you want to discuss with the hospital nurse. I can draft a call script from your notes.</p>
     <label for="risk-synthesis">Your synthesis of the risks</label>
-    <textarea id="risk-synthesis" maxlength="2000" rows="3">${esc(receipt.synthesis)}</textarea>
+    <textarea id="risk-synthesis" maxlength="2000" rows="3">${esc(draftValue(profile, "risk-synthesis", receipt.synthesis))}</textarea>
     <button type="button" data-action="draft-call">Draft call script</button>
     ${receipt.script ? `<div class="agent-message"><strong>Assistant · Draft call script</strong><p>${esc(receipt.script)}</p></div>
       ${receipt.call_done ? '<p class="badge good">Call recorded as done</p>' :
         '<button class="primary" type="button" data-action="finish-call">Mark call done</button>'}` : ""}
     ${receipt.call_done ? `<label for="amendment-note">Agreed care-plan amendment</label>
-      <textarea id="amendment-note" maxlength="2000" rows="3"></textarea>
+      <textarea id="amendment-note" maxlength="2000" rows="3">${esc(draftValue(profile, "amendment-note"))}</textarea>
       <button class="primary" type="button" data-action="amend-plan">Record amendment</button>` : ""}
     ${receipt.amendments?.length ? `<h4>Amendments shared with the hospital</h4>${list(receipt.amendments)}` : ""}
   </section>`;
@@ -473,11 +478,14 @@ $("workspace").onclick = ({target}) => {
       }
       const receiptActions = ["accept-transfer", "reject-transfer", "draft-call", "finish-call", "amend-plan"];
       if (receiptActions.includes(action)) {
-        const receipt = profiles.find((item) => item.id === active)?.receipt;
+        const profile = activeProfile();
+        const receipt = profile?.receipt;
         if (!receipt) throw Error("Reopen the current transfer.");
-        const input = {"reject-transfer": "rejection-note", "draft-call": "risk-synthesis", "amend-plan": "amendment-note"}[action];
+        const input = draftFields[action];
         await mutate(action, {offer: receipt.offer, note: input ? $(input).value : undefined,
           script: action === "finish-call" ? receipt.script : undefined});
+        const drafts = snfDrafts.get(draftKey(profile));
+        if (input && drafts) delete drafts[input];
         await refresh();
         return {"accept-transfer": "Transfer accepted.", "reject-transfer": "Transfer returned to the hospital queue.",
           "draft-call": "Draft call script ready for review.", "finish-call": "Call recorded as done.",
@@ -498,6 +506,14 @@ $("workspace").onclick = ({target}) => {
       if (action === "snf-guide") document.querySelector("[data-action=snf-guide]")?.focus();
     });
   }
+};
+$("workspace").oninput = ({target}) => {
+  const profile = role === "snf" && activeProfile();
+  if (!profile?.receipt || !Object.values(draftFields).includes(target.id)) return;
+  const key = draftKey(profile);
+  const drafts = snfDrafts.get(key) ?? {};
+  drafts[target.id] = target.value;
+  snfDrafts.set(key, drafts);
 };
 $("workspace").onchange = ({target}) => {
   if (target.id === "facility") {
