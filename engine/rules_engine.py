@@ -39,7 +39,7 @@ def _keywords(text):
     t = re.sub(r"(?<=[a-z0-9])-(?=[a-z0-9])", "", (text or "").lower())
     t = re.sub(r"\b(by|per) mouth\b", " ", t)
     for phrase, abbr in _PHRASES.items():
-        t = t.replace(phrase, f" {abbr} ")
+        t = re.sub(rf"\b{phrase}\b", f" {abbr} ", t)
     words = re.findall(r"[a-z0-9]+", t)
     return {w for w in words if w in _ABBREV or (len(w) >= 4 and not _DOSE.fullmatch(w) and w not in _GENERIC)}
 
