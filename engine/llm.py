@@ -7,30 +7,55 @@ LLM_DISABLE_THINKING=1 turns off reasoning on Qwen3-style models, which otherwis
 """
 import json
 import os
+import urllib.request
 
 
-def client():
+def client(timeout=900):
     from openai import OpenAI
 
-    return OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ.get("LLM_API_KEY", "none"), timeout=900, max_retries=0)
+    return OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ.get("LLM_API_KEY", "none"), timeout=timeout, max_retries=0)
 
 
 def model_name():
     return os.environ.get("LLM_MODEL", "extractor")
 
 
-def chat_json(system, user, schema=None, max_tokens=8000):
+def _chat_json_urllib(body, timeout):
+    url = os.environ["LLM_BASE_URL"].rstrip("/") + "/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {os.environ.get('LLM_API_KEY', 'none')}",
+    }
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.load(resp)
+    choice = data["choices"][0]
+    if choice.get("finish_reason") == "length":
+        raise ValueError(f"output truncated at max_tokens={body['max_tokens']}; raise LLM_MAX_TOKENS")
+    content = (choice.get("message") or {}).get("content")
+    if not content:
+        raise ValueError("Extraction returned no JSON content")
+    return json.loads(content), data.get("model", body["model"])
+
+
+def chat_json(system, user, schema=None, max_tokens=8000, timeout=900):
     """Make one request; provider errors are not retried or downgraded."""
-    c = client()
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     max_tokens = int(os.environ.get("LLM_MAX_TOKENS", max_tokens))
-    kwargs = dict(model=model_name(), messages=messages, temperature=0, max_tokens=max_tokens)
-    if os.environ.get("LLM_DISABLE_THINKING") == "1":
-        kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
     response_format = (
         {"type": "json_schema", "json_schema": {"name": "output", "schema": schema, "strict": True}}
         if schema is not None else {"type": "json_object"}
     )
+    try:
+        c = client(timeout=timeout)
+    except ModuleNotFoundError:
+        body = dict(model=model_name(), messages=messages, temperature=0, max_tokens=max_tokens, response_format=response_format)
+        if os.environ.get("LLM_DISABLE_THINKING") == "1":
+            body["chat_template_kwargs"] = {"enable_thinking": False}
+        return _chat_json_urllib(body, timeout=timeout)
+    kwargs = dict(model=model_name(), messages=messages, temperature=0, max_tokens=max_tokens)
+    if os.environ.get("LLM_DISABLE_THINKING") == "1":
+        kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": False}}
     r = c.chat.completions.create(response_format=response_format, **kwargs)
     if r.choices[0].finish_reason == "length":
         raise ValueError(f"output truncated at max_tokens={max_tokens}; raise LLM_MAX_TOKENS")

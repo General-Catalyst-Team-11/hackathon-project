@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app.portal import flow
+from app.portal.agents import placement_agent
 from app.portal.server import Handler, Portal
 
 
@@ -595,3 +596,81 @@ class PortalTest(unittest.TestCase):
         reassigned_guidance = " ".join(reassigned["assessment"]["snf_guidance"]["risks"])
         self.assertIn("Central Queens Rehab & Nursing Center (CCN 335472)", reassigned_guidance)
         self.assertNotIn("Queens Boulevard", reassigned_guidance)
+
+    def test_snf_llm_plan_adaptation_quote_verification_and_fallback(self):
+        profile = flow.create("SYN-001", "Simulated Epic import")
+        risks = flow.portal_risks(profile)
+        tasks = profile["assessment"]["findings"]["tasks"]
+        central_queens = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == "335472")
+        valid_ev = central_queens["evidence"][0]
+        captured = {}
+
+        def fake_chat_json(system, user, schema=None, max_tokens=2000, timeout=30):
+            captured["system"] = system
+            captured["payload"] = json.loads(user)
+            captured["schema"] = schema
+            captured["timeout"] = timeout
+            return ({
+                "summary": "Central Queens adapted plan for Tier 1 monitoring and phone interpreter workflow.",
+                "adjustments": [{
+                    "gap": "Lower adjusted RN staffing for Tier 1 cadence",
+                    "proposal": "Assign a named shift RN for every 12-hour assessment and document completion.",
+                    "evidence": [
+                        valid_ev,
+                        {"source": "DOC-99", "quote": "Fabricated quote not in source documents"},
+                    ],
+                }],
+                "care_plan_items": [{
+                    "area": "medication",
+                    "action": "Confirm lisinopril restart threshold and atorvastatin reconciliation at admission.",
+                    "owner": "Receiving SNF RN and prescriber",
+                    "timing": "Within 24 hours of admission",
+                    "evidence": [
+                        valid_ev,
+                        {"source": valid_ev["source"], "quote": "Altered quote"},
+                    ],
+                }],
+                "missing_information": ["Confirm phone interpreter availability for CG-1 at intake."],
+            }, "mock-snf-model")
+
+        placement_agent._PLAN_CACHE.clear()
+        with (patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
+              patch("app.portal.agents.placement_agent.llm.chat_json", side_effect=fake_chat_json) as mock_llm):
+            plan = placement_agent.adapt(
+                central_queens, profile=profile, risks=risks, tasks=tasks, reason="Shift RN coverage confirmed."
+            )
+            cached_plan = placement_agent.adapt(
+                central_queens, profile=profile, risks=risks, tasks=tasks, reason="Shift RN coverage confirmed."
+            )
+
+        self.assertEqual(mock_llm.call_count, 1)
+        self.assertEqual(plan, cached_plan)
+        self.assertEqual(plan["status"], "draft")
+        self.assertEqual(plan["source"], "llm")
+        self.assertEqual(plan["model"], "mock-snf-model")
+        self.assertIn("Central Queens", plan["summary"])
+        # Facility CMS + synthetic attributes and hospital discharge plan were passed to the LLM.
+        facility_ctx = captured["payload"]["receiving_facility"]
+        self.assertEqual(facility_ctx["ccn"], "335472")
+        self.assertEqual(facility_ctx["synthetic_capabilities_for_demonstration"]["interpreter_access"], "phone line only")
+        self.assertIn("adjusted_rn_hours_per_resident_day", facility_ctx["cms_public_profile"])
+        self.assertEqual(captured["payload"]["receiving_nurse_rationale"], "Shift RN coverage confirmed.")
+        self.assertTrue(captured["payload"]["hospital_discharge_risks"])
+        self.assertTrue(captured["payload"]["hospital_mitigation_tasks"])
+        # Fabricated and altered quotes were stripped; verified quote was preserved.
+        self.assertEqual(plan["adjustments"][0]["evidence"], [valid_ev])
+        self.assertEqual(plan["care_plan_items"][0]["evidence"], [valid_ev])
+        # Deterministic Spanish interpreter gap adjustment was preserved alongside LLM adjustments.
+        self.assertTrue(any("CG-1 prefers Spanish" in adj["gap"] for adj in plan["adjustments"]))
+        self.assertEqual(plan["missing_information"], ["Confirm phone interpreter availability for CG-1 at intake."])
+
+        # Timeout/error falls back cleanly to deterministic adaptation without blocking the workflow.
+        placement_agent._PLAN_CACHE.clear()
+        with (patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
+              patch("app.portal.agents.placement_agent.llm.chat_json", side_effect=TimeoutError("timed out"))):
+            fallback = placement_agent.adapt(central_queens, profile=profile, risks=risks, tasks=tasks)
+        self.assertEqual(fallback["status"], "draft")
+        self.assertEqual(fallback["source"], "deterministic")
+        self.assertIn("fallback_reason", fallback)
+        self.assertTrue(any("CG-1 prefers Spanish" in adj["gap"] for adj in fallback["adjustments"]))
+

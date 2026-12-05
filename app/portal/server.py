@@ -352,7 +352,14 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(reason, str) or len(reason) > 2000:
                 raise ValueError("Enter an acceptance rationale of up to 2,000 characters.")
             match = next(item for item in flow.marketplace_candidates(profile) if item["ccn"] == ccn)
-            offer.update(status="provisional", plan=placement_agent.adapt(match))
+            plan = placement_agent.adapt(
+                match,
+                profile=profile,
+                risks=flow.portal_risks(profile),
+                tasks=profile["assessment"]["findings"]["tasks"],
+                reason=reason.strip(),
+            )
+            offer.update(status="provisional", plan=plan)
             Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(True, reason.strip()))
         else:
             raise ValueError("Accept the transfer before acting on the care plan.")
