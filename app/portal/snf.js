@@ -35,36 +35,54 @@ export function createSnf(portal) {
   const transferSheet = $("transfer-sheet");
   const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  function renderThinkingLive(box, elapsedMs, steps = [], visibleCount = 0) {
+  function thinkingContext(profile) {
+    const sp = portal.snfProfile;
+    const fac = facilityName(portal.facility);
+    const tierInfo = profile?.assessment?.tiers?.[profile.stage];
+    const tier = tierInfo?.allowed_tier ?? tierInfo?.tier;
+    const cmiText = sp?.cms_case_mix_ratio != null
+      ? `CMS Case-Mix Ratio ${sp.cms_case_mix_ratio}`
+      : "CMS Case-Mix profile";
+    const targetText = sp?.target_cmi_band
+      ? `${sp.target_cmi_band} (routine up to Tier ${sp.max_monitoring_tier})`
+      : "SNF-managed capability profile";
+    return {
+      title: `Updating care plan for ${fac} using Case Mix Index inference…`,
+      detail: `Running LLM inference to adapt ${patientName(profile)}'s ${tier ? `Tier ${tier} ` : ""}hospital discharge plan against ${fac}'s ${cmiText}, SNF-managed target (${targetText}), and staffing, pharmacy, and lab capabilities.`,
+      doneTitle: `Case Mix Index inference complete`,
+    };
+  }
+
+  function renderThinkingLive(box, elapsedMs, context, steps = [], visibleCount = 0) {
     const secs = (elapsedMs / 1000).toFixed(1);
     const status = $("message");
     if (status) {
       if (steps.length && visibleCount > 0) {
-        status.textContent = `Placement assistant (${Math.min(visibleCount, steps.length)}/${steps.length}): ${steps[Math.min(visibleCount, steps.length) - 1].step}`;
+        status.textContent = `Case Mix Index agent (${Math.min(visibleCount, steps.length)}/${steps.length}): ${steps[Math.min(visibleCount, steps.length) - 1].step}`;
       } else if (elapsedMs === 0) {
-        status.textContent = "Placement assistant is thinking…";
+        status.textContent = context.title;
       }
     }
     if (!box) return;
     box.hidden = false;
     const header = steps.length
-      ? `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>Reasoning complete (${secs}s) — preparing updated care plan…</strong></div>`
-      : `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>Placement assistant is thinking…</strong><span class="thinking-timer">${secs}s</span></div>
-         <p class="thinking-sub">Analyzing hospital discharge plan, CMS Case-Mix Ratio, and SNF facility profile with the model…</p>`;
+      ? `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>${esc(context.doneTitle)} (${secs}s) — applying care-plan updates…</strong></div>`
+      : `<div class="thinking-header"><span class="thinking-dot" aria-hidden="true"></span><strong>${esc(context.title)}</strong><span class="thinking-timer">${secs}s</span></div>`;
     const listHtml = steps.length
       ? `<ol class="thinking-steps">${steps.slice(0, visibleCount).map((item, i) => {
           const done = i < visibleCount - 1 || visibleCount >= steps.length;
           return `<li class="thinking-step" data-step="${done ? "done" : "active"}"><span class="thinking-mark" aria-hidden="true">${done ? "✓" : "●"}</span><span><strong>${esc(item.step)}:</strong> ${esc(item.detail)}</span></li>`;
         }).join("")}</ol>`
-      : "";
+      : `<ol class="thinking-steps"><li class="thinking-step" data-step="active"><span class="thinking-mark" aria-hidden="true">●</span><span>${esc(context.detail)}</span></li></ol>`;
     box.innerHTML = header + listHtml;
   }
 
   async function runWithThinking(profile, work) {
     const box = $("snf-thinking");
+    const context = thinkingContext(profile);
     const started = performance.now();
-    renderThinkingLive(box, 0);
-    const timer = setInterval(() => renderThinkingLive(box, performance.now() - started), 100);
+    renderThinkingLive(box, 0, context);
+    const timer = setInterval(() => renderThinkingLive(box, performance.now() - started, context), 100);
     try {
       const result = await work();
       clearInterval(timer);
@@ -72,7 +90,7 @@ export function createSnf(portal) {
       const steps = result?.receipt?.draft_plan?.reasoning_steps ?? [];
       if (box && steps.length) {
         for (let i = 1; i <= steps.length; i += 1) {
-          renderThinkingLive(box, elapsed, steps, i);
+          renderThinkingLive(box, elapsed, context, steps, i);
           await pause(320);
         }
       }
