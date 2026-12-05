@@ -38,7 +38,7 @@ def _keywords(text):
     for phrase, abbr in _PHRASES.items():
         t = t.replace(phrase, f" {abbr} ")
     words = re.findall(r"[a-z0-9]+", t)
-    return {w for w in words if w in _ABBREV or (len(w) >= 4 and not w.isdigit() and w not in _GENERIC)}
+    return {w for w in words if w in _ABBREV or (len(w) >= 4 and not w[0].isdigit() and w not in _GENERIC)}
 
 
 def _mentions(comm, words):
