@@ -187,7 +187,10 @@ class PortalTest(unittest.TestCase):
                 assessment = flow.assess(pid, "hospital_discharge")
                 gap = next(f for f in assessment["findings"]["findings"]
                            if f["type"] == "communication_gap" and f["stages"] == ["hospital_discharge"])
-                self.assertNotIn("medication list with change reasons", gap["missing_information"])
+                if pid == "SYN-005":
+                    self.assertIn("medication list with change reasons", gap["missing_information"])
+                else:
+                    self.assertNotIn("medication list with change reasons", gap["missing_information"])
                 if pid == "SYN-004":
                     self.assertNotIn("resume criteria for held medications", gap["missing_information"])
 
@@ -739,4 +742,3 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(fallback["source"], "deterministic")
         self.assertIn("fallback_reason", fallback)
         self.assertTrue(any("CG-1 prefers Spanish" in adj["gap"] for adj in fallback["adjustments"]))
-
