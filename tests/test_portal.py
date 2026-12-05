@@ -84,10 +84,17 @@ class PortalTest(unittest.TestCase):
             ccn = "335472"
             path = f"/api/portal?role=snf&facility={ccn}"
             inbox = request(path)["profiles"]
-            self.assertEqual([p["id"] for p in inbox], ["SYN-002", "SYN-001"])
+            self.assertEqual([p["id"] for p in inbox], ["SYN-001", "SYN-002"])
             self.assertGreater(inbox[0]["receiving_fit"]["score"], inbox[1]["receiving_fit"]["score"])
+            self.assertEqual(inbox[1]["receiving_fit"], {
+                "score": 63,
+                "reasons": ["Tier-based staffing and outcome checks not assessed",
+                            "Patient-specific care capability checks not assessed", "Reported open beds: 3"],
+            })
             self.assertNotEqual(inbox[0]["referral"]["hospital"], inbox[1]["referral"]["hospital"])
-            self.assertEqual(inbox[1]["assessment"]["recommendations"][1]["placement_fit"], inbox[1]["receiving_fit"])
+            for referral in inbox:
+                match = next(m for m in referral["assessment"]["recommendations"] if m["ccn"] == ccn)
+                self.assertEqual(match["placement_fit"], referral["receiving_fit"])
             act("accept-transfer", role="snf", facility=ccn, offer=first)
             act("deny-plan", ccn=ccn, offer=first, expect=400)
             denied = act("deny-plan", ccn=ccn, offer=first, note="Interpreter not confirmed.")

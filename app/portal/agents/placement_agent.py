@@ -11,12 +11,19 @@ def fit(match):
         return None
     beds = match["context"]["beds_open_today_synthetic"]
     hard, concerns = match["hard"], match["fit"] + match["other"]
+    tier_assessed = match["tier"] is not None
+    assessment_credit = 30 if tier_assessed else 0
     # Hard flags outrank availability; each fit concern costs more than capacity can add.
-    score = max(0, 90 - (60 if hard else 0) - (30 if not match["available"] else 0)
+    score = max(0, 60 + assessment_credit - (60 if hard else 0) - (30 if not match["available"] else 0)
                 - min(20, 5 * len(concerns)) + min(beds or 0, 4))
     capacity = "Bed availability not reported" if beds is None else f"Reported open beds: {beds}"
-    return {"score": score, "reasons": [*hard, *concerns, capacity] if hard or concerns
-            else ["No capability or staffing flags in the available checks", capacity]}
+    reasons = [*hard, *concerns]
+    if not tier_assessed:
+        reasons.append("Tier-based staffing and outcome checks not assessed")
+        reasons.append("Patient-specific care capability checks not assessed")
+    elif not reasons:
+        reasons.append("No flags in the available facility checks")
+    return {"score": score, "reasons": [*reasons, capacity]}
 
 
 def adapt(match):
