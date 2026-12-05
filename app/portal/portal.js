@@ -97,6 +97,9 @@ function matchCard(item, enabled) {
     <p class="citation">${cms("4pq5-n9py")} · ${esc(periods.staffing)} · Measurement dates not supplied</p>
     <dl class="metrics"><div><dt>Discharged to community</dt><dd>${context.discharge_to_community_pct ? esc(context.discharge_to_community_pct) + "%" : "Not reported"}</dd></div></dl>
     <p class="citation">${cms("fykj-qjee")} · Measurement period: ${esc(periods.qrp_dtc || "Not provided")}</p>
+    <dl class="metrics"><div><dt>Infections requiring hospitalization (info only)</dt><dd>${context.hai_pct ? esc(context.hai_pct) + "%" : "Not reported"}</dd></div></dl>
+    <p>${esc(context.hai_vs_national)}</p>
+    <p class="citation">${cms("fykj-qjee")} · Measurement period: ${esc(periods.qrp_hai || "Not provided")}</p>
     <div class="capabilities"><strong>Synthetic, for demonstration</strong><p>${esc(context.beds_open_today_synthetic ?? "Not reported")} open beds · Languages: ${esc(context.staff_languages_synthetic?.join(", ") || "Not reported")}</p>
       <p>Distance: ${item.distance ? esc(item.distance) + " (synthetic demo profile)" : "Not reported"}</p></div>
     <div class="reasons"><strong>Match review</strong>
@@ -216,7 +219,11 @@ function riskProfile(profile, editable) {
     <div class="lanes">${lanes.map(([key, name]) => {
       const items = assessment.findings.findings.filter((item) => item.vector === key);
       const unscored = key !== "medication" && assessment.limits.length;
-      return `<section class="lane"><h3>${name}</h3>${items.length ? items.map((item) => riskCard(item, profile, editable)).join("") :
+      const unknownFacilities = key === "facility" ? assessment.findings.facilities.filter((item) =>
+        item.stage === stage && item.context.assessment_status === "unscored") : [];
+      return `<section class="lane"><h3>${name}</h3>
+        ${unknownFacilities.map((item) => `<p class="notice">CCN ${esc(item.ccn)} unscored: not in the facility dataset.</p>`).join("")}
+        ${items.length ? items.map((item) => riskCard(item, profile, editable)).join("") : unknownFacilities.length ? "" :
         `<p class="empty">${unscored ? "Not assessed. Verified extraction unavailable." : "No findings reported."}</p>`}</section>`;
     }).join("")}</div>
   </section>`;
