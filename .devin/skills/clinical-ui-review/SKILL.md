@@ -11,10 +11,12 @@ Review the running UI. Recommend changes; do not implement them unless requested
 
 Work from the repository root. Check that the loopback ports below are free, or substitute unused ports. Do not stop another session's server. Use a new portal store path for each review and a fresh browser profile or isolated context for the standalone timeline.
 
+Use `JUDGE=stub` even if your shell sets `JUDGE=openai`. The stub makes medication intent checks deterministic without a hosted model. The portal runs those checks during intake and stage updates; the standalone timeline displays findings generated before its server starts.
+
 **Portal** (`app/portal/`):
 
 ```sh
-LLM_BASE_URL="" python3 -m app.portal.server --port 8890 --store "out/ui-review-transfers-$(date +%s).json"
+JUDGE=stub LLM_BASE_URL="" python3 -m app.portal.server --port 8890 --store "out/ui-review-transfers-$(date +%s).json"
 ```
 
 At `http://127.0.0.1:8890/`, import the simulated Epic packet (SYN-001). Review the discharge profile, compare all three SNF matches, record a choice with an open demo bed, and open that facility's inbox. Open the new transfer, load admission documents and then day 4 documents. Inspect the change summary, bleeding alert, evidence, draft follow-up and checked state. Import the same packet again to check the duplicate notice. If reviewing intake limits, upload the bundled SYN-002 packet and inspect the partial-assessment notice.
@@ -22,9 +24,9 @@ At `http://127.0.0.1:8890/`, import the simulated Epic packet (SYN-001). Review 
 **Standalone timeline** (`app/`):
 
 ```sh
-python3 -m med_engine.run data/synthetic/patient_record.json
+JUDGE=stub python3 -m med_engine.run data/synthetic/patient_record.json
 python3 -m engine.pipeline data/synthetic/patient_record.json --raw-extraction engine/fixtures/SYN-001_raw_extraction.json --medication-findings output/SYN-001.medication.json
-python3 -m http.server 8891 --bind 127.0.0.1
+JUDGE=stub python3 -m http.server 8891 --bind 127.0.0.1
 ```
 
 At `http://127.0.0.1:8891/app/`, inspect discharge, admission, and day 4. Open the lisinopril evidence at each stage and the day 4 alert. Compare placement options and try a local review or checklist action. Use a disposable worktree if generating findings would overwrite local work.
