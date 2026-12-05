@@ -202,6 +202,7 @@ function taskCard(task, profile, editable) {
 
 function riskCard(item, profile, editable) {
   const status = profile.reviews?.[item.key] ?? item.review_status;
+  const hospitalNote = role === "snf" && profile.hospital_review?.[item.key]?.note;
   const followups = profile.assessment.followups?.[item.key] ?? [];
   const relevant = profile.assessment.findings.tasks.filter((task) =>
     item.mitigation_task ? task.key === item.mitigation_task :
@@ -216,6 +217,7 @@ function riskCard(item, profile, editable) {
     <h4>${esc(item.title ?? (item.type === "communication_gap" ? "Caregiver update missing" : item.concerns.join(", ") || words(item.type)))}</h4>
     <p class="citation">${item.stages.map((stage) => esc(labels[stage] ?? words(stage))).join(" · ")}</p>
     <p>${esc(item.explanation)}</p>
+    ${hospitalNote ? `<p><strong>Hospital note:</strong> ${esc(hospitalNote)}</p>` : ""}
     ${item.evidence.some(({source}) => source.startsWith("CMS 4pq5-n9py")) ?
       `<p class="citation">${cms("4pq5-n9py")} · ${esc(periods?.staffing || "Release date not provided")} · Measurement dates not supplied</p>` : ""}
     ${qrpPeriods.length ? `<p class="citation">${cms("fykj-qjee")} · Measurement period: ${esc(qrpPeriods.join("; "))}</p>` : ""}
@@ -250,7 +252,7 @@ const visibleRisks = (profile) => (profile.assessment.risks ?? profile.assessmen
 
 function riskProfile(profile, editable) {
   const {assessment, stage, changes} = profile;
-  const risks = editable ? assessment.findings.findings : visibleRisks(profile);
+  const risks = visibleRisks(profile);
   return `<section class="risk-profile">
     <h2>Risk profile</h2><p>Risks that need review and mitigation before or during transfer.</p>
     ${editable ? placementTier(profile) : ""}
