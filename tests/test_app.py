@@ -25,6 +25,8 @@ const observer = new MutationObserver(() => {
   try {
     assert(document.querySelector(".synthetic").textContent === "Synthetic data", "synthetic label");
     assert(getComputedStyle(document.body).getPropertyValue("--bg-page").trim(), "shared design tokens");
+    assert(matchMedia("(prefers-color-scheme: dark)").matches, "dark browser preference");
+    assert(getComputedStyle(document.body).backgroundColor === "rgb(242, 242, 247)", "light timeline");
     assert(stage.querySelectorAll(".lane").length === 3, "three risk lanes");
     assert(getComputedStyle(document.querySelector("#day4")).minHeight === "44px", "shared control target");
     assert(stage.querySelector(".finding .pill.critical").textContent === "High", "high severity keeps its clinical label");
@@ -133,6 +135,13 @@ window.fetch = async () => new Response(JSON.stringify(payload));
 let step = 0;
 const observer = new MutationObserver(() => {
   if (step === 0 && document.querySelector("[data-open]")) {
+    const feed = document.querySelector(".feed");
+    const board = document.querySelector(".discharge-board");
+    if (matchMedia("(prefers-color-scheme: dark)").matches
+        && getComputedStyle(document.body).backgroundColor === "rgb(242, 242, 247)"
+        && feed?.querySelector("[data-action=epic]") && feed.nextElementSibling === board) {
+      document.body.dataset.landingSmoke = "passed";
+    }
     step++;
     document.querySelector("[data-role=snf]").click();
   } else if (step === 1 && document.querySelector("#facility")) {
@@ -163,7 +172,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
                 thread.start()
                 try:
                     result = subprocess.run(
-                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage",
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode",
                          "--no-first-run", f"--user-data-dir={root / 'profile'}",
                          "--virtual-time-budget=3000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/"],
                         check=True, capture_output=True, text=True, timeout=30,
@@ -173,6 +182,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
                     thread.join()
         body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
         self.assertIn('data-staffing-smoke="passed"', body_tag)
+        self.assertIn('data-landing-smoke="passed"', body_tag)
 
     def test_review_and_day4_alert(self):
         record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())
@@ -201,7 +211,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
                 thread.start()
                 try:
                     result = subprocess.run(
-                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage",
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode",
                          "--no-first-run", f"--user-data-dir={root / 'profile'}",
                          "--virtual-time-budget=3000", "--dump-dom",
                          f"http://127.0.0.1:{server.server_port}/app/"],
