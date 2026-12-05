@@ -168,7 +168,7 @@ function hospital(profile) {
     <div class="landing-actions"><button class="btn btn-plain" type="button" data-action="reset-demo">Reset demo</button></div>
     ${epic}
     <div class="hospital-layout${profile ? " has-sidebar" : ""}">
-    <div class="discharge-board">${dischargeStatuses.map(([key, label, state]) => {
+    <div class="discharge-board card">${dischargeStatuses.map(([key, label, state]) => {
       const items = profiles.filter((item) => item.discharge_status === key);
       return `${sectionToggle(`status-section ${key}`, `${label} ${pill(items.length, STATES[state].pill, STATES[state].icon)}`)}
         ${roster(items)}</details>`;
