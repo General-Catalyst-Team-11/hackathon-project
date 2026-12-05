@@ -1,0 +1,23 @@
+{
+  "name": "team11-demo-video",
+  "private": true,
+  "type": "module",
+  "description": "Remotion intro video for the Team 11 demo. The product itself is Python; this package only renders the video.",
+  "scripts": {
+    "video:voiceover": "node --experimental-strip-types scripts/gen-intro-vo.ts",
+    "video:studio": "remotion studio",
+    "video:render": "remotion render DemoIntro out/video/demo-intro.mp4",
+    "video:typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.532",
+    "mediabunny": "1.61.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "remotion": "4.0.532"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.6.3"
+  }
+}
