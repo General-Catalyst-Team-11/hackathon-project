@@ -5,8 +5,8 @@ const labels = {hospital_discharge: "Hospital discharge", snf_admission: "SNF ad
 const lanes = [["medication", "Medication"], ["monitoring", "Monitoring and communication"], ["facility", "Facility"]];
 const dischargeStatuses = [
   ["needs_new_discharge", "Needs new discharge", "not_yet"],
-  ["tasks_pending_from_snf_nurse", "Tasks pending from SNF nurse", "needs_review"],
   ["awaiting_snf_placement", "Awaiting SNF placement", "next"],
+  ["tasks_pending_from_snf_nurse", "Tasks pending from SNF nurse", "needs_review"],
   ["placed_in_snf", "Placed in SNF", "confirmed"],
 ];
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
@@ -34,9 +34,9 @@ const activeProfile = () => profiles.find((item) => item.id === active);
 const draftKey = (profile) => `${facility}:${profile.receipt.offer || profile.id}`;
 const draftValue = (profile, field, fallback = "") => snfDrafts.get(draftKey(profile))?.[field] ?? fallback;
 const sectionStates = new Map();
-const sectionToggle = (section, title) => {
+const sectionToggle = (section, title, expanded = true) => {
   const key = `${role}:${section}`;
-  return `<details class="${section}" data-section-toggle="${key}" ${sectionStates.get(key) !== false ? "open" : ""}>
+  return `<details class="${section}" data-section-toggle="${key}" ${(sectionStates.get(key) ?? expanded) ? "open" : ""}>
     <summary><h2>${title}</h2></summary>`;
 };
 
@@ -108,7 +108,7 @@ function roster(items, isSnf = false) {
       offerLabels[item.receipt?.status] || (item.seen ? "Awaiting decision" : "New")) :
       item.assigned ? facilityName(item.assigned) : "";
     const fit = isSnf && item.receiving_fit;
-    return `<button type="button" class="row profile-link${isSnf ? " inbox-referral" : ""}" data-open="${esc(item.id)}"${active === item.id ? ' aria-current="true"' : ""}>
+    return `<button type="button" class="row profile-link${isSnf ? " inbox-referral" : ""}" data-open="${esc(item.id)}"${isSnf ? "" : ' aria-controls="patient-sidebar"'}${active === item.id ? ' aria-current="true"' : ""}>
       <span class="row-main"><strong class="row-title">${esc(patientName(item))}</strong><small class="row-sub">${esc(item.patient_id)} · ${esc(labels[item.stage])}
         ${item.referral && isSnf ? ` · ${esc(item.referral.hospital)}` : ""}</small></span>
       ${status ? pill(status, accepted ? "confirmed" : "review", accepted ? "check" : "clock") : ""}
@@ -160,8 +160,6 @@ function matchCard(item) {
 }
 
 function hospital(profile) {
-  if (profile) return `<div class="panel profile-actions"><button class="btn btn-tinted" type="button" data-action="back-to-landing">Back to discharge workspace</button>
-    <button class="btn btn-tinted" type="button" data-action="patient-summary">Patient summary</button></div>${hospitalProfile(profile)}`;
   const lastSynced = profiles.find((item) => item.patient_id === "SYN-001")?.epic_synced_at;
   const epic = `<section class="feed panel" aria-labelledby="epic-feed"><div><h2 id="epic-feed">Epic live feed · FHIR</h2>
       <p>Last synced: ${lastSynced ? `<time datetime="${esc(lastSynced)}">${esc(new Date(lastSynced).toLocaleString())}</time>` : "Not yet synced"}</p>
@@ -169,12 +167,24 @@ function hospital(profile) {
   return `${heading("Hospital to skilled nursing", "Discharge workspace", "Track patient transfers from discharge review through SNF admission.")}
     <div class="landing-actions"><button class="btn btn-plain" type="button" data-action="reset-demo">Reset demo</button></div>
     ${epic}
+    <div class="hospital-layout${profile ? " has-sidebar" : ""}">
     <div class="discharge-board">${dischargeStatuses.map(([key, label, state]) => {
       const items = profiles.filter((item) => item.discharge_status === key);
-      return `<section class="card status-section" aria-labelledby="${key}">
-        <h2 id="${key}">${label} ${pill(items.length, STATES[state].pill, STATES[state].icon)}</h2>
-        ${roster(items)}</section>`;
-    }).join("")}</div>`;
+      return `${sectionToggle(`status-section ${key}`, `${label} ${pill(items.length, STATES[state].pill, STATES[state].icon)}`)}
+        ${roster(items)}</details>`;
+    }).join("")}</div>
+    <aside id="patient-sidebar"${profile ? ' aria-labelledby="sidebar-title"' : " hidden"}>${profile ? `
+      <div class="sidebar-bar"><strong id="sidebar-title">Patient actions</strong>
+        <button class="btn btn-tinted" type="button" data-action="close-sidebar">Close</button></div>
+      ${hospitalProfile(profile)}` : ""}</aside></div>`;
+}
+
+function patientSummary(profile) {
+  const {age, home_area, lives_with, languages, history} = profile.summary;
+  return `${sectionToggle("patient-summary", "Patient summary", false)}
+    <dl class="metrics">${[["Age", age], ["Home area", home_area], ["Lives with", lives_with],
+      ["Languages", languages?.join(", ")], ["Medical history", history?.join(", ")]].map(([label, value]) =>
+      `<div><dt>${label}</dt><dd>${esc(value || "Not reported")}</dd></div>`).join("")}</dl></details>`;
 }
 
 function placementLog(profile) {
@@ -191,9 +201,10 @@ function hospitalProfile(profile) {
   const pending = Object.entries(profile.marketplace?.offers ?? {}).filter(([, offer]) => offer.status === "pending");
   const drafts = Object.entries(profile.marketplace?.offers ?? {}).filter(([, offer]) => offer.status === "provisional");
   const candidates = assessment.recommendations.filter((item) => profile.marketplace_candidates.includes(item.ccn));
-  return `<section id="profile" tabindex="-1">
+  return `<section id="profile" data-patient="${esc(profile.id)}" tabindex="-1">
     <header class="section-title"><div><p class="eyebrow">Discharge assessment</p><h2>${esc(patientName(profile))}</h2></div>
       ${pill(labels[profile.stage], "", "clock")}</header>
+    ${patientSummary(profile)}
     ${assessment.limits.length ? assessmentNotice(profile) : ""}
     ${profile.rejections?.length ? `<section class="notice card"><h3>Receiving decisions</h3>
       ${profile.rejections.map((item) => `<p><strong>${item.by_hospital ? "Plan denied for" : "Rejected by"} ${esc(facilityName(item.ccn))}</strong>: ${esc(item.reason)}</p>`).join("")}
@@ -429,6 +440,8 @@ function snf(profile) {
 }
 
 function render() {
+  const sidebarPatient = $("profile")?.dataset.patient;
+  const sidebarScroll = $("patient-sidebar")?.scrollTop;
   for (const section of $("workspace").querySelectorAll("[data-section-toggle]")) {
     sectionStates.set(section.dataset.sectionToggle, section.open);
   }
@@ -437,6 +450,9 @@ function render() {
     button.setAttribute("aria-pressed", String(button.dataset.role === role));
   }
   $("workspace").innerHTML = role === "hospital" ? hospital(profile) : snf(profile);
+  if (role === "hospital" && profile?.id === sidebarPatient && sidebarScroll) {
+    $("patient-sidebar").scrollTop = sidebarScroll;
+  }
   const pending = role === "snf" && facility ? profiles.filter((item) => item.receipt?.status === "pending").length : 0;
   const glance = role === "snf" && facility ? `${profiles.length} transfers · ${pending} need review` : "Role preview. No live login.";
   if ($("glance-status").textContent !== glance) $("glance-status").textContent = glance;
@@ -458,6 +474,12 @@ async function switchTo(nextRole, nextFacility = facility) {
 
 function openProfile(id) {
   if (busy) return;
+  if (role === "hospital") {
+    active = id;
+    render();
+    $("profile")?.focus({preventScroll: true});
+    return;
+  }
   perform(async () => {
     const receipt = profiles.find((item) => item.id === id)?.receipt;
     if (role === "snf" && ["pending", "accepted"].includes(receipt?.status)) {
@@ -573,14 +595,12 @@ $("workspace").onclick = ({target}) => {
       return "Review recorded.";
     });
   } else if (action) {
-    if (action === "patient-summary") {
-      const profile = activeProfile();
-      const {age, home_area, lives_with, languages, history} = profile.summary;
-      $("patient-drawer-body").innerHTML = `<h3>${esc(patientName(profile))}</h3>
-        <dl class="metrics">${[["Age", age], ["Home area", home_area], ["Lives with", lives_with],
-          ["Languages", languages?.join(", ")], ["Medical history", history?.join(", ")]].map(([label, value]) =>
-          `<div><dt>${label}</dt><dd>${esc(value || "Not reported")}</dd></div>`).join("")}</dl>`;
-      $("patient-drawer").showModal();
+    if (action === "close-sidebar") {
+      const previous = active;
+      active = null;
+      render();
+      const row = $("workspace").querySelector(`[data-open="${CSS.escape(previous)}"]`);
+      (row?.closest("details")?.open ? row : row?.closest("details")?.querySelector("summary"))?.focus();
       return;
     }
     if (action === "review-transfer") {
@@ -608,7 +628,7 @@ $("workspace").onclick = ({target}) => {
       transferSheet.showModal();
       return;
     }
-    if (action === "reset-demo" && !window.confirm("Reset both profiles and clear all offers, decisions, and notes?")) return;
+    if (action === "reset-demo" && !window.confirm("Restore the sample referrals and discard changes made during this demo?")) return;
     perform(async () => {
       if (action === "reset-demo") {
         await mutate(action);
@@ -627,10 +647,6 @@ $("workspace").onclick = ({target}) => {
         return action === "approve-plan" ? "Plan approved. Placement recorded." : "Plan denied. Other offers remain open.";
       }
       if (action === "receiving-inbox") return switchTo("snf", profiles.find((item) => item.id === active)?.assigned);
-      if (action === "back-to-landing") {
-        active = null;
-        return refresh();
-      }
       if (action === "refresh") return refresh();
       if (action === "epic") {
         button.disabled = true;
@@ -687,8 +703,10 @@ $("workspace").onclick = ({target}) => {
     }, action === "epic" ? "Assessing documents." : "").then(() => {
       if (["hospital-agent", "next-risk"].includes(action)) document.querySelector("[data-action=next-risk]")?.focus();
       if (action === "snf-guide") document.querySelector("[data-action=snf-guide]")?.focus();
-      if (["back-to-landing", "reset-demo"].includes(action)) document.querySelector(".page-title h1")?.focus();
-      if (["send-marketplace", "withdraw-marketplace", "approve-plan", "deny-plan"].includes(action)) $("profile")?.focus();
+      if (action === "reset-demo") document.querySelector(".page-title h1")?.focus();
+      if (["epic", "send-marketplace", "withdraw-marketplace", "approve-plan", "deny-plan"].includes(action)) {
+        $("profile")?.focus({preventScroll: true});
+      }
     });
   }
 };
