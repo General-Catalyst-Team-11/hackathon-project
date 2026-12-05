@@ -43,6 +43,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in ASSETS:
             filename, media = ASSETS[url.path]
             self.reply(200, Path(__file__).with_name(filename).read_bytes(), media)
+        elif url.path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
         elif url.path == "/api/portal":
             params = parse_qs(url.query)
             role = params.get("role", ["hospital"])[0]
@@ -68,9 +71,12 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(request, dict):
                 raise ValueError("Send a JSON object.")
             with self.server.lock:
-                profile = self.update(request)
-                self.server.save()
+                profile, already_exists = self.update(request)
+                if not already_exists:
+                    self.server.save()
                 result = flow.view(profile)
+                if already_exists:
+                    result["already_exists"] = True
             self.reply(200, result)
         except (ValueError, TypeError) as error:
             self.reply(400, {"error": str(error) if not isinstance(error, (json.JSONDecodeError, TypeError)) else "Invalid JSON request."})
@@ -79,9 +85,13 @@ class Handler(BaseHTTPRequestHandler):
         action, role = request.get("action"), request.get("role")
         if role == "hospital" and action in ("upload", "epic"):
             pid = flow.record_for(request.get("record")) if action == "upload" else "SYN-001"
+            # Each patient ID has one accepted packet, and profiles do not expire.
+            existing = next((p for p in self.server.profiles.values() if p["patient_id"] == pid), None)
+            if existing is not None:
+                return existing, True
             profile = flow.create(pid, "Synthetic upload" if action == "upload" else "Simulated Epic import")
             self.server.profiles[profile["id"]] = profile
-            return profile
+            return profile, False
         key = request.get("id")
         profile = self.server.profiles.get(key) if isinstance(key, str) else None
         if not profile:
@@ -94,7 +104,7 @@ class Handler(BaseHTTPRequestHandler):
             if not choice or not choice["available"]:
                 raise ValueError("Select a facility with a reported open bed.")
             profile["assigned"] = choice["ccn"]
-            return profile
+            return profile, False
         if role != "snf" or not profile["assigned"] or profile["assigned"] != request.get("facility"):
             raise ValueError("This profile is not assigned to the selected SNF.")
         if action == "open":
@@ -115,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
             profile["completed"][item] = done
         else:
             raise ValueError("Unknown portal action.")
-        return profile
+        return profile, False
 
 
 def main():

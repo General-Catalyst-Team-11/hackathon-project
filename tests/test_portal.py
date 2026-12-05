@@ -75,20 +75,24 @@ class PortalTest(unittest.TestCase):
                                         headers={"Content-Type": "application/json"})
                 response = with_connection.getresponse()
                 self.assertEqual(response.status, expect)
-                return json.loads(response.read())
+                body = response.read()
+                return None if response.status == 204 and not body else json.loads(body)
             finally:
                 with_connection.close()
 
         def act(action, role="hospital", expect=200, **fields):
             return request(payload={"action": action, "role": role, **fields}, expect=expect)
 
+        request("/favicon.ico", expect=204)
         act("upload", record={"patient": {"id": "SYN-001"}}, expect=400)
-        offline = act("upload", record=flow.read(flow.RECORDS["SYN-002"]))
+        packet = flow.read(flow.RECORDS["SYN-002"])
+        offline = act("upload", record=packet)
         self.assertEqual(offline["patient_id"], "SYN-002")
         self.assertIn("not scored", " ".join(offline["assessment"]["limits"]))
         self.assertEqual(offline["assessment"]["tiers"], {})
         self.assertNotIn("DOC-10", offline["assessment"]["documents"])
         self.assertTrue(all(r["tier"] is None for r in offline["assessment"]["recommendations"]))
+        self.assertEqual(act("upload", record=packet), {**offline, "already_exists": True})
 
         discharge = act("epic")
         pid = discharge["id"]
@@ -102,6 +106,14 @@ class PortalTest(unittest.TestCase):
         self.assertFalse(next(item for item in options if item["ccn"] == "335838")["available"])
         act("assign", id=pid, ccn="335838", expect=400)
         act("assign", id=pid, ccn="335791")
+
+        repeated = act("epic")
+        self.assertTrue(repeated["already_exists"])
+        self.assertEqual(repeated["id"], pid)
+        self.assertEqual(repeated["assigned"], "335791")
+        self.assertEqual(act("upload", record=flow.read(flow.RECORDS["SYN-001"])), repeated)
+        self.assertEqual({item["id"] for item in request()["profiles"]}, {offline["id"], pid})
+        self.assertEqual(set(flow.read(store)), {offline["id"], pid})
 
         self.assertEqual(request("/api/portal?role=snf&facility=335472")["profiles"], [])
         inbox = request("/api/portal?role=snf&facility=335791")["profiles"]

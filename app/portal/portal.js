@@ -34,7 +34,8 @@ async function perform(work, loading = "") {
   try {
     const message = await work();
     render();
-    $("message").textContent = message || "";
+    $("message").replaceChildren(message || "");
+    return message;
   } catch (error) {
     $("message").textContent = error.message;
   } finally {
@@ -250,6 +251,37 @@ async function switchTo(nextRole, nextFacility = facility) {
   }
 }
 
+function openProfile(id) {
+  if (busy) return;
+  perform(async () => {
+    if (role === "snf") await mutate("open", {id});
+    active = id;
+    selected = null;
+    await refresh();
+  }).then(() => $("profile")?.focus());
+}
+
+async function submitPacket(action, args, success) {
+  const result = await mutate(action, args);
+  if (result.already_exists) {
+    await refresh();
+    const notice = document.createDocumentFragment();
+    const link = document.createElement("a");
+    link.href = "#profile";
+    link.textContent = "Open existing profile";
+    link.onclick = (event) => {
+      event.preventDefault();
+      openProfile(result.id);
+    };
+    notice.append("Profile already exists. ", link);
+    return notice;
+  }
+  active = result.id;
+  selected = null;
+  await refresh();
+  return success;
+}
+
 $("roles").onclick = ({target}) => {
   const next = target.closest("[data-role]")?.dataset.role;
   if (next && next !== role) perform(() => switchTo(next));
@@ -263,10 +295,7 @@ $("workspace").addEventListener("submit", (event) => {
     if (file.size > 990_000) throw Error("Choose a synthetic packet smaller than 1 MB.");
     let record;
     try { record = JSON.parse(await file.text()); } catch { throw Error("The packet is not valid JSON."); }
-    active = (await mutate("upload", {record})).id;
-    selected = null;
-    await refresh();
-    return "Synthetic upload assessed. Review the facility recommendations.";
+    return submitPacket("upload", {record}, "Synthetic upload assessed. Review the facility recommendations.");
   }, "Assessing discharge packet.");
 });
 $("workspace").onclick = ({target}) => {
@@ -280,12 +309,7 @@ $("workspace").onclick = ({target}) => {
     return;
   }
   if (open) {
-    perform(async () => {
-      if (role === "snf") await mutate("open", {id: open});
-      active = open;
-      selected = null;
-      await refresh();
-    }).then(() => $("profile")?.focus());
+    openProfile(open);
   } else if (review) {
     perform(async () => {
       await mutate("review", {key: review, status});
@@ -298,17 +322,16 @@ $("workspace").onclick = ({target}) => {
       if (action === "receiving-inbox") return switchTo("snf", profiles.find((item) => item.id === active)?.assigned);
       if (action === "refresh") return refresh();
       if (action === "epic") {
-        active = (await mutate(action)).id;
-        selected = null;
-      } else {
-        const result = await mutate(action, action === "assign" ? {ccn: selected} : {});
-        if (action === "assign") facility = result.assigned;
+        return submitPacket(action, {}, "Simulated Epic import assessed. No live connection.");
       }
+      const result = await mutate(action, action === "assign" ? {ccn: selected} : {});
+      if (action === "assign") facility = result.assigned;
       await refresh();
       if (action === "assign") return "Nurse's choice recorded. The profile is visible in the receiving SNF inbox.";
-      if (action === "epic") return "Simulated Epic import assessed. No live connection.";
       return "New documents assessed.";
-    }, resetFocus ? "Assessing synthetic documents." : "").then(() => { if (resetFocus) $("profile")?.focus(); });
+    }, resetFocus ? "Assessing synthetic documents." : "").then((message) => {
+      if (resetFocus && typeof message === "string") $("profile")?.focus();
+    });
   }
 };
 $("workspace").onchange = ({target}) => {
