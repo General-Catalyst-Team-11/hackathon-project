@@ -186,7 +186,9 @@ def _stage_by_date(record, doc):
 def clean_facts(record, raw):
     docs = {d["id"]: d for d in record["documents"]}
     stage_ids = [s["stage"] for s in record["episode"]["stages"]]
-    stages = {x["document"]: x["stage"] for x in raw.get("document_stages", []) if x.get("stage") in stage_ids}
+    ds = raw.get("document_stages") or []
+    pairs = ds.items() if isinstance(ds, dict) else ((x.get("document"), x.get("stage")) for x in ds if isinstance(x, dict))
+    stages = {doc: st for doc, st in pairs if doc in docs and st in stage_ids}
     for did, d in docs.items():
         stages.setdefault(did, _stage_by_date(record, d))
     facts, rejected = [], []
