@@ -41,11 +41,21 @@ export function placementLog(profile, facilityName) {
 
 export function planCard(plan, receivingName, actions = "") {
   const approved = plan.status === "approved";
+  const careItems = plan.care_plan_items ?? [];
+  const missing = plan.missing_information ?? [];
+  const provenance = plan.source === "llm"
+    ? pill(`SNF assistant draft · ${plan.model || "LLM"}`, "suggested", "info")
+    : "";
   return `<section class="panel card"><h3>${approved ? "Approved care plan" : "Adapted care plan"} · ${esc(receivingName)}</h3>
-    ${pill(approved ? "Approved" : "Draft pending clinician sign-off", approved ? "confirmed" : "review", approved ? "check" : "clock")}
+    <div class="badges">${pill(approved ? "Approved" : "Draft pending clinician sign-off", approved ? "confirmed" : "review", approved ? "check" : "clock")}${provenance}</div>
+    ${plan.summary ? `<p>${esc(plan.summary)}</p>` : ""}
+    ${careItems.length ? `<div class="group">${careItems.map((item) => `<div class="evidence" data-state="suggested">
+      <p><strong>${esc(words(item.area))} · ${esc(item.owner)} (${esc(item.timing)})</strong></p>
+      <p>${esc(item.action)}</p>${evidence(item.evidence)}</div>`).join("")}</div>` : ""}
     ${plan.adjustments.length ? plan.adjustments.map((item) => `<div class="evidence" data-state="suggested">
       <p><strong>Capability gap:</strong> ${esc(item.gap)}</p><p>${esc(item.proposal)}</p>${evidence(item.evidence)}</div>`).join("") :
-      "<p>No capability-based adjustment was flagged. Review the existing plan before sign-off.</p>"}
+      careItems.length ? "" : "<p>No capability-based adjustment was flagged. Review the existing plan before sign-off.</p>"}
+    ${missing.length ? `<div class="follow-up"><strong>Needs confirmation at handoff</strong>${list(missing)}</div>` : ""}
     ${actions}</section>`;
 }
 
