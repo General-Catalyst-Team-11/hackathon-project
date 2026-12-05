@@ -81,7 +81,7 @@ class Context:
 
     def _med_state(self):
         """Carry-forward medication status per stage: {stage: {drug: {"status", "fact", "started_here"}}}."""
-        documents = {doc["id"]: doc["text"] for doc in self.record["documents"]}
+        documents = {doc["id"]: doc["text"] for doc in self.record.get("documents", [])}
         state, out = {}, {}
         for s in self.stage_ids:
             started = set()
