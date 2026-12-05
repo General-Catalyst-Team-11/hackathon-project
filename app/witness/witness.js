@@ -1,5 +1,6 @@
 // Caregiver call (Handoff Witness) client. Synthetic data only. The server decides what counts; this page shows it.
 import {icon, STATES} from "/design/icons.js";
+import {withAgentThinking} from "/design/agent-thinking.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -397,8 +398,14 @@ async function act(work, loading) {
 }
 
 async function sendTurn(who, text, input) {
-  const res = await api("/api/turn", {speaker: who, text, input});
-  state = await api("/api/state");
+  const send = async () => {
+    const result = await api("/api/turn", {speaker: who, text, input});
+    return [result, await api("/api/state")];
+  };
+  const [res, current] = await (items().some((item) => item.status === "not_yet")
+    ? withAgentThinking($("transcript"), $("turn-thinking"), send, {lock: false}) : send());
+  if (current.session !== state.session || current.transcript.length < state.transcript.length) return res;
+  state = current;
   render();
   const got = res.decisions.filter((d) => d.accepted).map((d) => items().find((i) => i.id === d.item_id)?.label);
   if (got.length) toast(`Covered: ${got.join("; ")}`);
@@ -500,8 +507,9 @@ function resetCall() {
   });
 }
 $("make-brief").addEventListener("click", () => act(async () => {
-  await api("/api/brief", {findings: [...picked]}); return "Talking points drafted. Review them before calling.";
-}, "Drafting talking points on this machine. This takes about 8 seconds."));
+  await withAgentThinking($("main"), $("brief-thinking"), () => api("/api/brief", {findings: [...picked]}));
+  return "Talking points drafted. Review them before calling.";
+}));
 $("finding-picks").addEventListener("change", (e) => {
   if (e.target.type === "checkbox") e.target.checked ? picked.add(e.target.value) : picked.delete(e.target.value);
 });

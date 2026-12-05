@@ -270,6 +270,7 @@ export function createExchange(portal) {
   const workspace = new URLSearchParams(location.search).get("workspace");
   const legacy = workspace === "legacy" || workspace === "";
   const showing = () => !legacy && (portal.role === "hospital" || ["patient", "personas"].includes(view()));
+  const agentView = () => !legacy && ["patient", "personas"].includes(view());
 
   async function load() {
     const key = showing() && ["patient", "personas"].includes(view()) && `${portal.role}/${portal.facility}/${selected()}/${view()}`;
@@ -441,9 +442,11 @@ export function createExchange(portal) {
       button.disabled = cancel.disabled = true;
       $("exchange-sheet-message").textContent = "Recording your decision…";
       try {
+        const before = location.hash;
         const message = await pending(new FormData(form));
         dialog.close();
-        await portal.perform(async () => { await portal.refresh(); return message; });
+        const perform = before !== location.hash && agentView() ? portal.performAgent : portal.perform;
+        await perform(async () => { await portal.refresh(); return message; });
         $("profile")?.focus({preventScroll: true});
       } catch (error) {
         $("exchange-sheet-message").textContent = error.message;
@@ -453,5 +456,5 @@ export function createExchange(portal) {
     });
   }
 
-  return {showing, chrome, load, render, mount, events: {click, change}, legacy};
+  return {showing, agentView, chrome, load, render, mount, events: {click, change}, legacy};
 }

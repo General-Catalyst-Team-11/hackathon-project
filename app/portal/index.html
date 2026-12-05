@@ -38,6 +38,7 @@
   </div>
   <main class="container">
     <p id="message" role="status" aria-live="polite"></p>
+    <div id="agent-thinking" class="card agent-thinking is-floating" role="status" aria-live="polite" hidden></div>
     <section id="refresh-checks" class="panel card" aria-live="polite" hidden></section>
     <div id="workspace">Loading transfer portal.</div>
   </main>
@@ -48,6 +49,7 @@
     </header>
     <div class="sheet-content" id="transfer-sheet-body"></div>
     <div class="sheet-footer">
+      <div id="transfer-agent-thinking" class="agent-thinking" role="status" aria-live="polite" hidden></div>
       <p id="transfer-sheet-message" role="status"></p>
       <button class="button button-default" type="button" id="confirm-transfer">Confirm</button>
     </div>

@@ -273,7 +273,7 @@ export function createHospital(portal) {
       if (action === "withdraw-marketplace") return "Open marketplace offers withdrawn.";
       if (action === "undo-assignment") return "SNF selection cleared.";
       return "New documents assessed.";
-    }, action === "epic" ? "Assessing documents." : "").then(() => {
+    }, action === "epic" ? "Assessing documents." : "", undefined, action === "hospital-agent").then(() => {
       if (["hospital-agent", "next-risk"].includes(action)) document.querySelector("[data-action=next-risk]")?.focus();
       if (action === "reset-demo") document.querySelector(".page-title h1")?.focus();
       if (["epic", "send-marketplace", "withdraw-marketplace", "approve-plan", "deny-plan"].includes(action)) {
