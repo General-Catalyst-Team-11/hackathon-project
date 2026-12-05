@@ -186,6 +186,41 @@ class PortalTest(unittest.TestCase):
                              {pid: p["discharge_status"] for pid, p in profiles.items()})
         self.run_marketplace(exercise, flow.DEMO_PATIENTS)
 
+    def test_approved_demo_transfer_advances_through_bundled_snf_assessments(self):
+        pid = "SYN-105"
+
+        def exercise(request):
+            transfer, = request()["profiles"]
+            ccn = transfer["assigned"]
+            inbox_path = f"/api/portal?role=snf&facility={ccn}"
+
+            def current():
+                profile, = request(inbox_path)["profiles"]
+                return profile
+
+            def advance(profile, expect=200):
+                return request(payload={"action": "advance", "role": "snf", "id": pid, "facility": ccn,
+                                        "offer": profile["receipt"]["offer"], "stage": profile["stage"]},
+                               expect=expect)
+
+            profile = current()
+            self.assertEqual(profile["receipt"]["plan"]["status"], "approved")
+            self.assertEqual(profile["stage"], "hospital_discharge")
+            for stage in ("snf_admission", "snf_day4"):
+                self.assertEqual(profile["next_stage"], stage)
+                previous_docs = set(profile["assessment"]["documents"])
+                updated = advance(profile)
+                profile = current()
+                self.assertEqual(profile, updated)
+                self.assertEqual(profile["stage"], stage)
+                self.assertIn(stage, profile["assessment"]["tiers"])
+                self.assertLess(previous_docs, set(profile["assessment"]["documents"]))
+            self.assertIsNone(profile["next_stage"])
+            self.assertEqual(advance(profile, expect=400)["error"], "No later documents are bundled for this patient.")
+            self.assertEqual(current(), profile)
+
+        self.run_marketplace(exercise, (pid,))
+
     @patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"})
     def test_short_record_fixtures_verify_and_use_only_documents_through_current_stage(self):
         for number in range(101, 111):
