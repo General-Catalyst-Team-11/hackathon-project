@@ -93,7 +93,7 @@ class Context:
                     for name in state:
                         if name == f["drug"] or not same_drug_name(name, f["drug"]):
                             continue
-                        if quotes_switch(f["quote"], f["drug"], name) or (
+                        if quotes_switch(f["quote"], f["drug"], name, stop_quote=f["quote"]) or (
                             documents.get(f["document"], "").count(f["quote"]) == 1
                             and any(
                                 order["document"] == f["document"] and order["drug"] == name

@@ -83,13 +83,25 @@ _MEDICATION_SUFFIX = (
 )
 
 
+def _stop_matches(quote, drug):
+    for candidate in dict.fromkeys((drug, drug.split()[0])):
+        name = rf"\b{re.escape(candidate)}\b"
+        yield from re.finditer(
+            rf"{name}\s+(?:(?:was|is|has been|had been)\s+)?(?:permanently\s+)?{STOP_TERM}"
+            rf"|{STOP_TERM}\s+{name}{_MEDICATION_SUFFIX}",
+            quote, re.I
+        )
+
+
 def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
     stop_span = None
+    stop_actions = []
     if stop_quote is not None:
         start = quote.find(stop_quote)
         if start == -1:
             return False
         stop_span = (start, start + len(stop_quote))
+        stop_actions = [(start + m.start(), start + m.end()) for m in _stop_matches(stop_quote, outgoing)]
     replacement = r"\w" if incoming is None else rf"\b{re.escape(incoming)}\b{_MEDICATION_SUFFIX}"
     for candidate in dict.fromkeys((outgoing, outgoing.split()[0])):
         name = rf"(?P<outgoing>\b{re.escape(candidate)}\b)"
@@ -100,7 +112,10 @@ def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
             rf"{STOP_TERM}\s+{name}\s+and\s+replaced\s+(?:it\s+)?with\s+{replacement}",
         ):
             for match in re.finditer(pattern, quote, re.I):
-                if stop_span is None or (
+                if stop_actions:
+                    if all(match.start() <= start and end <= match.end() for start, end in stop_actions):
+                        return True
+                elif stop_span is None or (
                     stop_span[0] < match.end("outgoing") and match.start("outgoing") < stop_span[1]
                 ):
                     return True
@@ -108,15 +123,7 @@ def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
 
 
 def quotes_stop(quote, drug):
-    for candidate in dict.fromkeys((drug, drug.split()[0])):
-        name = rf"\b{re.escape(candidate)}\b"
-        if re.search(
-            rf"{name}\s+(?:(?:was|is|has been|had been)\s+)?(?:permanently\s+)?{STOP_TERM}"
-            rf"|{STOP_TERM}\s+{name}{_MEDICATION_SUFFIX}",
-            quote, re.I
-        ):
-            return True
-    return quotes_switch(quote, drug)
+    return next(_stop_matches(quote, drug), None) is not None or quotes_switch(quote, drug)
 
 
 def judge(rec, question, drug):

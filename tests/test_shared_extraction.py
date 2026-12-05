@@ -212,9 +212,12 @@ class SharedExtractionTest(unittest.TestCase):
         both = f"{switch} {later_stop}"
         repeated_stop = "Insulin stopped"
         repeated_switch = f"{repeated_stop} and was replaced by insulin glargine."
-        doc["text"] += f"\n{both}\n{repeated_switch} {repeated_stop} at discharge."
+        overlapping_stop = "from insulin to insulin glargine on day 2, then insulin stopped at discharge"
+        overlapping_switch = f"Switched {overlapping_stop}."
+        doc["text"] += f"\n{both}\n{repeated_switch} {repeated_stop} at discharge.\n{overlapping_switch}"
         base = {"kind": "medication", "document": doc["id"]}
-        for order_quote, stop_quote in ((switch, later_stop), (both, later_stop), (repeated_switch, repeated_stop)):
+        for order_quote, stop_quote in ((switch, later_stop), (both, later_stop), (repeated_switch, repeated_stop),
+                                        (overlapping_switch, overlapping_stop), (overlapping_switch, overlapping_switch)):
             with self.subTest(order_quote=order_quote, stop_quote=stop_quote):
                 order = {**base, "quote": order_quote, "drug": "insulin glargine", "action": "new"}
                 stop = {**base, "quote": stop_quote, "drug": "insulin", "action": "stop"}
