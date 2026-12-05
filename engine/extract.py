@@ -10,6 +10,7 @@ import difflib
 import hashlib
 import json
 import re
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -133,6 +134,10 @@ def _norm_with_map(text):
     return "".join(out), idx
 
 
+def _numbers(text):
+    return re.findall(r"\d+(?:\.\d+)?", text)
+
+
 def verify_quote(quote, doc_text, fuzzy_threshold=0.9):
     """Return (exact_span_from_document, method) or (None, reason)."""
     q = (quote or "").strip().strip('"').strip()
@@ -155,7 +160,7 @@ def verify_quote(quote, doc_text, fuzzy_threshold=0.9):
         r = difflib.SequenceMatcher(None, nq, nt[start:start + n], autojunk=False).ratio()
         if r > best:
             best, best_pos = r, start
-    if best >= fuzzy_threshold:
+    if best >= fuzzy_threshold and _numbers(nq) == _numbers(nt[best_pos:best_pos + n]):
         return doc_text[idx[best_pos]: idx[min(best_pos + n, len(idx)) - 1] + 1], f"fuzzy:{best:.2f}"
     return None, f"not_found(best {best:.2f})"
 
