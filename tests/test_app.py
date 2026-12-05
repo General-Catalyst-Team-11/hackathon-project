@@ -27,6 +27,7 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
     assert(stage.textContent.includes("Synthetic, for demonstration"), "synthetic capabilities label");
+    assert(stage.textContent.includes("Infections requiring hospitalization (info only)"), "HAI information label");
     assert(stage.querySelectorAll(".facility-card").length === 3, "planned facility and two alternatives");
     assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "discharge task status");
     assert(!stage.querySelector(".task").textContent.includes("158"), "no day 4 evidence at discharge");
@@ -64,6 +65,18 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector('[data-placement="335791"]').getAttribute("aria-pressed") === "true", "choice shared across stages");
     document.querySelector('[data-stage="snf_day4"]').click();
     assert(stage.querySelector('[data-task="T1"]').checked, "task completion recorded");
+    assert(stage.textContent.includes("Unknown facility (CCN 999999)"), "unknown CCN remains visible");
+    assert(stage.textContent.includes("Unscored: this CCN is not in the facility dataset."), "unknown CCN unscored");
+    assert(stage.textContent.includes("Excluded: Special Focus Facility"), "SFF default exclusion");
+    const override = stage.querySelector('[data-placement="335744"]');
+    override.click();
+    assert(override.getAttribute("aria-pressed") === "false", "cannot override without a reason");
+    stage.querySelector("[data-override-reason]").value = "Patient choice";
+    override.click();
+    assert(override.getAttribute("aria-pressed") === "true", "can record documented override");
+    assert(stage.querySelector("#placement-record").textContent.includes("Override reason: Patient choice"), "reason displayed");
+    const review = JSON.parse(localStorage.getItem(Object.keys(localStorage)[0]));
+    assert(review.overrideReason === "Patient choice", "override reason recorded locally");
     document.body.dataset.appSmoke = "passed";
   } catch (error) {
     document.body.dataset.appSmoke = error.message;
@@ -84,6 +97,8 @@ class AppTest(unittest.TestCase):
     def test_review_and_day4_alert(self):
         record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())
         raw = json.loads((ROOT / "engine/fixtures/SYN-001_raw_extraction.json").read_text())
+        day4 = next(stage for stage in record["episode"]["stages"] if stage["stage"] == "snf_day4")
+        day4.update(planned_facility={"ccn": "335744"}, facility={"ccn": "999999"})
         _, facts, rejected = extract.clean_facts(record, raw)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

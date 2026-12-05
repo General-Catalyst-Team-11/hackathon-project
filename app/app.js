@@ -36,8 +36,15 @@ function evidence(items, periods) {
   </details>`;
 }
 
-function facilityCard(facility, role, distance, selected) {
+function facilityCard(facility, role, distance, selected, overrideReason) {
   const { name, city, ccn, context, periods } = facility;
+  if (context.assessment_status === "unscored") {
+    return `<article class="card facility-card">
+      <p class="eyebrow">${esc(role)}</p><h4>${esc(name)} (CCN ${esc(ccn)})</h4>
+      <p>Unscored: this CCN is not in the facility dataset.</p>
+    </article>`;
+  }
+  const excluded = context.assessment_status === "excluded";
   const metrics = [
     ["Overall rating", context.overall_rating, " / 5"],
     ["Staffing rating", context.staffing_rating, " / 5"],
@@ -48,9 +55,11 @@ function facilityCard(facility, role, distance, selected) {
   return `<article class="card facility-card">
     <p class="eyebrow">${esc(role)}</p><h4>${esc(name)}</h4>
     <p class="muted">${esc(city)} · CCN ${esc(ccn)}</p>
+    ${excluded ? `<p class="badge high">Excluded: Special Focus Facility</p>
+      <p><label>Override reason <input type="text" data-override-reason required value="${esc(selected ? overrideReason : "")}"></label></p>` : ""}
     <p class="source">Distance: ${distance ? `${esc(distance)} · <a href="../data/synthetic/facility_profiles_synthetic.json">Synthetic demo profile</a>` : "Not reported"}</p>
     <div class="actions">
-      <button type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="Record placement choice: ${esc(name)}">Record placement choice</button>
+      <button type="button" data-placement="${esc(ccn)}" aria-pressed="${selected}" aria-label="Record placement choice: ${esc(name)}">${excluded ? "Record override" : "Record placement choice"}</button>
     </div>
     <dl class="metrics">${metrics.map(([label, value, unit = ""]) =>
       `<div><dt>${label}</dt><dd>${present(value) ? esc(value) + unit : "Not reported"}</dd></div>`).join("")}</dl>
@@ -59,6 +68,10 @@ function facilityCard(facility, role, distance, selected) {
       esc(context.discharge_to_community_pct) + "%" : "Not reported"}</dd></div></dl>
     <p>${esc(context.discharge_to_community_vs_national)}</p>
     <p class="source"><a href="${cmsQrp}">CMS fykj-qjee</a> · Measurement period: ${esc(periods?.qrp_dtc || "Not provided")}</p>
+    <dl class="metrics"><div><dt>Infections requiring hospitalization (info only)</dt><dd>${present(context.hai_pct) ?
+      esc(context.hai_pct) + "%" : "Not reported"}</dd></div></dl>
+    <p>${esc(context.hai_vs_national)}</p>
+    <p class="source"><a href="${cmsQrp}">CMS fykj-qjee</a> · Measurement period: ${esc(periods?.qrp_hai || "Not provided")}</p>
     <div class="capabilities"><p class="eyebrow">Synthetic, for demonstration</p>
       <dl class="metrics">
         <div><dt>Staff languages</dt><dd>${esc(context.staff_languages_synthetic?.join(", ") || "Not reported")}</dd></div>
@@ -78,14 +91,14 @@ function show(data, tierRules, distances) {
   ]);
   const stages = [...Object.keys(stageLabels).filter((key) => stagesPresent.delete(key)), ...stagesPresent];
   const key = `transition-review:${data.patient_id}:${data.generated_at}`;
-  let reviews = {}, completed = {}, placement = null;
+  let reviews = {}, completed = {}, placement = null, overrideReason = "";
   try {
-    ({ reviews = {}, completed = {}, placement = null } = JSON.parse(localStorage.getItem(key) || "{}"));
+    ({ reviews = {}, completed = {}, placement = null, overrideReason = "" } = JSON.parse(localStorage.getItem(key) || "{}"));
   } catch {
     // Review still works in memory if browser storage is unavailable.
   }
   function save() {
-    try { localStorage.setItem(key, JSON.stringify({ reviews, completed, placement })); } catch {}
+    try { localStorage.setItem(key, JSON.stringify({ reviews, completed, placement, overrideReason })); } catch {}
   }
   const reviewStatus = (finding) => reviews[finding.id] ?? finding.review_status;
   const findingsAt = (stage) => findings.filter((item) => item.stages.includes(stage));
@@ -177,7 +190,7 @@ function show(data, tierRules, distances) {
         <header class="lane-heading"><h3>${label}</h3><span class="count">${laneFindings.length}</span></header>
         ${laneFindings.length ? laneFindings.map((item) => findingCard(item, stageFacilities)).join("") : '<p class="empty">No findings reported at this stage.</p>'}
         ${vector === "facility" && facilityCards.length ? `<p class="placement-record" id="placement-record" role="status"></p>
-          ${facilityCards.map(([item, role]) => facilityCard(item, role, distances.get(item.ccn), placement === item.ccn)).join("")}` : ""}
+          ${facilityCards.map(([item, role]) => facilityCard(item, role, distances.get(item.ccn), placement === item.ccn, overrideReason)).join("")}` : ""}
       </section>`;
     }).join("")}</div>`;
     function updatePending() {
@@ -189,7 +202,8 @@ function show(data, tierRules, distances) {
       const record = $("placement-record");
       if (!record) return;
       const selected = [...facilities, ...alternatives].find((item) => item.ccn === placement);
-      record.textContent = selected ? `Placement decision record: ${selected.name}. This app does not change placement.` : "No placement choice recorded. Recording a choice does not change placement.";
+      const reason = overrideReason ? ` Override reason: ${overrideReason}.` : "";
+      record.textContent = selected ? `Placement decision record: ${selected.name}.${reason} This app does not change placement.` : "No placement choice recorded. Recording a choice does not change placement.";
       for (const button of $("stage").querySelectorAll("[data-placement]")) {
         button.setAttribute("aria-pressed", String(button.dataset.placement === placement));
       }
@@ -198,7 +212,16 @@ function show(data, tierRules, distances) {
     $("stage").onclick = (event) => {
       const choice = event.target.closest("button[data-placement]");
       if (choice) {
-        placement = placement === choice.dataset.placement ? null : choice.dataset.placement;
+        const ccn = choice.dataset.placement;
+        const input = choice.closest(".facility-card").querySelector("[data-override-reason]");
+        const reason = input?.value.trim() ?? "";
+        if (input && placement !== ccn && !reason) {
+          input.value = "";
+          input.reportValidity();
+          return;
+        }
+        placement = placement === ccn ? null : ccn;
+        overrideReason = placement ? reason : "";
         save();
         updatePlacement();
         return;
