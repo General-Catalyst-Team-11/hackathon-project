@@ -1,53 +1,211 @@
 {
-  "_note": "Team-set demo values, not clinical standards. PENDING clinician review: replace with the clinician's rules table. Every threshold here is shown in the app as a team-set value.",
-  "version": "0.1-draft",
+  "_note": "Team-set demo values, not clinical standards. Approved by the team clinician Dec 4, 2026 (see docs/clinical_rules.md, which maps every rule id below and lists rules not yet coded). Every threshold is shown in the app as a team-set value.",
+  "version": "1.0",
   "high_risk_medication_classes": {
-    "anticoagulant": ["enoxaparin", "heparin", "dalteparin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "warfarin", "fondaparinux"],
-    "insulin": ["insulin"],
-    "opioid": ["oxycodone", "hydrocodone", "morphine", "hydromorphone", "fentanyl", "tramadol", "methadone", "codeine", "oxymorphone", "tapentadol"]
+    "anticoagulant": [
+      "enoxaparin",
+      "heparin",
+      "dalteparin",
+      "apixaban",
+      "rivaroxaban",
+      "dabigatran",
+      "edoxaban",
+      "warfarin",
+      "fondaparinux"
+    ],
+    "insulin": [
+      "insulin"
+    ],
+    "opioid": [
+      "oxycodone",
+      "hydrocodone",
+      "morphine",
+      "hydromorphone",
+      "fentanyl",
+      "tramadol",
+      "methadone",
+      "codeine",
+      "oxymorphone",
+      "tapentadol"
+    ]
   },
-  "bleeding_risk_with_anticoagulant": ["ibuprofen", "naproxen", "ketorolac", "diclofenac", "meloxicam", "celecoxib", "aspirin", "clopidogrel"],
+  "bleeding_risk_with_anticoagulant": [
+    "ibuprofen",
+    "naproxen",
+    "ketorolac",
+    "diclofenac",
+    "meloxicam",
+    "celecoxib",
+    "aspirin",
+    "clopidogrel"
+  ],
   "tiers": {
-    "1": {"label": "Tier 1", "cadence": "Licensed nurse assessment at least every 12 hours", "setting": "SNF"},
-    "2": {"label": "Tier 2", "cadence": "Daily check-in", "setting": "Home with home health and a caregiver"},
-    "3": {"label": "Tier 3", "cadence": "2 or 3 times a week", "setting": "Home with outpatient follow-up"}
+    "1": {
+      "label": "Tier 1",
+      "cadence": "Licensed nurse assessment at least every 12 hours",
+      "setting": "SNF"
+    },
+    "2": {
+      "label": "Tier 2",
+      "cadence": "Daily check-in",
+      "setting": "Home with home health and a caregiver"
+    },
+    "3": {
+      "label": "Tier 3",
+      "cadence": "2 or 3 times a week",
+      "setting": "Home with outpatient follow-up"
+    }
   },
   "tier_rules": {
     "tier1_any": [
-      {"id": "mobility_dependent", "factor": "mobility", "levels": ["dependent"], "reason": "Cannot transfer or walk without hands-on help"},
-      {"id": "cognition_impaired_alone", "factor": "cognition", "levels": ["impaired"], "requires_no_caregiver": true, "reason": "Cognition impaired with no caregiver"},
-      {"id": "vitals_unstable", "factor": "vitals", "levels": ["unstable"], "reason": "Vital signs unstable"},
-      {"id": "mobility_assisted_alone", "factor": "mobility", "levels": ["assisted"], "requires_no_caregiver": true, "reason": "Needs hands-on help to move and has no caregiver"}
+      {
+        "id": "mobility_dependent",
+        "factor": "mobility",
+        "levels": [
+          "dependent"
+        ],
+        "reason": "Cannot transfer or walk without hands-on help",
+        "clinical_rule": "T1-a"
+      },
+      {
+        "id": "cognition_impaired_alone",
+        "factor": "cognition",
+        "levels": [
+          "impaired"
+        ],
+        "requires_no_caregiver": true,
+        "reason": "Cognition impaired with no caregiver",
+        "clinical_rule": "T1-b (partial) + G-1"
+      },
+      {
+        "id": "vitals_unstable",
+        "factor": "vitals",
+        "levels": [
+          "unstable"
+        ],
+        "reason": "Vital signs unstable",
+        "clinical_rule": "T1-c"
+      },
+      {
+        "id": "mobility_assisted_alone",
+        "factor": "mobility",
+        "levels": [
+          "assisted"
+        ],
+        "requires_no_caregiver": true,
+        "reason": "Needs hands-on help to move and has no caregiver",
+        "clinical_rule": "G-1"
+      }
     ],
     "tier2_any": [
-      {"id": "mobility_needs_help", "factor": "mobility", "levels": ["assisted", "supervised"], "reason": "Needs help or supervision to move"},
-      {"id": "high_risk_meds", "factor": "high_risk_medications", "min_count": 1, "reason": "On a high-risk medication"},
-      {"id": "wound_care", "factor": "wound", "levels": ["needs_care"], "reason": "Wound needs nursing care"},
-      {"id": "vitals_abnormal", "factor": "vitals", "levels": ["abnormal"], "reason": "Vital signs abnormal"},
-      {"id": "cognition_impaired", "factor": "cognition", "levels": ["impaired"], "reason": "Cognition impaired"},
-      {"id": "readmission_high", "factor": "readmission_risk", "levels": ["high"], "reason": "High readmission risk"}
+      {
+        "id": "mobility_needs_help",
+        "factor": "mobility",
+        "levels": [
+          "assisted",
+          "supervised"
+        ],
+        "reason": "Needs help or supervision to move",
+        "clinical_rule": "T2-a"
+      },
+      {
+        "id": "high_risk_meds",
+        "factor": "high_risk_medications",
+        "min_count": 1,
+        "reason": "On a high-risk medication",
+        "clinical_rule": "T2-b"
+      },
+      {
+        "id": "wound_care",
+        "factor": "wound",
+        "levels": [
+          "needs_care"
+        ],
+        "reason": "Wound needs nursing care",
+        "clinical_rule": "T2 (wound needing nursing care)"
+      },
+      {
+        "id": "vitals_abnormal",
+        "factor": "vitals",
+        "levels": [
+          "abnormal"
+        ],
+        "reason": "Vital signs abnormal",
+        "clinical_rule": "T2 (abnormal vitals)"
+      },
+      {
+        "id": "cognition_impaired",
+        "factor": "cognition",
+        "levels": [
+          "impaired"
+        ],
+        "reason": "Cognition impaired",
+        "clinical_rule": "T2-c"
+      },
+      {
+        "id": "readmission_high",
+        "factor": "readmission_risk",
+        "levels": [
+          "high"
+        ],
+        "reason": "High readmission risk",
+        "clinical_rule": "T2 (HOSPITAL score >= 7)"
+      }
     ],
-    "tier1_supporting_factors": ["high_risk_medications", "caregiver"],
+    "tier1_supporting_factors": [
+      "high_risk_medications",
+      "caregiver"
+    ],
     "tier2_requires_caregiver_supervision": true,
-    "required_factors": ["mobility", "cognition", "caregiver", "wound", "vitals"]
+    "required_factors": [
+      "mobility",
+      "cognition",
+      "caregiver",
+      "wound",
+      "vitals"
+    ]
   },
   "communication": {
     "significant_change_update_window_hours": 24,
-    "teach_back_required_for": ["high_risk_medication_started", "bleeding_risk_medication_with_anticoagulant"],
-    "blocks_tier_step_down": true
+    "teach_back_required_for": [
+      "high_risk_medication_started",
+      "bleeding_risk_medication_with_anticoagulant"
+    ],
+    "blocks_tier_step_down": true,
+    "clinical_rules": {
+      "significant_change_update_window_hours": "C-4",
+      "teach_back_required_for": "C-3",
+      "blocks_tier_step_down": "G-2"
+    }
   },
   "facility": {
     "hard_flags": {
-      "special_focus_status": ["SFF", "SFF Candidate"],
-      "abuse_icon": ["Y"],
+      "special_focus_status": [
+        "SFF",
+        "SFF Candidate"
+      ],
+      "abuse_icon": [
+        "Y"
+      ],
       "overall_rating_at_or_below": 1
     },
     "tier1_fit_flags": {
       "adjusted_rn_hours_below_metro_percentile": 25,
-      "short_stay_outcomes_worse_than_national": ["qrp_dtc_vs_national", "qrp_ppr_vs_national", "qrp_hai_vs_national"]
+      "short_stay_outcomes_worse_than_national": [
+        "qrp_dtc_vs_national",
+        "qrp_ppr_vs_national",
+        "qrp_hai_vs_national"
+      ]
     },
     "language_mismatch_flag": true,
-    "unmet_capability_flag": true
+    "unmet_capability_flag": true,
+    "clinical_rules": {
+      "hard_flags": "FAC-1, FAC-2 (SFF currently high, not yet block-with-override)",
+      "adjusted_rn_hours_below_metro_percentile": "FAC-4 (25th percentile = 0.49)",
+      "short_stay_outcomes_worse_than_national": "FAC-3, FAC-5, FAC-6",
+      "language_mismatch_flag": "FAC-8",
+      "unmet_capability_flag": "FAC-7"
+    }
   },
   "severity": {
     "tier": "info",
@@ -55,5 +213,78 @@
     "fit": "high",
     "hard_flag": "high",
     "language_only": "medium"
+  },
+  "pending_implementation": {
+    "_note": "Accepted by the clinician, not yet coded. See docs/implementation_plan.md for order and acceptance tests.",
+    "T1-b": {
+      "rule": "Delirium positive in last 48 h (4AT >= 4 or CAM positive) -> Tier 1 regardless of caregiver",
+      "needs": "cognition level 'delirium_active' from extraction"
+    },
+    "T1-c_thresholds": {
+      "systolic_bp_low": 90,
+      "systolic_bp_high": 180,
+      "vasopressor_within_hours": 24
+    },
+    "T1-d": {
+      "rule": "Complex wound (aseptic dressing with prescription treatment, stage 3 or 4, wound vac) -> Tier 1",
+      "needs": "wound level 'complex'"
+    },
+    "G-1_no_caregiver": {
+      "rule": "Caregiver documented as not available -> stay in Tier 1 setting; unknown -> name as missing"
+    },
+    "C-1": {
+      "rule": "Discharge summary missing any handoff element",
+      "elements": [
+        "medication list with change reasons",
+        "resume criteria for held medications",
+        "anticoagulant stop date",
+        "caregiver contact",
+        "pending tasks"
+      ],
+      "severity": "medium"
+    },
+    "C-2": {
+      "rule": "No caregiver name, relationship and phone recorded, or caregiver not notified of transfer (NY CARE Act)",
+      "severity": "medium"
+    },
+    "C-4_significant_change_triggers": {
+      "systolic_bp_high_two_readings": 150,
+      "systolic_bp_low": 90,
+      "events": [
+        "new high-alert or interacting order",
+        "fall",
+        "tier change",
+        "discharge plan change"
+      ],
+      "fall_with_injury_severity": "high"
+    },
+    "C-5": {
+      "rule": "No caregiver contact for more than N hours during SNF stay",
+      "hours": 72,
+      "severity": "low"
+    },
+    "C-6": {
+      "rule": "Caregiver preferred language is not English and no documented qualified interpreter use",
+      "severity": "medium"
+    },
+    "C-7": {
+      "rule": "Tier change or new high finding with no SBAR note back to hospital or PCP",
+      "severity": "low"
+    },
+    "FAC-1_block": {
+      "rule": "special_focus_status == SFF -> exclude from default ranking; care manager may override with a documented reason"
+    },
+    "FAC-3_high": {
+      "rule": "qrp_ppr_vs_national == Worse -> high on its own"
+    },
+    "FAC_rollup": {
+      "rule": "1 fit flag -> medium; 2 or more fit flags -> high",
+      "applies_to": [
+        "FAC-4",
+        "FAC-5",
+        "FAC-6",
+        "FAC-8"
+      ]
+    }
   }
 }

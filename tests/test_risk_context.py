@@ -34,7 +34,8 @@ def run_variant(edit):
 class TestRiskContext(unittest.TestCase):
     def test_demo_patient_fall_raises_oxycodone(self):
         f = oxy(run(SYN001))
-        self.assertEqual(f["severity_before_context"], "medium")
+        # Opioid discrepancies are high before context (clinician rules table SEV-HIGH, Dec 4, 2026).
+        self.assertEqual(f["severity_before_context"], "high")
         self.assertEqual(f["severity"], "high")
         self.assertEqual(f["risk_factors"][0]["evidence"]["source"], "DOC-02")
 
@@ -54,7 +55,7 @@ class TestRiskContext(unittest.TestCase):
                 d["text"] = d["text"].replace("after a fall at home", "at home").replace("Fall precautions", "Precautions").replace("fracture", "injury")
             rec["episode"]["reason"] = "Left femoral neck"
         f = oxy(run_variant(edit))
-        self.assertEqual(f["severity"], "medium")
+        self.assertEqual(f["severity"], "high")  # opioid class sets high; no diagnosis adds no risk factor
         self.assertNotIn("risk_factors", f)
 
     def test_history_list_used_when_no_document(self):
