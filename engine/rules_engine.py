@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 from engine import facilities as fac
+from med_engine.normalize import same_drug_name
 
 RULES = json.loads((Path(__file__).parent / "rules.json").read_text())
 LEVEL_RANK = {"mobility": ["independent", "supervised", "assisted", "dependent"]}
@@ -85,6 +86,10 @@ class Context:
             for f in self.facts_at(s, "medication"):
                 a = f.get("action", "listed")
                 status = {"hold": "held", "stop": "stopped"}.get(a, "active")
+                if a == "stop":
+                    for name in state:
+                        if same_drug_name(name, f["drug"]):
+                            state[name] = {"status": status, "fact": f}
                 if a in ("new",) or (a in ("continue", "resume", "change") and f["drug"] not in state and s != self.stage_ids[0]):
                     if f["drug"] not in state or state[f["drug"]]["status"] == "stopped":
                         started.add(f["drug"])

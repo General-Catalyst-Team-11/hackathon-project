@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from engine import extract, llm, pipeline
+from engine import extract, llm, pipeline, rules_engine
 from med_engine.intent import shared_intent
 
 
@@ -104,6 +104,15 @@ class SharedExtractionTest(unittest.TestCase):
                 output = pipeline.run(self.record, {"facts": verified, "rejected": rejected})
                 self.assertEqual(any(f["type"] == "omission" and f["concerns"] == ["atorvastatin"]
                                      for f in output["findings"]), omitted)
+
+    def test_monitoring_drops_discontinued_insulin_at_and_after_discharge(self):
+        _, facts, rejected = extract.clean_facts(self.record, self.raw)
+        self.assertEqual(rejected, [])
+        ctx = rules_engine.Context(self.record, {"facts": facts})
+        for stage in ("inpatient", "hospital_discharge", "snf_admission", "snf_day4"):
+            with self.subTest(stage=stage):
+                names = [drug for drug, _, _ in ctx.high_risk_meds(stage)]
+                self.assertEqual("insulin lispro" in names, stage == "inpatient")
 
     def test_shared_stop_accepts_base_name_but_not_a_different_formulation(self):
         stage = "hospital_discharge"

@@ -13,6 +13,7 @@ import re
 import urllib.request
 
 from .evidence import sentences, verify
+from .normalize import same_drug_name
 
 PROMPT = """You check medication changes in a patient's care transition.
 Answer ONLY from the documents below. Do not use outside knowledge.
@@ -86,16 +87,11 @@ def judge(rec, question, drug):
 
 
 def shared_intent(rec, drug, stage):
-    name = drug.strip().casefold()
-    words = name.split()
     for fact in rec["_shared_facts"]:
         if fact["kind"] != "medication" or fact["action"] != "stop" or fact["stage"] != stage:
             continue
         extracted = fact["drug"].strip()
-        extracted_words = extracted.casefold().split()
-        if (not words or not extracted_words or
-                (extracted.casefold() != name
-                 and not (min(len(words), len(extracted_words)) == 1 and words[0] == extracted_words[0]))):
+        if not same_drug_name(extracted, drug):
             continue
         ev = {"source": fact["document"], "quote": fact["quote"]}
         if (verify(rec, ev) and re.search(rf"\b{re.escape(extracted)}\b", ev["quote"], re.I)
