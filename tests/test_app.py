@@ -126,6 +126,7 @@ class AppTest(unittest.TestCase):
         profile.update(assigned=ccn, receipt={"status": "pending", "offer": "fixture"})
         payload = {"profiles": [flow.view(profile, ccn)],
                    "facilities": [{"ccn": ccn, "name": "Central Queens Rehab & Nursing Center"}]}
+        hospital_payload = {**payload, "profiles": [flow.view(profile)]}
         match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
         self.assertTrue(any(item["source"].startswith("CMS 4pq5-n9py") for item in match["evidence"]))
         with tempfile.TemporaryDirectory() as temporary:
@@ -137,9 +138,12 @@ class AppTest(unittest.TestCase):
             script = """
 <script>
 const payload = %s;
+const hospitalPayload = %s;
 const release = %s;
 window.fetch = async (url) => {
-  if (url !== "/api/portal/epic-refresh") return new Response(JSON.stringify(payload));
+  if (url !== "/api/portal/epic-refresh") {
+    return new Response(JSON.stringify(url.includes("role=snf") ? payload : hospitalPayload));
+  }
   const checks = ["extraction", "medication", "interactions", "monitoring", "facility", "ranking"];
   const events = checks.flatMap(step => [{step, status: "running"}, {step, status: "done"}]);
   events.push({id: payload.profiles[0].id});
@@ -160,10 +164,17 @@ const observer = new MutationObserver(() => {
     if (matchMedia("(prefers-color-scheme: dark)").matches
         && matchMedia("(prefers-contrast: more)").matches && contrastColor === "rgb(60, 60, 67)"
         && getComputedStyle(document.body).backgroundColor === "rgb(242, 242, 247)"
-        && feed?.querySelector("[data-action=epic]") && feed.nextElementSibling === board
+        && getComputedStyle(board).backgroundColor === "rgb(255, 255, 255)"
+        && feed?.querySelector("[data-action=epic]") && feed.nextElementSibling?.contains(board)
         && !document.querySelector("[data-action=transfer-profiles]")
         && document.querySelector("[data-role=snf]")) {
       document.body.dataset.landingSmoke = "passed";
+    }
+    const sections = [...board.querySelectorAll(":scope > details")];
+    const statuses = ["needs_new_discharge", "awaiting_snf_placement", "tasks_pending_from_snf_nurse", "placed_in_snf"];
+    if (sections.length === statuses.length && sections.every((section, i) => section.classList.contains(statuses[i]))) {
+      sections[2].querySelector("summary").click();
+      document.body.dataset.statusOrder = "passed";
     }
     step = -1;
     refreshStart = performance.now();
@@ -178,11 +189,23 @@ const observer = new MutationObserver(() => {
     if (refreshInProgress && bar && bar.value === bar.max && performance.now() - refreshStart >= 4900) {
       document.body.dataset.refreshSmoke = "passed";
     }
+    const sidebar = document.querySelector("#patient-sidebar:not([hidden])");
+    const board = document.querySelector(".discharge-board");
+    const selected = board?.querySelector('[data-open][aria-current="true"]');
+    if (sidebar?.contains(document.querySelector("#profile")) && selected
+        && !board.querySelector(".tasks_pending_from_snf_nurse").open
+        && sidebar.querySelector(".patient-summary > summary")) {
+      document.body.dataset.sidebarSmoke = "passed";
+    }
     step = -2;
-    document.querySelector("[data-action=back-to-landing]").click();
-  } else if (step === -2 && document.querySelector(".discharge-board")) {
-    step = 1;
-    document.querySelector("[data-role=snf]").click();
+    setTimeout(() => {
+      document.querySelector("[data-action=close-sidebar]").click();
+      if (document.querySelector("#patient-sidebar[hidden]") && !document.querySelector("[data-open][aria-current]")) {
+        document.body.dataset.sidebarClose = "passed";
+      }
+      step = 1;
+      document.querySelector("[data-role=snf]").click();
+    }, 0);
   } else if (step === 1 && document.querySelector("#facility")) {
     step++;
     const facility = document.querySelector("#facility");
@@ -203,7 +226,8 @@ const observer = new MutationObserver(() => {
 });
 observer.observe(document.querySelector("#workspace"), {childList: true});
 </script>
-""" % (json.dumps(payload).replace("<", "\\u003c"), json.dumps(match["periods"]["staffing"]))
+""" % (json.dumps(payload).replace("<", "\\u003c"), json.dumps(hospital_payload).replace("<", "\\u003c"),
+       json.dumps(match["periods"]["staffing"]))
             (root / "index.html").write_text(html.replace("</body>", script + "</body>"))
             handler = functools.partial(QuietHandler, directory=root)
             with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
@@ -223,6 +247,9 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
         self.assertIn('data-staffing-smoke="passed"', body_tag)
         self.assertIn('data-landing-smoke="passed"', body_tag)
         self.assertIn('data-refresh-smoke="passed"', body_tag)
+        self.assertIn('data-status-order="passed"', body_tag)
+        self.assertIn('data-sidebar-smoke="passed"', body_tag)
+        self.assertIn('data-sidebar-close="passed"', body_tag)
 
     def test_review_and_day4_alert(self):
         record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())

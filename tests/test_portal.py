@@ -14,7 +14,7 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
-    def test_marketplace_broadcast_first_accept_and_admission(self):
+    def test_marketplace_broadcast_provisional_acceptance_and_first_approval(self):
         def exercise(request):
             pid = "SYN-001"
             def act(action, facility=None, expect=200, **fields):
@@ -42,12 +42,27 @@ class PortalTest(unittest.TestCase):
                 act("open", ccn, offer=offer)
                 self.assertEqual(len(inbox(ccn)[0]["placement_messages"]), 3)
             with ThreadPoolExecutor(max_workers=2) as workers:
-                responses = list(workers.map(lambda ccn: act("accept-transfer", ccn, expect=(200, 409),
+                responses = list(workers.map(lambda ccn: act("accept-transfer", ccn,
                                                             offer=offer, reason="Staffing confirmed."),
                                              initial["marketplace_candidates"]))
-            self.assertEqual(sum("error" in item for item in responses), 1)
-            winner = next(p for p in request()["profiles"] if p["id"] == pid)
-            self.assertEqual(winner["discharge_status"], "awaiting_snf_placement")
+            self.assertTrue(all(item["receipt"]["status"] == "provisional" for item in responses))
+            draft = inbox("335472")[0]["receipt"]["plan"]
+            self.assertEqual(draft["status"], "draft")
+            adjustment, = draft["adjustments"]
+            self.assertIn("CG-1 prefers Spanish", adjustment["gap"])
+            self.assertEqual(len(adjustment["evidence"]), 2)
+            awaiting = next(p for p in request()["profiles"] if p["id"] == pid)
+            self.assertEqual(awaiting["discharge_status"], "awaiting_snf_placement")
+            self.assertIsNone(awaiting["assigned"])
+            act("advance", "335472", offer=offer, stage="hospital_discharge", expect=409)
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                decisions = list(workers.map(lambda ccn: act("approve-plan", ccn=ccn, offer=offer, expect=(200, 409)),
+                                             initial["marketplace_candidates"]))
+            self.assertEqual(sum("error" in item for item in decisions), 1)
+            winner = next(item for item in decisions if "error" not in item)
+            self.assertEqual(winner["discharge_status"], "placed_in_snf")
+            self.assertEqual(winner["stage"], "hospital_discharge")
+            self.assertEqual(winner["receipt"]["plan"]["status"], "approved")
             ccn = winner["assigned"]
             other = next(item for item in initial["marketplace_candidates"] if item != ccn)
             self.assertEqual(inbox(other)[0]["receipt"]["status"], "placed_elsewhere")
@@ -58,6 +73,49 @@ class PortalTest(unittest.TestCase):
             placed = act("advance", ccn, offer=offer, stage="hospital_discharge")
             self.assertEqual(placed["discharge_status"], "placed_in_snf")
             self.assertEqual(placed["stage"], "snf_admission")
+        self.run_marketplace(exercise)
+
+    def test_marketplace_rank_denial_and_reset(self):
+        def exercise(request):
+            def act(action, pid="SYN-001", role="hospital", expect=200, **fields):
+                return request(payload={"action": action, "id": pid, "role": role, **fields}, expect=expect)
+            first = act("send-marketplace")["marketplace"]["offer"]
+            act("send-marketplace", "SYN-002")
+            ccn = "335472"
+            path = f"/api/portal?role=snf&facility={ccn}"
+            inbox = request(path)["profiles"]
+            self.assertEqual([p["id"] for p in inbox], ["SYN-001", "SYN-002"])
+            self.assertGreater(inbox[0]["receiving_fit"]["score"], inbox[1]["receiving_fit"]["score"])
+            self.assertEqual(inbox[1]["receiving_fit"], {
+                "score": 63,
+                "reasons": ["Tier-based staffing and outcome checks not assessed",
+                            "Patient-specific care capability checks not assessed", "Reported open beds: 3"],
+            })
+            self.assertNotEqual(inbox[0]["referral"]["hospital"], inbox[1]["referral"]["hospital"])
+            for referral in inbox:
+                match = next(m for m in referral["assessment"]["recommendations"] if m["ccn"] == ccn)
+                self.assertEqual(match["placement_fit"], referral["receiving_fit"])
+            act("accept-transfer", role="snf", facility=ccn, offer=first)
+            act("deny-plan", ccn=ccn, offer=first, expect=400)
+            denied = act("deny-plan", ccn=ccn, offer=first, note="Interpreter not confirmed.")
+            self.assertEqual(denied["discharge_status"], "tasks_pending_from_snf_nurse")
+            self.assertEqual(denied["marketplace"]["offers"]["335791"]["status"], "pending")
+            self.assertNotIn(ccn, denied["marketplace_candidates"])
+            self.assertEqual(request(path)["profiles"][-1]["receipt"]["status"], "plan_denied")
+            act("accept-transfer", role="snf", facility=ccn, offer=first, expect=409)
+            act("withdraw-marketplace", offer=first)
+            resent = act("send-marketplace", offer=first)
+            self.assertNotIn(ccn, resent["marketplace"]["offers"])
+            act("approve-plan", ccn=ccn, offer=first, expect=409)
+            act("reset-demo", role="snf", expect=400)
+            act("reset-demo")
+            profiles = request()["profiles"]
+            self.assertEqual({p["id"] for p in profiles}, {"SYN-001", "SYN-002"})
+            for p in profiles:
+                self.assertEqual(p["discharge_status"], "needs_new_discharge")
+                self.assertNotIn("marketplace", p)
+                self.assertNotIn("rejections", p)
+            self.assertFalse(request(path)["profiles"])
         self.run_marketplace(exercise)
 
     def test_marketplace_withdraw_and_all_reject(self):
@@ -89,8 +147,35 @@ class PortalTest(unittest.TestCase):
             act("send-marketplace", offer=second, expect=400)
         self.run_marketplace(exercise)
 
-    def run_marketplace(self, exercise):
+    def test_expanded_demo_seed_and_reset(self):
+        def exercise(request):
+            profiles = {p["id"]: p for p in request()["profiles"]}
+            self.assertEqual(set(profiles), {
+                "SYN-001", "SYN-002", "SYN-003", "SYN-004", "SYN-005",
+                *(f"SYN-{n}" for n in range(101, 111)),
+            })
+            for pid in ("SYN-001", "SYN-002"):
+                self.assertEqual(profiles[pid]["discharge_status"], "needs_new_discharge")
+                self.assertNotIn("marketplace", profiles[pid])
+            self.assertEqual({p["discharge_status"] for p in profiles.values()}, {
+                "needs_new_discharge", "tasks_pending_from_snf_nurse", "awaiting_snf_placement", "placed_in_snf",
+            })
+            for pid, p in profiles.items():
+                if pid not in ("SYN-001", "SYN-002"):
+                    self.assertEqual(p["assessment"]["tiers"], {})
+                    self.assertIn("not scored", " ".join(p["assessment"]["limits"]))
+                    self.assertTrue(all(r["tier"] is None for r in p["assessment"]["recommendations"]))
+                    self.assertTrue(all(f["vector"] == "medication" for f in p["assessment"]["findings"]["findings"]))
+            self.assertTrue(profiles["SYN-108"]["assessment"]["findings"]["findings"])
+            request(payload={"role": "hospital", "action": "send-marketplace", "id": "SYN-001"})
+            request(payload={"role": "hospital", "action": "reset-demo"})
+            self.assertEqual({p["id"]: p["discharge_status"] for p in request()["profiles"]},
+                             {pid: p["discharge_status"] for pid, p in profiles.items()})
+        self.run_marketplace(exercise, flow.DEMO_PATIENTS)
+
+    def run_marketplace(self, exercise, patients=flow.ORIGINAL_PATIENTS):
         with (tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"}),
+              patch.object(flow, "DEMO_PATIENTS", patients),
               Portal(("127.0.0.1", 0), Path(directory) / "transfers.json") as server,
               patch.object(Handler, "log_message")):
             def request(path="/api/portal", payload=None, expect=200):
@@ -195,7 +280,7 @@ class PortalTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             store = Path(directory) / "transfers.json"
             with Portal(("127.0.0.1", 0), store) as server:
-                self.assertEqual(set(server.profiles), {"SYN-001", "SYN-002"})
+                self.assertEqual(set(server.profiles), set(flow.DEMO_PATIENTS))
                 original = flow.read(store)
                 self.assertEqual(server.profiles, original)
             original["SYN-002"].pop("reviews")
@@ -203,10 +288,10 @@ class PortalTest(unittest.TestCase):
             flow.advance(original["SYN-002"])
             flow.advance(original["SYN-002"])
             original["duplicate"] = {**original["SYN-001"], "id": "duplicate"}
-            original["outside-demo"] = {"id": "outside-demo", "patient_id": "SYN-003"}
+            original["outside-demo"] = {"id": "outside-demo", "patient_id": "SYN-999"}
             store.write_text(json.dumps(original))
             with Portal(("127.0.0.1", 0), store) as server:
-                self.assertEqual(set(flow.read(store)), {"SYN-001", "SYN-002"})
+                self.assertEqual(set(flow.read(store)), set(flow.DEMO_PATIENTS))
                 self.assertEqual(server.profiles["SYN-002"]["reviews"], {})
                 handler = Handler.__new__(Handler)
                 handler.server = server
@@ -215,7 +300,7 @@ class PortalTest(unittest.TestCase):
                     profile, reused = handler.update({"role": "hospital", "action": action, "record": packet})
                     self.assertTrue(reused)
                     self.assertEqual(profile, original["SYN-001"])
-                with self.assertRaisesRegex(ValueError, "SYN-001 or SYN-002"):
+                with self.assertRaisesRegex(ValueError, "bundled synthetic demo packet"):
                     handler.update({"role": "hospital", "action": "upload", "record": {"patient": {"id": "SYN-003"}}})
                 legacy = flow.view(server.profiles["SYN-002"])["assessment"]
                 self.assertTrue(legacy["followups"])

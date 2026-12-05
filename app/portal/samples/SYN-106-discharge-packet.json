@@ -1,0 +1,120 @@
+{
+  "_synthetic": "Fictional portal-only demo patient SYN-106. Not a real person. Not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-106",
+    "display_name": "Samira Haddad (synthetic)",
+    "age": 69,
+    "sex": "F",
+    "languages": [
+      "Arabic"
+    ],
+    "home_area": "Long Island City, Queens",
+    "lives_with": "Sibling",
+    "history": [
+      "COPD"
+    ]
+  },
+  "episode": {
+    "reason": "Deconditioning after COPD exacerbation",
+    "stages": [
+      {
+        "stage": "home",
+        "label": "Home medication list",
+        "date": "2026-11-20"
+      },
+      {
+        "stage": "inpatient",
+        "label": "Inpatient medication reconciliation",
+        "date": "2026-11-21"
+      },
+      {
+        "stage": "hospital_discharge",
+        "label": "Hospital discharge summary",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-20",
+      "text": "Home medication list. Tiotropium 18 mcg, inhalation, daily. Albuterol 90 mcg per puff, inhalation, 2 puffs as needed."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Inpatient medication reconciliation",
+      "date": "2026-11-21",
+      "text": "Inpatient medication reconciliation. Tiotropium 18 mcg, inhalation, daily. Albuterol 90 mcg per puff, inhalation, 2 puffs as needed."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-25",
+      "text": "Hospital discharge summary. Deconditioning after COPD exacerbation. Short-term skilled nursing rehabilitation planned. Tiotropium 18 mcg, inhalation, daily. Albuterol 90 mcg per puff, inhalation, 2 puffs as needed."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhalation",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "albuterol",
+        "dose": "90 mcg per puff",
+        "route": "inhalation",
+        "frequency": "2 puffs as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhalation",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      },
+      {
+        "drug": "albuterol",
+        "dose": "90 mcg per puff",
+        "route": "inhalation",
+        "frequency": "2 puffs as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "tiotropium",
+        "dose": "18 mcg",
+        "route": "inhalation",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "albuterol",
+        "dose": "90 mcg per puff",
+        "route": "inhalation",
+        "frequency": "2 puffs as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ]
+  }
+}

@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from . import flow
-from .agents import hospital_agent, snf_agent
+from .agents import hospital_agent, placement_agent, snf_agent
 
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
@@ -19,7 +19,15 @@ ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/ja
           "/design/icons.js": ("../design/icons.js", "text/javascript"),
           "/design/finding-pills.js": ("../design/finding-pills.js", "text/javascript"),
           **{f"/samples/{pid}-discharge-packet.json":
-             (f"samples/{pid}-discharge-packet.json", "application/json") for pid in flow.DEMO_PATIENTS}}
+             (f"samples/{pid}-discharge-packet.json", "application/json")
+             for pid in flow.DEMO_PATIENTS if pid not in flow.EXISTING_PACKETS}}
+
+SEED_PLACEMENTS = {
+    "SYN-003": "pending", "SYN-004": "provisional", "SYN-005": "accepted",
+    "SYN-103": "pending", "SYN-104": "provisional", "SYN-105": "accepted",
+    "SYN-106": "pending", "SYN-107": "provisional", "SYN-108": "accepted",
+    "SYN-109": "pending", "SYN-110": "pending",
+}
 
 
 class StaleProfile(Exception):
@@ -39,17 +47,38 @@ class Portal(ThreadingHTTPServer):
 
     def load_profiles(self):
         saved = flow.read(self.store) if self.store.exists() else {}
-        profiles = {}
-        for pid in flow.DEMO_PATIENTS:
-            profile = next((p for p in saved.values() if p["patient_id"] == pid), None)
-            if profile is None:
-                source = "Simulated Epic import" if pid == flow.EPIC_PATIENT else "Bundled demo packet"
-                profile = flow.create(pid, source)
-            profile = {**profile, "reviews": profile.get("reviews") or {}, "completed": profile.get("completed") or {}}
-            profiles[profile["id"]] = profile
+        profiles = self.seed_profiles(saved)
         if profiles != saved:
             self.save(profiles)
         return profiles
+
+    def seed_profiles(self, saved=None):
+        profiles = {}
+        by_patient = {}
+        for profile in (saved or {}).values():
+            by_patient.setdefault(profile["patient_id"], profile)
+        for pid in flow.DEMO_PATIENTS:
+            profile = by_patient.get(pid)
+            if profile is None:
+                profile = self.new_profile(pid)
+                state = SEED_PLACEMENTS.get(pid)
+                if state is not None:
+                    Handler.update_marketplace(profile, "send-marketplace", {})
+                    ccn, offer = next(iter(profile["marketplace"]["offers"].items()))
+                    if state != "pending":
+                        Handler.update_marketplace_offer(profile, ccn, offer, "accept-transfer", {
+                            "reason": "Simulated receiving nurse review for the demo.",
+                        })
+                    if state == "accepted":
+                        Handler.decide_plan(profile, "approve-plan", {"ccn": ccn, "offer": offer["offer"]})
+            profile = {**profile, "reviews": profile.get("reviews") or {}, "completed": profile.get("completed") or {}}
+            profiles[profile["id"]] = profile
+        return profiles
+
+    @staticmethod
+    def new_profile(pid):
+        source = "Simulated Epic import" if pid == flow.EPIC_PATIENT else "Bundled demo packet"
+        return flow.create(pid, source)
 
     def save(self, profiles):
         self.store.parent.mkdir(parents=True, exist_ok=True)
@@ -89,6 +118,11 @@ class Handler(BaseHTTPRequestHandler):
                                                        (p["assigned"] == ccn or flow.marketplace_offer(p, ccn)))]
             options = [{"ccn": ccn, "name": flow.facilities.facility(ccn)["name"]}
                        for ccn in flow.facilities.DEMO_CCNS]
+            if role == "snf":
+                profiles.sort(key=lambda p: (
+                    p["receipt"]["status"] != "pending", -(p.get("receiving_fit") or {}).get("score", 0),
+                    p["patient_id"],
+                ))
             self.reply(200, {"profiles": profiles, "facilities": options})
         else:
             self.reply(404, {"error": "Not found."})
@@ -116,6 +150,12 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(request, dict):
                 raise ValueError("Send a JSON object.")
             with self.server.lock:
+                if request.get("role") == "hospital" and request.get("action") == "reset-demo":
+                    profiles = self.server.seed_profiles()
+                    self.server.save(profiles)
+                    self.server.profiles = profiles
+                    self.reply(200, {"reset": True})
+                    return
                 profile, already_exists = self.update(request)
                 if not already_exists:
                     profiles = {**self.server.profiles, profile["id"]: profile}
@@ -193,6 +233,9 @@ class Handler(BaseHTTPRequestHandler):
         if role == "hospital" and action in ("send-marketplace", "withdraw-marketplace"):
             self.update_marketplace(profile, action, request)
             return profile, False
+        if role == "hospital" and action in ("approve-plan", "deny-plan"):
+            self.decide_plan(profile, action, request)
+            return profile, False
         if role == "hospital" and action == "undo-assignment":
             receipt = flow.receipt_for(profile)
             if (not profile["assigned"] or profile["assigned"] != request.get("ccn")
@@ -263,7 +306,8 @@ class Handler(BaseHTTPRequestHandler):
             "offer": profile["marketplace"]["offer"], "ccn": ccn, "author": author, "message": message,
         })
 
-    def update_marketplace(self, profile, action, request):
+    @staticmethod
+    def update_marketplace(profile, action, request):
         current = profile.get("marketplace", {})
         if request.get("offer") != current.get("offer"):
             raise StaleProfile("The marketplace offer changed. Review the current profile.")
@@ -274,7 +318,7 @@ class Handler(BaseHTTPRequestHandler):
             for ccn, offer in current["offers"].items():
                 if offer["status"] == "pending":
                     offer["status"] = "withdrawn"
-                    self.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("withdraw"))
+                    Handler.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("withdraw"))
             profile.update(completed={}, reviews={})
             return
         if status != "needs_new_discharge":
@@ -286,35 +330,56 @@ class Handler(BaseHTTPRequestHandler):
         profile["marketplace"] = {"offer": version, "offers": {
             item["ccn"]: {"offer": version, "status": "pending", "seen": False} for item in candidates}}
         for ccn in profile["marketplace"]["offers"]:
-            self.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("offer"))
+            Handler.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("offer"))
 
-    def update_marketplace_offer(self, profile, ccn, offer, action, request):
+    @staticmethod
+    def update_marketplace_offer(profile, ccn, offer, action, request):
         if action == "open":
             if not offer["seen"]:
                 offer["seen"] = True
                 question = snf_agent.placement_question(flow.portal_risks(profile))
                 if question:
                     risk, message = question
-                    self.placement_message(profile, ccn, "snf", message)
-                    self.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("reply", risk))
+                    Handler.placement_message(profile, ccn, "snf", message)
+                    Handler.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("reply", risk))
         elif action == "reject-transfer":
             reason = note_from(request, "Enter a reason for rejecting the transfer.")
             offer.update(status="rejected", reason=reason)
             profile.setdefault("rejections", []).append({"ccn": ccn, "reason": reason})
-            self.placement_message(profile, ccn, "snf", snf_agent.placement_decision(False, reason))
+            Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(False, reason))
         elif action == "accept-transfer":
             reason = request.get("reason", "")
             if not isinstance(reason, str) or len(reason) > 2000:
                 raise ValueError("Enter an acceptance rationale of up to 2,000 characters.")
-            offer["status"] = "accepted"
-            profile.update(assigned=ccn, seen=True, receipt={"offer": offer["offer"], "status": "accepted"})
-            self.placement_message(profile, ccn, "snf", snf_agent.placement_decision(True, reason.strip()))
-            for other, competing in profile["marketplace"]["offers"].items():
-                if other != ccn and competing["status"] == "pending":
-                    competing["status"] = "placed_elsewhere"
-                    self.placement_message(profile, other, "hospital", hospital_agent.placement_message("placed_elsewhere"))
+            match = next(item for item in flow.marketplace_candidates(profile) if item["ccn"] == ccn)
+            offer.update(status="provisional", plan=placement_agent.adapt(match))
+            Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(True, reason.strip()))
         else:
             raise ValueError("Accept the transfer before acting on the care plan.")
+
+    @staticmethod
+    def decide_plan(profile, action, request):
+        ccn = request.get("ccn")
+        offer = flow.marketplace_offer(profile, ccn) if isinstance(ccn, str) else None
+        if (profile["assigned"] or not offer or offer["offer"] != request.get("offer")
+                or offer["status"] != "provisional"):
+            raise StaleProfile("This draft is no longer awaiting approval. Review the current offers.")
+        if action == "deny-plan":
+            reason = note_from(request, "Enter a reason for denying the draft plan.")
+            offer.update(status="plan_denied", reason=reason)
+            profile.setdefault("rejections", []).append({"ccn": ccn, "reason": reason, "by_hospital": True})
+            Handler.placement_message(profile, ccn, "hospital", f"Draft plan denied: {reason}")
+            return
+        offer.update(status="accepted", plan={**offer["plan"], "status": "approved"})
+        profile.update(assigned=ccn, seen=True, receipt={
+            "offer": offer["offer"], "status": "accepted", "plan": offer["plan"],
+        })
+        Handler.placement_message(profile, ccn, "hospital", "The hospital nurse approved the plan.")
+        for other, competing in profile["marketplace"]["offers"].items():
+            if other != ccn and competing["status"] in ("pending", "provisional"):
+                competing.pop("plan", None)
+                competing["status"] = "placed_elsewhere"
+                Handler.placement_message(profile, other, "hospital", hospital_agent.placement_message("placed_elsewhere"))
 
     @staticmethod
     def update_receipt(profile, receipt, action, request):

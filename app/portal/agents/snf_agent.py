@@ -12,8 +12,8 @@ def placement_decision(accepted, reason=""):
     if not accepted:
         return f"The receiving nurse rejected this offer. Reason: {reason}"
     if reason:
-        return f"The receiving nurse accepted this offer. Rationale: {reason}"
-    return "The receiving nurse accepted this offer. No rationale was recorded."
+        return f"The receiving nurse provisionally accepted. Rationale: {reason}"
+    return "The receiving nurse provisionally accepted. No rationale was recorded."
 
 
 def guidance(risks, limits, assigned_match):

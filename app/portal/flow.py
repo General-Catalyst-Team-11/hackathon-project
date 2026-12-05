@@ -7,7 +7,7 @@ from pathlib import Path
 from engine import extract, facilities, pipeline, rules_engine
 from med_engine.run import run_record as medication
 
-from .agents import snf_agent
+from .agents import placement_agent, snf_agent
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,7 +15,9 @@ DATA = ROOT / "data/synthetic"
 STAGES = ("hospital_discharge", "snf_admission", "snf_day4")
 SAMPLES = Path(__file__).with_name("samples")
 EPIC_PATIENT = "SYN-001"
-DEMO_PATIENTS = (EPIC_PATIENT, "SYN-002")
+ORIGINAL_PATIENTS = (EPIC_PATIENT, "SYN-002")
+EXISTING_PACKETS = ("SYN-003", "SYN-004", "SYN-005")
+DEMO_PATIENTS = (*ORIGINAL_PATIENTS, *EXISTING_PACKETS, *(f"SYN-{n}" for n in range(101, 111)))
 FOLLOWUPS = {
     "interaction": (
         "Verify both orders and the last doses in the medication administration record.",
@@ -61,14 +63,15 @@ def read(path):
     return json.loads(path.read_text())
 
 
-RECORDS = {pid: read(SAMPLES / f"{pid}-discharge-packet.json") for pid in DEMO_PATIENTS}
+RECORDS = {pid: read(DATA / "patients" / pid / "patient_record.json" if pid in EXISTING_PACKETS else
+                     SAMPLES / f"{pid}-discharge-packet.json") for pid in DEMO_PATIENTS}
 
 
 def record_for(upload):
     patient = upload.get("patient") if isinstance(upload, dict) else None
     pid = patient.get("id") if isinstance(patient, dict) else None
     if pid not in DEMO_PATIENTS or upload != RECORDS[pid]:
-        raise ValueError("Upload an unmodified SYN-001 or SYN-002 demo packet.")
+        raise ValueError("Upload an unmodified bundled synthetic demo packet.")
     return pid
 
 
@@ -93,7 +96,7 @@ def assess(pid, stage, selected=None, progress=lambda *_: None):
         scoped = {**raw, "facts": [f for f in raw["facts"] if f.get("document") in docs]}
         _, facts, rejected = extract.clean_facts(record, scoped)
         extraction = {"facts": facts, "rejected": rejected, "model": "Saved, verified extraction"}
-    elif os.getenv("LLM_BASE_URL"):
+    elif pid in ORIGINAL_PATIENTS and os.getenv("LLM_BASE_URL"):
         try:
             extraction = extract.extract(record)
         except Exception:
@@ -187,7 +190,8 @@ def create(pid, source):
 
 def advance(profile):
     idx = STAGES.index(profile["stage"])
-    if idx + 1 == len(STAGES):
+    if idx + 1 == len(STAGES) or not any(
+            item["stage"] == STAGES[idx + 1] for item in RECORDS[profile["patient_id"]]["episode"]["stages"]):
         raise ValueError("No later documents are bundled for this patient.")
     stage = STAGES[idx + 1]
     current = assess(profile["patient_id"], stage, profile["assigned"])
@@ -247,6 +251,9 @@ def discharge_status(profile):
     if profile["stage"] != STAGES[0]:
         return "placed_in_snf"
     if profile["assigned"] and receipt_for(profile)["status"] == "accepted":
+        return "placed_in_snf"
+    if any(offer["status"] == "provisional" for offer in
+           profile.get("marketplace", {}).get("offers", {}).values()):
         return "awaiting_snf_placement"
     if profile["assigned"] or any(offer["status"] == "pending" for offer in
                                   profile.get("marketplace", {}).get("offers", {}).values()):
@@ -261,9 +268,10 @@ def marketplace_offer(profile, ccn):
 def view(profile, receiving_ccn=None):
     marketplace = profile.get("marketplace")
     offer = marketplace_offer(profile, receiving_ccn)
-    if offer and offer["status"] not in ("pending", "accepted"):
+    referral = placement_agent.DEMO_REFERRALS.get(profile["patient_id"])
+    if offer and offer["status"] not in ("pending", "provisional", "accepted"):
         return {key: profile[key] for key in ("id", "patient_id", "name", "stage")} | {
-            "receipt": offer, "assigned": None, "seen": offer.get("seen", False)}
+            "receipt": offer, "assigned": None, "seen": offer.get("seen", False), "referral": referral}
 
     assessment = profile["assessment"]
     findings = assessment["findings"]
@@ -279,10 +287,12 @@ def view(profile, receiving_ccn=None):
     assigned_match = next((item for item in assessment["recommendations"] if item["ccn"] == ccn), None)
     receipt = receipt_for(profile) if profile["assigned"] else None
     result = {**profile, "receipt": receipt, "discharge_status": discharge_status(profile),
+        "referral": referral, "receiving_fit": placement_agent.fit(assigned_match),
         "marketplace_candidates": [item["ccn"] for item in marketplace_candidates(profile)],
         "assessment": {
         **assessment, "risks": risks, "tier_finding": tier_finding,
-        "recommendations": eligible_recommendations(profile),
+        "recommendations": [dict(item, placement_fit=placement_agent.fit(item))
+                            for item in eligible_recommendations(profile)],
         "snf_guidance": snf_agent.guidance(risks, assessment["limits"], assigned_match),
         "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
@@ -298,6 +308,9 @@ def view(profile, receiving_ccn=None):
         result["placement_messages"] = [message for message in profile.get("placement_messages", [])
                                         if offer and message["ccn"] == receiving_ccn
                                         and message["offer"] == offer["offer"]]
-        if offer and offer["status"] == "pending":
-            result.update(receipt=offer, seen=offer.get("seen", False))
+        if offer and offer["status"] in ("pending", "provisional"):
+            result.update(receipt=offer, seen=offer.get("seen", False), marketplace_receipt=True)
+    if not receiving_ccn:
+        patient = RECORDS.get(profile["patient_id"], {}).get("patient", {})
+        result["summary"] = {key: patient.get(key) for key in ("age", "home_area", "lives_with", "languages", "history")}
     return result
