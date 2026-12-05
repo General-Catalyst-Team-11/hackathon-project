@@ -1,0 +1,144 @@
+/* Clinical design language: tokens.
+   Inspired by platform conventions (hierarchy, harmony, consistency); not an Apple asset.
+   Provenance and contrast ratios: app/design/README.md and docs/research/Apple inspired clinical UI.md.
+   Every text token is at or above 4.5:1 on the surfaces it is used on, in light, dark and increased contrast. */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- Surfaces ---- */
+  --bg-page: light-dark(#F2F2F7, #000000);
+  --bg-surface: light-dark(#FFFFFF, #1C1C1E);
+  --bg-nested: light-dark(#F2F2F7, #2C2C2E);
+  --bg-chrome: light-dark(rgb(249 249 249 / .78), rgb(29 29 31 / .72));
+  --bg-scrim: light-dark(rgb(0 0 0 / .35), rgb(0 0 0 / .5));
+
+  /* ---- Text ---- */
+  --label: light-dark(#000000, #FFFFFF);
+  --label-2: light-dark(#636366, #AEAEB2);   /* metadata, translations */
+  --label-3: light-dark(#6C6C70, #98989D);   /* placeholders, non-essential only */
+
+  /* ---- Lines and fills ---- */
+  --separator: light-dark(rgb(60 60 67 / .29), rgb(84 84 88 / .6));  /* decorative hairline */
+  --border-control: light-dark(#86868B, #7C7C80);                     /* 3:1 non-text */
+  --fill-control: light-dark(rgb(120 120 128 / .2), rgb(120 120 128 / .36));
+  --fill-pressed: light-dark(rgb(120 120 128 / .28), rgb(120 120 128 / .46));
+
+  /* ---- Accent (team colour, deliberately not a platform blue) ---- */
+  --accent: light-dark(#2F5BD3, #7C9CFF);
+  --accent-fill: light-dark(#2F5BD3, #7C9CFF);
+  --on-accent: light-dark(#FFFFFF, #000000);
+  --accent-tint: light-dark(rgb(47 91 211 / .12), rgb(124 156 255 / .18));
+  --focus: var(--accent);
+
+  /* ---- Status: default (icons, borders) and -ink (text on tints, IC variants) ---- */
+  --status-confirmed: light-dark(#007A2C, #30D158);
+  --status-confirmed-ink: light-dark(#006B26, #7EE09A);
+  --status-confirmed-tint: light-dark(rgb(0 122 44 / .12), rgb(48 209 88 / .18));
+  --status-review: light-dark(#B04A00, #FF9230);
+  --status-review-ink: light-dark(#8F3B00, #FFB874);
+  --status-review-tint: light-dark(rgb(176 74 0 / .12), rgb(255 146 48 / .18));
+  --status-critical: light-dark(#D70015, #FF6165);
+  --status-critical-ink: light-dark(#A30017, #FF8A8D);
+  --status-critical-tint: light-dark(rgb(215 0 21 / .12), rgb(255 97 101 / .18));
+  --status-neutral: var(--label-2);
+  --status-neutral-tint: var(--fill-control);
+  --status-suggested: var(--accent);
+  --status-suggested-tint: var(--accent-tint);
+
+  /* ---- Typography (rem so browser text size and zoom scale everything) ---- */
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --type-large-title: 700 2.125rem/2.5625rem var(--font-ui);
+  --type-title1: 700 1.75rem/2.125rem var(--font-ui);
+  --type-title2: 600 1.375rem/1.75rem var(--font-ui);
+  --type-title3: 600 1.25rem/1.5625rem var(--font-ui);
+  --type-headline: 600 1.0625rem/1.375rem var(--font-ui);
+  --type-body: 400 1.0625rem/1.375rem var(--font-ui);
+  --type-callout: 400 1rem/1.3125rem var(--font-ui);
+  --type-subhead: 400 0.9375rem/1.25rem var(--font-ui);
+  --type-footnote: 400 0.8125rem/1.125rem var(--font-ui);
+  --type-caption: 600 0.75rem/1rem var(--font-ui);   /* status pills only */
+
+  /* ---- Spacing (4 pt rhythm) ---- */
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
+  --space-5: 1.25rem; --space-6: 1.5rem; --space-7: 2rem; --space-8: 3rem;
+  --gutter: var(--space-4);
+  --hit: 2.75rem;   /* 44 px minimum target */
+  --content-max: 82rem;
+
+  /* ---- Shape ---- */
+  --radius-control: 10px;
+  --radius-group: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 20px;
+  --radius-capsule: 999px;
+
+  /* ---- Elevation ---- */
+  --elev-1: light-dark(0 1px 2px rgb(0 0 0 / .06), none);
+  --elev-3: 0 12px 40px rgb(0 0 0 / .20);
+  --chrome-filter: saturate(180%) blur(20px);
+
+  /* ---- Motion ---- */
+  --dur-press: 100ms;
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --dur-sheet: 450ms;
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Critically damped (no overshoot): clinical status never bounces. */
+  --ease-spring: linear(0, 0.034 1.5%, 0.13 3.4%, 0.4 9%, 0.64 15%, 0.8 21%, 0.9 28%, 0.96 36%, 0.99 48%, 1);
+
+  /* ---- Layers ---- */
+  --z-chrome: 20; --z-toast: 40; --z-sheet: 100;
+}
+
+@media (min-width: 768px) { :root { --gutter: var(--space-5); } }
+
+/* Increased contrast: system setting or in-app toggle. */
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="standard"]) {
+    --bg-nested: light-dark(#EBEBF0, #363638);
+    --label-2: light-dark(#3C3C43, #D1D1D6);
+    --label-3: light-dark(#545458, #AEAEB2);
+    --separator: light-dark(#86868B, #7C7C80);
+    --border-control: light-dark(#5C5C61, #AEAEB2);
+    --accent: light-dark(#1D47B0, #A9BEFF); --accent-fill: light-dark(#1D47B0, #A9BEFF);
+    --status-confirmed: light-dark(#006B26, #7EE09A);
+    --status-review: light-dark(#8F3B00, #FFB874);
+    --status-critical: light-dark(#A30017, #FF8A8D);
+    --elev-1: none; --elev-3: none;
+  }
+}
+:root[data-contrast="more"] {
+  --bg-nested: light-dark(#EBEBF0, #363638);
+  --label-2: light-dark(#3C3C43, #D1D1D6);
+  --label-3: light-dark(#545458, #AEAEB2);
+  --separator: light-dark(#86868B, #7C7C80);
+  --border-control: light-dark(#5C5C61, #AEAEB2);
+  --accent: light-dark(#1D47B0, #A9BEFF); --accent-fill: light-dark(#1D47B0, #A9BEFF);
+  --status-confirmed: light-dark(#006B26, #7EE09A);
+  --status-review: light-dark(#8F3B00, #FFB874);
+  --status-critical: light-dark(#A30017, #FF8A8D);
+  --elev-1: none; --elev-3: none;
+}
+
+/* Theme override from an in-app control. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Reduced transparency: chrome becomes solid (Safari has no media query, so an in-app toggle exists too). */
+@media (prefers-reduced-transparency: reduce) { :root { --bg-chrome: var(--bg-surface); --chrome-filter: none; } }
+:root[data-transparency="reduced"] { --bg-chrome: var(--bg-surface); --chrome-filter: none; }
+
+/* Reduced motion: movement becomes short fades. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-base: 150ms; --dur-sheet: 150ms; --ease-spring: var(--ease-standard); }
+}
+:root[data-motion="reduced"] { --dur-base: 150ms; --dur-sheet: 150ms; --ease-spring: var(--ease-standard); }
+
+/* iOS Dynamic Type on touch devices only (Safari ignores OS text size for rem; the keyword is 13px on macOS). */
+@supports (font: -apple-system-body) {
+  @media (hover: none) and (pointer: coarse) {
+    html { font: -apple-system-body; font-family: var(--font-ui); }
+  }
+}

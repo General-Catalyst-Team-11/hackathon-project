@@ -1,3 +1,6 @@
+import {icon} from "/design/icons.js";
+import {reviewPill, severityPill} from "/design/finding-pills.js";
+
 const labels = {hospital_discharge: "Hospital discharge", snf_admission: "SNF admission", snf_day4: "SNF day 4"};
 const lanes = [["medication", "Medication"], ["monitoring", "Monitoring and communication"], ["facility", "Facility"]];
 const $ = (id) => document.getElementById(id);
@@ -140,7 +143,7 @@ function hospital(profile) {
   return `${heading("Hospital to skilled nursing", "Discharge workspace", "Refresh the patient record, review risks and mitigations, then choose the receiving facility.")}
     <section class="panel"><h2>Epic live feed · FHIR</h2>
       <p>Last synced: ${lastSynced ? `<time datetime="${esc(lastSynced)}">${esc(new Date(lastSynced).toLocaleString())}</time>` : "Not yet synced"}</p>
-      <button class="primary" type="button" data-action="epic">Refresh</button>
+      <button class="btn ${profile && !profile.assigned ? "btn-tinted" : "btn-filled"}" type="button" data-action="epic">${icon("reset")}Refresh</button>
     </section>
     <section class="panel">
       <h2><button type="button" data-action="transfer-profiles">Transfer profiles</button></h2>
@@ -171,7 +174,7 @@ function hospitalProfile(profile) {
       <p>Ranked by safety flags, reported availability, fit for the monitoring tier, and distance when known.</p>
       <div class="match-grid">${assessment.recommendations.map((item) => matchCard(item, true)).join("")}</div>
       <div class="decision"><span>${selected ? `Nurse's choice: <strong>${esc(facilityName(selected))}</strong>` : "Select a facility to record the nurse's choice."}</span>
-        <button class="primary" type="button" data-action="assign" ${selected ? "" : "disabled"}>Record choice and send to SNF</button></div>
+        <button class="btn btn-filled" type="button" data-action="assign" ${selected ? "" : "disabled"}>Record choice and send to SNF</button></div>
     </section>`}
     </details>
   </section>`;
@@ -195,7 +198,7 @@ function hospitalAgent(profile) {
     ${chat.reply ? `<p class="agent-message" role="status"><strong>Assistant:</strong> ${esc(chat.reply)}</p>` : ""}
     ${review ? `<p class="agent-message"><strong>Your review:</strong> ${review.decision === "accept" ? "Accepted for handoff" : esc(review.note)}</p>` : ""}
     <label for="hospital-note">Proposed mitigation note</label>
-    <textarea id="hospital-note" maxlength="2000" rows="2">${esc(review?.note)}</textarea>
+    <textarea class="input" id="hospital-note" maxlength="2000" rows="2">${esc(review?.note)}</textarea>
     <div class="agent-actions">
       ${[["accept", "Accept risk review"], ["why", "Ask why"], ["adjust", "Record adjustment"]].map(([decision, label]) =>
         `<button type="button" data-action="hospital-agent" data-decision="${decision}" data-key="${esc(risk.key)}">${label}</button>`).join("")}
@@ -223,7 +226,7 @@ function taskCard(task, profile, editable) {
 
 function reviewControls(item, profile) {
   const status = profile.reviews?.[item.key] ?? item.review_status;
-  return `<div class="review"><span>${esc(status)}</span>
+  return `<div class="review">${reviewPill(status)}
     <button type="button" data-review="${esc(item.key)}" data-status="${status === "approved" ? "pending" : "approved"}" aria-pressed="${status === "approved"}" aria-label="Approve ${esc(item.id)}">Approve</button>
     <button type="button" data-review="${esc(item.key)}" data-status="${status === "dismissed" ? "pending" : "dismissed"}" aria-pressed="${status === "dismissed"}" aria-label="Dismiss ${esc(item.id)}">Dismiss</button>
   </div>`;
@@ -238,7 +241,7 @@ function riskCard(item, profile, editable) {
   const qrpPeriods = [...new Set(item.evidence.filter(({source}) => source.startsWith("CMS fykj-qjee"))
     .map(({quote}) => quote.match(/\(([^()]+)\)$/)?.[1] ?? "Not provided"))];
   return `<article class="card risk" id="risk-${esc(item.key)}">
-    <div class="badges"><span class="badge ${esc(item.severity)}">${item.severity ? `${esc(item.severity)} risk` : "Handoff risk · not graded"}</span>
+    <div class="badges">${item.severity ? severityPill(item.severity) : `<span class="pill review">${icon("alert")}Handoff risk · not graded</span>`}
       ${profile.changes?.risks.includes(item.key) ? '<span class="badge new">New or changed</span>' : ""}<small>${esc(item.id)}</small></div>
     <h4>${esc(item.title ?? (item.type === "communication_gap" ? "Caregiver update missing" : item.concerns.join(", ") || words(item.type)))}</h4>
     <p class="citation">${item.stages.map((stage) => esc(labels[stage] ?? words(stage))).join(" · ")}</p>
@@ -269,7 +272,7 @@ function placementTier(profile, editable = false) {
   const followups = assessment.followups?.[finding?.key] ?? [];
   const savedReview = role === "snf" && profile.reviews?.[finding?.key];
   return tier ? `<div class="tier"><strong>Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}</strong><p>Setting considered: ${esc(tier.setting)}.</p>
-      ${blockers.length ? `<p class="blocked">Step-down blocked: ${esc(blockers.join(", "))} must be resolved.</p>` : ""}
+      ${blockers.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.</p></div>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
       ${finding ? `<p>${esc(finding.explanation)}</p>${evidence(finding.evidence)}` : ""}
       ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>
@@ -317,9 +320,9 @@ function snfReview(profile) {
     ${expanded ? `<div class="agent-message" role="status"><strong>Assistant:</strong> ${esc(guidance.question)}
       ${guidance.risks.length ? list(guidance.risks) : "<p>No risks were flagged in the available assessment.</p>"}
       ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
-    <div class="agent-actions"><button class="primary" type="button" data-action="accept-transfer">Accept transfer</button></div>
+    <div class="agent-actions"><button class="btn btn-filled" type="button" data-action="accept-transfer">Accept transfer</button></div>
     <label for="rejection-note">Reason for rejection (required to reject)</label>
-    <textarea id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
+    <textarea class="input" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
     <button type="button" data-action="reject-transfer">Reject transfer</button>
   </section>`;
 }
@@ -330,14 +333,14 @@ function snfCarePlan(profile) {
     <h3 id="snf-plan">Review and amend the care plan</h3>
     <p class="agent-message"><strong>Assistant:</strong> Write your synthesis of the risks you want to discuss with the hospital nurse. I can draft a call script from your notes.</p>
     <label for="risk-synthesis">Your synthesis of the risks</label>
-    <textarea id="risk-synthesis" maxlength="2000" rows="3">${esc(draftValue(profile, "risk-synthesis", receipt.synthesis))}</textarea>
+    <textarea class="input" id="risk-synthesis" maxlength="2000" rows="3">${esc(draftValue(profile, "risk-synthesis", receipt.synthesis))}</textarea>
     <button type="button" data-action="draft-call">Draft call script</button>
     ${receipt.script ? `<div class="agent-message"><strong>Assistant · Draft call script</strong><p>${esc(receipt.script)}</p></div>
       ${receipt.call_done ? '<p class="badge good">Call recorded as done</p>' :
-        '<button class="primary" type="button" data-action="finish-call">Mark call done</button>'}` : ""}
+        '<button class="btn btn-tinted" type="button" data-action="finish-call">Mark call done</button>'}` : ""}
     ${receipt.call_done ? `<label for="amendment-note">Agreed care-plan amendment</label>
-      <textarea id="amendment-note" maxlength="2000" rows="3">${esc(draftValue(profile, "amendment-note"))}</textarea>
-      <button class="primary" type="button" data-action="amend-plan">Record amendment</button>` : ""}
+      <textarea class="input" id="amendment-note" maxlength="2000" rows="3">${esc(draftValue(profile, "amendment-note"))}</textarea>
+      <button class="btn btn-tinted" type="button" data-action="amend-plan">Record amendment</button>` : ""}
     ${receipt.amendments?.length ? `<h4>Amendments shared with the hospital</h4>${list(receipt.amendments)}` : ""}
   </section>`;
 }
@@ -359,7 +362,7 @@ function snf(profile) {
       ${riskProfile(profile, accepted)}
       ${accepted ? `${snfCarePlan(profile)}<div class="notice"><strong>Daily documents</strong>
       ${stageNext(profile.stage) ? `<p>Load the records for ${esc(stageNext(profile.stage))} and reassess.</p>
-        <button class="primary" type="button" data-action="advance" data-stage="${esc(profile.stage)}">Load ${esc(stageNext(profile.stage))} documents</button>` :
+        <button class="btn btn-filled" type="button" data-action="advance" data-stage="${esc(profile.stage)}">Load ${esc(stageNext(profile.stage))} documents</button>` :
         "<p>No later records are available for this profile.</p>"}</div>` : ""}
     </section>` : ""}`;
 }
