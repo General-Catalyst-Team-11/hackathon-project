@@ -213,12 +213,12 @@ function riskCard(item, profile, editable) {
 function riskProfile(profile, editable) {
   const {assessment, stage, changes} = profile;
   const tier = assessment.tiers[stage];
-  const blockers = assessment.findings.findings.filter((item) => item.stages.includes(stage)).flatMap((item) => item.blocked_by || []);
+  const blockers = tier?.blocked_by ?? assessment.findings.findings.filter((item) => item.stages.includes(stage)).flatMap((item) => item.blocked_by || []);
   return `<section class="risk-profile">
     <h2>Risk profile</h2>
     <div class="badges"><span class="badge">${esc(labels[stage])}</span><span>${assessment.documents.length} source documents assessed</span></div>
-    ${tier ? `<div class="tier"><strong>Tier ${esc(tier.tier)} · ${esc(tier.cadence)}</strong><p>Setting considered: ${esc(tier.setting)}.</p>
-      ${blockers.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.</p></div>` : ""}
+    ${tier ? `<div class="tier"><strong>${tier.tier == null ? "Tier not assessed" : `Tier ${esc(tier.tier)} · ${esc(tier.cadence)}`}</strong>${tier.setting ? `<p>Setting considered: ${esc(tier.setting)}.</p>` : ""}
+      ${blockers.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}</div>` : ""}
     ${changes ? `<div class="notice"><strong>What changed since the previous review</strong>
       <p>${changes.documents} new documents · ${changes.risks.length} new or changed risks · ${changes.tasks.length} new or updated tasks</p></div>` : ""}

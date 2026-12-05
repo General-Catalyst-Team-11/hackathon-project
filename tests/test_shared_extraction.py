@@ -81,7 +81,7 @@ class SharedExtractionTest(unittest.TestCase):
                 judge.assert_not_called()
             output = json.loads((Path(directory) / "findings.json").read_text())
         self.assertEqual(Counter(f["vector"] for f in output["findings"]),
-                         {"medication": 5, "monitoring": 3, "facility": 1})
+                         {"medication": 5, "monitoring": 7, "facility": 1})
         self.assertEqual([t["status"] for t in output["tasks"]], ["overdue"])
         self.assertEqual(output["extraction_stats"], {"facts": 49, "rejected_quotes": 0})
         self.assertTrue(any(f["type"] == "duplication" for f in output["findings"]))

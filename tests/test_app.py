@@ -57,7 +57,8 @@ const observer = new MutationObserver(() => {
     stage.querySelector('[aria-label="Dismiss M1"]').click();
     assert(stage.querySelector(".review-status.pill.review").textContent === "pending", "dismissal can be undone");
     document.querySelector("#day4").click();
-    assert(stage.textContent.includes("Step-down blocked: COM-1"), "tier block");
+    assert(stage.textContent.includes("Step-down blocked: G-1, COM-1, COM-2, COM-3, COM-4") &&
+           stage.textContent.includes("Tier 1 remains the allowed setting"), "tier block");
     assert(stage.textContent.includes("Caregiver update missing"), "communication gap");
     assert(stage.textContent.includes("raise bleeding risk"), "medication alert");
     assert(stage.textContent.includes("Engine status: overdue"), "overdue task");

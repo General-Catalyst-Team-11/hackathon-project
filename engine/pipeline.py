@@ -44,17 +44,16 @@ def medication_findings(record, extraction, path=None):
 
 def run(record, extraction, med_path=None):
     ctx = re_.Context(record, extraction)
-    comm = re_.communication_findings(ctx)
-    for i, f in enumerate(comm, 1):
-        f["id"] = f"COM-{i}"
-    comm_by_stage = {f["stages"][0]: f for f in comm}
-    tiers_f, tiers = re_.tier_findings(ctx, comm_by_stage)
+    tiers = {stage: re_.score_tier(ctx, stage) for stage in ctx.scored_stages()}
+    meds, med_tasks = medication_findings(record, extraction, med_path)
+    comm = re_.communication_findings(ctx, tiers, meds)
+    re_.apply_gates(ctx, tiers, comm)
+    tiers_f = re_.tier_findings(ctx, tiers)
     for i, f in enumerate(tiers_f, 1):
         f["id"] = f"MON-{i}"
-    fac_f, evaluated = re_.facility_findings(ctx, tiers)
+    fac_f, evaluated = re_.facility_findings(ctx, {s: {**t, "tier": t["allowed_tier"]} for s, t in tiers.items()})
     for i, f in enumerate(fac_f, 1):
         f["id"] = f"FAC-{i}"
-    meds, med_tasks = medication_findings(record, extraction, med_path)
 
     flagged_planned = [e for e in evaluated if e["role"] == "planned" and (e["hard"] or e["fit"] or e["other"])]
     alternatives = []
@@ -73,7 +72,8 @@ def run(record, extraction, med_path=None):
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "model": extraction.get("model"),
         "rules_version": re_.RULES["version"],
-        "tiers": {s: {"tier": t["tier"], "missing": t["missing"]} for s, t in tiers.items()},
+        "tiers": {s: {k: t[k] for k in ("tier", "calculated_tier", "allowed_tier", "missing", "blocked_by")}
+                  for s, t in tiers.items()},
         "findings": findings,
         "tasks": med_tasks,
         "facilities": [{k: e[k] for k in ["ccn", "name", "city", "stage", "role", "tier", "hard", "fit", "other", "context", "periods"]} for e in evaluated],
@@ -100,7 +100,8 @@ def main():
         extraction = load_extraction(record, out_dir / "extraction.json", a.refresh)
     res = run(record, extraction, a.medication_findings)
     (out_dir / "findings.json").write_text(json.dumps(res, indent=2))
-    print(f"{out_dir / 'findings.json'}: {len(res['findings'])} findings; tiers " + ", ".join(f"{s}=T{t['tier']}" for s, t in res["tiers"].items()))
+    tiers = ", ".join(f"{s}=" + (f"T{t['tier']}" if t["tier"] is not None else "unscored") for s, t in res["tiers"].items())
+    print(f"{out_dir / 'findings.json'}: {len(res['findings'])} findings; tiers {tiers}")
     for f in res["findings"]:
         print(f"  {f['id']:6} {f['vector']:10} {f['type']:18} {f['stages']} {f['severity']:6} {f['concerns']}")
 

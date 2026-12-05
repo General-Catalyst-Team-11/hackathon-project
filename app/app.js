@@ -138,12 +138,12 @@ function show(data, tierRules, distances) {
     const tier = tiers[stage];
     if (!tier) return "";
     const rule = tierRules[tier.tier];
-    const blocks = stageFindings.filter((item) => item.type === "tier").flatMap((item) => item.blocked_by || []);
+    const blocks = tier.blocked_by ?? stageFindings.filter((item) => item.type === "tier").flatMap((item) => item.blocked_by || []);
     return `<aside class="tier" aria-label="Monitoring tier">
-      <div class="tier-main"><span class="badge tier-badge">Tier ${esc(tier.tier)}</span>
+      <div class="tier-main"><span class="badge tier-badge">${tier.tier == null ? "Tier not assessed" : `Tier ${esc(tier.tier)}`}</span>
         ${rule ? `<div><strong>${esc(rule.cadence)}</strong><p>Setting considered: ${esc(rule.setting)}</p></div>` : ""}
       </div>
-      ${blocks.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blocks.join(", "))} must be resolved.</p></div>` : ""}
+      ${blocks.length ? `<div class="banner critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blocks.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
       ${tier.missing.length ? `<div><strong>Missing information</strong>${list(tier.missing)}</div>` : ""}
     </aside>`;
   }
