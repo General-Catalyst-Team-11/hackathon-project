@@ -120,13 +120,28 @@ class SharedExtractionTest(unittest.TestCase):
         for drug, quote, expected in (
             ("insulin", "INSULIN stopped", "intended"),
             ("INSULIN LISPRO", "d/c insulin lispro", "intended"),
+            ("insulin lispro", "Stop insulin at discharge.", "intended"),
+            ("insulin lispro", "Insulin was discontinued.", "intended"),
+            ("insulin lispro", "Insulin glargine stopped.", "unknown"),
+            ("insulin lispro", "Stop insulin glargine.", "unknown"),
+            ("insulin", "Insulin glargine stopped.", "unknown"),
             ("insulin glargine", "insulin glargine stopped", "unknown"),
+            ("insulin glargine", "Insulin stopped.", "unknown"),
             ("insulin", "Proinsulin stopped", "unknown"),
         ):
             with self.subTest(drug=drug, quote=quote):
                 rec = {"_docs": {"DOC": {"text": quote}},
                        "_shared_facts": [{**fact, "drug": drug, "quote": quote}]}
                 self.assertEqual(shared_intent(rec, "insulin lispro", stage)["answer"], expected)
+
+    def test_shared_stop_with_live_formulation_label_does_not_flag_insulin_omission(self):
+        stop = next(f for f in self.raw["facts"] if f.get("drug") == "insulin" and f.get("action") == "stop")
+        stop["drug"] = "insulin lispro"
+        _, facts, rejected = extract.clean_facts(self.record, self.raw)
+        self.assertEqual(rejected, [])
+        output = pipeline.run(self.record, {"facts": facts, "rejected": rejected})
+        self.assertFalse(any(f["type"] == "omission" and "insulin lispro" in f["concerns"]
+                             for f in output["findings"]))
 
     def test_shared_switch_quote_only_resolves_the_outgoing_drug(self):
         stage = "hospital_discharge"
