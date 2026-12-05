@@ -1,7 +1,6 @@
 import hashlib
 import json
 import os
-import re
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -114,24 +113,7 @@ def assess(pid, stage, selected=None):
 def rank(record, extraction, output, stage):
     tier = output["tiers"].get(stage, {}).get("tier")
     ctx = rules_engine.Context(record, extraction)
-    distances = {}
-    if record["patient"]["id"] == "SYN-001":
-        for item in read(DATA / "facility_profiles_synthetic.json")["facilities"]:
-            note = item["location_note"].partition("; ")[2]
-            match = re.search(r"(\d+(?:\.\d+)?) miles", note)
-            if match:
-                distances[item["ccn"]] = (float(match[1]), note)
-    candidates = []
-    for ccn in facilities.DEMO_CCNS:
-        item = rules_engine.evaluate_facility(ctx, ccn, tier, stage)
-        if item is None:
-            continue
-        beds = item["context"]["beds_open_today_synthetic"]
-        distance, basis = distances.get(ccn, (float("inf"), None))
-        item.update(tier=tier, available=beds is not None and beds > 0, distance=basis)
-        key = (bool(item["hard"]), not item["available"], len(item["fit"]) + len(item["other"]), distance, -(beds or 0), ccn)
-        candidates.append((key, item))
-    result = [item for _, item in sorted(candidates, key=lambda pair: pair[0])]
+    result = rules_engine.rank_facilities(ctx, tier, stage)
     for i, item in enumerate(result):
         item["top"] = i == 0 and item["available"] and not item["hard"]
     return result

@@ -26,6 +26,22 @@ python -m engine.pipeline data/synthetic/patient_record.json --raw-extraction en
 
 Any OpenAI-compatible endpoint works (hosted fallback: change the three env vars).
 
+### Modal Endpoint (current setup)
+
+Modal Model APIs cannot be paid with plan credits; Endpoints bill as normal compute, so credits apply. The workspace needs a payment method on file for any GPU.
+
+```
+modal workspace proxy-tokens create --name team11-extractor --json   # prints Modal-Key (wk-...) and Modal-Secret (ws-...)
+modal workspace proxy-tokens allow <wk-id> main
+modal endpoint create --name team11-extractor --model Qwen/Qwen3.6-27B-FP8
+modal endpoint info team11-extractor --json                          # service_url once state is live (about 8 minutes)
+
+export LLM_BASE_URL=<service_url>/v1 LLM_API_KEY=<wk-id>.<ws-secret> LLM_MODEL=team11-extractor
+export LLM_DISABLE_THINKING=1 LLM_MAX_TOKENS=32000
+```
+
+Without `LLM_DISABLE_THINKING=1` Qwen3.6 spends the whole budget reasoning and returns empty content. With the default 8000 tokens the strict-schema output is truncated and the client falls back to `json_object`, which drops `kind`.
+
 Deploy the model: `modal secret create team11-llm-key LLM_API_KEY=<key>` once, then `modal deploy engine/modal_serve.py`.
 
 ## Extraction contract (for the medication engine)

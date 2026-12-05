@@ -1,6 +1,7 @@
 """Facility data: CMS (real, public) joined with synthetic capability data, plus benchmarks."""
 import csv
 import json
+import re
 import statistics
 from functools import lru_cache
 from pathlib import Path
@@ -8,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CMS_CSV = ROOT / "data/cms/snf_nyc_metro.csv"
 CAP_CSV = ROOT / "data/synthetic/snf_capabilities_synthetic.csv"
+DEMO_PROFILES = ROOT / "data/synthetic/facility_profiles_synthetic.json"
 NATIONAL = ROOT / "data/cms/snf_qrp_national.json"
 DEMO_CCNS = ["335472", "335791", "335838"]
 
@@ -38,14 +40,26 @@ def _cms_rows():
 @lru_cache(maxsize=1)
 def _caps():
     out = {}
-    for r in csv.DictReader(open(CAP_CSV)):
-        c = dict(r)
-        c["staff_languages"] = [s.strip() for s in r["staff_languages"].split(";") if s.strip()]
-        for k in BOOL_CAPS:
-            c[k] = r.get(k) == "Y"
-        c["beds_open_today"] = int(r["beds_open_today"]) if r.get("beds_open_today") not in (None, "") else None
-        out[r["ccn"]] = c
+    with CAP_CSV.open() as file:
+        for r in csv.DictReader(file):
+            c = dict(r)
+            c["staff_languages"] = [s.strip() for s in r["staff_languages"].split(";") if s.strip()]
+            for k in BOOL_CAPS:
+                c[k] = {"Y": True, "N": False}.get(r.get(k))
+            c["beds_open_today"] = int(r["beds_open_today"]) if r.get("beds_open_today") not in (None, "") else None
+            out[r["ccn"]] = c
     return out
+
+
+def demo_distances(patient_id):
+    distances = {}
+    if patient_id == "SYN-001":
+        for item in json.loads(DEMO_PROFILES.read_text())["facilities"]:
+            note = item["location_note"].partition("; ")[2]
+            match = re.search(r"(\d+(?:\.\d+)?) miles", note)
+            if match:
+                distances[item["ccn"]] = (float(match[1]), note)
+    return distances
 
 
 @lru_cache(maxsize=1)

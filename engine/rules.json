@@ -193,16 +193,15 @@
       "adjusted_rn_hours_below_metro_percentile": 25,
       "short_stay_outcomes_worse_than_national": [
         "qrp_dtc_vs_national",
-        "qrp_ppr_vs_national",
-        "qrp_hai_vs_national"
+        "qrp_ppr_vs_national"
       ]
     },
     "language_mismatch_flag": true,
     "unmet_capability_flag": true,
     "clinical_rules": {
-      "hard_flags": "FAC-1, FAC-2 (SFF currently high, not yet block-with-override)",
+      "hard_flags": "FAC-1, FAC-2 (SFF excluded from default ranking)",
       "adjusted_rn_hours_below_metro_percentile": "FAC-4 (25th percentile = 0.49)",
-      "short_stay_outcomes_worse_than_national": "FAC-3, FAC-5, FAC-6",
+      "short_stay_outcomes_worse_than_national": "FAC-3, FAC-5 (FAC-6 is info only)",
       "language_mismatch_flag": "FAC-8",
       "unmet_capability_flag": "FAC-7"
     }
@@ -212,7 +211,7 @@
     "communication_gap": "medium",
     "fit": "high",
     "hard_flag": "high",
-    "language_only": "medium"
+    "single_fit": "medium"
   },
   "pending_implementation": {
     "_note": "Accepted by the clinician, not yet coded. See docs/implementation_plan.md for order and acceptance tests.",

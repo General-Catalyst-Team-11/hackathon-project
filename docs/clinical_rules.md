@@ -44,15 +44,17 @@ Three users: **Discharging facility** (hospital), **Receiving facility** (SNF), 
 
 | Id | Condition | Output | Basis | Status |
 |---|---|---|---|---|
-| FAC-1 | `special_focus_status` = SFF | Exclude from default ranking; care manager can override with a documented reason (patient choice, 42 CFR 482.43) | Reg | Partial: high hard flag |
+| FAC-1 | `special_focus_status` = SFF | Exclude from default ranking; care manager can override with a documented reason (patient choice, 42 CFR 482.43) | Reg | Coded; override recorded locally in the standalone review for named facilities |
 | FAC-2 | SFF Candidate, or `abuse_icon` = Y, or overall rating 1 | High; care manager must acknowledge | Reg / Team | Coded (hard flag) |
-| FAC-3 | `qrp_ppr_vs_national` = Worse | High on its own | Evid (claims-based) | Partial: counted as a fit flag |
+| FAC-3 | `qrp_ppr_vs_national` = Worse | High on its own | Evid (claims-based) | Coded |
 | FAC-4 | `adjusted_rn_staffing_hours_per_resident_per_day` below 0.49 (NYC metro 25th percentile) | Fit flag | Evid (direction) + Team (cutoff) | Coded |
 | FAC-5 | `qrp_dtc_vs_national` = Worse | Fit flag | Evid | Coded |
-| FAC-6 | `qrp_hai_vs_national` = Worse; weighted higher for wounds or lines | Fit flag | Evid | Coded (no weighting) |
+| FAC-6 | Infections requiring hospitalization (HAI): rate and comparison to the national rate | Info only; does not affect findings or ranking | Evid | Coded |
 | FAC-7 | A needed capability is N (wound program, respiratory therapy, dialysis, IV therapy) | High | Team (synthetic capability data) | Coded |
 | FAC-8 | A caregiver's language is not in `staff_languages` and interpreter access is not in-person staff | Fit flag | Evid, indirect (synthetic capability data) | Coded |
-| Roll-up | 1 fit flag = medium; 2 or more = high | | Team | Pending (any fit flag is high now) |
+| Roll-up | 1 ordinary fit flag = medium; 2 or more = high | | Team | Coded |
+
+Blank capability values are unknown, not explicit `N`. CCNs absent from the CMS dataset are unscored and not ranked.
 
 Context only, never flagged: star ratings, turnover, fines, falls, pressure ulcers. Never write "below the federal minimum": those figures use reported hours, not adjusted hours, and the 2024 minimums were repealed.
 
@@ -61,7 +63,7 @@ Context only, never flagged: star ratings, turnover, fines, falls, pressure ulce
 | Level | Assigned when |
 |---|---|
 | High: review before the next dose | Any discrepancy involving an anticoagulant, insulin or sulfonylurea, or opioid; NSAID with an anticoagulant; duplicated beta blocker; FAC-1, FAC-2, FAC-3, FAC-7; facility roll-up of 2 or more |
-| Medium: review within 24 hours | Other unexplained medication differences; C-1, C-2, C-3, C-4, C-6 |
+| Medium: review within 24 hours | Other unexplained medication differences; C-1, C-2, C-3, C-4, C-6; one ordinary facility fit flag |
 | Low | Route or formulation differences only; C-5, C-7 |
 | Info | Tier assignments; documented intentional holds and switches. A hold with a resume criterion becomes a task, overdue when its criterion is met. |
 

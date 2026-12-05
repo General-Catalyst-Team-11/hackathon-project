@@ -297,7 +297,8 @@ def evaluate_facility(ctx, ccn, tier, stage):
     rules = ctx.rules["facility"]
     f = fac.facility(ccn)
     if f is None:
-        return None
+        return {"ccn": ccn, "name": "Unknown facility", "city": "", "hard": [], "fit": [], "other": [],
+                "evidence": [], "context": {"assessment_status": "unscored"}, "periods": {}}
     cms, caps, bm = f["cms"], f["synthetic_capabilities"] or {}, fac.benchmarks()
     src, qsrc = f"{fac.CMS_SOURCE}, CCN {ccn}", f"{fac.QRP_SOURCE}, CCN {ccn}"
     hard, fit, other, evidence, context = [], [], [], [], []
@@ -321,12 +322,12 @@ def evaluate_facility(ctx, ccn, tier, stage):
             fit.append(f"adjusted RN hours {rn:.2f} per resident day, bottom quarter of NYC metro (below {p25:.2f}; median {med:.2f})")
             evidence.append({"source": src, "quote": f"adjusted_rn_staffing_hours_per_resident_per_day: {rn:.2f} (NYC metro bottom quarter is below {p25:.2f}; median {med:.2f})"})
         names = {"qrp_dtc_vs_national": ("Discharge to community", "qrp_dtc_rs_rate_pct", "qrp_dtc"),
-                 "qrp_ppr_vs_national": ("Potentially preventable readmissions", "qrp_ppr_rsrr_pct", "qrp_ppr"),
-                 "qrp_hai_vs_national": ("Infections requiring hospitalization", "qrp_hai_rs_rate_pct", "qrp_hai")}
+                 "qrp_ppr_vs_national": ("Potentially preventable readmissions", "qrp_ppr_rsrr_pct", "qrp_ppr")}
         for k in rules["tier1_fit_flags"]["short_stay_outcomes_worse_than_national"]:
             if cms.get(k, "").startswith("Worse"):
                 label, valk, per = names[k]
-                fit.append(f"{label.lower()} {cms[valk]}%, worse than the national rate")
+                flags = hard if k == "qrp_ppr_vs_national" else fit
+                flags.append(f"{label.lower()} {cms[valk]}%, worse than the national rate")
                 evidence.append({"source": qsrc, "quote": f"{label}, risk-standardized: {cms[valk]}%; {cms[k]} ({f['periods'][per]})"})
 
     p = ctx.record["patient"]
@@ -343,12 +344,14 @@ def evaluate_facility(ctx, ccn, tier, stage):
         for need, nf in needs.items():
             capk = NEED_TO_CAPABILITY.get(need)
             if capk and caps.get(capk) is False:
-                other.append(f"no {need.replace('_', ' ')} (synthetic capability data), which the patient needs")
+                hard.append(f"no {need.replace('_', ' ')} (synthetic capability data), which the patient needs")
                 evidence.append({"source": f"SYNTHETIC snf_capabilities_synthetic.csv, CCN {ccn}", "quote": f"{capk}: N"})
                 evidence.append(_ev(nf))
     context = {
+        "assessment_status": "excluded" if cms["special_focus_status"] == "SFF" else "scored",
         "overall_rating": cms["overall_rating"], "staffing_rating": cms["staffing_rating"],
         "adjusted_rn_hours": rn, "discharge_to_community_pct": cms["qrp_dtc_rs_rate_pct"], "discharge_to_community_vs_national": cms["qrp_dtc_vs_national"],
+        "hai_pct": cms["qrp_hai_rs_rate_pct"], "hai_vs_national": cms["qrp_hai_vs_national"],
         "total_nursing_staff_turnover": cms["total_nursing_staff_turnover"], "number_of_fines": cms["number_of_fines"],
         "beds_open_today_synthetic": caps.get("beds_open_today"), "staff_languages_synthetic": caps.get("staff_languages"),
     }
@@ -363,10 +366,9 @@ def facility_findings(ctx, tiers):
         t = tiers.get(stage) or (tiers[ctx.scored_stages()[0]] if tiers else None)
         tier = t["tier"] if t else None
         ev = evaluate_facility(ctx, ccn, tier, stage)
-        if ev is None:
-            continue
         evaluated.append({**ev, "stage": stage, "role": role, "tier": tier})
-        if not (ev["hard"] or ev["fit"] or ev["other"]):
+        ordinary_count = len(ev["fit"]) + len(ev["other"])
+        if not (ev["hard"] or ordinary_count):
             continue
         name = f"{ev['name']} (CCN {ccn})"
         bits = []
@@ -378,20 +380,32 @@ def facility_findings(ctx, tiers):
             bits.append("Also: " + "; ".join(ev["other"]) + ".")
         out.append({
             "vector": "facility", "type": "fit", "concerns": [name], "stages": [stage],
-            "severity": sev["hard_flag"] if ev["hard"] else sev["fit"] if ev["fit"] else sev["language_only"],
+            "severity": sev["hard_flag"] if ev["hard"] else sev["fit"] if ordinary_count >= 2 else sev["single_fit"],
             "explanation": " ".join(bits), "evidence": ev["evidence"], "missing_information": [], "review_status": "pending",
             "facility_role": role,
         })
     return out, evaluated
 
 
-def facility_alternatives(ctx, tier, stage, exclude, ccns=None):
-    """Evaluate candidate facilities (default: demo set) and return those with no flags, nearest first."""
-    out = []
-    for ccn in (ccns or fac.DEMO_CCNS):
+def rank_facilities(ctx, tier, stage, exclude=(), ccns=None):
+    """Rank scored, non-SFF candidates by hard flags, availability, fit and distance."""
+    distances = fac.demo_distances(ctx.record["patient"]["id"])
+    candidates = []
+    for ccn in (fac.DEMO_CCNS if ccns is None else ccns):
         if ccn in exclude:
             continue
-        ev = evaluate_facility(ctx, ccn, tier, stage)
-        if ev and not (ev["hard"] or ev["fit"] or ev["other"]):
-            out.append(ev)
-    return out
+        item = evaluate_facility(ctx, ccn, tier, stage)
+        if item["context"]["assessment_status"] != "scored":
+            continue
+        beds = item["context"]["beds_open_today_synthetic"]
+        distance, basis = distances.get(ccn, (float("inf"), None))
+        item.update(tier=tier, available=beds is not None and beds > 0, distance=basis)
+        key = (bool(item["hard"]), not item["available"], len(item["fit"]) + len(item["other"]), distance, -(beds or 0), ccn)
+        candidates.append((key, item))
+    return [item for _, item in sorted(candidates, key=lambda pair: pair[0])]
+
+
+def facility_alternatives(ctx, tier, stage, exclude, ccns=None):
+    """Return flag-free CLI alternatives in the shared candidate order."""
+    return [item for item in rank_facilities(ctx, tier, stage, exclude, ccns)
+            if not (item["hard"] or item["fit"] or item["other"])]
