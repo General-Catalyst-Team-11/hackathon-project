@@ -330,6 +330,70 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
         self.assertIn('data-snf-disclosure="passed"', body_tag)
         self.assertIn('data-snf-mitigation-note="passed"', body_tag)
 
+    def exchange_smoke(self, profiles, checks):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / "app/design", root / "design")
+            for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
+                         "exchange.js", "exchange.css"):
+                shutil.copy(ROOT / "app/portal" / file, root)
+            html = (ROOT / "app/portal/index.html").read_text()
+            payload = {"profiles": [flow.view(profile) for profile in profiles], "facilities": []}
+            personas = flow.persona_view(profiles[0])
+            script = """
+<script>
+window.fetch = async (url) => new Response(JSON.stringify(url.startsWith("/api/personas") ? %s : %s));
+const observer = new MutationObserver(() => {
+  if (!document.querySelector(".exchange-table")) return;
+  observer.disconnect();
+  try {
+    const assert = (condition, message) => { if (!condition) throw Error(message); };
+    %s
+    document.body.dataset.exchangeSmoke = "passed";
+  } catch (error) {
+    document.body.dataset.exchangeSmoke = error.message;
+  }
+});
+observer.observe(document.body, {childList: true, subtree: true});
+</script>
+""" % (json.dumps(personas).replace("<", "\\u003c"), json.dumps(payload).replace("<", "\\u003c"), checks)
+            (root / "index.html").write_text(html.replace("</body>", script + "</body>"))
+            handler = functools.partial(QuietHandler, directory=root)
+            with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+                thread = threading.Thread(target=server.serve_forever)
+                thread.start()
+                try:
+                    result = subprocess.run(
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
+                         f"--user-data-dir={root / 'profile'}", "--virtual-time-budget=4000", "--dump-dom",
+                         f"http://127.0.0.1:{server.server_port}/#patient/SYN-001"],
+                        check=True, capture_output=True, text=True, timeout=30,
+                    )
+                finally:
+                    server.shutdown()
+                    thread.join()
+        body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
+        self.assertIn('data-exchange-smoke="passed"', body_tag)
+
+    def test_non_suggested_offer_shows_fit_evidence_before_approval(self):
+        profile = flow.create("SYN-001", "Test fixture")
+        Handler.update_marketplace(profile, "send-marketplace", {})
+        for offer in profile["marketplace"]["offers"].values():
+            offer.update(status="provisional", plan={"status": "draft", "adjustments": []})
+        self.exchange_smoke([profile], """
+    const review = document.querySelector('[data-exchange=approve][data-ccn="335472"]');
+    assert(review?.textContent === "Review plan", "expected non-suggested plan");
+    const col = review.closest("td").cellIndex;
+    const row = [...document.querySelectorAll(".exchange-table tbody tr")]
+        .find(row => row.cells[0].textContent === "Fit verdict");
+    const hasFit = cell => cell.textContent.includes("bottom quarter of NYC metro")
+        && cell.querySelector("blockquote")?.textContent.includes("adjusted_rn_staffing_hours");
+    assert(hasFit(row.cells[col]), "missing fit reason or quote in comparison");
+    review.click();
+    const fit = [...document.querySelectorAll("#exchange-sheet section")].find(section => section.querySelector("h3")?.textContent === "Facility fit");
+    assert(fit && hasFit(fit), "missing fit reason or quote in approval sheet");
+""")
+
     def test_design_gallery_tabs_tooltip_and_dialog(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

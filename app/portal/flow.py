@@ -337,7 +337,11 @@ def view(profile, receiving_ccn=None):
         result["next_actions"] = placement_agent.next_actions(result, data)
     else:
         result["next_actions"] = []
-    result["fit_verdict"] = {item["ccn"]: placement_agent.fit_verdict(item)
-                             for item in result["assessment"]["recommendations"]
-                             if not receiving_ccn or item["ccn"] == receiving_ccn}
+    visible_ccns = {item["ccn"] for item in result["assessment"]["recommendations"]}
+    visible_ccns.update((marketplace or {}).get("offers", {}))
+    result["fit_verdict"] = {
+        item["ccn"]: {**placement_agent.fit_verdict(item), "evidence": item["evidence"], "periods": item["periods"]}
+        for item in assessment["recommendations"]
+        if item["ccn"] in visible_ccns and (not receiving_ccn or item["ccn"] == receiving_ccn)
+    }
     return result

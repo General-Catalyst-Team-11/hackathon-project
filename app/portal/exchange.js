@@ -1,6 +1,6 @@
 import {icon, STATES} from "/design/icons.js";
 import {severityPill} from "/design/finding-pills.js";
-import {$, displayAnnotation, displayName, esc, evidence, patientName, pill, planCard, words} from "./portal-ui.js";
+import {$, displayAnnotation, displayName, esc, evidence, list, patientName, pill, planCard, words} from "./portal-ui.js";
 
 const statuses = [
   ["needs_new_discharge", "Needs new discharge", "not_yet"],
@@ -36,6 +36,11 @@ function verdict(item) {
   if (!item) return statePill("Fit not assessed", "not_discussed");
   const glyphs = {critical: "alert", review: "dot-fill", confirmed: "check-circle-fill", neutral: "info"};
   return pill(item.label, item.state === "neutral" ? "" : item.state, glyphs[item.state]);
+}
+
+function offerFit(item) {
+  return `${verdict(item)}${item ? ` <span class="t-footnote secondary">${item.score}/100</span>
+    ${list(item.reasons.map(displayAnnotation))}${evidence(item.evidence, item.periods)}` : ""}`;
 }
 
 function patientCard(profile, name) {
@@ -121,10 +126,7 @@ function comparison(profile, data, name, showExcluded, receiving) {
   if (!snfs.length) return '<div class="card empty">No comparable facilities in this assessment.</div>';
   const rows = [
     ["Status", (snf) => offerPill(offers[snf.id]?.status)],
-    ["Fit verdict", (snf) => {
-      const fit = profile.fit_verdict[snf.id];
-      return `${verdict(fit)}${fit ? ` <span class="t-footnote secondary">${fit.score}/100</span>` : ""}`;
-    }],
+    ["Fit verdict", (snf) => offerFit(profile.fit_verdict[snf.id])],
     ["Adjusted RN hours", (snf) => measurement(snf, "adjusted_rn_hours")],
     ["Discharge to community", (snf) => measurement(snf, "discharge_to_community")],
     ["Staff languages", (snf) => parameterValue(parameter(snf, "staff_languages"))],
@@ -353,6 +355,7 @@ export function createExchange(portal) {
     if (!offer || offer.status !== "provisional") return;
     sheet(approve ? "Review placement approval" : "Decline proposed plan",
       `${planCard(offer.plan, portal.facilityName(id))}${approve ?
+        `<section class="card"><h3>Facility fit</h3>${offerFit(current.fit_verdict[id])}</section>` : ""}${approve ?
         '<label class="field">Approving nurse name<input class="input" name="nurse" required maxlength="120"></label>' :
         noteField("Reason for declining (required)")}`, approve ? "Approve plan" : "Decline plan",
       async (fields) => {
