@@ -302,7 +302,6 @@ class PortalTest(unittest.TestCase):
                     connection.request("GET", "/")
                     self.assertIn(b'href="/pitch">Pitch</a>', connection.getresponse().read())
                     assets = (
-                        ("portal/pitch.css", "text/css"),
                         ("design/tokens.css", "text/css"), ("design/components.css", "text/css"),
                         ("design/icons.js", "text/javascript"), ("design/finding-pills.js", "text/javascript"),
                         ("portal/portal.css", "text/css"), ("portal/hospital.css", "text/css"),
@@ -322,8 +321,14 @@ class PortalTest(unittest.TestCase):
                     self.assertEqual(response.status, 200)
                     self.assertEqual(response.getheader("Content-Type"), "text/html; charset=utf-8")
                     pitch = response.read()
-                    self.assertIn(b'<a class="button button-default" href="/">Open live demo</a>', pitch)
-                    self.assertIn(b'href="/design/tokens.css"', pitch)
+                    self.assertIn(b'href="/">Workspace</a>', pitch)
+                    self.assertIn(b'<img src="/pitch.png"', pitch)
+                    connection.request("GET", "/pitch.png")
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.getheader("Content-Type"), "image/png")
+                    image = Path(__file__).resolve().parents[1] / "app" / "portal" / "pitch.png"
+                    self.assertEqual(response.read(), image.read_bytes())
                 finally:
                     connection.close()
                     server.shutdown()

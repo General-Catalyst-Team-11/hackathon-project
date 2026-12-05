@@ -6,7 +6,11 @@
   <title>Pitch · Transfer Portal</title>
   <link rel="stylesheet" href="/design/tokens.css">
   <link rel="stylesheet" href="/design/components.css">
-  <link rel="stylesheet" href="/pitch.css">
+  <style>
+    .app-bar .container, .app-bar nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .app-bar a[aria-current="page"] { outline: 2px solid var(--primary); outline-offset: -2px; }
+    main img { display: block; width: 100%; height: auto; }
+  </style>
 </head>
 <body>
   <header class="app-bar">
@@ -18,104 +22,8 @@
       </nav>
     </div>
   </header>
-  <main class="container pitch">
-    <section class="card pitch-hero" aria-labelledby="pitch-title">
-      <div>
-        <p class="eyebrow">Health Frontier NYC · Hackathon</p>
-        <h1 id="pitch-title">Match the patient.<br>Agree on the plan.</h1>
-        <p class="secondary">An AI-assisted marketplace for hospital-to-SNF transfers. A placement is final only when both care teams agree on what the receiving facility can deliver.</p>
-        <a class="button button-default" href="/">Open live demo</a>
-      </div>
-      <svg class="pitch-illustration" viewBox="0 0 360 150" fill="none" aria-hidden="true">
-        <path d="M93 75h174" stroke="currentColor" stroke-width="2" stroke-dasharray="5 7"/>
-        <rect x="8" y="32" width="86" height="86" rx="22" class="pitch-svg-surface"/>
-        <rect x="137" y="20" width="86" height="110" rx="20" class="pitch-svg-plan"/>
-        <rect x="266" y="32" width="86" height="86" rx="22" class="pitch-svg-surface"/>
-        <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M31 99h40V52H31zM51 61v16m-8-8h16m-12 30V86h8v13"/>
-          <path d="M286 72l23-20 23 20m-40-3v30h34V69m-21 30V85h8v14"/>
-          <path d="M160 49h40m-40 12h28m-28 28 8 8 19-20"/>
-        </g>
-      </svg>
-    </section>
-
-    <section class="pitch-section" aria-labelledby="pitch-problem">
-      <p class="eyebrow">01 · The problem</p>
-      <h2 id="pitch-problem">Finding a bed isn’t the same as finding the right care</h2>
-      <p class="secondary">Generic referrals and phone tag slow transfers and leave medication changes and care needs unclear.</p>
-      <div class="pitch-personas">
-        <article class="card pitch-persona">
-          <svg class="pitch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h14v17H5Zm7-14v7m-3.5-3.5h7M10 21v-4h4v4"/></svg>
-          <h3>Hospital discharge planner</h3>
-          <p>Discharge sooner by matching patient risk to facility capability and bed availability.</p>
-        </article>
-        <article class="card pitch-persona">
-          <svg class="pitch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18V7m20 11v-5a3 3 0 0 0-3-3h-7v6M2 16h20M5 10h4v3H5z"/></svg>
-          <h3>SNF admissions director</h3>
-          <p>Fill beds with patients your team can support. Consider case mix (CMI) and avoid preventable returns.</p>
-        </article>
-        <article class="card pitch-persona">
-          <svg class="pitch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-8 10 8M5 10v11h14V10m-9 11v-6h4v6"/></svg>
-          <h3>Patient, family &amp; friends</h3>
-          <p>Recover and return home sooner, with fewer medication risks and confidence in the receiving team.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="pitch-section" aria-labelledby="pitch-impact">
-      <p class="eyebrow">02 · Potential impact</p>
-      <h2 id="pitch-impact">Better transfers as demand grows</h2>
-      <div class="pitch-impact">
-        <div class="card pitch-market-stat">
-          <strong class="tabular">2031</strong>
-          <p>The oldest baby boomers turn 85</p>
-        </div>
-        <ul class="group pitch-outcomes">
-          <li class="row"><span class="pitch-direction" aria-hidden="true">↓</span> Fewer hospital bed-days and readmissions</li>
-          <li class="row"><span class="pitch-direction" aria-hidden="true">↓</span> Fewer empty SNF beds; better fit and quality</li>
-          <li class="row"><span class="pitch-direction" aria-hidden="true">↑</span> Safer recovery and more confidence for families</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="pitch-section" aria-labelledby="pitch-market">
-      <p class="eyebrow">03 · Market</p>
-      <h2 id="pitch-market">U.S. nursing-facility software TAM</h2>
-      <figure class="card pitch-chart">
-        <div class="pitch-bar-label"><span>All certified beds</span><strong class="tabular">$472M</strong></div>
-        <div class="pitch-track" aria-hidden="true"><div class="pitch-bar pitch-bar-certified"></div></div>
-        <div class="pitch-bar-label"><span>Occupied beds only</span><strong class="tabular">$373M</strong></div>
-        <div class="pitch-track" aria-hidden="true"><div class="pitch-bar pitch-bar-occupied"></div></div>
-        <figcaption class="secondary t-footnote">Annual scenarios at $300 per bed per year and full adoption, not a revenue forecast. Source: KFF July 2025 <a href="https://www.kff.org/other-health/state-indicator/number-of-nursing-facilities/">facility</a> and <a href="https://www.kff.org/other-health/state-indicator/number-of-nursing-facility-residents/">resident</a> data.</figcaption>
-      </figure>
-    </section>
-
-    <section class="pitch-section" aria-labelledby="pitch-demo">
-      <p class="eyebrow">04 · The demo</p>
-      <h2 id="pitch-demo">Two sides match. One care plan moves forward.</h2>
-      <ol class="pitch-flow">
-        <li class="card">Discharge queue</li>
-        <li class="card">Agent drafts plan</li>
-        <li class="card">Marketplace matches both sides</li>
-        <li class="card">SNF accepts provisionally</li>
-        <li class="card">Agent adapts plan</li>
-        <li class="card">Hospital approves</li>
-      </ol>
-      <p class="secondary">In the demo, the receiving plan adds an interpreter check for a Spanish-speaking caregiver before the hospital approves.</p>
-    </section>
-
-    <section class="pitch-section" aria-labelledby="pitch-tech">
-      <p class="eyebrow">05 · What we built</p>
-      <h2 id="pitch-tech">One agent, two clinical workspaces</h2>
-      <ol class="pitch-flow pitch-tech">
-        <li class="card">LLM extraction</li>
-        <li class="card">Risk assessment</li>
-        <li class="card">Two-sided persona matching</li>
-        <li class="card">Hospital / SNF UI</li>
-      </ol>
-      <p class="secondary">Source evidence supports the assessment. Synthetic records and cached outputs keep the demo offline. Clinicians approve; the agent never places a patient.</p>
-      <p class="alert info pitch-difference"><strong>What’s different:</strong> CarePort and Aidin route referrals; Cascala scores SNF intake; Hippocratic AI calls patients. We help both care teams negotiate the plan before transfer.</p>
-    </section>
+  <main>
+    <img src="/pitch.png" width="1376" height="768" alt="Hospital-to-SNF smart matching and safe transitions. The infographic shows the needs of discharge planners, SNF admissions teams, and families; a $472 million annual U.S. market estimate; and a two-sided marketplace that uses clinical extraction and risk assessment to match patient needs to facility case mix and availability.">
   </main>
 </body>
 </html>
