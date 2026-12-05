@@ -24,6 +24,7 @@ let profiles = [], facilities = [], busy = false;
 const patientName = (profile) => profile.name.replace(/ \(synthetic\)$/i, "");
 const reviewSteps = {extraction: "Extraction and quote verification", medication: "Medication reconciliation",
   interactions: "Interaction rules", monitoring: "Monitoring tier", facility: "Facility fit", ranking: "SNF ranking"};
+const refreshDuration = 5000, reviewStepCount = Object.keys(reviewSteps).length;
 let refreshChecks = null;
 let hospitalChats = {};
 let snfGuides = new Set();
@@ -468,17 +469,23 @@ function openProfile(id) {
   }).then(() => $("profile")?.focus());
 }
 
+const completedChecks = () => Object.values(refreshChecks).filter((step) => step !== "running").length;
+
 function renderChecks() {
   $("refresh-checks").hidden = !refreshChecks || role !== "hospital";
   if (!refreshChecks) return;
-  const completed = Object.values(refreshChecks).filter((step) => step !== "running").length;
   $("refresh-checks").innerHTML = `<h2>Assessment checks</h2>
-    <progress aria-label="Assessment checks" value="${completed}" max="${Object.keys(reviewSteps).length}"></progress>
+    <progress aria-label="Assessment checks" value="${completedChecks()}" max="${reviewStepCount}"></progress>
     <ol>${Object.entries(reviewSteps).map(([key, label]) =>
       `<li class="${refreshChecks[key] === "running" ? "running" : ""}">${label}: ${esc(refreshChecks[key] ?? "waiting")}</li>`).join("")}</ol>`;
 }
 
 async function refreshEpic() {
+  const start = performance.now();
+  async function waitForProgress(fraction) {
+    const remaining = start + refreshDuration * fraction - performance.now();
+    if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, Math.ceil(remaining)));
+  }
   refreshChecks = {};
   renderChecks();
   const response = await fetch("/api/portal/epic-refresh", {
@@ -497,15 +504,19 @@ async function refreshEpic() {
         const event = JSON.parse(buffer.slice(0, end));
         buffer = buffer.slice(end + 1);
         if (event.error) throw Error(event.error);
-        if (event.step) refreshChecks[event.step] = event.status;
+        if (event.step) {
+          if (event.status !== "running") await waitForProgress((completedChecks() + 1) / reviewStepCount);
+          refreshChecks[event.step] = event.status;
+          renderChecks();
+        }
         if (event.id) id = event.id;
-        renderChecks();
       }
     }
   } finally {
     await reader.cancel();
   }
   if (!id) throw Error("Could not refresh the profile. Try again.");
+  await waitForProgress(1);
   active = id;
   await refresh();
   return "Epic profile synced. Review risks before sending the marketplace offer.";
@@ -623,7 +634,18 @@ $("workspace").onclick = ({target}) => {
       }
       if (action === "transfer-profiles") return switchTo("snf", facility || profiles.find((item) => item.assigned)?.assigned || "");
       if (action === "refresh") return refresh();
-      if (action === "epic") return refreshEpic();
+      if (action === "epic") {
+        button.disabled = true;
+        try {
+          return await refreshEpic();
+        } catch (error) {
+          refreshChecks = null;
+          renderChecks();
+          throw error;
+        } finally {
+          button.disabled = false;
+        }
+      }
       if (action === "next-risk") {
         hospitalChats[active] = {key: button.dataset.key};
         return;

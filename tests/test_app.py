@@ -131,8 +131,15 @@ class AppTest(unittest.TestCase):
 <script>
 const payload = %s;
 const release = %s;
-window.fetch = async () => new Response(JSON.stringify(payload));
+window.fetch = async (url) => {
+  if (url !== "/api/portal/epic-refresh") return new Response(JSON.stringify(payload));
+  const checks = ["extraction", "medication", "interactions", "monitoring", "facility", "ranking"];
+  const events = checks.flatMap(step => [{step, status: "running"}, {step, status: "done"}]);
+  events.push({id: payload.profiles[0].id});
+  return new Response(events.map(event => JSON.stringify(event) + "\\n").join(""));
+};
 let step = 0;
+let refreshStart, refreshInProgress;
 const observer = new MutationObserver(() => {
   if (step === 0 && document.querySelector("[data-open]")) {
     const feed = document.querySelector(".feed");
@@ -142,7 +149,23 @@ const observer = new MutationObserver(() => {
         && feed?.querySelector("[data-action=epic]") && feed.nextElementSibling === board) {
       document.body.dataset.landingSmoke = "passed";
     }
-    step++;
+    step = -1;
+    refreshStart = performance.now();
+    const button = feed.querySelector("[data-action=epic]");
+    button.click();
+    setTimeout(() => {
+      const bar = document.querySelector("#refresh-checks progress");
+      refreshInProgress = button.disabled && bar?.value > 0 && bar.value < bar.max;
+    }, 1500);
+  } else if (step === -1 && document.querySelector("#profile")) {
+    const bar = document.querySelector("#refresh-checks progress");
+    if (refreshInProgress && bar && bar.value === bar.max && performance.now() - refreshStart >= 4900) {
+      document.body.dataset.refreshSmoke = "passed";
+    }
+    step = -2;
+    document.querySelector("[data-action=back-to-landing]").click();
+  } else if (step === -2 && document.querySelector(".discharge-board")) {
+    step = 1;
     document.querySelector("[data-role=snf]").click();
   } else if (step === 1 && document.querySelector("#facility")) {
     step++;
@@ -174,7 +197,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
                     result = subprocess.run(
                         [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode",
                          "--no-first-run", f"--user-data-dir={root / 'profile'}",
-                         "--virtual-time-budget=3000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/"],
+                         "--virtual-time-budget=9000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/"],
                         check=True, capture_output=True, text=True, timeout=30,
                     )
                 finally:
@@ -183,6 +206,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
         body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
         self.assertIn('data-staffing-smoke="passed"', body_tag)
         self.assertIn('data-landing-smoke="passed"', body_tag)
+        self.assertIn('data-refresh-smoke="passed"', body_tag)
 
     def test_review_and_day4_alert(self):
         record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())
