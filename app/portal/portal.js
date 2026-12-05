@@ -348,11 +348,12 @@ function snf(profile) {
       <header class="section-title"><div><p class="eyebrow">${accepted ? "Accepted transfer" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(profile.assigned))}</p></div></header>
       ${assessmentNotice(profile)}
       ${sectionToggle("placement", "SNF Placement")}${placementTier(profile, accepted)}</details>
+      ${profile.receipt && !accepted ? snfReview(profile) : ""}
       ${riskProfile(profile, accepted)}
       ${accepted ? `${snfCarePlan(profile)}<div class="notice"><strong>Daily documents</strong>
       ${stageNext(profile.stage) ? `<p>Load the records for ${esc(stageNext(profile.stage))} and reassess.</p>
         <button class="primary" type="button" data-action="advance" data-stage="${esc(profile.stage)}">Load ${esc(stageNext(profile.stage))} documents</button>` :
-        "<p>No later records are available for this profile.</p>"}</div>` : snfReview(profile)}
+        "<p>No later records are available for this profile.</p>"}</div>` : ""}
     </section>` : ""}`;
 }
 
