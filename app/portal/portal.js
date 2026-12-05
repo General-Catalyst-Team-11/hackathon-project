@@ -3,7 +3,7 @@ import {createSnf} from "./snf.js";
 import {$} from "./portal-ui.js";
 
 let role = "hospital", facility = "", active = null;
-let profiles = [], facilities = [], busy = false;
+let profiles = [], facilities = [], snfProfile = null, busy = false;
 const activeProfile = () => profiles.find((item) => item.id === active);
 const sectionStates = new Map();
 const sectionToggle = (section, title, expanded = true) => {
@@ -24,6 +24,7 @@ async function request(url, body) {
 async function refresh() {
   const data = await request(`/api/portal?${new URLSearchParams({role, facility})}`);
   ({profiles, facilities} = data);
+  snfProfile = data.snf_profile ?? null;
   if (active && !profiles.some((item) => item.id === active)) active = null;
 }
 
@@ -102,6 +103,7 @@ const portal = {
   get profiles() { return profiles; },
   get facilities() { return facilities; },
   get facility() { return facility; },
+  get snfProfile() { return snfProfile; },
   activeProfile, facilityName, mutate, perform, refresh, render, sectionToggle, switchTo,
   resetViews() { Object.values(views).forEach((view) => view.reset?.()); },
 };

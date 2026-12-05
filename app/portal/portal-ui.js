@@ -73,16 +73,36 @@ export function placementLog(profile, facilityName) {
       <p>${esc(message)}</p></div></li>`).join("")}</ol></section>`;
 }
 
-export function planCard(plan, receivingName, actions = "") {
+export function planCard(plan, receivingName, actions = "", options = {}) {
   const approved = plan.status === "approved";
+  const snfDraft = Boolean(options.snfDraft);
   const careItems = plan.care_plan_items ?? [];
   const missing = plan.missing_information ?? [];
   const provenance = plan.source === "llm"
     ? pill(`SNF assistant draft · ${plan.model || "LLM"}`, "suggested", "info")
     : "";
-  return `<section class="panel card"><h3>${approved ? "Approved care plan" : "Adapted care plan"} · ${esc(receivingName)}</h3>
-    <div class="badges">${pill(approved ? "Approved" : "Draft pending clinician sign-off", approved ? "confirmed" : "review", approved ? "check" : "clock")}${provenance}</div>
+  const statusPill = snfDraft
+    ? pill("SNF review · Not yet sent to hospital", "review", "clock")
+    : pill(approved ? "Approved" : "Draft pending clinician sign-off", approved ? "confirmed" : "review", approved ? "check" : "clock");
+  const title = snfDraft
+    ? `Draft adapted care plan · ${esc(receivingName)}`
+    : `${approved ? "Approved care plan" : "Adapted care plan"} · ${esc(receivingName)}`;
+  const cmi = plan.case_mix_assessment;
+  const cmiFitTone = cmi?.fit_level === "strong" ? "confirmed" : cmi?.fit_level === "stretch" ? "critical" : "review";
+  const cmiFitLabel = cmi?.fit_level ? `${words(cmi.fit_level)} case-mix fit (operational aid)` : "";
+  return `<section class="panel card"><h3>${title}</h3>
+    <div class="badges">${statusPill}${provenance}</div>
     ${plan.summary ? `<p>${esc(plan.summary)}</p>` : ""}
+    ${cmi ? `<div class="evidence" data-state="suggested">
+      <div class="badges"><strong>Case Mix Index &amp; patient fit</strong>${cmiFitLabel ? pill(cmiFitLabel, cmiFitTone, cmi.fit_level === "strong" ? "check" : "alert") : ""}</div>
+      <p><strong>Facility CMS Case-Mix Ratio:</strong> ${cmi.facility_cms_cmi_ratio != null ? esc(cmi.facility_cms_cmi_ratio) : "Not available"}
+        (NYC metro median ${esc(cmi.metro_cmi_median)}, p75 ${esc(cmi.metro_cmi_p75)}; ${cms("4pq5-n9py")}${cmi.cms_period ? ` · ${esc(cmi.cms_period)}` : ""})</p>
+      <p><strong>SNF-managed target (Synthetic, for demonstration):</strong> ${esc(cmi.target_cmi_band)} · Routine up to Tier ${esc(cmi.max_monitoring_tier)}</p>
+      ${cmi.patient_acuity_summary ? `<p><strong>Target patient acuity:</strong> ${esc(cmi.patient_acuity_summary)}</p>` : ""}
+      ${cmi.rationale ? `<p>${esc(cmi.rationale)}</p>` : ""}
+      <p class="citation">${esc(cmi.operational_aid_note || "Operational fit aid, not a clinical probability.")}</p>
+    </div>` : ""}
+    ${plan.snf_note ? `<p><strong>Receiving SNF note:</strong> ${esc(plan.snf_note)}</p>` : ""}
     ${careItems.length ? `<div class="group">${careItems.map((item) => `<div class="evidence" data-state="suggested">
       <p><strong>${esc(words(item.area))} · ${esc(item.owner)} (${esc(item.timing)})</strong></p>
       <p>${esc(item.action)}</p>${evidence(item.evidence)}</div>`).join("")}</div>` : ""}

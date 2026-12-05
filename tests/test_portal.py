@@ -49,8 +49,7 @@ class PortalTest(unittest.TestCase):
             self.assertTrue(all(item["receipt"]["status"] == "provisional" for item in responses))
             draft = inbox("335472")[0]["receipt"]["plan"]
             self.assertEqual(draft["status"], "draft")
-            adjustment, = draft["adjustments"]
-            self.assertIn("CG-1 prefers Spanish", adjustment["gap"])
+            adjustment = next(item for item in draft["adjustments"] if "CG-1 prefers Spanish" in item["gap"])
             self.assertEqual(len(adjustment["evidence"]), 2)
             awaiting = next(p for p in request()["profiles"] if p["id"] == pid)
             self.assertEqual(awaiting["discharge_status"], "awaiting_snf_placement")
@@ -766,8 +765,13 @@ class PortalTest(unittest.TestCase):
             cached_plan = placement_agent.adapt(
                 central_queens, profile=profile, risks=risks, tasks=tasks, reason="Shift RN coverage confirmed."
             )
+            self.assertEqual(mock_llm.call_count, 1)
+            placement_agent.adapt(
+                central_queens, profile=profile, risks=risks, tasks=tasks,
+                reason="Shift RN coverage confirmed.", force_refresh=True,
+            )
 
-        self.assertEqual(mock_llm.call_count, 1)
+        self.assertEqual(mock_llm.call_count, 2)
         self.assertEqual(plan, cached_plan)
         self.assertEqual(plan["status"], "draft")
         self.assertEqual(plan["source"], "llm")
@@ -797,3 +801,219 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(fallback["source"], "deterministic")
         self.assertIn("fallback_reason", fallback)
         self.assertTrue(any("CG-1 prefers Spanish" in adj["gap"] for adj in fallback["adjustments"]))
+
+        # Competing facility risks/evidence (e.g., Central Queens FAC-1) are excluded when Queens Boulevard drafts a plan.
+        queens_blvd = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == "335791")
+        qb_captured = {}
+        def capture_qb(system, user, schema=None, max_tokens=2000, timeout=30):
+            qb_captured["payload"] = json.loads(user)
+            return ({"summary": "Queens Boulevard plan.", "adjustments": [], "care_plan_items": [], "missing_information": []}, "mock-snf-model")
+        placement_agent._PLAN_CACHE.clear()
+        with (patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
+              patch("app.portal.agents.placement_agent.llm.chat_json", side_effect=capture_qb)):
+            placement_agent.adapt(queens_blvd, profile=profile, risks=risks, tasks=tasks)
+        self.assertFalse(any(r["vector"] == "facility" for r in qb_captured["payload"]["hospital_discharge_risks"]))
+        self.assertFalse(any("335472" in e["source"] or "Central Queens" in e["quote"]
+                             for e in qb_captured["payload"]["allowed_evidence"]))
+
+        # Receiving facility's own facility risk and hospital nurse mitigation note are preserved for that facility.
+        fac_risk = next(r for r in risks if r["vector"] == "facility" and "CCN 335472" in " ".join(r["concerns"]))
+        profile_with_note = {**profile, "hospital_review": {fac_risk["key"]: {"decision": "adjust", "note": "Verify Spanish phone interpreter on admission."}}}
+        cq_captured = {}
+        def capture_cq(system, user, schema=None, max_tokens=2000, timeout=30):
+            cq_captured["payload"] = json.loads(user)
+            return ({"summary": "Central Queens plan.", "adjustments": [], "care_plan_items": [], "missing_information": []}, "mock-snf-model")
+        placement_agent._PLAN_CACHE.clear()
+        with (patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
+              patch("app.portal.agents.placement_agent.llm.chat_json", side_effect=capture_cq)):
+            placement_agent.adapt(central_queens, profile=profile_with_note, risks=risks, tasks=tasks)
+        self.assertTrue(any(r["vector"] == "facility" and r["hospital_nurse_note"] == "Verify Spanish phone interpreter on admission."
+                            for r in cq_captured["payload"]["hospital_discharge_risks"]))
+
+        # Seeding demo placements never calls the remote LLM or auto-approves unreviewed LLM plans.
+        with (tempfile.TemporaryDirectory() as directory,
+              patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1", "LLM_MODEL": "mock-snf-model"}),
+              patch("app.portal.agents.placement_agent.llm.chat_json", side_effect=AssertionError("LLM called during seed"))):
+            with Portal(("127.0.0.1", 0), Path(directory) / "transfers.json") as seeded_server:
+                self.assertTrue(seeded_server.profiles)
+
+        # Remote LLM plan drafting does not hold the portal lock or stall concurrent inbox loads.
+        def check_nonblocking(request):
+            sent = request(payload={"action": "send-marketplace", "id": "SYN-001", "role": "hospital"})
+            offer = sent["marketplace"]["offer"]
+            started = threading.Event()
+            release = threading.Event()
+
+            def slow_adapt(*args, **kwargs):
+                started.set()
+                release.wait(timeout=5)
+                return {"status": "draft", "source": "llm", "model": "mock-snf-model",
+                        "summary": "Async drafted plan.", "adjustments": [], "care_plan_items": [],
+                        "missing_information": []}
+
+            with patch("app.portal.server.placement_agent.adapt", side_effect=slow_adapt):
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    fut = pool.submit(request, payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                                        "facility": "335791", "offer": offer, "reason": "RN ready."})
+                    self.assertTrue(started.wait(timeout=5))
+                    # Must complete immediately without waiting for release.
+                    inbox = request("/api/portal?role=snf&facility=335472")
+                    self.assertEqual(len(inbox["profiles"]), 1)
+                    release.set()
+                    accepted = fut.result(timeout=5)
+            self.assertEqual(accepted["receipt"]["plan"]["summary"], "Async drafted plan.")
+
+            # If a hospital nurse updates a mitigation note while drafting, the stale draft is rejected (409).
+            started.clear()
+            release.clear()
+            hold = next(r for r in sent["assessment"]["risks"] if r["type"] == "hold_handoff")
+            with patch("app.portal.server.placement_agent.adapt", side_effect=slow_adapt):
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    fut = pool.submit(request, payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                                        "facility": "335472", "offer": offer, "reason": "RN ready."},
+                                      expect=409)
+                    self.assertTrue(started.wait(timeout=5))
+                    request(payload={"action": "hospital-agent", "id": "SYN-001", "role": "hospital",
+                                     "key": hold["key"], "decision": "adjust", "note": "Updated BP threshold."})
+                    release.set()
+                    stale = fut.result(timeout=5)
+            self.assertIn("changed while drafting", stale["error"])
+
+        self.run_marketplace(check_nonblocking)
+
+    def test_snf_two_step_draft_review_and_send_to_hospital(self):
+        def exercise(request):
+            sent = request(payload={"action": "send-marketplace", "id": "SYN-001", "role": "hospital"})
+            offer = sent["marketplace"]["offer"]
+            calls = []
+
+            def fake_adapt(match, **kwargs):
+                calls.append(match["ccn"])
+                return {
+                    "status": "draft",
+                    "source": "llm",
+                    "model": "mock-snf-model",
+                    "summary": f"Adapted plan for {match['name']}.",
+                    "adjustments": [],
+                    "care_plan_items": [{
+                        "area": "monitoring",
+                        "action": "Assign RN for q12h Tier 1 checks.",
+                        "owner": "Receiving SNF RN",
+                        "timing": "Every 12 hours",
+                        "evidence": [],
+                    }],
+                    "missing_information": ["Confirm family phone interpreter on admission."],
+                }
+
+            with patch("app.portal.server.placement_agent.adapt", side_effect=fake_adapt):
+                drafted = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                           "facility": "335472", "offer": offer, "reason": "RN assigned."})
+                self.assertEqual(drafted["receipt"]["status"], "pending")
+                self.assertEqual(drafted["receipt"]["draft_plan"]["source"], "llm")
+                # Hospital does not see provisional draft or SNF-private draft fields while SNF is still reviewing.
+                hospital_before = next(p for p in request()["profiles"] if p["id"] == "SYN-001")
+                self.assertEqual(hospital_before["discharge_status"], "tasks_pending_from_snf_nurse")
+                hospital_offer = hospital_before["marketplace"]["offers"]["335472"]
+                self.assertEqual(hospital_offer["status"], "pending")
+                for private_key in ("draft_plan", "draft_reason", "draft_context_version", "draft_id"):
+                    self.assertNotIn(private_key, hospital_offer)
+
+                # Discarding clears the draft and prevents use_draft send.
+                discarded = request(payload={"action": "discard-draft", "id": "SYN-001", "role": "snf",
+                                             "facility": "335472", "offer": offer})
+                self.assertNotIn("draft_plan", discarded["receipt"])
+                request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                 "facility": "335472", "offer": offer, "use_draft": True}, expect=409)
+
+                # Regenerate draft, verify stale draft_id is rejected, then send reviewed draft without calling LLM again.
+                second = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                          "facility": "335472", "offer": offer, "reason": "RN assigned."})
+                self.assertEqual(len(calls), 2)
+                third = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                         "facility": "335472", "offer": offer, "reason": "Updated shift plan.",
+                                         "regenerate": True})
+                self.assertNotEqual(second["receipt"]["draft_id"], third["receipt"]["draft_id"])
+                request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                 "facility": "335472", "offer": offer, "reason": "Stale tab send.",
+                                 "use_draft": True, "draft_id": second["receipt"]["draft_id"]}, expect=409)
+                pushed = request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                          "facility": "335472", "offer": offer, "reason": "Confirmed by charge RN.",
+                                          "use_draft": True, "draft_id": third["receipt"]["draft_id"]})
+                self.assertEqual(len(calls), 3)
+                self.assertEqual(pushed["receipt"]["status"], "provisional")
+                self.assertNotIn("draft_plan", pushed["receipt"])
+                self.assertTrue(pushed["receipt"]["plan"]["snf_reviewed"])
+                self.assertEqual(pushed["receipt"]["plan"]["snf_note"], "Confirmed by charge RN.")
+
+                # Hospital now sees the provisional plan and can approve it.
+                hospital_after = next(p for p in request()["profiles"] if p["id"] == "SYN-001")
+                self.assertEqual(hospital_after["discharge_status"], "awaiting_snf_placement")
+                approved = request(payload={"action": "approve-plan", "id": "SYN-001", "role": "hospital",
+                                            "ccn": "335472", "offer": offer})
+                self.assertEqual(approved["discharge_status"], "placed_in_snf")
+                self.assertEqual(approved["receipt"]["plan"]["status"], "approved")
+
+        self.run_marketplace(exercise)
+
+    def test_snf_managed_profile_and_case_mix_evaluation(self):
+        # Real CMS Case-Mix Ratio (reported / adjusted nurse hours) distinguishes facility acuity profiles.
+        cq = flow.facilities.facility("335472")
+        qb = flow.facilities.facility("335791")
+        self.assertEqual(cq["cms_case_mix_ratio"], 1.04)
+        self.assertEqual(qb["cms_case_mix_ratio"], 1.32)
+        bench = flow.facilities.benchmarks()["metro"]
+        self.assertIn("case_mix_ratio_median", bench)
+        self.assertIn("case_mix_ratio_p75", bench)
+
+        def exercise(request):
+            sent = request(payload={"action": "send-marketplace", "id": "SYN-001", "role": "hospital"})
+            offer = sent["marketplace"]["offer"]
+            snf_inbox = request("/api/portal?role=snf&facility=335472")
+            self.assertEqual(snf_inbox["snf_profile"]["cms_case_mix_ratio"], 1.04)
+            self.assertEqual(snf_inbox["snf_profile"]["max_monitoring_tier"], 2)
+
+            # Central Queens (target Tier 2+, CMI 1.04) drafting for Tier 1 SYN-001 yields stretch fit + acuity/pharmacy alterations.
+            draft1 = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                      "facility": "335472", "offer": offer, "reason": "Evaluating CMI fit."})
+            cmi1 = draft1["receipt"]["draft_plan"]["case_mix_assessment"]
+            self.assertEqual(cmi1["fit_level"], "stretch")
+            self.assertEqual(cmi1["facility_cms_cmi_ratio"], 1.04)
+            gaps1 = [adj["gap"] for adj in draft1["receipt"]["draft_plan"]["adjustments"]]
+            self.assertTrue(any("Case Mix / acuity gap" in g for g in gaps1))
+
+            # Queens Boulevard (target Tier 1, CMI 1.32) drafting for Tier 1 SYN-001 yields strong fit.
+            qb_draft = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                        "facility": "335791", "offer": offer, "reason": "Routine Tier 1 unit."})
+            self.assertEqual(qb_draft["receipt"]["draft_plan"]["case_mix_assessment"]["fit_level"], "strong")
+            self.assertEqual(qb_draft["receipt"]["draft_plan"]["case_mix_assessment"]["facility_cms_cmi_ratio"], 1.32)
+
+            # Updating Central Queens's SNF-managed profile persists and updates subsequent draft evaluations.
+            saved = request(payload={
+                "action": "save-snf-profile",
+                "role": "snf",
+                "facility": "335472",
+                "profile": {
+                    "target_cmi_band": "Expanded Tier 1 pilot (CMI up to 1.25)",
+                    "max_monitoring_tier": 1,
+                    "rn_to_patient_ratio": "1:12 day / 1:18 night",
+                    "pharmacy_turnaround": "Same-day pharmacy + 24/7 IV starter kit",
+                    "lab_draw_cadence": "Daily AM phlebotomy",
+                    "rehab_capacity": "PT/OT 6 days/week, 90 min/day",
+                    "care_plan_preferences": "Dedicated Tier 1 float RN assigned for complex admissions.",
+                },
+            })
+            self.assertEqual(saved["snf_profile"]["max_monitoring_tier"], 1)
+            # Sending the pre-update draft is rejected because facility capabilities changed since drafting.
+            request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                             "facility": "335472", "offer": offer, "reason": "Sending stale draft.",
+                             "use_draft": True, "draft_id": draft1["receipt"]["draft_id"]}, expect=409)
+            draft2 = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                      "facility": "335472", "offer": offer, "reason": "After profile update.",
+                                      "regenerate": True})
+            cmi2 = draft2["receipt"]["draft_plan"]["case_mix_assessment"]
+            self.assertEqual(cmi2["max_monitoring_tier"], 1)
+            # Still conditional because CMS RN staffing fit flags remain on 335472.
+            self.assertEqual(cmi2["fit_level"], "conditional")
+            self.assertEqual(cmi2["target_cmi_band"], "Expanded Tier 1 pilot (CMI up to 1.25)")
+
+        self.run_marketplace(exercise)

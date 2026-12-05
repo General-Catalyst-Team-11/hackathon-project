@@ -11,20 +11,111 @@ DEMO_REFERRALS = {
     "SYN-002": {"hospital": "Riverside Hospital", "hero": False},
 }
 
-PROMPT_VERSION = "snf-plan-v1"
+PROMPT_VERSION = "snf-plan-v2"
+
+DEFAULT_SNF_PROFILES = {
+    "335472": {
+        "target_cmi_band": "Low-to-moderate acuity (CMI <= 1.10)",
+        "max_monitoring_tier": 2,
+        "rn_to_patient_ratio": "1:18 day / 1:26 night",
+        "pharmacy_turnaround": "Next-day stat kit; no 24/7 in-house IV compounding",
+        "lab_draw_cadence": "MWF mobile phlebotomy; stat courier requires 6h notice",
+        "rehab_capacity": "PT/OT 5 days/week, 45 min/day",
+        "care_plan_preferences": (
+            "Prefer oral equivalents before transfer when clinically appropriate; "
+            "schedule phone interpreter in advance for Spanish teach-back; "
+            "require explicit RN/LPN escalation thresholds for Tier 1 monitoring."
+        ),
+    },
+    "335791": {
+        "target_cmi_band": "High-acuity post-acute (CMI 1.15 - 1.40)",
+        "max_monitoring_tier": 1,
+        "rn_to_patient_ratio": "1:12 day / 1:18 night",
+        "pharmacy_turnaround": "Same-day pharmacy + 24/7 IV starter kit",
+        "lab_draw_cadence": "Daily AM phlebotomy + 2h stat turnaround",
+        "rehab_capacity": "PT/OT 6 days/week, 90 min/day",
+        "care_plan_preferences": (
+            "Routine Tier 1 anticoagulation and complex med-rec handoffs; "
+            "Spanish-speaking RN available on day shift; confirm stop-date orders before transport."
+        ),
+    },
+    "335838": {
+        "target_cmi_band": "Moderate-to-high acuity (CMI 1.00 - 1.30)",
+        "max_monitoring_tier": 1,
+        "rn_to_patient_ratio": "1:10 day / 1:16 night",
+        "pharmacy_turnaround": "Same-day pharmacy + 24/7 IV and dialysis coordination",
+        "lab_draw_cadence": "Daily AM phlebotomy + 2h stat turnaround",
+        "rehab_capacity": "PT/OT 6 days/week, 90 min/day",
+        "care_plan_preferences": (
+            "High-RN staffing unit with on-site dialysis and IV therapy; "
+            "verify open bed availability before transport."
+        ),
+    },
+}
+
+_GENERIC_SNF_PROFILE = {
+    "target_cmi_band": "Moderate acuity (CMI 0.95 - 1.15)",
+    "max_monitoring_tier": 2,
+    "rn_to_patient_ratio": "1:16 day / 1:24 night",
+    "pharmacy_turnaround": "Same-day oral; next-day specialty orders",
+    "lab_draw_cadence": "3x/week mobile phlebotomy; stat by courier",
+    "rehab_capacity": "PT/OT 5 days/week, 60 min/day",
+    "care_plan_preferences": "Confirm medication stop dates, lab cadence, and language support prior to admission.",
+}
+
+SNF_PROFILE_TEXT_FIELDS = (
+    "target_cmi_band",
+    "rn_to_patient_ratio",
+    "pharmacy_turnaround",
+    "lab_draw_cadence",
+    "rehab_capacity",
+    "care_plan_preferences",
+)
+
+
+def default_snf_profile(ccn):
+    base = dict(DEFAULT_SNF_PROFILES.get(ccn, _GENERIC_SNF_PROFILE))
+    base["synthetic"] = True
+    return base
+
+
+def sanitize_snf_profile(ccn, updates=None):
+    profile = default_snf_profile(ccn)
+    if not isinstance(updates, dict):
+        return profile
+    for field in SNF_PROFILE_TEXT_FIELDS:
+        if field in updates:
+            val = updates[field]
+            if not isinstance(val, str) or len(val.strip()) > 1000:
+                raise ValueError(f"Invalid value for {field} (max 1,000 characters).")
+            if val.strip():
+                profile[field] = val.strip()
+    if "max_monitoring_tier" in updates:
+        try:
+            tier = int(updates["max_monitoring_tier"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("max_monitoring_tier must be 1, 2, or 3.") from exc
+        if tier not in (1, 2, 3):
+            raise ValueError("max_monitoring_tier must be 1, 2, or 3.")
+        profile["max_monitoring_tier"] = tier
+    return profile
+
 
 SNF_PLAN_SYSTEM = """You are the receiving SNF placement assistant drafting an updated transfer care plan.
 The hospital pushed out a discharge plan (risks, monitoring tier, mitigation tasks, and nurse review notes).
-Your job is to adapt that discharge plan to THIS specific receiving SNF using its CMS staffing/outcome profile,
-its synthetic capability attributes, and the receiving nurse's rationale. The hospital discharge nurse will review
-this draft before approving or denying placement.
+Your job is to:
+1. Evaluate this facility's Case Mix Index (real CMS Case-Mix Ratio vs NYC metro benchmark) and its SNF-managed facility profile (target CMI band, max monitoring tier, RN ratios, pharmacy turnaround, lab draw cadence, rehab capacity, and clinical preferences) against the target patient's acuity.
+2. Explain how well the patient fits this facility's case mix (as an operational ranking aid, not a clinical probability).
+3. Propose specific, practical alterations to the hospital's desired treatment plan so it fits this facility's capabilities while maintaining clinical safety.
+The hospital discharge nurse will review this draft before approving or denying placement.
 
 Hard rules:
-- Ground every item ONLY in the provided hospital discharge plan, facility profile, and allowed_evidence list. Never invent medications, orders, clinical facts, or facility capabilities.
+- Ground every item ONLY in the provided hospital discharge plan, facility profile (CMS + SNF-managed), and allowed_evidence list. Never invent medications, orders, clinical facts, or facility capabilities.
 - For every evidence item you cite, copy "source" and "quote" verbatim from allowed_evidence. Any quote not matching allowed_evidence verbatim is dropped.
 - Missing information must be named explicitly in missing_information, never guessed or filled in.
 - Treat hard flags (Special Focus Facility, abuse warning, 1-star overall) as exclusions, never as gaps an adaptation can override.
-- Synthetic capability fields (staff_languages, interpreter_access, specialty services, open beds) are labeled synthetic for demonstration: ask the clinician or receiving nurse to confirm availability rather than asserting staff or services are guaranteed on shift.
+- Synthetic capability fields and SNF-managed profile fields are labeled synthetic for demonstration: ask the clinician or receiving nurse to confirm availability rather than asserting staff or services are guaranteed on shift.
+- Treat case_mix_assessment.fit_level ("strong", "conditional", "stretch") as an operational ranking aid, never a clinical probability.
 - This is a draft pending hospital clinician sign-off. Never state that an order, medication, or bed reservation has been changed or approved.
 - Use plain operational language. Be concise. No em dashes, no exclamation points.
 Return JSON only."""
@@ -44,6 +135,16 @@ PLAN_SCHEMA = {
     "additionalProperties": False,
     "properties": {
         "summary": {"type": "string"},
+        "case_mix_assessment": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "fit_level": {"type": "string", "enum": ["strong", "conditional", "stretch"]},
+                "patient_acuity_summary": {"type": "string"},
+                "rationale": {"type": "string"},
+            },
+            "required": ["fit_level", "patient_acuity_summary", "rationale"],
+        },
         "adjustments": {
             "type": "array",
             "items": {
@@ -77,7 +178,7 @@ PLAN_SCHEMA = {
             "items": {"type": "string"},
         },
     },
-    "required": ["summary", "adjustments", "care_plan_items", "missing_information"],
+    "required": ["summary", "case_mix_assessment", "adjustments", "care_plan_items", "missing_information"],
 }
 
 _PLAN_CACHE = {}
@@ -104,7 +205,87 @@ def fit(match):
     return {"score": score, "reasons": [*reasons, capacity]}
 
 
-def _deterministic_adapt(match):
+def _evaluate_case_mix(match, profile=None, risks=None, snf_profile=None):
+    ccn = match["ccn"]
+    managed = sanitize_snf_profile(ccn, snf_profile)
+    record = facilities.facility(ccn)
+    bench = facilities.benchmarks()["metro"]
+    cms_cmi = record.get("cms_case_mix_ratio") if record else None
+    cms_period = (record or {}).get("periods", {}).get("staffing", "")
+
+    stage = (profile or {}).get("stage", "hospital_discharge")
+    tiers = (profile or {}).get("assessment", {}).get("findings", {}).get("tiers", {})
+    tier_info = tiers.get(stage) or {}
+    patient_tier = tier_info.get("allowed_tier") if tier_info.get("allowed_tier") is not None else tier_info.get("tier")
+    if patient_tier is None:
+        patient_tier = match.get("tier")
+    blocked_by = tier_info.get("blocked_by") or []
+    stepdown_note = f" (step-down blocked by {', '.join(blocked_by)})" if blocked_by else ""
+    scoped = _scoped_risks(risks, ccn)
+    high_risks = [r for r in scoped if r.get("severity") == "high" and r.get("type") != "tier"]
+    fit_flags = match.get("fit") or []
+    max_tier = managed["max_monitoring_tier"]
+
+    if patient_tier is None:
+        fit_level = "conditional"
+        acuity_summary = f"Monitoring tier not assessed; {len(high_risks)} high-severity risk(s) flagged."
+        rationale = (
+            f"CMS Case-Mix Ratio is {cms_cmi if cms_cmi is not None else 'unavailable'} "
+            f"(NYC metro median {bench['case_mix_ratio_median']}). Confirm patient acuity tier against "
+            f"facility target band ({managed['target_cmi_band']}) before accepting."
+        )
+    elif patient_tier < max_tier or fit_flags:
+        fit_level = "stretch" if (patient_tier < max_tier and fit_flags) else "conditional"
+        acuity_summary = (
+            f"Tier {patient_tier} monitoring{stepdown_note} ({tier_info.get('cadence', 'high acuity')}) with "
+            f"{len(high_risks)} high-severity hospital risk(s)."
+        )
+        reasons = []
+        if patient_tier < max_tier:
+            reasons.append(
+                f"Patient requires Tier {patient_tier} monitoring while facility's SNF-managed profile "
+                f"targets Tier {max_tier}+ ({managed['target_cmi_band']}, RN ratio {managed['rn_to_patient_ratio']})."
+            )
+        if fit_flags:
+            reasons.append(f"CMS facility fit flags for this acuity: {'; '.join(fit_flags)}.")
+        if cms_cmi is not None:
+            reasons.append(
+                f"Facility CMS Case-Mix Ratio is {cms_cmi:.2f} vs NYC metro median {bench['case_mix_ratio_median']:.2f} "
+                f"(p75 {bench['case_mix_ratio_p75']:.2f})."
+            )
+        rationale = " ".join(reasons)
+    else:
+        fit_level = "strong"
+        acuity_summary = (
+            f"Tier {patient_tier} monitoring{stepdown_note} ({tier_info.get('cadence', 'standard post-acute')}) with "
+            f"{len(high_risks)} high-severity hospital risk(s)."
+        )
+        rationale = (
+            f"Patient monitoring tier (Tier {patient_tier}) fits the facility's routine Tier {max_tier} capability "
+            f"with no CMS staffing or outcome fit flags (CMS Case-Mix Ratio "
+            f"{cms_cmi if cms_cmi is not None else 'n/a'} vs NYC metro median {bench['case_mix_ratio_median']:.2f}). "
+            f"Patient-level CMI is not supplied; confirm fit against the SNF-managed target band "
+            f"({managed['target_cmi_band']}) during intake review."
+        )
+
+    return {
+        "fit_level": fit_level,
+        "facility_cms_cmi_ratio": cms_cmi,
+        "metro_cmi_median": bench["case_mix_ratio_median"],
+        "metro_cmi_p75": bench["case_mix_ratio_p75"],
+        "cms_period": cms_period,
+        "target_cmi_band": managed["target_cmi_band"],
+        "max_monitoring_tier": max_tier,
+        "patient_tier": patient_tier,
+        "patient_acuity_summary": acuity_summary,
+        "rationale": rationale,
+        "operational_aid_note": "Operational fit aid based on CMS staffing case-mix ratio and synthetic SNF-managed profile, not a clinical probability.",
+    }
+
+
+def _deterministic_adapt(match, profile=None, risks=None, tasks=None, snf_profile=None):
+    managed = sanitize_snf_profile(match["ccn"], snf_profile)
+    cmi_eval = _evaluate_case_mix(match, profile=profile, risks=risks, snf_profile=managed)
     adjustments = []
     for gap in match.get("other", []):
         if gap.startswith("staff speak "):
@@ -117,15 +298,57 @@ def _deterministic_adapt(match):
                 "evidence": evidence,
                 "proposal": "Ask the receiving nurse to confirm interpreter availability for the preferred language during care-plan review and teach-back. Keep the communication requirement in the plan.",
             })
-    return {"status": "draft", "adjustments": adjustments}
+    patient_tier = cmi_eval.get("patient_tier")
+    if patient_tier is not None and patient_tier < managed["max_monitoring_tier"]:
+        rn_evidence = [item for item in match.get("evidence", [])
+                       if "adjusted_rn_staffing_hours" in item.get("quote", "") or "staffing" in item.get("quote", "")]
+        adjustments.append({
+            "gap": (
+                f"Case Mix / acuity gap: Tier {patient_tier} monitoring exceeds facility SNF-managed target "
+                f"(Tier {managed['max_monitoring_tier']}+, {managed['target_cmi_band']}; synthetic profile)"
+            ),
+            "evidence": rn_evidence,
+            "proposal": (
+                f"Propose hospital sign-off on an RN/LPN co-signed monitoring cadence aligned to "
+                f"{managed['rn_to_patient_ratio']} staffing with explicit physician escalation triggers and "
+                f"clear criteria for step-down to Tier {managed['max_monitoring_tier']}."
+            ),
+        })
+    if any(t.get("type") in ("overdue", "lab", "monitoring") for t in (tasks or [])) and "daily" not in managed["lab_draw_cadence"].lower():
+        adjustments.append({
+            "gap": f"Lab draw cadence constraint ({managed['lab_draw_cadence']}; synthetic SNF-managed profile)",
+            "evidence": [],
+            "proposal": (
+                f"Confirm whether pending monitoring labs can be drawn prior to hospital discharge or scheduled "
+                f"with stat courier notice to match facility cadence ({managed['lab_draw_cadence']})."
+            ),
+        })
+    if "no 24/7" in managed["pharmacy_turnaround"].lower() or "next-day" in managed["pharmacy_turnaround"].lower():
+        if any(r.get("vector") == "medication" and r.get("severity") == "high" for r in _scoped_risks(risks, match["ccn"])):
+            adjustments.append({
+                "gap": f"Pharmacy turnaround constraint ({managed['pharmacy_turnaround']}; synthetic SNF-managed profile)",
+                "evidence": [],
+                "proposal": (
+                    "Request hospital confirmation of oral equivalents, explicit stop dates, and a bridge supply "
+                    f"prior to transport to fit facility pharmacy turnaround ({managed['pharmacy_turnaround']})."
+                ),
+            })
+    return {
+        "status": "draft",
+        "case_mix_assessment": cmi_eval,
+        "adjustments": adjustments,
+    }
 
 
-def _facility_profile(match):
+def _facility_profile(match, snf_profile=None):
     record = facilities.facility(match["ccn"])
+    managed = sanitize_snf_profile(match["ccn"], snf_profile)
+    bench = facilities.benchmarks()["metro"]
     if not record:
         return {
             "ccn": match["ccn"],
             "name": match["name"],
+            "snf_managed_profile_for_demonstration": managed,
             "fit_flags": {"hard": match.get("hard", []), "fit": match.get("fit", []), "other": match.get("other", [])},
             "context": match.get("context", {}),
         }
@@ -138,10 +361,15 @@ def _facility_profile(match):
         "county": record["county"],
         "cms_public_profile": {
             "overall_rating": cms.get("overall_rating"),
+            "cms_case_mix_ratio": record.get("cms_case_mix_ratio"),
+            "metro_case_mix_ratio_median": bench["case_mix_ratio_median"],
+            "metro_case_mix_ratio_p75": bench["case_mix_ratio_p75"],
+            "reported_rn_hours_per_resident_day": cms.get("reported_rn_staffing_hours_per_resident_per_day"),
             "adjusted_rn_hours_per_resident_day": cms.get("adjusted_rn_staffing_hours_per_resident_per_day"),
+            "reported_total_nurse_hours_per_resident_day": cms.get("reported_total_nurse_staffing_hours_per_resident_per_day"),
             "adjusted_total_nurse_hours_per_resident_day": cms.get("adjusted_total_nurse_staffing_hours_per_resident_per_day"),
-            "weekend_total_nurse_hours_per_resident_day": cms.get("adjusted_weekend_total_nurse_staffing_hours_per_resident_per_day"),
-            "pt_hours_per_resident_day": cms.get("physical_therapist_staffing_hours_per_resident_per_day"),
+            "weekend_rn_hours_per_resident_day": cms.get("registered_nurse_hours_per_resident_per_day_on_the_weekend"),
+            "pt_hours_per_resident_day": cms.get("reported_physical_therapist_staffing_hours_per_resident_per_day"),
             "total_nursing_staff_turnover_pct": cms.get("total_nursing_staff_turnover"),
             "certified_beds": cms.get("number_of_certified_beds"),
             "in_hospital": cms.get("provider_resides_in_hospital"),
@@ -156,6 +384,7 @@ def _facility_profile(match):
                 "accepts_medicaid", "accepts_medicare_advantage",
             ) if key in caps
         },
+        "snf_managed_profile_for_demonstration": managed,
         "fit_flags": {
             "hard": match.get("hard", []),
             "fit": match.get("fit", []),
@@ -163,6 +392,16 @@ def _facility_profile(match):
         },
         "context": match.get("context", {}),
     }
+
+
+def _scoped_risks(risks, ccn=None):
+    scoped = []
+    for r in risks or []:
+        if r.get("vector") != "facility":
+            scoped.append(r)
+        elif ccn and any(f"CCN {ccn}" in str(c) for c in r.get("concerns", [])):
+            scoped.append(r)
+    return scoped
 
 
 def _collect_evidence(match, risks, tasks):
@@ -175,7 +414,7 @@ def _collect_evidence(match, risks, tasks):
                 seen.add((source, quote))
                 pool.append({"source": source, "quote": quote})
     add(match.get("evidence"))
-    for risk in risks or []:
+    for risk in _scoped_risks(risks, match.get("ccn")):
         add(risk.get("evidence"))
     for task in tasks or []:
         add(task.get("evidence"))
@@ -197,12 +436,12 @@ def _verify_evidence(items, allowed_set):
     return verified
 
 
-def _build_payload(match, profile, risks, tasks, reason, allowed_evidence):
+def _build_payload(match, profile, risks, tasks, reason, allowed_evidence, snf_profile=None):
     stage = profile.get("stage", "hospital_discharge") if profile else "hospital_discharge"
     tiers = (profile or {}).get("assessment", {}).get("findings", {}).get("tiers", {})
     hospital_reviews = (profile or {}).get("hospital_review", {})
     risk_items = []
-    for risk in risks or []:
+    for risk in _scoped_risks(risks, match.get("ccn")):
         note = hospital_reviews.get(risk.get("key"), {}).get("note") or risk.get("hospital_note") or ""
         risk_items.append({
             "vector": risk.get("vector"),
@@ -224,7 +463,8 @@ def _build_payload(match, profile, risks, tasks, reason, allowed_evidence):
         "patient_id": (profile or {}).get("patient_id"),
         "stage": stage,
         "monitoring_tier": tiers.get(stage),
-        "receiving_facility": _facility_profile(match),
+        "receiving_facility": _facility_profile(match, snf_profile=snf_profile),
+        "baseline_case_mix_assessment": _evaluate_case_mix(match, profile=profile, risks=risks, snf_profile=snf_profile),
         "receiving_nurse_rationale": reason.strip() if isinstance(reason, str) else "",
         "hospital_discharge_risks": risk_items,
         "hospital_mitigation_tasks": task_items,
@@ -235,6 +475,15 @@ def _build_payload(match, profile, risks, tasks, reason, allowed_evidence):
 def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
     allowed_set = {(e["source"], e["quote"]) for e in allowed_evidence}
     summary = raw.get("summary", "").strip() if isinstance(raw.get("summary"), str) else ""
+    base_cmi = dict(fallback.get("case_mix_assessment") or {})
+    raw_cmi = raw.get("case_mix_assessment")
+    if isinstance(raw_cmi, dict):
+        if raw_cmi.get("fit_level") in ("strong", "conditional", "stretch"):
+            base_cmi["fit_level"] = raw_cmi["fit_level"]
+        if isinstance(raw_cmi.get("patient_acuity_summary"), str) and raw_cmi["patient_acuity_summary"].strip():
+            base_cmi["patient_acuity_summary"] = raw_cmi["patient_acuity_summary"].strip()
+        if isinstance(raw_cmi.get("rationale"), str) and raw_cmi["rationale"].strip():
+            base_cmi["rationale"] = raw_cmi["rationale"].strip()
     adjustments = []
     seen_gaps = set()
     for item in raw.get("adjustments", []):
@@ -279,25 +528,27 @@ def _sanitize_llm_plan(raw, fallback, match, model_id, allowed_evidence):
         "facility_ccn": match["ccn"],
         "facility_name": match["name"],
         "summary": summary,
+        "case_mix_assessment": base_cmi,
         "adjustments": adjustments,
         "care_plan_items": care_plan_items,
         "missing_information": missing,
     }
 
 
-def adapt(match, profile=None, risks=None, tasks=None, reason=""):
-    fallback = _deterministic_adapt(match)
-    if not os.getenv("LLM_BASE_URL"):
+def adapt(match, profile=None, risks=None, tasks=None, reason="", use_llm=True, force_refresh=False, snf_profile=None):
+    fallback = _deterministic_adapt(match, profile=profile, risks=risks, tasks=tasks, snf_profile=snf_profile)
+    if not use_llm or not os.getenv("LLM_BASE_URL"):
         return {**fallback, "source": "deterministic"}
     allowed_evidence = _collect_evidence(match, risks, tasks)
-    payload = _build_payload(match, profile, risks, tasks, reason, allowed_evidence)
+    payload = _build_payload(match, profile, risks, tasks, reason, allowed_evidence, snf_profile=snf_profile)
     cache_key = hashlib.sha256(
         json.dumps([PROMPT_VERSION, os.getenv("LLM_MODEL", ""), payload], sort_keys=True).encode()
     ).hexdigest()
-    with _CACHE_LOCK:
-        cached = _PLAN_CACHE.get(cache_key)
-    if cached is not None:
-        return json.loads(json.dumps(cached))
+    if not force_refresh:
+        with _CACHE_LOCK:
+            cached = _PLAN_CACHE.get(cache_key)
+        if cached is not None:
+            return json.loads(json.dumps(cached))
     timeout = int(os.getenv("SNF_PLAN_TIMEOUT", "30"))
     try:
         raw, model_id = llm.chat_json(
