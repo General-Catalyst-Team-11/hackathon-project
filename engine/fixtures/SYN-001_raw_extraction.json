@@ -1,0 +1,415 @@
+{
+ "document_stages": [
+  {
+   "document": "DOC-01",
+   "stage": "home"
+  },
+  {
+   "document": "DOC-02",
+   "stage": "inpatient"
+  },
+  {
+   "document": "DOC-03",
+   "stage": "inpatient"
+  },
+  {
+   "document": "DOC-04",
+   "stage": "inpatient"
+  },
+  {
+   "document": "DOC-05",
+   "stage": "inpatient"
+  },
+  {
+   "document": "DOC-06",
+   "stage": "hospital_discharge"
+  },
+  {
+   "document": "DOC-07",
+   "stage": "snf_admission"
+  },
+  {
+   "document": "DOC-08",
+   "stage": "snf_admission"
+  },
+  {
+   "document": "DOC-09",
+   "stage": "snf_day4"
+  },
+  {
+   "document": "DOC-10",
+   "stage": "snf_day4"
+  }
+ ],
+ "facts": [
+  {
+   "kind": "medication",
+   "document": "DOC-01",
+   "quote": "lisinopril 20 mg tablet, 1 daily",
+   "drug": "lisinopril",
+   "action": "listed",
+   "dose": "20 mg"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-01",
+   "quote": "Metformin 1000 mg tablet, 1 twice daily",
+   "drug": "metformin",
+   "action": "listed"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-01",
+   "quote": "Atorvastatin 40 mg tablet, 1 at bedtime",
+   "drug": "atorvastatin",
+   "action": "listed"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-01",
+   "quote": "Metoprolol tartrate 25 mg tablet, 1 twice daily",
+   "drug": "metoprolol tartrate",
+   "action": "listed"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-02",
+   "quote": "74F, lives alone",
+   "factor": "caregiver",
+   "level": "limited",
+   "value": "Lives alone; daughter found her"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-03",
+   "quote": "VTE prophylaxis: enoxaparin 40 mg subcutaneous daily starting postoperative day 1, planned total duration 28 days",
+   "drug": "enoxaparin",
+   "action": "new"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-03",
+   "quote": "Intraoperative hypotension requiring vasopressor",
+   "factor": "vitals",
+   "level": "unstable",
+   "value": "Hypotension requiring vasopressor"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-04",
+   "quote": "Holding lisinopril for low blood pressure",
+   "drug": "lisinopril",
+   "action": "hold",
+   "reason": "low blood pressure"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-04",
+   "quote": "Holding metformin while NPO",
+   "drug": "metformin",
+   "action": "hold"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-04",
+   "quote": "insulin lispro sliding scale",
+   "drug": "insulin lispro",
+   "action": "new"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-04",
+   "quote": "Atorvastatin held while NPO",
+   "drug": "atorvastatin",
+   "action": "hold"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-04",
+   "quote": "Metoprolol tartrate 25 mg twice daily converted to metoprolol succinate 50 mg daily",
+   "drug": "metoprolol tartrate",
+   "action": "stop"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-04",
+   "quote": "Metoprolol tartrate 25 mg twice daily converted to metoprolol succinate 50 mg daily",
+   "drug": "metoprolol succinate",
+   "action": "new"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-04",
+   "quote": "Enoxaparin 40 mg daily started",
+   "drug": "enoxaparin",
+   "action": "new"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-04",
+   "quote": "Oxycodone 5 mg every 6 hours as needed for pain",
+   "drug": "oxycodone",
+   "action": "new"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-04",
+   "quote": "Transient confusion overnight, likely delirium; reoriented",
+   "factor": "cognition",
+   "level": "impaired",
+   "value": "Delirium overnight"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-04",
+   "quote": "BP 98/56",
+   "factor": "vitals",
+   "level": "abnormal",
+   "value": "Low BP"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-05",
+   "quote": "Requires assist of 2 for bed-to-chair transfer",
+   "factor": "mobility",
+   "level": "dependent",
+   "value": "Assist of 2"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-05",
+   "quote": "Unable to ambulate today",
+   "factor": "mobility",
+   "level": "dependent",
+   "value": "Unable to walk"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-06",
+   "quote": "Cognition: oriented, delirium resolved by POD2",
+   "factor": "cognition",
+   "level": "intact",
+   "value": "Oriented"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-06",
+   "quote": "Vitals stable, BP 124/72",
+   "factor": "vitals",
+   "level": "stable",
+   "value": "Stable"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-06",
+   "quote": "Incision clean, staples in place, remove at 14 days",
+   "factor": "wound",
+   "level": "needs_care",
+   "value": "Staples"
+  },
+  {
+   "kind": "care_need",
+   "document": "DOC-06",
+   "quote": "Incision clean, staples in place, remove at 14 days",
+   "need": "wound_care"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-06",
+   "quote": "metformin 1000 mg twice daily (resumed, insulin stopped)",
+   "drug": "metformin",
+   "action": "resume"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-06",
+   "quote": "metformin 1000 mg twice daily (resumed, insulin stopped)",
+   "drug": "insulin lispro",
+   "action": "stop"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-06",
+   "quote": "Metoprolol succinate 50 mg daily",
+   "drug": "metoprolol succinate",
+   "action": "continue"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-06",
+   "quote": "Enoxaparin 40 mg subcutaneous daily, continue through 2026-11-30 to complete 28 days",
+   "drug": "enoxaparin",
+   "action": "continue",
+   "stop_date": "2026-11-30"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-06",
+   "quote": "Oxycodone 5 mg every 6 hours as needed, 5-day supply",
+   "drug": "oxycodone",
+   "action": "continue"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-06",
+   "quote": "HOLD lisinopril: resume at 10 mg daily when systolic BP is consistently above 130",
+   "drug": "lisinopril",
+   "action": "hold"
+  },
+  {
+   "kind": "communication",
+   "document": "DOC-06",
+   "quote": "Patient and daughter (by phone) taught enoxaparin injection and bleeding warning signs; patient demonstrated teach-back",
+   "with": [
+    "patient",
+    "CG-1"
+   ],
+   "topics": [
+    "enoxaparin injection",
+    "bleeding warning signs"
+   ],
+   "teach_back": true
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-07",
+   "quote": "metformin 1000 mg twice daily",
+   "drug": "metformin",
+   "action": "continue"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-07",
+   "quote": "Metoprolol succinate 50 mg daily",
+   "drug": "metoprolol succinate",
+   "action": "continue"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-07",
+   "quote": "Metoprolol tartrate 25 mg twice daily",
+   "drug": "metoprolol tartrate",
+   "action": "continue"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-07",
+   "quote": "Enoxaparin 40 mg subcutaneous daily",
+   "drug": "enoxaparin",
+   "action": "continue"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-07",
+   "quote": "Oxycodone 5 mg every 6 hours as needed",
+   "drug": "oxycodone",
+   "action": "continue"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-07",
+   "quote": "Lisinopril on hold",
+   "drug": "lisinopril",
+   "action": "hold"
+  },
+  {
+   "kind": "communication",
+   "document": "DOC-08",
+   "quote": "Daughter called at 18:00 and updated on arrival and room number",
+   "with": [
+    "CG-1"
+   ],
+   "topics": [
+    "arrival",
+    "room number"
+   ],
+   "teach_back": false
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-09",
+   "quote": "Ambulated 150 feet with rolling walker, standby assist",
+   "factor": "mobility",
+   "level": "supervised",
+   "value": "Walks 150 ft standby"
+  },
+  {
+   "kind": "change",
+   "document": "DOC-09",
+   "quote": "home discharge possible if supervision is available for the first 1 to 2 weeks",
+   "category": "discharge_readiness",
+   "description": "Ready for home if supervised"
+  },
+  {
+   "kind": "caregiver_supervision",
+   "document": "DOC-09",
+   "quote": "home discharge possible if supervision is available for the first 1 to 2 weeks",
+   "status": "unknown"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-10",
+   "quote": "Oxycodone discontinued per patient request (constipation)",
+   "drug": "oxycodone",
+   "action": "stop"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-10",
+   "quote": "New order: ibuprofen 400 mg every 8 hours as needed for pain",
+   "drug": "ibuprofen",
+   "action": "new"
+  },
+  {
+   "kind": "change",
+   "document": "DOC-10",
+   "quote": "BP 158/92 this morning, 154/90 last evening",
+   "category": "vital_signs",
+   "description": "Blood pressure elevated"
+  },
+  {
+   "kind": "change",
+   "document": "DOC-10",
+   "quote": "New order: ibuprofen 400 mg every 8 hours as needed for pain",
+   "category": "new_medication",
+   "description": "New ibuprofen"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-10",
+   "quote": "BP 158/92 this morning, 154/90 last evening",
+   "factor": "vitals",
+   "level": "abnormal",
+   "value": "BP elevated"
+  },
+  {
+   "kind": "medication",
+   "document": "DOC-10",
+   "quote": "Lisinopril remains on hold",
+   "drug": "lisinopril",
+   "action": "hold"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-10",
+   "quote": "Incision healing, no drainage",
+   "factor": "wound",
+   "level": "healing",
+   "value": "Healing"
+  },
+  {
+   "kind": "monitoring",
+   "document": "DOC-10",
+   "quote": "Oriented",
+   "factor": "cognition",
+   "level": "intact",
+   "value": "Oriented"
+  },
+  {
+   "kind": "communication",
+   "document": "DOC-10",
+   "quote": "No family contact today",
+   "no_contact": true
+  }
+ ]
+}
