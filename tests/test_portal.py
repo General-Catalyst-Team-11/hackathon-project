@@ -246,6 +246,11 @@ class PortalTest(unittest.TestCase):
         assert_failed_save_preserves(lambda: snf("open", expect=500), inbox_path)
         opened = snf("open")
         self.assertTrue(opened["seen"])
+        handoff = next(r for r in opened["assessment"]["risks"] if r["type"] == "hold_handoff")
+        for status in ("approved", "dismissed"):
+            reviewed = snf("review", key=handoff["key"], status=status)
+            self.assertEqual(reviewed["reviews"][handoff["key"]], status)
+
         def followups(profile, finding_type):
             assessment = profile["assessment"]
             finding = next(item for item in assessment["findings"]["findings"] if item["type"] == finding_type)

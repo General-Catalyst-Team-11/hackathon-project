@@ -205,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
             flow.advance(profile)
         elif action == "review":
             item, status = request.get("key"), request.get("status")
-            keys = {flow.risk_key(f) for f in profile["assessment"]["findings"]["findings"]}
+            keys = {f["key"] for f in flow.portal_risks(profile)}
             if not isinstance(item, str) or item not in keys or status not in ("approved", "dismissed", "pending"):
                 raise ValueError("Select a current risk and a review decision.")
             profile["reviews"][item] = status
