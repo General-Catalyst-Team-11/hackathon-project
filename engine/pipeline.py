@@ -42,11 +42,14 @@ def medication_findings(record, extraction, path=None):
     return out["findings"], out["tasks"]
 
 
-def run(record, extraction, med_path=None):
+def run(record, extraction, med_path=None, *, communication_status=None):
     ctx = re_.Context(record, extraction)
     tiers = {stage: re_.score_tier(ctx, stage) for stage in ctx.scored_stages()}
     meds, med_tasks = medication_findings(record, extraction, med_path)
     comm = re_.communication_findings(ctx, tiers, meds)
+    if communication_status is not None:
+        for finding in comm:
+            finding["review_status"] = communication_status(finding)
     re_.apply_gates(ctx, tiers, comm)
     tiers_f = re_.tier_findings(ctx, tiers)
     for i, f in enumerate(tiers_f, 1):

@@ -256,6 +256,15 @@ class PortalTest(unittest.TestCase):
         interaction_tasks = day4["assessment"]["followups"][bleeding["key"]]
         self.assertTrue(any("bleeding each shift" in task["description"] for task in interaction_tasks))
         self.assertTrue(any(item["type"] == "communication_gap" for item in findings))
+        gap = next(item for item in findings if item["type"] == "communication_gap" and item["stages"] == ["snf_day4"])
+        self.assertIn(gap["id"], day4["assessment"]["tiers"]["snf_day4"]["blocked_by"])
+        with patch.object(flow.extract, "extract", side_effect=AssertionError("Unexpected model call")):
+            dismissed = snf("review", key=gap["key"], status="dismissed")
+            reopened = snf("review", key=gap["key"], status="pending")
+        self.assertNotIn("_extraction", dismissed["assessment"])
+        self.assertNotIn(gap["id"], dismissed["assessment"]["tiers"]["snf_day4"]["blocked_by"])
+        self.assertIn("G-1", dismissed["assessment"]["tiers"]["snf_day4"]["blocked_by"])
+        self.assertIn(gap["id"], reopened["assessment"]["tiers"]["snf_day4"]["blocked_by"])
         assert_failed_save_preserves(
             lambda: snf("review", key=bleeding["key"], status="approved", expect=500), inbox_path)
         snf("review", key=bleeding["key"], status="approved")

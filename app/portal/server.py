@@ -135,10 +135,15 @@ class Handler(BaseHTTPRequestHandler):
             flow.advance(profile)
         elif action == "review":
             item, status = request.get("key"), request.get("status")
-            keys = {flow.risk_key(f) for f in profile["assessment"]["findings"]["findings"]}
-            if not isinstance(item, str) or item not in keys or status not in ("approved", "dismissed", "pending"):
+            findings = {flow.risk_key(f): f for f in profile["assessment"]["findings"]["findings"]}
+            if not isinstance(item, str) or item not in findings or status not in ("approved", "dismissed", "pending"):
                 raise ValueError("Select a current risk and a review decision.")
             profile["reviews"][item] = status
+            if findings[item]["type"] == "communication_gap":
+                saved = profile["assessment"].get("_extraction")
+                if saved is not None or profile["patient_id"] == "SYN-001":
+                    profile["assessment"] = flow.assess(profile["patient_id"], profile["stage"], profile["assigned"],
+                                                        reviews=profile["reviews"], saved_extraction=saved)
         elif action == "complete":
             item, done = request.get("key"), request.get("done")
             findings = profile["assessment"]["findings"]

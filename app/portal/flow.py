@@ -71,7 +71,7 @@ def record_for(upload):
     return pid
 
 
-def assess(pid, stage, selected=None):
+def assess(pid, stage, selected=None, *, reviews=None, saved_extraction=None):
     record = read(RECORDS[pid])
     raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == EPIC_PATIENT else {}
     document_stages, _, _ = extract.clean_facts(record, {**raw, "facts": []})
@@ -87,7 +87,9 @@ def assess(pid, stage, selected=None):
     docs = [doc["id"] for doc in record["documents"]]
     limits = []
     extraction = {"facts": [], "rejected": []}
-    if raw:
+    if saved_extraction is not None:
+        extraction = saved_extraction
+    elif raw:
         scoped = {**raw, "facts": [f for f in raw["facts"] if f.get("document") in docs]}
         _, facts, rejected = extract.clean_facts(record, scoped)
         extraction = {"facts": facts, "rejected": rejected, "model": "Saved, verified extraction"}
@@ -97,12 +99,14 @@ def assess(pid, stage, selected=None):
         except Exception:
             limits.append("The configured extraction service did not return a usable result.")
     if extraction["facts"]:
-        output = pipeline.run(record, extraction)
+        output = pipeline.run(record, extraction, communication_status=(
+            lambda item: reviews.get(risk_key(item), item["review_status"])
+        ) if reviews else None)
     else:
         med = medication(record, facts=[])
         output = {**med, "tiers": {}, "facilities": [], "facility_alternatives": []}
         limits.append("Monitoring, communication, and tier-based facility assessment were not scored. No verified extraction was available.")
-    return {"findings": output, "limits": limits, "documents": docs,
+    return {"findings": output, "limits": limits, "documents": docs, "_extraction": extraction,
             "recommendations": rank(record, extraction, output, stage) if stage == STAGES[0] else []}
 
 
@@ -168,7 +172,7 @@ def advance(profile):
     if idx + 1 == len(STAGES):
         raise ValueError("No later documents are bundled for this patient.")
     stage = STAGES[idx + 1]
-    current = assess(profile["patient_id"], stage, profile["assigned"])
+    current = assess(profile["patient_id"], stage, profile["assigned"], reviews=profile["reviews"])
     changes = delta(profile["assessment"], current)
     for key in changes["tasks"]:
         profile["completed"].pop(key, None)
@@ -180,7 +184,7 @@ def advance(profile):
 
 
 def view(profile):
-    assessment = profile["assessment"]
+    assessment = {k: v for k, v in profile["assessment"].items() if k != "_extraction"}
     findings = assessment["findings"]
     return {**profile, "assessment": {
         **assessment, "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
