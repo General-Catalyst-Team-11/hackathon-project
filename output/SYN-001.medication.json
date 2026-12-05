@@ -1,0 +1,176 @@
+{
+  "patient_id": "SYN-001",
+  "_synthetic": "Generated from SYNTHETIC patient data. Not clinical guidance.",
+  "generated_by": "med_engine (rules; judge backend: stub)",
+  "findings": [
+    {
+      "id": "M1",
+      "vector": "medication",
+      "type": "omission",
+      "concerns": [
+        "atorvastatin"
+      ],
+      "stages": [
+        "inpatient",
+        "hospital_discharge",
+        "snf_admission"
+      ],
+      "severity": "medium",
+      "explanation": "Atorvastatin was held during the hospital stay and never resumed. No document gives a reason to stop atorvastatin.",
+      "evidence": [
+        {
+          "source": "DOC-01",
+          "quote": "Atorvastatin 40 mg tablet, 1 at bedtime."
+        },
+        {
+          "source": "DOC-04",
+          "quote": "Atorvastatin held while NPO."
+        }
+      ],
+      "missing_information": [
+        "Whether stopping atorvastatin was intended"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "M2",
+      "vector": "medication",
+      "type": "duration",
+      "concerns": [
+        "enoxaparin"
+      ],
+      "stages": [
+        "hospital_discharge",
+        "snf_admission"
+      ],
+      "severity": "medium",
+      "explanation": "The hospital discharge set enoxaparin to stop on 2026-11-30. The SNF admission orders have no stop date.",
+      "evidence": [
+        {
+          "source": "DOC-06",
+          "quote": "Enoxaparin 40 mg subcutaneous daily, continue through 2026-11-30 to complete 28 days."
+        },
+        {
+          "source": "DOC-07",
+          "quote": "Enoxaparin 40 mg subcutaneous daily."
+        }
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "M3",
+      "vector": "medication",
+      "type": "duration",
+      "concerns": [
+        "oxycodone"
+      ],
+      "stages": [
+        "hospital_discharge",
+        "snf_admission"
+      ],
+      "severity": "medium",
+      "explanation": "The hospital discharge set oxycodone to stop on 2026-11-11. The SNF admission orders have no stop date.",
+      "evidence": [
+        {
+          "source": "DOC-06",
+          "quote": "Oxycodone 5 mg every 6 hours as needed, 5-day supply."
+        },
+        {
+          "source": "DOC-07",
+          "quote": "Oxycodone 5 mg every 6 hours as needed."
+        }
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "M4",
+      "vector": "medication",
+      "type": "duplication",
+      "concerns": [
+        "metoprolol succinate",
+        "metoprolol tartrate"
+      ],
+      "stages": [
+        "snf_admission"
+      ],
+      "severity": "high",
+      "explanation": "The SNF admission orders include metoprolol succinate and metoprolol tartrate. The documents record a switch between metoprolol succinate and metoprolol tartrate, so the patient should take only one.",
+      "evidence": [
+        {
+          "source": "DOC-04",
+          "quote": "Metoprolol tartrate 25 mg twice daily converted to metoprolol succinate 50 mg daily for once-daily dosing."
+        },
+        {
+          "source": "DOC-07",
+          "quote": "Metoprolol succinate 50 mg daily."
+        },
+        {
+          "source": "DOC-07",
+          "quote": "Metoprolol tartrate 25 mg twice daily."
+        }
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "M5",
+      "vector": "medication",
+      "type": "interaction",
+      "concerns": [
+        "ibuprofen",
+        "enoxaparin"
+      ],
+      "stages": [
+        "snf_day4"
+      ],
+      "severity": "high",
+      "explanation": "Ibuprofen was started while the patient is on enoxaparin. Together they raise bleeding risk. Raised for clinician review.",
+      "evidence": [
+        {
+          "source": "DOC-10",
+          "quote": "New order: ibuprofen 400 mg every 8 hours as needed for pain."
+        },
+        {
+          "source": "DOC-07",
+          "quote": "Enoxaparin 40 mg subcutaneous daily."
+        }
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "concerns": [
+        "lisinopril"
+      ],
+      "type": "resume_check",
+      "status": "overdue",
+      "due_stage": "snf_day4",
+      "condition": "Resume when systolic BP consistently above 130; SNF physician to reassess",
+      "description": "Reassess lisinopril: resume when systolic BP consistently above 130; SNF physician to reassess. The SNF admission orders record the hold without the resume condition. The SNF day 4 orders record the hold without the resume condition. Systolic BP 158, 154 is above 130, so the resume condition looks met.",
+      "evidence": [
+        {
+          "source": "DOC-06",
+          "quote": "HOLD lisinopril: resume at 10 mg daily when systolic BP is consistently above 130; SNF physician to reassess."
+        },
+        {
+          "source": "DOC-07",
+          "quote": "Lisinopril on hold."
+        },
+        {
+          "source": "DOC-10",
+          "quote": "Lisinopril remains on hold."
+        },
+        {
+          "source": "DOC-10",
+          "quote": "BP 158/92 this morning, 154/90 last evening."
+        }
+      ],
+      "review_status": "pending"
+    }
+  ]
+}

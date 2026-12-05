@@ -1,0 +1,83 @@
+"""The only AI step: judge intent from documents, with exact quotes.
+
+The model never creates a finding or names a drug. Code has already decided both;
+judge() can only keep or suppress a candidate and explain it.
+
+Backends (env JUDGE): stub (default, no network) or openai (any OpenAI-compatible
+endpoint: vLLM on Modal or a hosted API). For openai set JUDGE_URL (base URL ending
+in /v1), JUDGE_MODEL and, if needed, JUDGE_API_KEY.
+"""
+import json
+import os
+import re
+import urllib.request
+
+from .evidence import sentences, verify
+
+PROMPT = """You check medication changes in a patient's care transition.
+Answer ONLY from the documents below. Do not use outside knowledge.
+Question: {question}
+Drug: {drug}
+
+Reply with JSON only, no prose:
+{{"answer": "intended" | "not_intended" | "unknown",
+  "evidence": [{{"source": "<document id>", "quote": "<exact sentence copied from that document>"}}],
+  "missing_information": ["<what a clinician would need to confirm>"],
+  "explanation": "<one or two plain sentences>"}}
+If no document states the intent, answer "unknown" and say what is missing.
+
+Documents:
+{docs}"""
+
+
+def _docs_for(rec, drug):
+    word = drug.split()[0].lower()
+    return [d for d in rec["documents"] if word in d["text"].lower()]
+
+
+def _stub(rec, question, drug, docs):
+    word = drug.split()[0].lower()
+    for d in docs:
+        for s in sentences(d["text"]):
+            low = s.lower()
+            if re.search(rf"\b{word}\b[^.]*\b(stopped|discontinued)\b", low) or \
+               re.search(rf"\b(stop|discontinue)\b[^.]*\b{word}\b", low):
+                return {"answer": "intended", "evidence": [{"source": d["id"], "quote": s}],
+                        "missing_information": [], "explanation": f"A document records that {drug} was stopped."}
+    return {"answer": "unknown", "evidence": [], "missing_information": [f"Whether stopping {drug} was intended"],
+            "explanation": f"No document gives a reason to stop {drug}."}
+
+
+def _openai(rec, question, drug, docs):
+    body = {"model": os.environ["JUDGE_MODEL"], "temperature": 0,
+            "messages": [{"role": "user", "content": PROMPT.format(
+                question=question, drug=drug,
+                docs="\n\n".join(f"[{d['id']}] {d['text']}" for d in docs))}]}
+    req = urllib.request.Request(os.environ["JUDGE_URL"].rstrip("/") + "/chat/completions",
+                                 data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json",
+                                          "Authorization": f"Bearer {os.getenv('JUDGE_API_KEY', 'none')}"})
+    for _ in range(2):
+        try:
+            text = json.load(urllib.request.urlopen(req, timeout=60))["choices"][0]["message"]["content"]
+            return json.loads(text[text.index("{"): text.rindex("}") + 1])
+        except Exception:
+            continue
+    return None
+
+
+BACKENDS = {"stub": _stub, "openai": _openai}
+
+
+def judge(rec, question, drug):
+    docs = _docs_for(rec, drug)
+    out = BACKENDS[os.getenv("JUDGE", "stub")](rec, question, drug, docs)
+    if not out or out.get("answer") not in ("intended", "not_intended", "unknown"):
+        out = {"answer": "unknown", "evidence": [], "missing_information": [f"Whether stopping {drug} was intended"],
+               "explanation": "The model did not return a usable answer."}
+    # Guard: drop any quote that is not an exact substring of its document.
+    out["evidence"] = [e for e in out.get("evidence", []) if verify(rec, e)]
+    if out["answer"] == "intended" and not out["evidence"]:
+        out["answer"] = "unknown"
+        out.setdefault("missing_information", []).append(f"Whether stopping {drug} was intended")
+    return out

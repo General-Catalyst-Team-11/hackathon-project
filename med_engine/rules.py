@@ -1,0 +1,181 @@
+"""One function per finding type. Each returns candidate findings; code decides, judge() only on intent."""
+import re
+
+from .align import active
+from .evidence import find_any, find_quote, item_quote
+from .intent import judge
+from .normalize import classes_of
+from .tables import ALLERGY_KEYWORDS, DURATION_CLASSES, INTERACTIONS, SEVERITY
+
+LABEL = {"home": "home list", "inpatient": "hospital stay", "hospital_discharge": "hospital discharge",
+         "snf_admission": "SNF admission", "snf_day4": "SNF day 4"}
+HIGH_RISK = {"anticoagulant", "insulin", "diuretic"}
+
+
+def _f(type_, concerns, stages, explanation, evidence, missing=None, severity=None):
+    seen, ev = set(), []
+    for e in evidence:
+        if e and (e["source"], e["quote"]) not in seen:
+            seen.add((e["source"], e["quote"]))
+            ev.append(e)
+    return {"vector": "medication", "type": type_, "concerns": concerns, "stages": stages,
+            "severity": severity or SEVERITY[type_], "explanation": explanation, "evidence": ev,
+            "missing_information": missing or [], "review_status": "pending"}
+
+
+def duplication(rec, g):
+    out = []
+    for ing, by_stage in g.items():
+        for stage in rec["_stages"]:
+            act = active(by_stage.get(stage))
+            names = list(dict.fromkeys(i["drug"] for i in act))
+            if len(act) < 2:
+                continue
+            switch = find_any(rec, *names) if len(names) > 1 else None
+            why = (f"The documents record a switch between {names[0]} and {names[1]}, so the patient should take only one."
+                   if switch else "Both are the same medication, so the patient should take only one.")
+            out.append(_f("duplication", names, [stage],
+                          f"The {LABEL[stage]} orders include {' and '.join(names)}. {why}",
+                          [switch] + [item_quote(rec, i) for i in act]))
+            break  # report once, at the first stage it appears
+    return out
+
+
+def duration(rec, g):
+    out, st = [], rec["_stages"]
+    for ing, by_stage in g.items():
+        if DURATION_CLASSES is not None and not (classes_of(ing) & DURATION_CLASSES):
+            continue
+        for s, t in zip(st, st[1:]):
+            before = [i for i in active(by_stage.get(s)) if i.get("stop_date")]
+            after = [i for i in active(by_stage.get(t)) if not i.get("stop_date")]
+            if before and after:
+                b = before[0]
+                out.append(_f("duration", [b["drug"]], [s, t],
+                              f"The {LABEL[s]} set {b['drug']} to stop on {b['stop_date']}. The {LABEL[t]} orders have no stop date.",
+                              [item_quote(rec, b), item_quote(rec, after[0])]))
+                break
+    return out
+
+
+def interaction(rec, g):
+    out, flagged, st = [], set(), rec["_stages"]
+    for k, stage in enumerate(st):
+        now = {ing: active(by.get(stage)) for ing, by in g.items() if active(by.get(stage))}
+        prev = {ing for ing, by in g.items() if k and active(by.get(st[k - 1]))}
+        for ca, cb, sev, reason in INTERACTIONS:
+            for a in now:
+                for b in now:
+                    pair = tuple(sorted((a, b)))
+                    if a == b or pair in flagged or ca not in classes_of(a) or cb not in classes_of(b):
+                        continue
+                    if a in prev and b in prev:
+                        continue  # not new at this stage
+                    flagged.add(pair)
+                    new, old = (a, b) if a not in prev else (b, a)
+                    ia, ib = now[new][0], now[old][0]
+                    out.append(_f("interaction", [ia["drug"], ib["drug"]], [stage],
+                                  f"{ia['drug'].capitalize()} was started while the patient is on {ib['drug']}. {reason} Raised for clinician review.",
+                                  [item_quote(rec, ia), item_quote(rec, ib)], severity=sev))
+    return out
+
+
+def allergy(rec, g):
+    allergies = rec["patient"].get("allergies", [])
+    ruled_out = {cls: a for a in allergies for kw, cls in ALLERGY_KEYWORDS.items() if kw in a.lower()}
+    out = []
+    for ing, by_stage in g.items():
+        hit = (classes_of(ing) | {ing}) & set(ruled_out)
+        if not hit:
+            continue
+        for stage in rec["_stages"]:
+            act = active(by_stage.get(stage))
+            if act:
+                allergy_text = ruled_out[sorted(hit)[0]]
+                out.append(_f("allergy_conflict", [act[0]["drug"]], [stage],
+                              f"{act[0]['drug'].capitalize()} is ordered at {LABEL[stage]}, but the allergy list includes: {allergy_text}.",
+                              [item_quote(rec, act[0]), {"source": "patient.allergies", "quote": allergy_text}]))
+                break
+    return out
+
+
+def omission(rec, g):
+    out, st = [], rec["_stages"]
+    for ing, by_stage in g.items():
+        for k in range(1, len(st)):
+            prev, cur = by_stage.get(st[k - 1]), by_stage.get(st[k])
+            if not prev or cur or any(i["status"] == "stopped" for i in prev):
+                continue
+            if any(by_stage.get(s) for s in st[k:]):
+                continue  # reappears later: a gap, not an omission
+            last = prev[0]
+            verdict = judge(rec, f"Was stopping {last['drug']} at {LABEL[st[k]]} intended?", last["drug"])
+            if verdict["answer"] == "intended":
+                break
+            history = [item_quote(rec, i) for s in st[:k] for i in by_stage.get(s, [])]
+            if last["status"] == "held":
+                why = f"{last['drug'].capitalize()} was held during the {LABEL[st[k - 1]]} and never resumed."
+            else:
+                why = f"{last['drug'].capitalize()} was on the {LABEL[st[k - 1]]} list and is missing from the {LABEL[st[k]]} list."
+            sev = "high" if classes_of(ing) & HIGH_RISK else None
+            out.append(_f("omission", [last["drug"]], st[k - 1:k + 2],
+                          f"{why} {verdict['explanation']}", history + verdict["evidence"],
+                          verdict.get("missing_information"), severity=sev))
+            break
+    return out
+
+
+def dose(rec, g):
+    out, st = [], rec["_stages"]
+    for ing, by_stage in g.items():
+        for s, t in zip(st, st[1:]):
+            a, b = active(by_stage.get(s)), active(by_stage.get(t))
+            if len(a) == 1 and len(b) == 1 and a[0]["drug"] == b[0]["drug"] and a[0].get("dose") and b[0].get("dose") \
+                    and a[0]["dose"] != b[0]["dose"]:
+                sev = "high" if classes_of(ing) & HIGH_RISK else None
+                out.append(_f("dose", [a[0]["drug"]], [s, t],
+                              f"{a[0]['drug'].capitalize()} changed from {a[0]['dose']} at {LABEL[s]} to {b[0]['dose']} at {LABEL[t]}. No document explains the change.",
+                              [item_quote(rec, a[0]), item_quote(rec, b[0])], severity=sev))
+                break
+    return out
+
+
+def hold_tasks(rec, g):
+    """Intentional holds with a resume condition become checklist tasks, never findings."""
+    tasks, st = [], rec["_stages"]
+    for ing, by_stage in g.items():
+        held = [(s, i) for s in st for i in by_stage.get(s, []) if i["status"] == "held" and i.get("reason")
+                and "resume" in i["reason"].lower()]
+        if not held:
+            continue
+        s0, item = held[-1]
+        latest = next((s for s in reversed(st) if by_stage.get(s)), None)
+        if by_stage[latest][0]["status"] != "held":
+            continue
+        ev = [item_quote(rec, item)]
+        notes = []
+        for s in st[st.index(s0) + 1:]:
+            for i in by_stage.get(s, []):
+                if i["status"] == "held" and not i.get("reason"):
+                    notes.append(f"The {LABEL[s]} orders record the hold without the resume condition.")
+                    ev.append(item_quote(rec, i))
+        status = "open"
+        m = re.search(r"above (\d+)", item["reason"])
+        last_item = by_stage[latest][0]
+        bp = find_quote(rec, last_item["source"], "BP")
+        if m and bp:
+            readings = [int(x) for x in re.findall(r"(\d{2,3})/\d{2,3}", bp["quote"])]
+            if readings and all(r > int(m.group(1)) for r in readings):
+                status = "overdue"
+                ev.append(bp)
+                notes.append(f"Systolic BP {', '.join(map(str, readings))} is above {m.group(1)}, so the resume condition looks met.")
+        tasks.append({"concerns": [item["drug"]], "type": "resume_check", "status": status,
+                      "due_stage": latest, "condition": item["reason"],
+                      "description": f"Reassess {item['drug']}: {item['reason'][:1].lower() + item['reason'][1:]}. "
+                                     + " ".join(dict.fromkeys(notes)),
+                      "evidence": [e for e in dict((e["source"] + e["quote"], e) for e in ev if e).values()],
+                      "review_status": "pending"})
+    return tasks
+
+
+RULES = [duplication, duration, interaction, allergy, omission, dose]
