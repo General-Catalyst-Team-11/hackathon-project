@@ -100,8 +100,18 @@ export function planCard(plan, receivingName, actions = "", options = {}) {
   const cmi = plan.case_mix_assessment;
   const cmiFitTone = cmi?.fit_level === "strong" ? "confirmed" : cmi?.fit_level === "stretch" ? "critical" : "review";
   const cmiFitLabel = cmi?.fit_level ? `${words(cmi.fit_level)} case-mix fit (operational aid)` : "";
+  const steps = plan.reasoning_steps ?? [];
+  const secs = typeof plan.generation_ms === "number" ? `${(plan.generation_ms / 1000).toFixed(1)}s` : "";
+  const traceTitle = plan.source === "llm"
+    ? `Agent thinking${secs ? ` · Thought for ${secs}` : ""} (${steps.length} steps · ${plan.model || "LLM"})`
+    : `Agent reasoning (${steps.length} steps · deterministic fallback)`;
+  const traceBlock = steps.length ? `<details class="agent-trace"${snfDraft ? " open" : ""}>
+    <summary>${esc(traceTitle)}</summary>
+    <ol class="trace-steps">${steps.map((s) => `<li><strong>${esc(s.step)}:</strong> ${esc(s.detail)}</li>`).join("")}</ol>
+  </details>` : "";
   return `<section class="panel card"><h3>${title}</h3>
     <div class="badges">${statusPill}${provenance}</div>
+    ${traceBlock}
     ${plan.summary ? `<p>${esc(plan.summary)}</p>` : ""}
     ${cmi ? `<div class="evidence" data-state="suggested">
       <div class="badges"><strong>Case Mix Index &amp; patient fit</strong>${cmiFitLabel ? pill(cmiFitLabel, cmiFitTone, cmi.fit_level === "strong" ? "check" : "alert") : ""}</div>
