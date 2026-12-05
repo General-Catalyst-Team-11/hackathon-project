@@ -14,7 +14,7 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
-    def test_marketplace_broadcast_first_accept_and_admission(self):
+    def test_marketplace_broadcast_provisional_acceptance_and_first_approval(self):
         def exercise(request):
             pid = "SYN-001"
             def act(action, facility=None, expect=200, **fields):
@@ -42,12 +42,27 @@ class PortalTest(unittest.TestCase):
                 act("open", ccn, offer=offer)
                 self.assertEqual(len(inbox(ccn)[0]["placement_messages"]), 3)
             with ThreadPoolExecutor(max_workers=2) as workers:
-                responses = list(workers.map(lambda ccn: act("accept-transfer", ccn, expect=(200, 409),
+                responses = list(workers.map(lambda ccn: act("accept-transfer", ccn,
                                                             offer=offer, reason="Staffing confirmed."),
                                              initial["marketplace_candidates"]))
-            self.assertEqual(sum("error" in item for item in responses), 1)
-            winner = next(p for p in request()["profiles"] if p["id"] == pid)
-            self.assertEqual(winner["discharge_status"], "awaiting_snf_placement")
+            self.assertTrue(all(item["receipt"]["status"] == "provisional" for item in responses))
+            draft = inbox("335472")[0]["receipt"]["plan"]
+            self.assertEqual(draft["status"], "draft")
+            adjustment, = draft["adjustments"]
+            self.assertIn("CG-1 prefers Spanish", adjustment["gap"])
+            self.assertEqual(len(adjustment["evidence"]), 2)
+            awaiting = next(p for p in request()["profiles"] if p["id"] == pid)
+            self.assertEqual(awaiting["discharge_status"], "awaiting_snf_placement")
+            self.assertIsNone(awaiting["assigned"])
+            act("advance", "335472", offer=offer, stage="hospital_discharge", expect=409)
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                decisions = list(workers.map(lambda ccn: act("approve-plan", ccn=ccn, offer=offer, expect=(200, 409)),
+                                             initial["marketplace_candidates"]))
+            self.assertEqual(sum("error" in item for item in decisions), 1)
+            winner = next(item for item in decisions if "error" not in item)
+            self.assertEqual(winner["discharge_status"], "placed_in_snf")
+            self.assertEqual(winner["stage"], "hospital_discharge")
+            self.assertEqual(winner["receipt"]["plan"]["status"], "approved")
             ccn = winner["assigned"]
             other = next(item for item in initial["marketplace_candidates"] if item != ccn)
             self.assertEqual(inbox(other)[0]["receipt"]["status"], "placed_elsewhere")
@@ -58,6 +73,42 @@ class PortalTest(unittest.TestCase):
             placed = act("advance", ccn, offer=offer, stage="hospital_discharge")
             self.assertEqual(placed["discharge_status"], "placed_in_snf")
             self.assertEqual(placed["stage"], "snf_admission")
+        self.run_marketplace(exercise)
+
+    def test_marketplace_rank_denial_and_reset(self):
+        def exercise(request):
+            def act(action, pid="SYN-001", role="hospital", expect=200, **fields):
+                return request(payload={"action": action, "id": pid, "role": role, **fields}, expect=expect)
+            first = act("send-marketplace")["marketplace"]["offer"]
+            act("send-marketplace", "SYN-002")
+            ccn = "335472"
+            path = f"/api/portal?role=snf&facility={ccn}"
+            inbox = request(path)["profiles"]
+            self.assertEqual([p["id"] for p in inbox], ["SYN-002", "SYN-001"])
+            self.assertGreater(inbox[0]["receiving_fit"]["score"], inbox[1]["receiving_fit"]["score"])
+            self.assertNotEqual(inbox[0]["referral"]["hospital"], inbox[1]["referral"]["hospital"])
+            self.assertEqual(inbox[1]["assessment"]["recommendations"][1]["placement_fit"], inbox[1]["receiving_fit"])
+            act("accept-transfer", role="snf", facility=ccn, offer=first)
+            act("deny-plan", ccn=ccn, offer=first, expect=400)
+            denied = act("deny-plan", ccn=ccn, offer=first, note="Interpreter not confirmed.")
+            self.assertEqual(denied["discharge_status"], "tasks_pending_from_snf_nurse")
+            self.assertEqual(denied["marketplace"]["offers"]["335791"]["status"], "pending")
+            self.assertNotIn(ccn, denied["marketplace_candidates"])
+            self.assertEqual(request(path)["profiles"][-1]["receipt"]["status"], "plan_denied")
+            act("accept-transfer", role="snf", facility=ccn, offer=first, expect=409)
+            act("withdraw-marketplace", offer=first)
+            resent = act("send-marketplace", offer=first)
+            self.assertNotIn(ccn, resent["marketplace"]["offers"])
+            act("approve-plan", ccn=ccn, offer=first, expect=409)
+            act("reset-demo", role="snf", expect=400)
+            act("reset-demo")
+            profiles = request()["profiles"]
+            self.assertEqual({p["id"] for p in profiles}, {"SYN-001", "SYN-002"})
+            for p in profiles:
+                self.assertEqual(p["discharge_status"], "needs_new_discharge")
+                self.assertNotIn("marketplace", p)
+                self.assertNotIn("rejections", p)
+            self.assertFalse(request(path)["profiles"])
         self.run_marketplace(exercise)
 
     def test_marketplace_withdraw_and_all_reject(self):

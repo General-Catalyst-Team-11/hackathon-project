@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from engine import extract, facilities, pipeline, rules_engine
 from med_engine.run import run as medication
 
-from .agents import snf_agent
+from .agents import placement_agent, snf_agent
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -253,6 +253,9 @@ def discharge_status(profile):
     if profile["stage"] != STAGES[0]:
         return "placed_in_snf"
     if profile["assigned"] and receipt_for(profile)["status"] == "accepted":
+        return "placed_in_snf"
+    if any(offer["status"] == "provisional" for offer in
+           profile.get("marketplace", {}).get("offers", {}).values()):
         return "awaiting_snf_placement"
     if profile["assigned"] or any(offer["status"] == "pending" for offer in
                                   profile.get("marketplace", {}).get("offers", {}).values()):
@@ -267,9 +270,10 @@ def marketplace_offer(profile, ccn):
 def view(profile, receiving_ccn=None):
     marketplace = profile.get("marketplace")
     offer = marketplace_offer(profile, receiving_ccn)
-    if offer and offer["status"] not in ("pending", "accepted"):
+    referral = placement_agent.DEMO_REFERRALS[profile["patient_id"]]
+    if offer and offer["status"] not in ("pending", "provisional", "accepted"):
         return {key: profile[key] for key in ("id", "patient_id", "name", "stage")} | {
-            "receipt": offer, "assigned": None, "seen": offer.get("seen", False)}
+            "receipt": offer, "assigned": None, "seen": offer.get("seen", False), "referral": referral}
 
     assessment = profile["assessment"]
     findings = assessment["findings"]
@@ -285,10 +289,12 @@ def view(profile, receiving_ccn=None):
     assigned_match = next((item for item in assessment["recommendations"] if item["ccn"] == ccn), None)
     receipt = receipt_for(profile) if profile["assigned"] else None
     result = {**profile, "receipt": receipt, "discharge_status": discharge_status(profile),
+        "referral": referral, "receiving_fit": placement_agent.fit(assigned_match),
         "marketplace_candidates": [item["ccn"] for item in marketplace_candidates(profile)],
         "assessment": {
         **assessment, "risks": risks, "tier_finding": tier_finding,
-        "recommendations": eligible_recommendations(profile),
+        "recommendations": [dict(item, placement_fit=placement_agent.fit(item))
+                            for item in eligible_recommendations(profile)],
         "snf_guidance": snf_agent.guidance(risks, assessment["limits"], assigned_match),
         "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
@@ -303,6 +309,9 @@ def view(profile, receiving_ccn=None):
         result.pop("marketplace_candidates", None)
         result["placement_messages"] = [message for message in profile.get("placement_messages", [])
                                         if message["ccn"] == receiving_ccn]
-        if offer and offer["status"] == "pending":
+        if offer and offer["status"] in ("pending", "provisional"):
             result.update(receipt=offer, seen=offer.get("seen", False))
+    if not receiving_ccn:
+        patient = RECORDS[profile["patient_id"]]["patient"]
+        result["summary"] = {key: patient.get(key) for key in ("age", "home_area", "lives_with", "languages", "history")}
     return result
