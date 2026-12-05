@@ -122,6 +122,7 @@ export function createSnf(portal) {
     const facilityFlags = match ? [...match.hard, ...match.fit, ...match.other] : [];
     const tier = profile.assessment.tiers[profile.stage];
     const provisional = profile.marketplace_receipt;
+    const prefillReason = $("snf-draft-reason")?.value ?? draftValue(profile, "snf-draft-reason", profile.receipt?.draft_reason || "");
     $("transfer-sheet-body").innerHTML = `<div class="card stack"><h3>${esc(patientName(profile))}</h3>
       <p>${esc(facilityName(facility))} · ${esc(labels[profile.stage])}</p>
       <p>${tier ? `Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}` : "Monitoring tier not assessed."}</p>
@@ -134,7 +135,7 @@ export function createSnf(portal) {
         ${match ? (facilityFlags.length ? list(facilityFlags) : "<p>No flags in the available facility checks.</p>") +
           evidence(match.evidence, match.periods) : '<p class="muted">Facility fit not assessed for this offer.</p>'}</div>
       <label class="field">Acceptance rationale (optional)
-        <textarea id="acceptance-reason" class="input" maxlength="2000" rows="2"></textarea></label>`;
+        <textarea id="acceptance-reason" class="input" maxlength="2000" rows="2">${esc(prefillReason)}</textarea></label>`;
     $("confirm-transfer").textContent = provisional ? "Accept provisionally" : "Accept transfer";
     $("transfer-sheet-message").textContent = "";
     transferSheet.showModal();
@@ -154,6 +155,9 @@ export function createSnf(portal) {
       $("transfer-sheet-message").textContent = "Preparing the draft plan.";
       try {
         await mutate("accept-transfer", {offer: receipt.offer, reason: $("acceptance-reason").value});
+        const active = activeProfile();
+        const drafts = active && snfDrafts.get(draftKey(active));
+        if (drafts) delete drafts["snf-draft-reason"];
         transferSheet.close();
         await perform(async () => {
           await refresh();
