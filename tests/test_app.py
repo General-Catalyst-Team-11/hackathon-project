@@ -18,6 +18,7 @@ CHROME = shutil.which("google-chrome") or shutil.which("chromium")
 SMOKE = """
 <script>
 const stage = document.querySelector("#stage");
+document.documentElement.style.forcedColorAdjust = "none";
 const assert = (condition, message) => { if (!condition) throw Error(message); };
 const observer = new MutationObserver(() => {
   if (stage.hidden || !stage.textContent.trim()) return;
@@ -26,6 +27,12 @@ const observer = new MutationObserver(() => {
     assert(document.querySelector(".synthetic").textContent === "Synthetic data", "synthetic label");
     assert(getComputedStyle(document.body).getPropertyValue("--bg-page").trim(), "shared design tokens");
     assert(matchMedia("(prefers-color-scheme: dark)").matches, "dark browser preference");
+    assert(matchMedia("(prefers-contrast: more)").matches, "high contrast browser preference");
+    const contrastProbe = document.createElement("span");
+    contrastProbe.style.color = "var(--label-2)";
+    document.body.append(contrastProbe);
+    assert(getComputedStyle(contrastProbe).color === "rgb(60, 60, 67)", "light high-contrast palette");
+    contrastProbe.remove();
     assert(getComputedStyle(document.body).backgroundColor === "rgb(242, 242, 247)", "light timeline");
     assert(stage.querySelectorAll(".lane").length === 3, "three risk lanes");
     assert(getComputedStyle(document.querySelector("#day4")).minHeight === "44px", "shared control target");
@@ -139,12 +146,19 @@ window.fetch = async (url) => {
   return new Response(events.map(event => JSON.stringify(event) + "\\n").join(""));
 };
 let step = 0;
+document.documentElement.style.forcedColorAdjust = "none";
 let refreshStart, refreshInProgress;
 const observer = new MutationObserver(() => {
   if (step === 0 && document.querySelector("[data-open]")) {
     const feed = document.querySelector(".feed");
     const board = document.querySelector(".discharge-board");
+    const contrastProbe = document.createElement("span");
+    contrastProbe.style.color = "var(--label-2)";
+    document.body.append(contrastProbe);
+    const contrastColor = getComputedStyle(contrastProbe).color;
+    contrastProbe.remove();
     if (matchMedia("(prefers-color-scheme: dark)").matches
+        && matchMedia("(prefers-contrast: more)").matches && contrastColor === "rgb(60, 60, 67)"
         && getComputedStyle(document.body).backgroundColor === "rgb(242, 242, 247)"
         && feed?.querySelector("[data-action=epic]") && feed.nextElementSibling === board) {
       document.body.dataset.landingSmoke = "passed";
@@ -195,7 +209,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
                 thread.start()
                 try:
                     result = subprocess.run(
-                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode",
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode", "--force-high-contrast",
                          "--no-first-run", f"--user-data-dir={root / 'profile'}",
                          "--virtual-time-budget=9000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/"],
                         check=True, capture_output=True, text=True, timeout=30,
@@ -235,7 +249,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
                 thread.start()
                 try:
                     result = subprocess.run(
-                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode",
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode", "--force-high-contrast",
                          "--no-first-run", f"--user-data-dir={root / 'profile'}",
                          "--virtual-time-budget=3000", "--dump-dom",
                          f"http://127.0.0.1:{server.server_port}/app/"],
