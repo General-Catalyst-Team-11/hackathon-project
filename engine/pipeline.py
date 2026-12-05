@@ -31,12 +31,17 @@ def load_extraction(record, path, refresh):
 def medication_findings(record, extraction, ctx, path=None):
     if path:
         data = json.loads(Path(path).read_text())
-        return data.get("findings", data) if isinstance(data, dict) else data
+        if isinstance(data, dict):
+            return data.get("findings", []), data.get("tasks", [])
+        return data, []
     try:
         mod = importlib.import_module("engine.medication")
     except ModuleNotFoundError:
-        return []
-    return mod.run(record, extraction, ctx)
+        return [], []
+    out = mod.run(record, extraction, ctx)
+    if isinstance(out, dict):
+        return out.get("findings", []), out.get("tasks", [])
+    return out, []
 
 
 def run(record, extraction, med_path=None):
@@ -51,7 +56,7 @@ def run(record, extraction, med_path=None):
     fac_f, evaluated = re_.facility_findings(ctx, tiers)
     for i, f in enumerate(fac_f, 1):
         f["id"] = f"FAC-{i}"
-    meds = medication_findings(record, extraction, ctx, med_path)
+    meds, med_tasks = medication_findings(record, extraction, ctx, med_path)
 
     flagged_planned = [e for e in evaluated if e["role"] == "planned" and (e["hard"] or e["fit"] or e["other"])]
     alternatives = []
@@ -72,6 +77,7 @@ def run(record, extraction, med_path=None):
         "rules_version": re_.RULES["version"],
         "tiers": {s: {"tier": t["tier"], "missing": t["missing"]} for s, t in tiers.items()},
         "findings": findings,
+        "tasks": med_tasks,
         "facilities": [{k: e[k] for k in ["ccn", "name", "city", "stage", "role", "tier", "hard", "fit", "other", "context", "periods"]} for e in evaluated],
         "facility_alternatives": [{k: e[k] for k in ["ccn", "name", "city", "context", "periods"]} for e in alternatives],
         "extraction_stats": {"facts": len(extraction["facts"]), "rejected_quotes": len(extraction.get("rejected", []))},
