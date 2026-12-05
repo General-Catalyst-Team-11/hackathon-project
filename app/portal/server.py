@@ -13,6 +13,7 @@ from .agents import hospital_agent, placement_agent, snf_agent
 
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
+          "/pitch": ("pitch.html", "text/html"), "/pitch.png": ("pitch.png", "image/png"),
           "/portal.css": ("portal.css", "text/css"),
           "/exchange.js": ("exchange.js", "text/javascript"),
           "/exchange.css": ("exchange.css", "text/css"),
@@ -134,7 +135,9 @@ class Handler(BaseHTTPRequestHandler):
         if content_type == "application/json" and not isinstance(payload, bytes):
             payload = json.dumps(payload).encode()
         self.send_response(status)
-        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        if content_type == "application/json" or content_type.startswith("text/"):
+            content_type += "; charset=utf-8"
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")

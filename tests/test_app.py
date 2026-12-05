@@ -348,6 +348,7 @@ const observer = new MutationObserver(() => {
   observer.disconnect();
   try {
     const assert = (condition, message) => { if (!condition) throw Error(message); };
+    assert(document.querySelector('.app-bar a[href="/pitch"]'), "Pitch link missing from marketplace header");
     %s
     document.body.dataset.exchangeSmoke = "passed";
   } catch (error) {

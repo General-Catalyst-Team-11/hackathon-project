@@ -295,9 +295,10 @@ export function createExchange(portal) {
     if (legacy) return;
     const current = profile();
     $("app-title").textContent = view() === "patient" && current ? patientName(current) : "Placement marketplace";
-    $("exchange-links").innerHTML = view() === "landing" ?
+    const links = view() === "landing" ?
       (portal.role === "hospital" || portal.active ? `<a class="button button-ghost" href="${path("personas", portal.active ?? "SYN-001")}">Personas</a>` : "") :
       '<a class="button button-ghost" href="#">Referrals</a>';
+    $("exchange-links").innerHTML = `${links}<a class="button button-ghost" href="/pitch">Pitch</a>`;
     const glance = $("exchange-glance");
     const patient = current?.exchange_patient ?? data?.patient;
     glance.innerHTML = "";
