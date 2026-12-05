@@ -96,6 +96,14 @@ class PortalTest(unittest.TestCase):
         def act(action, role="hospital", expect=200, **fields):
             return request(payload={"action": action, "role": role, **fields}, expect=expect)
 
+        def assert_failed_save_preserves(action, path="/api/portal"):
+            before = request(path)
+            saved = flow.read(store)
+            with patch.object(server, "save", side_effect=OSError("simulated disk failure")):
+                self.assertEqual(action(), {"error": "Could not save the transfer. Try again."})
+            self.assertEqual(request(path), before)
+            self.assertEqual(flow.read(store), saved)
+
         request("/favicon.ico", expect=204)
         act("upload", record={"patient": {"id": "SYN-001"}}, expect=400)
         with patch.object(server, "save", side_effect=OSError("simulated disk failure")) as failed_save:
@@ -127,6 +135,7 @@ class PortalTest(unittest.TestCase):
         self.assertEqual((options[0]["ccn"], options[0]["top"]), ("335791", True))
         self.assertFalse(next(item for item in options if item["ccn"] == "335838")["available"])
         act("assign", id=pid, ccn="335838", expect=400)
+        assert_failed_save_preserves(lambda: act("assign", id=pid, ccn="335791", expect=500))
         act("assign", id=pid, ccn="335791")
 
         repeated = act("epic")
@@ -138,7 +147,8 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(set(flow.read(store)), {offline["id"], pid})
 
         self.assertEqual(request("/api/portal?role=snf&facility=335472")["profiles"], [])
-        inbox = request("/api/portal?role=snf&facility=335791")["profiles"]
+        inbox_path = "/api/portal?role=snf&facility=335791"
+        inbox = request(inbox_path)["profiles"]
         self.assertEqual(len(inbox), 1)
         self.assertFalse(inbox[0]["seen"])
         act("open", role="snf", id=pid, facility="335472", expect=400)
@@ -146,6 +156,7 @@ class PortalTest(unittest.TestCase):
         def snf(action, **fields):
             return act(action, role="snf", id=pid, facility="335791", **fields)
 
+        assert_failed_save_preserves(lambda: snf("open", expect=500), inbox_path)
         opened = snf("open")
         self.assertTrue(opened["seen"])
         def followups(profile, finding_type):
@@ -155,13 +166,16 @@ class PortalTest(unittest.TestCase):
 
         omission_check = followups(opened, "omission")[0]["key"]
         tier_check = followups(opened, "tier")[0]["key"]
+        assert_failed_save_preserves(lambda: snf("complete", key=omission_check, done=True, expect=500), inbox_path)
         for key in (omission_check, tier_check):
             snf("complete", key=key, done=True)
         stored = request("/api/portal?role=snf&facility=335791")["profiles"][0]["completed"]
         self.assertTrue(stored[omission_check])
         self.assertTrue(stored[tier_check])
+        assert_failed_save_preserves(lambda: snf("advance", expect=500), inbox_path)
         admission = snf("advance")
         self.assertEqual(admission["stage"], "snf_admission")
+        self.assertEqual(flow.read(store)[pid]["stage"], "snf_admission")
         self.assertIn("DOC-07", admission["assessment"]["documents"])
         self.assertNotIn("DOC-10", admission["assessment"]["documents"])
         admission_check = followups(admission, "omission")[0]["key"]
@@ -185,5 +199,7 @@ class PortalTest(unittest.TestCase):
         interaction_tasks = day4["assessment"]["followups"][bleeding["key"]]
         self.assertTrue(any("bleeding each shift" in task["description"] for task in interaction_tasks))
         self.assertTrue(any(item["type"] == "communication_gap" for item in findings))
+        assert_failed_save_preserves(
+            lambda: snf("review", key=bleeding["key"], status="approved", expect=500), inbox_path)
         snf("review", key=bleeding["key"], status="approved")
         self.assertEqual(flow.read(store)[pid]["reviews"][bleeding["key"]], "approved")

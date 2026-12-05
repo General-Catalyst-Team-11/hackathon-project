@@ -1,5 +1,6 @@
 import argparse
 import json
+from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
@@ -73,9 +74,7 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.lock:
                 profile, already_exists = self.update(request)
                 if not already_exists:
-                    profiles = self.server.profiles
-                    if profile["id"] not in profiles:
-                        profiles = {**profiles, profile["id"]: profile}
+                    profiles = {**self.server.profiles, profile["id"]: profile}
                     self.server.save(profiles)
                     self.server.profiles = profiles
                 result = flow.view(profile)
@@ -102,6 +101,7 @@ class Handler(BaseHTTPRequestHandler):
         profile = self.server.profiles.get(key) if isinstance(key, str) else None
         if not profile:
             raise ValueError("Transfer profile not found.")
+        profile = deepcopy(profile)
         if role == "hospital" and action == "assign":
             if profile["assigned"]:
                 raise ValueError("A nurse has already recorded an SNF choice for this profile.")
