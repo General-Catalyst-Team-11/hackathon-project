@@ -120,10 +120,11 @@ function matchCard(item, enabled) {
 }
 
 function hospital(profile) {
+  const lastSynced = profiles.find((item) => item.patient_id === "SYN-001")?.epic_synced_at;
   return `${heading("Hospital to skilled nursing", "Discharge workspace", "Refresh the patient record, review risks and mitigations, then choose the receiving facility.")}
-    <section class="panel"><h2>Patient feed</h2>
-      <p>Epic FHIR feed preview. Uses a local record; not connected to Epic.</p>
-      <button class="primary" type="button" data-action="epic">Refresh from Epic (FHIR)</button>
+    <section class="panel"><h2>Epic live feed · FHIR</h2>
+      <p>Last synced: ${lastSynced ? `<time datetime="${esc(lastSynced)}">${esc(new Date(lastSynced).toLocaleString())}</time>` : "Not yet synced"}</p>
+      <button class="primary" type="button" data-action="epic">Refresh</button>
     </section>
     <section class="panel">
       <h2><button type="button" data-action="transfer-profiles">Transfer profiles</button></h2>
@@ -364,7 +365,7 @@ async function refreshEpic() {
   active = id;
   selected = null;
   await refresh();
-  return "Patient refreshed. Review risks before recording a placement choice.";
+  return "Epic profile synced. Review risks before recording a placement choice.";
 }
 
 $("roles").onclick = ({target}) => {

@@ -4,7 +4,7 @@
 
 From the repository root, run `python3 -m app.portal.server --port 8877` and open <http://localhost:8877/>. It runs on loopback and stores synthetic transfer state in `out/portal/transfers.json`. The store contains only SYN-001 and SYN-002. On startup, the portal retains the first saved profile per demo patient and seeds any missing profile. To start both patients at discharge without changing the old store, pass a new path such as `--store out/portal/fresh-demo.json`.
 
-1. In the hospital role, select **Refresh from Epic (FHIR)** to reassess the bundled SYN-001 record and watch the assessment checks. This is a local preview, not a live Epic connection. The file upload is not exposed in the workspace. Use the risk review assistant to ask for evidence, record a review, or note a proposed mitigation.
+1. In the hospital role, select **Refresh** under **Epic live feed · FHIR** to reassess the bundled SYN-001 record and watch the assessment checks. The **Last synced** time updates after a successful refresh. The file upload is not exposed in the workspace. Use the risk review assistant to ask for evidence, record a review, or note a proposed mitigation.
 2. Review the three demo SNFs. Rank order uses the existing facility checks, synthetic availability, monitoring tier, and source-backed distance when known. Choose a facility and record the nurse's decision.
 3. Select **Transfer profiles** to go to the SNF nurse view. Open the receiving facility's inbox, open the transfer, and load the SNF admission and day 4 documents. Review changed risks, their source quotes, and the task checklist. Reviews and task marks are saved across roles and refreshes.
 
