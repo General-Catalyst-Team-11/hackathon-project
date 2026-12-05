@@ -1,0 +1,59 @@
+{
+  "_note": "Team-set demo values, not clinical standards. PENDING clinician review: replace with the clinician's rules table. Every threshold here is shown in the app as a team-set value.",
+  "version": "0.1-draft",
+  "high_risk_medication_classes": {
+    "anticoagulant": ["enoxaparin", "heparin", "dalteparin", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "warfarin", "fondaparinux"],
+    "insulin": ["insulin"],
+    "opioid": ["oxycodone", "hydrocodone", "morphine", "hydromorphone", "fentanyl", "tramadol", "methadone", "codeine", "oxymorphone", "tapentadol"]
+  },
+  "bleeding_risk_with_anticoagulant": ["ibuprofen", "naproxen", "ketorolac", "diclofenac", "meloxicam", "celecoxib", "aspirin", "clopidogrel"],
+  "tiers": {
+    "1": {"label": "Tier 1", "cadence": "Licensed nurse assessment at least every 12 hours", "setting": "SNF"},
+    "2": {"label": "Tier 2", "cadence": "Daily check-in", "setting": "Home with home health and a caregiver"},
+    "3": {"label": "Tier 3", "cadence": "2 or 3 times a week", "setting": "Home with outpatient follow-up"}
+  },
+  "tier_rules": {
+    "tier1_any": [
+      {"id": "mobility_dependent", "factor": "mobility", "levels": ["dependent"], "reason": "Cannot transfer or walk without hands-on help"},
+      {"id": "cognition_impaired_alone", "factor": "cognition", "levels": ["impaired"], "requires_no_caregiver": true, "reason": "Cognition impaired with no caregiver"},
+      {"id": "vitals_unstable", "factor": "vitals", "levels": ["unstable"], "reason": "Vital signs unstable"},
+      {"id": "mobility_assisted_alone", "factor": "mobility", "levels": ["assisted"], "requires_no_caregiver": true, "reason": "Needs hands-on help to move and has no caregiver"}
+    ],
+    "tier2_any": [
+      {"id": "mobility_needs_help", "factor": "mobility", "levels": ["assisted", "supervised"], "reason": "Needs help or supervision to move"},
+      {"id": "high_risk_meds", "factor": "high_risk_medications", "min_count": 1, "reason": "On a high-risk medication"},
+      {"id": "wound_care", "factor": "wound", "levels": ["needs_care"], "reason": "Wound needs nursing care"},
+      {"id": "vitals_abnormal", "factor": "vitals", "levels": ["abnormal"], "reason": "Vital signs abnormal"},
+      {"id": "cognition_impaired", "factor": "cognition", "levels": ["impaired"], "reason": "Cognition impaired"},
+      {"id": "readmission_high", "factor": "readmission_risk", "levels": ["high"], "reason": "High readmission risk"}
+    ],
+    "tier1_supporting_factors": ["high_risk_medications", "caregiver"],
+    "tier2_requires_caregiver_supervision": true,
+    "required_factors": ["mobility", "cognition", "caregiver", "wound", "vitals"]
+  },
+  "communication": {
+    "significant_change_update_window_hours": 24,
+    "teach_back_required_for": ["high_risk_medication_started", "bleeding_risk_medication_with_anticoagulant"],
+    "blocks_tier_step_down": true
+  },
+  "facility": {
+    "hard_flags": {
+      "special_focus_status": ["SFF", "SFF Candidate"],
+      "abuse_icon": ["Y"],
+      "overall_rating_at_or_below": 1
+    },
+    "tier1_fit_flags": {
+      "adjusted_rn_hours_below_metro_percentile": 25,
+      "short_stay_outcomes_worse_than_national": ["qrp_dtc_vs_national", "qrp_ppr_vs_national", "qrp_hai_vs_national"]
+    },
+    "language_mismatch_flag": true,
+    "unmet_capability_flag": true
+  },
+  "severity": {
+    "tier": "info",
+    "communication_gap": "medium",
+    "fit": "high",
+    "hard_flag": "high",
+    "language_only": "medium"
+  }
+}

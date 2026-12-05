@@ -1,0 +1,50 @@
+# Engine (workstream 3): model on Modal, extraction, monitoring and facility rules, pipeline
+
+Pattern: **AI extracts facts with exact quotes → plain rules make the call → findings.json.**
+
+| File | What |
+| --- | --- |
+| `modal_serve.py` | vLLM OpenAI-compatible server on Modal (default `Qwen/Qwen2.5-32B-Instruct-AWQ`, L40S). Override with `LLM_MODEL`, `LLM_GPU` |
+| `extract.py` | The one extraction call shared by all three vectors. Every quote is verified against its source document; unverified facts go to `rejected` |
+| `rules.json` | Every threshold (team-set demo values, pending the clinician's table) |
+| `rules_engine.py` | Monitoring tier, communication (sub-risk of monitoring), facility fit |
+| `facilities.py` | CMS (real) + synthetic capabilities + NYC metro / national benchmarks; `python -m engine.facilities` writes `data/facilities.json` |
+| `pipeline.py` | `patient_record.json` → `out/<id>/extraction.json` (cached by document hash) → `out/<id>/findings.json` |
+| `score.py` | Quick "caught X of Y" against an answer key |
+| `fixtures/SYN-001_raw_extraction.json` | Hand-written model output for SYN-001, to test the rules offline |
+
+## Run
+
+```
+pip install -r engine/requirements.txt
+export LLM_BASE_URL=https://<modal-workspace>--team11-llm-serve.modal.run/v1 LLM_API_KEY=... LLM_MODEL=extractor
+python -m engine.pipeline data/synthetic/patient_record.json          # any patient record in the same format
+python -m engine.score out/SYN-001/findings.json data/synthetic/expected_findings.json --vectors monitoring facility
+# offline, no model:
+python -m engine.pipeline data/synthetic/patient_record.json --raw-extraction engine/fixtures/SYN-001_raw_extraction.json
+```
+
+Any OpenAI-compatible endpoint works (hosted fallback: change the three env vars).
+
+Deploy the model: `modal secret create team11-llm-key LLM_API_KEY=<key>` once, then `modal deploy engine/modal_serve.py`.
+
+## Extraction contract (for the medication engine)
+
+`extraction.json` → `facts[]`, each with `id`, `kind`, `document`, `quote` (exact span of the document), `date`, `stage`, plus by kind:
+
+| kind | fields |
+| --- | --- |
+| `medication` | `drug`, `dose`, `route`, `frequency`, `action` (new, continue, hold, stop, resume, change, listed), `stop_date`, `reason` |
+| `monitoring` | `factor` (mobility, cognition, caregiver, wound, vitals, readmission_risk), `level`, `value` |
+| `communication` | `with` (patient, caregiver ids), `topics`, `teach_back`, `no_contact` |
+| `change` | `category`, `description` |
+| `care_need` | `need` (wound_care, iv_therapy, dialysis, respiratory_therapy, ...) |
+| `caregiver_supervision` | `status` (confirmed, not_available, unknown) |
+
+The medication engine plugs in as `engine/medication.py` exposing `run(record, extraction, ctx) -> [finding]` or `{"findings": [...], "tasks": [...]}` (`ctx.med_state[stage]` gives carry-forward medication status), or pass `--medication-findings file.json` (a findings list or `{"findings", "tasks"}`). Tasks are written to `findings.json` under `tasks`.
+
+## Rules (draft, pending clinician)
+
+- **Tier 1** if any: mobility dependent; vitals unstable; cognition impaired or mobility assisted with no caregiver. **Tier 2** if any: mobility assisted or supervised, a high-risk medication (anticoagulant, insulin, opioid), wound needing care, abnormal vitals, impaired cognition, high readmission risk; Tier 2 names caregiver supervision as missing unless confirmed. Otherwise **Tier 3**. Factors carry forward from the latest document; a factor never documented is reported missing.
+- **Communication gap** (per stage): a significant change (extracted, or a newly started medication) with no family update within 24 hours; a new high-risk or bleeding-risk medication with no teach-back; no caregiver contact on file. A gap blocks a step down in tier.
+- **Facility fit**: hard flags (special focus, abuse icon, 1 star); for Tier 1, adjusted RN hours below the NYC metro 25th percentile and short-stay outcomes worse than national (CMS); language mismatch and unmet care needs (synthetic capabilities).
