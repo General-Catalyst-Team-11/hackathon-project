@@ -1,3 +1,4 @@
+html { scroll-padding-block-start: calc(3.25rem + 6px); }
 button, summary, input[type="checkbox"] { cursor: pointer; }
 h1 { font: var(--type-large-title); }
 h2 { font: var(--type-title1); }
