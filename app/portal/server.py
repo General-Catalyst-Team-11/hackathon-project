@@ -184,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
             if (not profile["assigned"] or profile["assigned"] != request.get("ccn")
                     or profile["stage"] != flow.STAGES[0]):
                 raise StaleProfile("The selection changed or admission has started. Refresh the profile.")
-            profile.update(assigned=None, seen=False)
+            profile.update(assigned=None, seen=False, completed={}, reviews={})
             return profile, False
         if role == "hospital" and action == "assign":
             if profile["assigned"]:

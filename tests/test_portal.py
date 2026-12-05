@@ -205,10 +205,18 @@ class PortalTest(unittest.TestCase):
         act("assign", id=pid, ccn="335838", expect=400)
         assert_failed_save_preserves(lambda: act("assign", id=pid, ccn="335791", expect=500))
         act("assign", id=pid, ccn="335791")
+        item = next(r for r in discharge["assessment"]["findings"]["findings"] if r["type"] == "omission")
+        check = discharge["assessment"]["followups"][item["key"]][0]["key"]
+        act("complete", role="snf", id=pid, facility="335791", stage=discharge["stage"],
+            key=check, version=check, done=True)
+        act("review", role="snf", id=pid, facility="335791", key=item["key"], status="approved")
         act("undo-assignment", id=pid, ccn="335472", expect=409)
         self.assertIsNone(act("undo-assignment", id=pid, ccn="335791")["assigned"])
         self.assertEqual(request("/api/portal?role=snf&facility=335791")["profiles"], [])
-        act("assign", id=pid, ccn="335791")
+        reassigned = act("assign", id=pid, ccn="335791")
+        self.assertEqual(reassigned["completed"], {})
+        self.assertEqual(reassigned["reviews"], {})
+        self.assertEqual(reassigned["hospital_review"], adjusted["hospital_review"])
 
         repeated = act("epic")
         self.assertTrue(repeated["already_exists"])
