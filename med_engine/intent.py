@@ -72,6 +72,18 @@ BACKENDS = {"stub": _stub, "openai": _openai}
 STOP_WORDS = re.compile(r"\b(?:stop|stopped|stopping|discontinue|discontinued|discontinuing|d/c|dc)\b", re.I)
 
 
+def _quotes_stop(quote, drug):
+    name = rf"\b{re.escape(drug)}\b"
+    return bool(
+        (re.search(name, quote, re.I) and STOP_WORDS.search(quote))
+        or re.search(
+            rf"{name}\s+(?:was\s+)?replaced\s+by\s+\w"
+            rf"|\b(?:switched|changed)\s+(?:from\s+)?{name}\s+to\s+\w"
+            rf"|\breplaced\s+{name}\s+with\s+\w", quote, re.I
+        )
+    )
+
+
 def judge(rec, question, drug):
     docs = _docs_for(rec, drug)
     out = BACKENDS[os.getenv("JUDGE", "stub")](rec, question, drug, docs)
@@ -94,8 +106,7 @@ def shared_intent(rec, drug, stage):
         if not same_drug_name(extracted, drug):
             continue
         ev = {"source": fact["document"], "quote": fact["quote"]}
-        if (verify(rec, ev) and re.search(rf"\b{re.escape(extracted)}\b", ev["quote"], re.I)
-                and STOP_WORDS.search(ev["quote"])):
+        if verify(rec, ev) and _quotes_stop(ev["quote"], extracted):
             return {"answer": "intended", "evidence": [ev]}
     return {"answer": "unknown", "evidence": [],
             "missing_information": [f"Whether stopping {drug} was intended"],

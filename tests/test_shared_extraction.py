@@ -128,6 +128,21 @@ class SharedExtractionTest(unittest.TestCase):
                        "_shared_facts": [{**fact, "drug": drug, "quote": quote}]}
                 self.assertEqual(shared_intent(rec, "insulin lispro", stage)["answer"], expected)
 
+    def test_shared_switch_quote_only_resolves_the_outgoing_drug(self):
+        stage = "hospital_discharge"
+        for quote in (
+            "Atorvastatin was replaced by rosuvastatin.",
+            "Switched from atorvastatin to rosuvastatin.",
+            "Changed atorvastatin to rosuvastatin.",
+            "Replaced atorvastatin with rosuvastatin.",
+        ):
+            for drug, expected in (("atorvastatin", "intended"), ("rosuvastatin", "unknown")):
+                with self.subTest(quote=quote, drug=drug):
+                    rec = {"_docs": {"DOC": {"text": quote}},
+                           "_shared_facts": [{"kind": "medication", "action": "stop", "stage": stage,
+                                              "document": "DOC", "drug": drug, "quote": quote}]}
+                    self.assertEqual(shared_intent(rec, drug, stage)["answer"], expected)
+
     def test_legacy_medication_artifact_replaces_default_findings_and_tasks(self):
         _, facts, rejected = extract.clean_facts(self.record, self.raw)
         with tempfile.TemporaryDirectory() as directory:
