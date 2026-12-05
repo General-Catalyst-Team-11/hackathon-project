@@ -15,7 +15,7 @@
     {"kind":"medication","document":"DOC-06","quote":"Azithromycin 500 mg daily completed 5-day course 2026-11-15, stopped.","drug":"azithromycin","action":"stop"},
     {"kind":"medication","document":"DOC-06","quote":"Prednisone 40 mg daily, continue through 2026-11-16 to complete 5 days, then stop; no taper needed.","drug":"prednisone","action":"continue","stop_date":"2026-11-16"},
     {"kind":"medication","document":"DOC-06","quote":"Resume apixaban 5 mg twice daily starting 2026-11-15 evening; no hemoptysis since biopsy.","drug":"apixaban","action":"resume"},
-    {"kind":"communication","document":"DOC-06","quote":"Wife taught inhaler technique with spacer and home oxygen safety through a Polish phone interpreter; wife demonstrated teach-back.","with":["CG-1"],"topics":["inhaler technique","oxygen"],"teach_back":true,"interpreter":"qualified"},
+    {"kind":"communication","document":"DOC-06","quote":"Wife taught inhaler technique with spacer and home oxygen safety through a Polish phone interpreter; wife demonstrated teach-back.","with":["CG-1"],"topics":["inhaler technique","oxygen"],"teach_back":true,"interpreter":"unknown"},
     {"kind":"care_need","document":"DOC-07","quote":"Oxygen 2 L/min nasal cannula continuous, titrate to SpO2 88 to 92%.","need":"oxygen"},
     {"kind":"communication","document":"DOC-08","quote":"Wife at bedside; admission questions and oxygen plan reviewed with her in Polish by a Polish-speaking nurse.","with":["CG-1"],"topics":["admission","oxygen"],"interpreter":"unknown"},
     {"kind":"medication","document":"DOC-09","quote":"Prednisone 40 mg given this morning.","drug":"prednisone","action":"continue"},

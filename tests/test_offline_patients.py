@@ -51,6 +51,11 @@ class OfflinePatientTest(unittest.TestCase):
                 self.assertEqual(meds["caught"], meds["total"])
                 self.assertEqual((meds["extras"], meds["false_flags"], meds["bad_quotes"]), (0, 0, 0))
                 if pid in ("SYN-003", "SYN-005"):
+                    discharge_gap = next(f for f in output["findings"] if f["type"] == "communication_gap"
+                                         and "hospital_discharge" in f["stages"])
+                    self.assertIn("C-6", discharge_gap["rule_ids"])
+                    self.assertTrue(any(e["source"] == "DOC-06" and "interpreter" in e["quote"]
+                                        for e in discharge_gap["evidence"]))
                     expected_id = "F3" if pid == "SYN-003" else "F5"
                     matched, _, _ = score.score(output, key, ["monitoring", "facility"])
                     expected_finding, actual = next((e, f) for e, f in matched if e["id"] == expected_id)
