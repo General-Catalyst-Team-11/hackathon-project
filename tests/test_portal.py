@@ -3,6 +3,7 @@ import json
 import tempfile
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +14,97 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
+    def test_marketplace_broadcast_first_accept_and_admission(self):
+        def exercise(request):
+            pid = "SYN-001"
+            def act(action, facility=None, expect=200, **fields):
+                return request(payload={"action": action, "id": pid,
+                                        "role": "snf" if facility else "hospital", "facility": facility,
+                                        **fields}, expect=expect)
+            def inbox(ccn):
+                return request(f"/api/portal?role=snf&facility={ccn}")["profiles"]
+            initial = next(p for p in request()["profiles"] if p["id"] == pid)
+            self.assertEqual(initial["discharge_status"], "needs_new_discharge")
+            self.assertEqual(set(initial["marketplace_candidates"]), {"335472", "335791"})
+            sent = act("send-marketplace")
+            self.assertEqual(sent["discharge_status"], "tasks_pending_from_snf_nurse")
+            self.assertIsNone(sent["assigned"])
+            offer = sent["marketplace"]["offer"]
+            self.assertFalse(inbox("335838"))
+            for ccn in initial["marketplace_candidates"]:
+                item, = inbox(ccn)
+                self.assertEqual(item["receipt"]["offer"], offer)
+                self.assertEqual(item["receipt"]["status"], "pending")
+                opened = act("open", ccn, offer=offer)
+                self.assertEqual([m["author"] for m in opened["placement_messages"]], ["hospital", "snf", "hospital"])
+                self.assertIn("atorvastatin", opened["placement_messages"][1]["message"].lower())
+                self.assertNotIn("marketplace", opened)
+                act("open", ccn, offer=offer)
+                self.assertEqual(len(inbox(ccn)[0]["placement_messages"]), 3)
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                responses = list(workers.map(lambda ccn: act("accept-transfer", ccn, expect=(200, 409),
+                                                            offer=offer, reason="Staffing confirmed."),
+                                             initial["marketplace_candidates"]))
+            self.assertEqual(sum("error" in item for item in responses), 1)
+            winner = next(p for p in request()["profiles"] if p["id"] == pid)
+            self.assertEqual(winner["discharge_status"], "awaiting_snf_placement")
+            ccn = winner["assigned"]
+            other = next(item for item in initial["marketplace_candidates"] if item != ccn)
+            self.assertEqual(inbox(other)[0]["receipt"]["status"], "placed_elsewhere")
+            self.assertNotIn("assessment", inbox(other)[0])
+            self.assertTrue(any("Staffing confirmed." in m["message"] for m in winner["placement_messages"]))
+            act("withdraw-marketplace", offer=offer, expect=409)
+            act("advance", ccn, offer="old-offer", stage="hospital_discharge", expect=409)
+            placed = act("advance", ccn, offer=offer, stage="hospital_discharge")
+            self.assertEqual(placed["discharge_status"], "placed_in_snf")
+            self.assertEqual(placed["stage"], "snf_admission")
+        self.run_marketplace(exercise)
+
+    def test_marketplace_withdraw_and_all_reject(self):
+        def exercise(request):
+            def act(action, ccn=None, expect=200, **fields):
+                return request(payload={"action": action, "id": "SYN-001", "facility": ccn,
+                                        "role": "snf" if ccn else "hospital", **fields}, expect=expect)
+            def hospital():
+                return next(p for p in request()["profiles"] if p["id"] == "SYN-001")
+            first = act("send-marketplace")["marketplace"]["offer"]
+            withdrawn = act("withdraw-marketplace", offer=first)
+            self.assertEqual(withdrawn["discharge_status"], "needs_new_discharge")
+            self.assertTrue(all(o["status"] == "withdrawn" for o in withdrawn["marketplace"]["offers"].values()))
+            act("accept-transfer", "335791", offer=first, expect=409)
+            act("send-marketplace", expect=409)
+            second = act("send-marketplace", offer=first)["marketplace"]["offer"]
+            self.assertNotEqual(first, second)
+            act("reject-transfer", "335791", offer=first, note="Stale.", expect=409)
+            act("reject-transfer", "335791", offer=second, note="No monitoring staff.")
+            self.assertEqual(hospital()["discharge_status"], "tasks_pending_from_snf_nurse")
+            act("reject-transfer", "335472", offer=second, note="No bed.")
+            self.assertEqual(hospital()["discharge_status"], "needs_new_discharge")
+            self.assertEqual(hospital()["rejections"], [
+                {"ccn": "335791", "reason": "No monitoring staff."}, {"ccn": "335472", "reason": "No bed."}])
+            act("send-marketplace", offer=second, expect=400)
+        self.run_marketplace(exercise)
+
+    def run_marketplace(self, exercise):
+        with (tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"}),
+              Portal(("127.0.0.1", 0), Path(directory) / "transfers.json") as server,
+              patch.object(Handler, "log_message")):
+            def request(path="/api/portal", payload=None, expect=200):
+                with closing(http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)) as conn:
+                    conn.request("POST" if payload is not None else "GET", path,
+                                 json.dumps(payload) if payload is not None else None,
+                                 {"Content-Type": "application/json"})
+                    response = conn.getresponse()
+                    self.assertIn(response.status, expect if isinstance(expect, tuple) else (expect,))
+                    return json.loads(response.read())
+            worker = threading.Thread(target=server.serve_forever)
+            worker.start()
+            try:
+                exercise(request)
+            finally:
+                server.shutdown()
+                worker.join()
+
     def test_followup_table_covers_current_finding_types_and_falls_back(self):
         types = {"interaction", "duplication", "duration", "allergy_conflict", "omission",
                  "dose", "tier", "communication_gap", "fit"}

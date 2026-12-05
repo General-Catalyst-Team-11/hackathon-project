@@ -1,5 +1,7 @@
 # Hospital risk review assistant
 
+The hospital nurse explicitly sends a marketplace offer to up to three eligible recommended SNFs. The scripted `placement_message(event, risk)` adapter records offer, reply, withdrawal, and close messages in the per-patient log. The server owns the versioned offer and records first acceptance under a lock; messages never change placement.
+
 **Follow-up task, tentative owner: Rex.** Replace the scripted risk-review replies with a grounded assistant and review its behavior with the discharge team.
 
 - [ ] Use `app/portal/agents/hospital_agent.py:respond` as the integration boundary. The portal resolves a current risk key to the assessment before it calls the assistant. Inputs are the risk, a review action (`why`, `accept`, `adjust`), and the nurse's proposed mitigation note. Return a short reply. The portal, not the assistant, records human decisions.

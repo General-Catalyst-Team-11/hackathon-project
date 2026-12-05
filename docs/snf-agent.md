@@ -1,5 +1,7 @@
 # SNF receiving assistant
 
+Marketplace inboxes are scoped to one facility. `placement_question(risks)` creates a scripted question from a current non-facility finding on first open. `placement_decision(accepted, reason)` reports the nurse's decision and supplied rationale without inventing one. Send the current offer ID on actions. The first acceptance closes other open offers; outgoing care-plan actions still require the accepted receipt.
+
 **Backend handoff for Oscar.** Replace the scripted adapter in `app/portal/agents/snf_agent.py` only after the receiving team verifies the workflow with the bundled cases. The assistant prepares a review and a call; a nurse records all decisions.
 
 ## Inputs, outputs, and integration
