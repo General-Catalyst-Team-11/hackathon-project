@@ -85,12 +85,12 @@ class PortalTest(unittest.TestCase):
             ccn = "335472"
             path = f"/api/portal?role=snf&facility={ccn}"
             inbox = request(path)["profiles"]
-            self.assertEqual([p["id"] for p in inbox], ["SYN-001", "SYN-002"])
+            self.assertEqual([p["id"] for p in inbox], ["SYN-002", "SYN-001"])
             self.assertGreater(inbox[0]["receiving_fit"]["score"], inbox[1]["receiving_fit"]["score"])
-            self.assertEqual(inbox[1]["receiving_fit"], {
-                "score": 63,
-                "reasons": ["Tier-based staffing and outcome checks not assessed",
-                            "Patient-specific care capability checks not assessed", "Reported open beds: 3"],
+            self.assertEqual(inbox[0]["receiving_fit"], {
+                "score": 83,
+                "reasons": ["adjusted RN hours 0.36 per resident day, bottom quarter of NYC metro (below 0.49; median 0.65)",
+                            "discharge to community 30.86%, worse than the national rate", "Reported open beds: 3"],
             })
             self.assertNotEqual(inbox[0]["referral"]["hospital"], inbox[1]["referral"]["hospital"])
             for referral in inbox:
@@ -161,8 +161,14 @@ class PortalTest(unittest.TestCase):
             self.assertEqual({p["discharge_status"] for p in profiles.values()}, {
                 "needs_new_discharge", "tasks_pending_from_snf_nurse", "awaiting_snf_placement", "placed_in_snf",
             })
+            discharge_tiers = {"SYN-001": 1, "SYN-002": 2, "SYN-003": 1, "SYN-004": 1, "SYN-005": 1}
             for pid, p in profiles.items():
-                if pid not in ("SYN-001", "SYN-002"):
+                if pid in discharge_tiers:
+                    assessment = p["assessment"]
+                    self.assertEqual(assessment["limits"], [])
+                    self.assertEqual(assessment["tiers"]["hospital_discharge"]["tier"], discharge_tiers[pid])
+                    self.assertTrue(any(f["vector"] == "monitoring" for f in assessment["findings"]["findings"]))
+                else:
                     self.assertEqual(p["assessment"]["tiers"], {})
                     self.assertIn("not scored", " ".join(p["assessment"]["limits"]))
                     self.assertTrue(all(r["tier"] is None for r in p["assessment"]["recommendations"]))
@@ -173,6 +179,28 @@ class PortalTest(unittest.TestCase):
             self.assertEqual({p["id"]: p["discharge_status"] for p in request()["profiles"]},
                              {pid: p["discharge_status"] for pid, p in profiles.items()})
         self.run_marketplace(exercise, flow.DEMO_PATIENTS)
+
+    @patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1"})
+    def test_saved_patient_fixture_is_scoped_and_quote_verified(self):
+        pid = "SYN-002"
+        fixture = flow.ROOT / "engine/fixtures" / f"{pid}_raw_extraction.json"
+        raw = flow.read(fixture)
+        invalid = {**next(f for f in raw["facts"] if f["document"] == "DOC-05"),
+                   "quote": "This quotation is not in the discharge summary."}
+        raw["facts"].append(invalid)
+        with (patch.object(flow, "read", return_value=raw) as read_fixture,
+              patch.object(flow.extract, "extract") as live_extract):
+            assessment = flow.assess(pid, "hospital_discharge")
+        read_fixture.assert_called_once_with(fixture)
+        live_extract.assert_not_called()
+        extraction = assessment["_extraction"]
+        self.assertTrue(extraction["facts"])
+        self.assertEqual([fact["quote"] for fact in extraction["rejected"]], [invalid["quote"]])
+        self.assertEqual(set(assessment["documents"]), {"DOC-01", "DOC-02", "DOC-03", "DOC-04", "DOC-05"})
+        documents = {d["id"]: d["text"] for d in flow.RECORDS[pid]["documents"]
+                     if d["id"] in assessment["documents"]}
+        for fact in extraction["facts"]:
+            self.assertIn(fact["quote"], documents[fact["document"]])
 
     def run_marketplace(self, exercise, patients=flow.ORIGINAL_PATIENTS):
         with (tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": "", "JUDGE": "stub"}),
@@ -407,10 +435,13 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(packet, request("/samples/SYN-002-discharge-packet.json"))
         offline = act("upload", record=packet)
         self.assertEqual(offline["patient_id"], "SYN-002")
-        self.assertIn("not scored", " ".join(offline["assessment"]["limits"]))
-        self.assertEqual(offline["assessment"]["tiers"], {})
+        self.assertEqual(offline["assessment"]["limits"], [])
+        discharge_tier = offline["assessment"]["tiers"]["hospital_discharge"]
+        self.assertEqual(discharge_tier["tier"], 2)
+        self.assertEqual(discharge_tier["allowed_tier"], 1)
         self.assertNotIn("DOC-10", offline["assessment"]["documents"])
-        self.assertTrue(all(r["tier"] is None for r in offline["assessment"]["recommendations"]))
+        self.assertTrue(all(r["tier"] == discharge_tier["allowed_tier"]
+                            for r in offline["assessment"]["recommendations"]))
         self.assertEqual(act("upload", record=packet), {**offline, "already_exists": True})
 
         discharge = act("epic")
