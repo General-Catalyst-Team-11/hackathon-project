@@ -154,6 +154,13 @@ class PortalTest(unittest.TestCase):
         act("open", role="snf", id=pid, facility="335472", expect=400)
 
         def snf(action, **fields):
+            if action in ("advance", "complete"):
+                current = request(inbox_path)["profiles"][0]
+                fields.setdefault("stage", current["stage"])
+                if action == "complete":
+                    tasks = current["assessment"]["findings"]["tasks"]
+                    fields.setdefault("version", next((t["version"] for t in tasks if t["key"] == fields["key"]),
+                                                      fields["key"]))
             return act(action, role="snf", id=pid, facility="335791", **fields)
 
         assert_failed_save_preserves(lambda: snf("open", expect=500), inbox_path)
@@ -183,9 +190,13 @@ class PortalTest(unittest.TestCase):
         self.assertNotIn(omission_check, admission["completed"])
         self.assertNotIn(admission_check, admission["completed"])
         self.assertTrue(admission["completed"][tier_check])
-        snf("complete", key=omission_check, done=True, expect=400)
+        stale = snf("advance", stage="hospital_discharge", expect=409)
+        self.assertIn("stage changed", stale["error"])
+        self.assertEqual(request(inbox_path)["profiles"][0]["stage"], "snf_admission")
+        snf("complete", key=omission_check, done=True, expect=409)
         task = admission["assessment"]["findings"]["tasks"][0]
         self.assertIn("SNF admission orders record the hold", task["description"])
+        admission_task = task
         snf("complete", key=task["key"], done=True)
         day4 = snf("advance")
         self.assertEqual(day4["stage"], "snf_day4")
@@ -193,6 +204,11 @@ class PortalTest(unittest.TestCase):
         task = day4["assessment"]["findings"]["tasks"][0]
         self.assertEqual(task["status"], "overdue")
         self.assertNotIn(task["key"], day4["completed"])
+        self.assertEqual(task["key"], admission_task["key"])
+        self.assertNotEqual(task["version"], admission_task["version"])
+        snf("complete", key=task["key"], done=True, version=admission_task["version"], expect=409)
+        snf("complete", key=task["key"], done=True, stage="snf_admission", expect=409)
+        self.assertNotIn(task["key"], flow.read(store)[pid]["completed"])
         findings = day4["assessment"]["findings"]["findings"]
         bleeding = next(item for item in findings if item["type"] == "interaction" and "ibuprofen" in item["concerns"])
         self.assertIn(bleeding["key"], day4["changes"]["risks"])
