@@ -78,13 +78,13 @@ Plain operational language. Lead with the point. Exact numbers. No em dashes, no
 
 | Lane | Owns |
 | --- | --- |
-| Portal integration | `app/portal/index.html`, `server.py`, `flow.py`, and the shared transfer contract |
-| Hospital | Portal intake, facility comparison, and placement choice |
-| SNF | Portal receiving inbox, stage updates, and follow-ups |
+| Portal integration | Portal shell (`app/portal/index.html`, `portal.js`, `portal.css`), shared `portal-ui.js`, `server.py`, `flow.py`, and the transfer contract |
+| Hospital | `app/portal/hospital.js` and `app/portal/hospital.css`: intake, facility comparison, and placement choice |
+| SNF | `app/portal/snf.js` and `app/portal/snf.css`: receiving inbox, stage updates, and follow-ups |
 | Timeline | `app/app.js` and `app/styles.css` |
 | Design system | `app/design/*`, with one owner for shared assets |
 | Engine and rules | Engine and rules changes. Keep the `findings.json` schema at 0.1 and stable across lanes. |
 
-The hospital and SNF views still share `portal.js` and `portal.css`. Until they have separate modules, coordinate edits to those files with the integration owner.
+See [Shared data contracts](docs/contracts.md) for the transfer record and `findings.json` fields.
 
 One session per lane and one pull request per session. Flag changes to the transfer fields in `flow.create` or `flow.view`, or to `findings.json`, in the PR title or description. Rebase unpushed work on `main` often and keep stacks shallow. For published branches, merge `main` rather than force-pushing. Use a unique portal `--port` and `--store` per session.
