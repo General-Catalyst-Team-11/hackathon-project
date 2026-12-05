@@ -554,7 +554,7 @@ $("workspace").onclick = ({target}) => {
           ${evidence(risk.evidence)}</div>`).join("")}</div>` : '<p class="muted">No medication or monitoring risks flagged in the available assessment.</p>'}
         <div class="card stack"><h3>Receiving facility fit</h3>
           ${match ? (facilityFlags.length ? list(facilityFlags) : "<p>No flags in the available facility checks.</p>") +
-            evidence(match.evidence) : '<p class="muted">Facility fit not assessed for this offer.</p>'}</div>
+            evidence(match.evidence, match.periods) : '<p class="muted">Facility fit not assessed for this offer.</p>'}</div>
         <label class="field">Acceptance rationale (optional)
           <textarea id="acceptance-reason" class="input" maxlength="2000" rows="2"></textarea></label>`;
       $("confirm-transfer").textContent = "Accept transfer";
