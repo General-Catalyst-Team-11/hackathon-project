@@ -19,9 +19,10 @@ from engine import rules_engine as re_
 def load_extraction(record, path, refresh):
     if path.exists() and not refresh:
         cached = json.loads(path.read_text())
-        if cached.get("documents_hash") == ex.doc_hash(record):
+        if cached.get("documents_hash") == ex.doc_hash(record) and "raw" in cached:
+            cached["document_stages"], cached["facts"], cached["rejected"] = ex.clean_facts(record, cached["raw"])
             return cached
-        print(f"{path} is stale (documents changed); re-extracting")
+        print(f"{path} is stale (documents changed or no raw output saved); re-extracting")
     res = ex.extract(record)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(res, indent=2))

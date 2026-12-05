@@ -243,6 +243,7 @@ def extract(record):
         "document_stages": stages,
         "facts": facts,
         "rejected": rejected,
+        "raw": raw,
     }
 
 
