@@ -308,7 +308,8 @@ def view(profile, receiving_ccn=None):
         result.pop("rejections", None)
         result.pop("marketplace_candidates", None)
         result["placement_messages"] = [message for message in profile.get("placement_messages", [])
-                                        if message["ccn"] == receiving_ccn]
+                                        if offer and message["ccn"] == receiving_ccn
+                                        and message["offer"] == offer["offer"]]
         if offer and offer["status"] in ("pending", "provisional"):
             result.update(receipt=offer, seen=offer.get("seen", False))
     if not receiving_ccn:
