@@ -78,7 +78,7 @@ _MEDICATION_SUFFIX = (
     r"(?:\s+\d+(?:\.\d+)?\s*(?:mcg|mg|g|ml|units?|iu|u)\b)?"
     r"(?:\s+(?:daily|nightly|weekly|once daily|twice daily|three times daily|"
     r"every \d+ hours?|bid|tid|qid|qhs|prn)\b)?"
-    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|at|on|now|today|before|after|because|due to)\b"
+    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|at|on|now|today|before|after|following|because|due to)\b"
     rf"|\s+per\b(?!\s+{_CONCENTRATION_DENOMINATOR}))"
 )
 
@@ -91,6 +91,17 @@ def _stop_matches(quote, drug):
             rf"|{STOP_TERM}\s+{name}{_MEDICATION_SUFFIX}",
             quote, re.I
         )
+
+
+def _switch_includes_stop(quote, switch, start, end):
+    if switch.start() <= start and end <= switch.end():
+        return True
+    if switch.end() <= start:
+        return bool(re.fullmatch(r"\s*,?\s*(?:after|following)\s+", quote[switch.end():start], re.I))
+    return end <= switch.start() and bool(
+        re.search(r"\b(?:after|following)\s+$", quote[:start], re.I)
+        and re.fullmatch(r"[^,;.!?]*,\s*", quote[end:switch.start()])
+    )
 
 
 def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
@@ -113,7 +124,7 @@ def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
         ):
             for match in re.finditer(pattern, quote, re.I):
                 if stop_actions:
-                    if all(match.start() <= start and end <= match.end() for start, end in stop_actions):
+                    if all(_switch_includes_stop(quote, match, start, end) for start, end in stop_actions):
                         return True
                 elif stop_span is None or (
                     stop_span[0] < match.end("outgoing") and match.start("outgoing") < stop_span[1]
