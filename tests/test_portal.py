@@ -1,0 +1,92 @@
+import http.client
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from app.portal import flow
+from app.portal.server import Handler, Portal
+
+
+class PortalTest(unittest.TestCase):
+    def test_transfer_and_daily_documents(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": ""}):
+            store = Path(directory) / "transfers.json"
+            with Portal(("127.0.0.1", 0), store) as server, patch.object(Handler, "log_message"):
+                worker = threading.Thread(target=server.serve_forever)
+                worker.start()
+                try:
+                    self.exercise(server.server_port, store)
+                finally:
+                    server.shutdown()
+                    worker.join()
+
+    def exercise(self, port, store):
+        def request(path="/api/portal", payload=None, expect=200):
+            with_connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            try:
+                with_connection.request("POST" if payload is not None else "GET", path,
+                                        body=json.dumps(payload) if payload is not None else None,
+                                        headers={"Content-Type": "application/json"})
+                response = with_connection.getresponse()
+                self.assertEqual(response.status, expect)
+                return json.loads(response.read())
+            finally:
+                with_connection.close()
+
+        def act(action, role="hospital", expect=200, **fields):
+            return request(payload={"action": action, "role": role, **fields}, expect=expect)
+
+        act("upload", record={"patient": {"id": "SYN-001"}}, expect=400)
+        offline = act("upload", record=flow.read(flow.RECORDS["SYN-002"]))
+        self.assertEqual(offline["patient_id"], "SYN-002")
+        self.assertIn("not scored", " ".join(offline["assessment"]["limits"]))
+        self.assertEqual(offline["assessment"]["tiers"], {})
+        self.assertNotIn("DOC-10", offline["assessment"]["documents"])
+        self.assertTrue(all(r["tier"] is None for r in offline["assessment"]["recommendations"]))
+
+        discharge = act("epic")
+        pid = discharge["id"]
+        self.assertEqual(discharge["source"], "Simulated Epic import")
+        self.assertEqual(discharge["assessment"]["tiers"]["hospital_discharge"]["tier"], 1)
+        self.assertNotIn("DOC-07", discharge["assessment"]["documents"])
+        self.assertNotIn("DOC-10", discharge["assessment"]["documents"])
+        options = discharge["assessment"]["recommendations"]
+        self.assertEqual(len(options), 3)
+        self.assertEqual((options[0]["ccn"], options[0]["top"]), ("335791", True))
+        self.assertFalse(next(item for item in options if item["ccn"] == "335838")["available"])
+        act("assign", id=pid, ccn="335838", expect=400)
+        act("assign", id=pid, ccn="335791")
+
+        self.assertEqual(request("/api/portal?role=snf&facility=335472")["profiles"], [])
+        inbox = request("/api/portal?role=snf&facility=335791")["profiles"]
+        self.assertEqual(len(inbox), 1)
+        self.assertFalse(inbox[0]["seen"])
+        act("open", role="snf", id=pid, facility="335472", expect=400)
+
+        def snf(action, **fields):
+            return act(action, role="snf", id=pid, facility="335791", **fields)
+
+        opened = snf("open")
+        self.assertTrue(opened["seen"])
+        admission = snf("advance")
+        self.assertEqual(admission["stage"], "snf_admission")
+        self.assertIn("DOC-07", admission["assessment"]["documents"])
+        self.assertNotIn("DOC-10", admission["assessment"]["documents"])
+        task = admission["assessment"]["findings"]["tasks"][0]
+        self.assertIn("SNF admission orders record the hold", task["description"])
+        snf("complete", key=task["key"], done=True)
+        day4 = snf("advance")
+        self.assertEqual(day4["stage"], "snf_day4")
+        self.assertIn("DOC-10", day4["assessment"]["documents"])
+        task = day4["assessment"]["findings"]["tasks"][0]
+        self.assertEqual(task["status"], "overdue")
+        self.assertNotIn(task["key"], day4["completed"])
+        findings = day4["assessment"]["findings"]["findings"]
+        bleeding = next(item for item in findings if item["type"] == "interaction" and "ibuprofen" in item["concerns"])
+        self.assertIn(bleeding["key"], day4["changes"]["risks"])
+        self.assertTrue(any(item["type"] == "communication_gap" for item in findings))
+        snf("review", key=bleeding["key"], status="approved")
+        self.assertEqual(flow.read(store)[pid]["reviews"][bleeding["key"]], "approved")

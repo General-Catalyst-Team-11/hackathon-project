@@ -1,8 +1,20 @@
 # Care manager app
 
+## Two-role transfer portal
+
+From the repository root, run `python3 -m app.portal.server --port 8877` and open <http://localhost:8877/>. It runs on loopback and stores synthetic transfer state in `out/portal/transfers.json`. Use `--store` to start a separate demo workspace.
+
+1. In the hospital role, upload an unmodified `patient_record.json` from `data/synthetic` or `data/synthetic/patients`, or select **Import from Epic**. Epic import is simulated and uses SYN-001.
+2. Review the three demo SNFs. Rank order uses the existing facility checks, synthetic availability, monitoring tier, and source-backed distance when known. Choose a facility and record the nurse's decision.
+3. Open the receiving SNF inbox, open the transfer, and load the SNF admission and day 4 documents. Review changed risks, their source quotes, and the task checklist. Reviews and task marks are saved across roles and refreshes.
+
+The portal uses demo roles and is not an authenticated clinical system. Do not upload real patient files. The saved extraction for SYN-001 works offline. The other included records receive medication findings only if no extraction service is configured. Configured extraction uses the existing engine (see `engine/README.md`); if extraction is unavailable, the portal labels unscored risks. The daily update action reveals the next bundled synthetic documents, not a live feed. No medications, beds, or real placements are changed.
+
+## Standalone timeline
+
 Review synthetic care transitions from `out/<id>/findings.json`. The app has no build step, backend writes, or external dependencies.
 
-## Run the demo
+### Run the standalone demo
 
 From the repository root, generate findings offline and start a local server:
 
