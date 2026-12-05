@@ -2,6 +2,7 @@ import {createHospital} from "./hospital.js";
 import {createSnf} from "./snf.js";
 import {createExchange} from "./exchange.js";
 import {$} from "./portal-ui.js";
+import {withAgentThinking} from "/design/agent-thinking.js";
 
 let role = "hospital", facility = "", active = null;
 let profiles = [], facilities = [], snfProfile = null, snfMarket = null, snfExcluded = [], busy = false;
@@ -32,7 +33,7 @@ async function refresh() {
   await exchange.load();
 }
 
-async function perform(work, loading = "", errorTarget = "") {
+async function perform(work, loading = "", errorTarget = "", agent = false) {
   if (busy) return;
   busy = true;
   $("message").textContent = loading;
@@ -41,7 +42,7 @@ async function perform(work, loading = "", errorTarget = "") {
   $("workspace").setAttribute("aria-busy", "true");
   let failure;
   try {
-    const message = await work();
+    const message = await (agent ? withAgentThinking($("workspace"), $("agent-thinking"), work) : work());
     render();
     $("message").replaceChildren(message || "");
     return message;
@@ -116,6 +117,7 @@ const portal = {
   get snfMarket() { return snfMarket; },
   get snfExcluded() { return snfExcluded; },
   activeProfile, facilityName, mutate, perform, refresh, render, request, sectionToggle, switchTo,
+  performAgent: (work, errorTarget) => perform(work, "", errorTarget, true),
   resetViews() { Object.values(views).forEach((view) => view.reset?.()); },
 };
 const views = {hospital: createHospital(portal), snf: createSnf(portal)};
@@ -130,7 +132,7 @@ $("exchange-roles").addEventListener("change", ({target}) => {
 });
 window.addEventListener("hashchange", async () => {
   if (exchange.legacy) return;
-  await perform(() => exchange.load());
+  await (exchange.agentView() ? portal.performAgent(() => exchange.load()) : perform(() => exchange.load()));
   window.scrollTo(0, 0);
   $("workspace").querySelector("h1")?.focus({preventScroll: true});
 });
@@ -141,4 +143,5 @@ for (const type of ["click", "input", "change"]) {
 }
 for (const view of Object.values(views)) view.mount?.();
 exchange.mount();
-perform(refresh);
+if (exchange.agentView()) portal.performAgent(refresh);
+else perform(refresh);

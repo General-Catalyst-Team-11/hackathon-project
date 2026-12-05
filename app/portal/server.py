@@ -25,6 +25,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/ja
           "/snf.css": ("snf.css", "text/css"),
           "/design/tokens.css": ("../design/tokens.css", "text/css"),
           "/design/components.css": ("../design/components.css", "text/css"),
+          "/design/agent-thinking.js": ("../design/agent-thinking.js", "text/javascript"),
           "/design/icons.js": ("../design/icons.js", "text/javascript"),
           "/design/finding-pills.js": ("../design/finding-pills.js", "text/javascript"),
           **{f"/samples/{pid}-discharge-packet.json":

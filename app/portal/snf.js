@@ -2,6 +2,7 @@ import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, display
   patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar, riskProfile,
   statusBoard, tierLabel, visibleRisks, words} from "./portal-ui.js";
 import {evaluation, facilityScreen, marketLanding, rankMarket, settingsForm} from "./snf-market.js";
+import {withAgentThinking} from "/design/agent-thinking.js";
 
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
   plan_denied: "Plan denied by hospital", placed_elsewhere: "Placed elsewhere", withdrawn: "Withdrawn", rejected: "Rejected"};
@@ -234,9 +235,12 @@ export function createSnf(portal) {
       if (!receipt || button.disabled) return;
       button.disabled = true;
       cancel.disabled = true;
-      $("transfer-sheet-message").textContent = "Preparing the draft plan.";
+      $("transfer-sheet-message").textContent = "";
       try {
-        await mutate("accept-transfer", {offer: receipt.offer, reason: $("acceptance-reason").value});
+        const work = () => mutate("accept-transfer", {offer: receipt.offer, reason: $("acceptance-reason").value});
+        if (activeProfile()?.marketplace_receipt) {
+          await withAgentThinking($("transfer-sheet-body"), $("transfer-agent-thinking"), work);
+        } else await work();
         const active = activeProfile();
         const drafts = active && snfDrafts.get(draftKey(active));
         if (drafts) delete drafts["snf-draft-reason"];
@@ -268,18 +272,19 @@ export function createSnf(portal) {
     if (!button) return;
     const {action, open, review, status} = button.dataset;
     if (open) {
+      const profile = portal.profiles.find((item) => item.id === open);
+      const market = !portal.legacy && portal.snfMarket && profile?.marketplace_receipt;
       perform(async () => {
-        const profile = portal.profiles.find((item) => item.id === open);
         const receipt = profile?.receipt;
         if (["pending", "accepted"].includes(receipt?.status)) {
           await mutate("open", {id: open, offer: receipt.offer});
         }
         portal.active = open;
-        if (!portal.legacy && portal.snfMarket && profile?.marketplace_receipt && receipt?.status === "pending" && !receipt.draft_plan) {
+        if (market && receipt?.status === "pending" && !receipt.draft_plan) {
           await mutate("draft-plan", {id: open, offer: receipt.offer});
         }
         await refresh();
-      }, !portal.legacy && portal.snfMarket ? "Opening referral…" : "").then(() => $("profile")?.focus({preventScroll: true}));
+      }, "", undefined, Boolean(market)).then(() => $("profile")?.focus({preventScroll: true}));
     } else if (action === "update-beds") {
       focusBeds = true;
       location.hash = "#our-criteria";
@@ -373,7 +378,9 @@ export function createSnf(portal) {
         await mutate(action, {stage: button.dataset.stage});
         await refresh();
         return "New documents assessed.";
-      }, "", [...receiptActions, "send-plan", "draft-plan"].includes(action) ? `${action}-error` : undefined).then(() => {
+      }, "", [...receiptActions, "send-plan", "draft-plan"].includes(action) ? `${action}-error` : undefined,
+      ["draft-plan", "send-plan", "draft-call"].includes(action) ||
+      (action === "snf-guide" && !snfGuides.has(button.dataset.key))).then(() => {
         if (action === "snf-guide") document.querySelector("[data-action=snf-guide]")?.focus();
       });
     }

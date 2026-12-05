@@ -343,11 +343,19 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
             script = """
 <script>
 window.fetch = async (url) => new Response(JSON.stringify(url.startsWith("/api/personas") ? %s : %s));
+let thinkingSince;
 const observer = new MutationObserver(() => {
+  const workspace = document.querySelector("#workspace");
+  const feedback = document.querySelector("#agent-thinking");
+  if (!feedback.hidden && workspace.inert && workspace.getAttribute("aria-busy") === "true"
+      && feedback.textContent.includes("Agent is thinking…") && feedback.querySelector("progress")
+      && !document.querySelector(".exchange-table")) thinkingSince ??= performance.now();
   if (!document.querySelector(".exchange-table")) return;
   observer.disconnect();
   try {
     const assert = (condition, message) => { if (!condition) throw Error(message); };
+    assert(thinkingSince !== undefined && performance.now() - thinkingSince >= 1400, "Agent feedback did not precede results");
+    assert(feedback.hidden && !workspace.inert && !workspace.hasAttribute("aria-busy"), "Agent feedback did not resolve");
     assert(document.querySelector('.app-bar a[href="/pitch"]'), "Pitch link missing from marketplace header");
     %s
     document.body.dataset.exchangeSmoke = "passed";
