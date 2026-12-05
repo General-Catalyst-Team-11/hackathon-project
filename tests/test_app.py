@@ -258,6 +258,7 @@ window.fetch = async (url, options) => {
     return new Response(JSON.stringify({error: rejectError}), {status: 400});
   }
   if (options?.body && JSON.parse(options.body).action === "draft-plan") {
+    await new Promise(resolve => setTimeout(resolve, 100));
     return new Response(JSON.stringify({receipt: {draft_plan: {reasoning_steps: [
       {step: "Review referral", detail: "Compare documented needs."},
       {step: "Review staffing", detail: "Check available staffing."}
@@ -400,8 +401,10 @@ const observer = new MutationObserver(() => {
     document.querySelector("[data-action=draft-plan]").click();
   } else if (step === 7 && !document.querySelector("#snf-thinking").hidden) {
     const workspace = document.querySelector("#workspace");
+    const thinking = document.querySelector("#snf-thinking");
     if (workspace.inert && workspace.getAttribute("aria-busy") === "true"
-        && document.querySelector("#snf-thinking .thinking-step[data-step=active]")
+        && thinking.querySelector(".thinking-step[data-step=active]")
+        && thinking.textContent.includes("Updating care plan for Central Queens Rehab & Nursing Center using Case Mix Index inference")
         && document.querySelector("#agent-thinking").hidden) {
       document.body.dataset.snfDraftProgress = "passed";
     }

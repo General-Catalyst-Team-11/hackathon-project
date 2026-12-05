@@ -104,8 +104,8 @@ export function planCard(plan, receivingName, actions = "", options = {}) {
   const steps = plan.reasoning_steps ?? [];
   const secs = typeof plan.generation_ms === "number" ? `${(plan.generation_ms / 1000).toFixed(1)}s` : "";
   const traceTitle = plan.source === "llm"
-    ? `Agent thinking${secs ? ` · Thought for ${secs}` : ""} (${steps.length} steps · ${plan.model || "LLM"})`
-    : `Agent reasoning (${steps.length} steps · deterministic fallback)`;
+    ? `Case Mix Index care-plan adaptation${secs ? ` · Thought for ${secs}` : ""} (${steps.length} steps · ${plan.model || "LLM"})`
+    : `Case Mix Index care-plan adaptation (${steps.length} steps · deterministic fallback)`;
   const traceBlock = steps.length ? `<details class="agent-trace"${snfDraft ? " open" : ""}>
     <summary>${esc(traceTitle)}</summary>
     <ol class="trace-steps">${steps.map((s) => `<li><strong>${esc(s.step)}:</strong> ${esc(s.detail)}</li>`).join("")}</ol>
