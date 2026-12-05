@@ -7,45 +7,39 @@ Usage:
   python -m engine.pipeline ... --raw-extraction engine/fixtures/SYN-001_raw_extraction.json  # offline, no model
 """
 import argparse
-import importlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
 from engine import extract as ex
 from engine import rules_engine as re_
+from med_engine.run import run_record
 
 
 def load_extraction(record, path, refresh):
     if path.exists() and not refresh:
-        cached = json.loads(path.read_text())
-        if cached.get("documents_hash") == ex.doc_hash(record):
-            if "raw" in cached:
-                cached["document_stages"], cached["facts"], cached["rejected"] = ex.clean_facts(record, cached["raw"])
-            else:
-                print(f"{path} has no raw model output; using its facts as saved (run with --refresh to re-verify)")
-            return cached
-        print(f"{path} is stale (documents changed); re-extracting")
+        try:
+            cached = json.loads(path.read_text())
+            if isinstance(cached, dict) and cached.get("documents_hash") == ex.doc_hash(record):
+                stages, facts, rejected = ex.clean_facts(record, cached.get("raw", cached))
+                return {**cached, "document_stages": stages, "facts": facts, "rejected": rejected}
+        except ValueError:
+            pass
+        print(f"{path} is stale or invalid; re-extracting")
     res = ex.extract(record)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(res, indent=2))
     return res
 
 
-def medication_findings(record, extraction, ctx, path=None):
+def medication_findings(record, extraction, path=None):
     if path:
         data = json.loads(Path(path).read_text())
         if isinstance(data, dict):
             return data.get("findings", []), data.get("tasks", [])
         return data, []
-    try:
-        mod = importlib.import_module("engine.medication")
-    except ModuleNotFoundError:
-        return [], []
-    out = mod.run(record, extraction, ctx)
-    if isinstance(out, dict):
-        return out.get("findings", []), out.get("tasks", [])
-    return out, []
+    out = run_record(record, facts=extraction["facts"])
+    return out["findings"], out["tasks"]
 
 
 def run(record, extraction, med_path=None):
@@ -60,7 +54,7 @@ def run(record, extraction, med_path=None):
     fac_f, evaluated = re_.facility_findings(ctx, tiers)
     for i, f in enumerate(fac_f, 1):
         f["id"] = f"FAC-{i}"
-    meds, med_tasks = medication_findings(record, extraction, ctx, med_path)
+    meds, med_tasks = medication_findings(record, extraction, med_path)
 
     flagged_planned = [e for e in evaluated if e["role"] == "planned" and (e["hard"] or e["fit"] or e["other"])]
     alternatives = []

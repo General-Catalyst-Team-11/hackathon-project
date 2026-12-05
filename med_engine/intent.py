@@ -82,3 +82,15 @@ def judge(rec, question, drug):
         out["answer"] = "unknown"
         out.setdefault("missing_information", []).append(f"Whether stopping {drug} was intended")
     return out
+
+
+def shared_intent(rec, drug, stage):
+    for fact in rec["_shared_facts"]:
+        if (fact["kind"] == "medication" and fact["action"] == "stop"
+                and fact["stage"] == stage and fact["drug"].casefold() == drug.strip().casefold()):
+            ev = {"source": fact["document"], "quote": fact["quote"]}
+            if verify(rec, ev):
+                return {"answer": "intended", "evidence": [ev]}
+    return {"answer": "unknown", "evidence": [],
+            "missing_information": [f"Whether stopping {drug} was intended"],
+            "explanation": f"No verified stop for {drug} was extracted at this transition."}

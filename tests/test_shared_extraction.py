@@ -1,0 +1,112 @@
+import json
+import os
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from engine import extract, llm, pipeline
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PATIENT = ROOT / "data/synthetic/patient_record.json"
+FIXTURE = ROOT / "engine/fixtures/SYN-001_raw_extraction.json"
+
+
+class SharedExtractionTest(unittest.TestCase):
+    def setUp(self):
+        self.record = json.loads(PATIENT.read_text())
+        self.raw = json.loads(FIXTURE.read_text())
+
+    def test_clean_facts_requires_exact_quotes_and_valid_shapes(self):
+        fact = self.raw["facts"][0]
+        quote = fact["quote"]
+        stages, facts, rejected = extract.clean_facts(self.record, {"facts": [
+            fact,
+            {**fact, "quote": quote.upper()},
+            {**fact, "quote": quote.replace("daily", "dailx")},
+            {**fact, "quote": f'"{quote}"'},
+            {**fact, "quote": " "},
+            {**fact, "quote": 1},
+            {**fact, "document": ["DOC-01"]},
+            {**fact, "document": "DOC-02"},
+            {**fact, "document": "DOC-UNKNOWN"},
+            {**fact, "kind": "unknown"},
+            {**fact, "kind": "monitoring", "factor": "wound", "level": "assisted"},
+            {**fact, "action": None},
+            {**fact, "dose": 20},
+            {**fact, "kind": "communication", "with": [False]},
+            [],
+        ]})
+        self.assertEqual([(f["quote"], f["quote_check"]) for f in facts], [(quote, "exact")])
+        self.assertEqual(len(rejected), 14)
+        self.assertEqual(stages[fact["document"]], "home")
+
+    def test_cache_reverifies_saved_facts_and_invalidates_on_profile_change(self):
+        fact = self.raw["facts"][0]
+        cache = {
+            "documents_hash": extract.doc_hash(self.record),
+            "facts": [fact, {**fact, "quote": fact["quote"].upper()}],
+        }
+        with tempfile.TemporaryDirectory() as directory, patch.object(extract, "extract") as live:
+            path = Path(directory) / "extraction.json"
+            path.write_text(json.dumps(cache))
+            result = pipeline.load_extraction(self.record, path, refresh=False)
+            self.assertEqual(len(result["facts"]), 1)
+            self.assertEqual(len(result["rejected"]), 1)
+            live.assert_not_called()
+            self.record["patient"]["age"] += 1
+            live.return_value = {"documents_hash": extract.doc_hash(self.record), "facts": []}
+            self.assertNotEqual(live.return_value["documents_hash"], cache["documents_hash"])
+            self.assertEqual(pipeline.load_extraction(self.record, path, refresh=False), live.return_value)
+            live.assert_called_once_with(self.record)
+
+    def test_strict_request_failure_does_not_make_a_second_call(self):
+        service = Mock()
+        service.chat.completions.create.side_effect = RuntimeError("request failed")
+        with patch.object(llm, "client", return_value=service):
+            with self.assertRaisesRegex(RuntimeError, "request failed"):
+                llm.chat_json("system", "user", schema={"type": "object"})
+        request = service.chat.completions.create
+        request.assert_called_once()
+        self.assertEqual(request.call_args.kwargs["response_format"]["type"], "json_schema")
+
+    def test_pipeline_cli_writes_unified_findings_without_a_medication_judge(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"JUDGE": "openai"}):
+            with patch("sys.argv", ["engine.pipeline", str(PATIENT), "--raw-extraction", str(FIXTURE),
+                                    "--out-dir", directory]), patch("med_engine.rules.judge") as judge:
+                pipeline.main()
+                judge.assert_not_called()
+            output = json.loads((Path(directory) / "findings.json").read_text())
+        self.assertEqual(Counter(f["vector"] for f in output["findings"]),
+                         {"medication": 5, "monitoring": 3, "facility": 1})
+        self.assertEqual([t["status"] for t in output["tasks"]], ["overdue"])
+        self.assertEqual(output["extraction_stats"], {"facts": 49, "rejected_quotes": 0})
+        self.assertTrue(any(f["type"] == "duplication" for f in output["findings"]))
+
+    def test_shared_stop_suppresses_only_a_verified_same_transition_omission(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        quote = "Atorvastatin was permanently discontinued."
+        doc["text"] += "\n" + quote
+        fact = {"kind": "medication", "document": doc["id"], "quote": quote,
+                "drug": "atorvastatin", "action": "stop"}
+        for facts, omitted in (([], True), ([{**fact, "quote": quote.upper()}], True),
+                               ([{**fact, "action": "hold"}], True), ([fact], False)):
+            with self.subTest(facts=facts):
+                _, verified, rejected = extract.clean_facts(
+                    self.record, {**self.raw, "facts": self.raw["facts"] + facts})
+                output = pipeline.run(self.record, {"facts": verified, "rejected": rejected})
+                self.assertEqual(any(f["type"] == "omission" and f["concerns"] == ["atorvastatin"]
+                                     for f in output["findings"]), omitted)
+
+    def test_legacy_medication_artifact_replaces_default_findings_and_tasks(self):
+        _, facts, rejected = extract.clean_facts(self.record, self.raw)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "medication.json"
+            path.write_text(json.dumps({"findings": [], "tasks": [{"id": "legacy-task"}]}))
+            with patch("engine.pipeline.run_record") as medication:
+                output = pipeline.run(self.record, {"facts": facts, "rejected": rejected}, path)
+                medication.assert_not_called()
+        self.assertEqual({f["vector"] for f in output["findings"]}, {"monitoring", "facility"})
+        self.assertEqual(output["tasks"], [{"id": "legacy-task"}])

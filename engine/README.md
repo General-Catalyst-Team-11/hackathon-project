@@ -40,7 +40,7 @@ export LLM_BASE_URL=<service_url>/v1 LLM_API_KEY=<wk-id>.<ws-secret> LLM_MODEL=t
 export LLM_DISABLE_THINKING=1 LLM_MAX_TOKENS=32000
 ```
 
-Without `LLM_DISABLE_THINKING=1` Qwen3.6 spends the whole budget reasoning and returns empty content. With the default 8000 tokens the strict-schema output is truncated and the client falls back to `json_object`, which drops `kind`.
+Without `LLM_DISABLE_THINKING=1` Qwen3.6 can spend the whole budget reasoning and return empty content. Use the larger token budget above for strict-schema extraction. On a cache miss the client makes one strict-schema request, with no automatic retry or format fallback. Provider errors and truncated output fail extraction; rerun explicitly or use a saved raw fixture. The cache key covers the prompt version and the profile, stages, and documents sent to the model. Cache hits and offline fixtures still require exact quotes.
 
 Deploy the model: `modal secret create team11-llm-key LLM_API_KEY=<key>` once, then `modal deploy engine/modal_serve.py`.
 
@@ -57,7 +57,7 @@ Deploy the model: `modal secret create team11-llm-key LLM_API_KEY=<key>` once, t
 | `care_need` | `need` (wound_care, iv_therapy, dialysis, respiratory_therapy, ...) |
 | `caregiver_supervision` | `status` (confirmed, not_available, unknown) |
 
-The medication engine plugs in as `engine/medication.py` exposing `run(record, extraction, ctx) -> [finding]` or `{"findings": [...], "tasks": [...]}` (`ctx.med_state[stage]` gives carry-forward medication status), or pass `--medication-findings file.json` (a findings list or `{"findings", "tasks"}`). Tasks are written to `findings.json` under `tasks`.
+The pipeline calls `med_engine.run.run_record` with the same verified facts used by the other vectors. Structured medication lists remain the source for orders and per-stage comparisons. A quoted stop at the transition can resolve omission intent; the pipeline never calls the standalone medication judge. To override medication findings and tasks explicitly, pass `--medication-findings file.json` (a findings list or `{"findings", "tasks"}`). The pipeline writes all vectors and tasks to `out/<id>/findings.json` by default.
 
 ## Rules (draft, pending clinician)
 
