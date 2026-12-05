@@ -8,6 +8,7 @@ import threading
 import unittest
 from pathlib import Path
 
+from app.portal import flow
 from engine import extract, pipeline
 from med_engine.run import run as run_medication
 
@@ -110,6 +111,69 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chrome or Chromium is required for the app smoke test")
 class AppTest(unittest.TestCase):
+    def test_transfer_review_sheet_shows_staffing_release(self):
+        profile = flow.create("SYN-001", "Test fixture")
+        ccn = "335472"
+        profile.update(assigned=ccn, receipt={"status": "pending", "offer": "fixture"})
+        payload = {"profiles": [flow.view(profile, ccn)],
+                   "facilities": [{"ccn": ccn, "name": "Central Queens Rehab & Nursing Center"}]}
+        match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
+        self.assertTrue(any(item["source"].startswith("CMS 4pq5-n9py") for item in match["evidence"]))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / "app/design", root / "design")
+            for file in ("portal.js", "portal.css"):
+                shutil.copy(ROOT / "app/portal" / file, root)
+            html = (ROOT / "app/portal/index.html").read_text()
+            script = """
+<script>
+const payload = %s;
+const release = %s;
+window.fetch = async () => new Response(JSON.stringify(payload));
+let step = 0;
+const observer = new MutationObserver(() => {
+  if (step === 0 && document.querySelector("[data-open]")) {
+    step++;
+    document.querySelector("[data-role=snf]").click();
+  } else if (step === 1 && document.querySelector("#facility")) {
+    step++;
+    const facility = document.querySelector("#facility");
+    facility.value = payload.facilities[0].ccn;
+    facility.dispatchEvent(new Event("change", {bubbles: true}));
+  } else if (step === 2 && document.querySelector("[data-open]")) {
+    step++;
+    document.querySelector("[data-open]").click();
+  } else if (step === 3 && document.querySelector("[data-action=review-transfer]")) {
+    observer.disconnect();
+    document.querySelector("[data-action=review-transfer]").click();
+    const evidence = [...document.querySelectorAll("#transfer-sheet .src")].find(
+      (item) => item.textContent.includes("CMS 4pq5-n9py"));
+    if (evidence?.textContent.includes(release) && !evidence.textContent.includes("Release date not provided")) {
+      document.body.dataset.staffingSmoke = "passed";
+    }
+  }
+});
+observer.observe(document.querySelector("#workspace"), {childList: true});
+</script>
+""" % (json.dumps(payload).replace("<", "\\u003c"), json.dumps(match["periods"]["staffing"]))
+            (root / "index.html").write_text(html.replace("</body>", script + "</body>"))
+            handler = functools.partial(QuietHandler, directory=root)
+            with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+                thread = threading.Thread(target=server.serve_forever)
+                thread.start()
+                try:
+                    result = subprocess.run(
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage",
+                         "--no-first-run", f"--user-data-dir={root / 'profile'}",
+                         "--virtual-time-budget=3000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/"],
+                        check=True, capture_output=True, text=True, timeout=30,
+                    )
+                finally:
+                    server.shutdown()
+                    thread.join()
+        body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
+        self.assertIn('data-staffing-smoke="passed"', body_tag)
+
     def test_review_and_day4_alert(self):
         record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())
         raw = json.loads((ROOT / "engine/fixtures/SYN-001_raw_extraction.json").read_text())
