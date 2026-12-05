@@ -11,6 +11,25 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
+    def test_facility_findings_at_distinct_stages_have_separate_reviews(self):
+        profile = flow.create("SYN-001", "Simulated Epic import")
+        profile["assigned"] = "335472"
+        discharge = next(item for item in flow.view(profile)["assessment"]["findings"]["findings"]
+                         if item["vector"] == "facility" and item["stages"] == ["hospital_discharge"])
+        profile["reviews"][discharge["key"]] = "approved"
+
+        flow.advance(profile)
+        view = flow.view(profile)
+        facility_findings = {item["stages"][0]: item for item in view["assessment"]["findings"]["findings"]
+                             if item["vector"] == "facility" and item["concerns"] == discharge["concerns"]}
+        admission = facility_findings["snf_admission"]
+        self.assertEqual(facility_findings["hospital_discharge"]["key"], discharge["key"])
+        self.assertNotEqual(admission["key"], discharge["key"])
+        self.assertIn(admission["key"], view["changes"]["risks"])
+        self.assertNotIn(discharge["key"], view["changes"]["risks"])
+        self.assertEqual(view["reviews"][discharge["key"]], "approved")
+        self.assertEqual(view["reviews"].get(admission["key"], admission["review_status"]), "pending")
+
     def test_transfer_and_daily_documents(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": ""}):
             store = Path(directory) / "transfers.json"

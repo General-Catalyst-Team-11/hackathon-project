@@ -97,7 +97,7 @@ def rank(record, extraction, output, stage):
 
 
 def risk_key(item):
-    fields = ("vector", "type", "concerns", "severity", "explanation", "evidence", "missing_information", "risk_factors")
+    fields = ("vector", "type", "concerns", "stages", "severity", "explanation", "evidence", "missing_information", "risk_factors")
     return hashlib.sha256(json.dumps([item.get(key) for key in fields], sort_keys=True).encode()).hexdigest()[:20]
 
 
