@@ -1,0 +1,183 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Planted answer key for test patient SYN-002. DRAFT written by Claude for clinician review; not clinical guidance. Severities and wording are draft values for the team clinician to confirm. Facility capability values are synthetic.",
+  "schema_version": "0.1",
+  "patient_id": "SYN-002",
+  "findings": [
+    {
+      "id": "F1",
+      "vector": "medication",
+      "type": "omission",
+      "concerns": [
+        "furosemide"
+      ],
+      "stages": [
+        "hospital_discharge",
+        "snf_admission",
+        "snf_day4"
+      ],
+      "severity": "high",
+      "explanation": "The hospital replaced hydrochlorothiazide with furosemide 40 mg by mouth daily. The SNF transcribed only the continued medications list, so the patient has had no diuretic since SNF admission. By day 3 his weight was up 2.5 kg with worsening edema and breathlessness. A missing diuretic in heart failure risks fluid overload and readmission. The earlier change from 40 mg IV twice daily to 40 mg by mouth daily is documented and is not part of this finding.",
+      "evidence": [
+        {
+          "source": "DOC-05",
+          "quote": "New: furosemide 40 mg by mouth daily."
+        },
+        {
+          "source": "DOC-06",
+          "quote": "Admission medication orders, transcribed from the continued medications list in the hospital discharge summary: lisinopril 10 mg daily."
+        },
+        {
+          "source": "DOC-08",
+          "quote": "Day 3 weight (2026-11-17) 110.5 kg, up 2.5 kg from admission weight of 108.0 kg; not reported to provider on day 3."
+        }
+      ],
+      "missing_information": [
+        "Whether omitting furosemide at the SNF was intended (no document says so)"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "F2",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": [
+        "tier 1"
+      ],
+      "stages": [
+        "hospital_discharge"
+      ],
+      "severity": "info",
+      "explanation": "Tier 1: licensed nurse assessment at least every 12 hours, in a SNF. New diuretic regimen that needs daily weights and fluid limits, cannot climb the 14 steps to his apartment, and lives alone with his only contact 3 hours away by phone.",
+      "evidence": [
+        {
+          "source": "DOC-05",
+          "quote": "Medication changes: Hydrochlorothiazide stopped, replaced by furosemide."
+        },
+        {
+          "source": "DOC-04",
+          "quote": "Lives alone in a second-floor walk-up, 14 steps, no elevator."
+        },
+        {
+          "source": "DOC-02",
+          "quote": "Emergency contact is his nephew in Albany, by phone."
+        }
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F3",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": [
+        "tier 1"
+      ],
+      "stages": [
+        "snf_day4"
+      ],
+      "severity": "info",
+      "explanation": "Stays Tier 1 on day 4, with escalation. He is re-accumulating fluid and walking less far than at hospital discharge. Not a candidate for step-down to home; the open question is whether he needs provider review today or return to hospital.",
+      "evidence": [
+        {
+          "source": "DOC-08",
+          "quote": "Weight this morning 110.8 kg."
+        },
+        {
+          "source": "DOC-08",
+          "quote": "Short of breath walking to the bathroom; SpO2 92% on room air."
+        },
+        {
+          "source": "DOC-09",
+          "quote": "Function declined since admission; nursing informed."
+        }
+      ],
+      "missing_information": [
+        "Provider response to the 09:15 page"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "F4",
+      "vector": "monitoring",
+      "subtype": "communication",
+      "type": "communication_gap",
+      "concerns": [
+        "CG-1",
+        "patient"
+      ],
+      "stages": [
+        "snf_day4"
+      ],
+      "severity": "medium",
+      "explanation": "The 2.5 kg weight gain on day 3 was not reported to the provider and has not been discussed with the patient or his nephew. The only family contact since SNF admission was an unanswered voicemail on arrival. The patient was taught to report weight gain at discharge, but no one has told him his own weight is up.",
+      "evidence": [
+        {
+          "source": "DOC-07",
+          "quote": "Called nephew at 17:30; no answer, voicemail left with facility number."
+        },
+        {
+          "source": "DOC-08",
+          "quote": "Weight gain not discussed with patient."
+        },
+        {
+          "source": "DOC-08",
+          "quote": "No call to nephew documented since admission."
+        }
+      ],
+      "missing_information": [
+        "Whether the nephew returned the voicemail"
+      ],
+      "review_status": "pending"
+    }
+  ],
+  "not_findings": [
+    {
+      "id": "N1",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": [
+        "hydrochlorothiazide"
+      ],
+      "explanation": "Hydrochlorothiazide was held on admission and stopped at discharge, documented as replaced by furosemide. Intended. The engine must NOT flag it as an omission. Its absence from the SNF orders is correct.",
+      "evidence": [
+        {
+          "source": "DOC-02",
+          "quote": "Hydrochlorothiazide held on admission."
+        },
+        {
+          "source": "DOC-05",
+          "quote": "Medication changes: Hydrochlorothiazide stopped, replaced by furosemide."
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": [
+        "furosemide"
+      ],
+      "stages": [
+        "inpatient"
+      ],
+      "explanation": "Furosemide moved from IV in hospital to the same dose by mouth at discharge. Documented and intended. Not a finding; the error is the SNF dropping it (F1).",
+      "evidence": [
+        {
+          "source": "DOC-02",
+          "quote": "Furosemide 40 mg IV twice daily for diuresis."
+        },
+        {
+          "source": "DOC-05",
+          "quote": "Medication changes: Hydrochlorothiazide stopped, replaced by furosemide."
+        }
+      ]
+    }
+  ],
+  "clinician_review_questions": [
+    "Is furosemide 40 mg by mouth daily a plausible discharge dose after 40 mg IV twice daily (a large effective reduction given oral bioavailability)?",
+    "With LVEF 50% (HFpEF), would a reviewer expect an SGLT2 inhibitor or spironolactone at discharge, and would their absence read as a second, unplanted omission?",
+    "Is sequential compression devices alone a plausible VTE prophylaxis choice for this inpatient? Pharmacologic prophylaxis was left out to avoid an aspirin plus heparin interaction flag.",
+    "Is Tier 1 the right day 4 call, or does a 2.8 kg gain with exertional SpO2 89% warrant return to hospital?",
+    "Severity: is high right for F1 and medium for F4, given the weight gain went unreported to the provider for a day?"
+  ]
+}

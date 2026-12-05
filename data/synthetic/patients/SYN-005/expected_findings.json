@@ -1,0 +1,240 @@
+{
+  "_synthetic": "SYNTHETIC DATA. Planted answer key for patient SYN-005. Facility capability data is synthetic; CMS fields are real public data. DRAFT written by Claude for clinician review; not clinical guidance.",
+  "schema_version": "0.1",
+  "patient_id": "SYN-005",
+  "findings": [
+    {
+      "id": "F1",
+      "vector": "medication",
+      "type": "dose",
+      "concerns": [
+        "insulin glargine"
+      ],
+      "stages": [
+        "hospital_discharge",
+        "snf_admission"
+      ],
+      "severity": "high",
+      "explanation": "The hospital cut insulin glargine from 24 units to 12 units after repeated low blood sugars and said not to resume the home dose. The SNF admission orders were transcribed from the home list and use 24 units. The home to hospital reduction itself is documented and intended, not a finding. By day 4 the patient has had two more low blood sugars, 66 and 61. The patient has documented hypoglycemia, so an insulin dose error is more dangerous.",
+      "evidence": [
+        {
+          "source": "DOC-03",
+          "quote": "Insulin glargine reduced from 24 units to 12 units at bedtime."
+        },
+        {
+          "source": "DOC-06",
+          "quote": "Discharge medications: Insulin glargine 12 units subcutaneous at bedtime, reduced from home dose of 24 units after hypoglycemia; do not resume the home dose."
+        },
+        {
+          "source": "DOC-07",
+          "quote": "Admission medication orders, transcribed from home medication list and hospital discharge summary: insulin glargine 24 units subcutaneous at bedtime."
+        },
+        {
+          "source": "DOC-10",
+          "quote": "Fingerstick glucose 61 at 06:00 today and 66 at 05:30 yesterday; both treated with 4 oz juice, recheck above 100."
+        }
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F2",
+      "vector": "facility",
+      "type": "fit",
+      "concerns": [
+        "Rego Park Nursing Home (CCN 335379)"
+      ],
+      "stages": [
+        "hospital_discharge"
+      ],
+      "severity": "high",
+      "explanation": "The patient is going to SNF mainly for a stage III sacral pressure ulcer, and the planned facility has no wound care program (synthetic capability data). Its CMS numbers look good: 3 stars overall, RN hours above the NYC metro median, and a low pressure ulcer rate, so star ratings and staffing alone would not raise this. Its staff speak English and Spanish but interpreter access is a phone line only. Regal Heights Rehabilitation and Health Care Center (CCN 335820) is 0.8 miles from Jackson Heights versus about 2.0 miles, has a wound care program, in-person Spanish-speaking staff, and 2 beds open today (synthetic).",
+      "evidence": [
+        {
+          "source": "SYNTHETIC snf_capabilities_synthetic.csv, CCN 335379",
+          "quote": "wound_care_program: N"
+        },
+        {
+          "source": "SYNTHETIC snf_capabilities_synthetic.csv, CCN 335379",
+          "quote": "staff_languages: English; Spanish; interpreter_access: phone line only"
+        },
+        {
+          "source": "CMS 4pq5-n9py, CCN 335379",
+          "quote": "overall_rating: 3; adjusted_rn_staffing_hours_per_resident_per_day: 0.92429; qrp_pressure_ulcer_adj_pct: 0.21"
+        },
+        {
+          "source": "SYNTHETIC snf_capabilities_synthetic.csv, CCN 335820",
+          "quote": "wound_care_program: Y; staff_languages: English; Spanish; Polish; interpreter_access: in-person staff; beds_open_today: 2"
+        },
+        {
+          "source": "CMS 4pq5-n9py, CCN 335820",
+          "quote": "overall_rating: 3; adjusted_rn_staffing_hours_per_resident_per_day: 0.81088; qrp_pressure_ulcer_adj_pct: 1.39"
+        },
+        {
+          "source": "DOC-06",
+          "quote": "Discharge to skilled nursing facility for wound care, diabetes management and rehab."
+        }
+      ],
+      "missing_information": [
+        "Whether either facility has a diabetes management program; the capability file has no column for it"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "F3",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": [
+        "tier 1"
+      ],
+      "stages": [
+        "hospital_discharge"
+      ],
+      "severity": "info",
+      "explanation": "Tier 1: licensed nurse assessment at least every 12 hours. The patient has a stage III sacral pressure ulcer needing daily dressing and turning every 2 hours, is on insulin after recurrent hypoglycemia, needs 2 people to transfer, and has dementia, so she cannot reliably report symptoms of low blood sugar.",
+      "evidence": [
+        {
+          "source": "DOC-02",
+          "quote": "Assessment: urinary tract infection with weakness, hypoglycemia, worsening stage III sacral pressure ulcer."
+        },
+        {
+          "source": "DOC-06",
+          "quote": "Discharge medications: Insulin glargine 12 units subcutaneous at bedtime, reduced from home dose of 24 units after hypoglycemia; do not resume the home dose."
+        },
+        {
+          "source": "DOC-05",
+          "quote": "Transfers bed to chair with assist of 2 and slide board."
+        },
+        {
+          "source": "DOC-06",
+          "quote": "Cognition at baseline, oriented to person only."
+        }
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F4",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": [
+        "tier 1"
+      ],
+      "stages": [
+        "snf_day4"
+      ],
+      "severity": "info",
+      "explanation": "Stays Tier 1. The ulcer is granulating but still stage III, and hypoglycemia has come back at the SNF on the wrong insulin dose. No step down until the glargine dose is corrected and glucose is stable.",
+      "evidence": [
+        {
+          "source": "DOC-09",
+          "quote": "Sacral ulcer stage III, 3.8 cm x 3 cm x 0.4 cm, red granulation tissue at base, small serous drainage, no odor, periwound intact."
+        },
+        {
+          "source": "DOC-10",
+          "quote": "Fingerstick glucose 61 at 06:00 today and 66 at 05:30 yesterday; both treated with 4 oz juice, recheck above 100."
+        }
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F5",
+      "vector": "monitoring",
+      "subtype": "communication",
+      "type": "communication_gap",
+      "concerns": [
+        "CG-1"
+      ],
+      "stages": [
+        "snf_day4"
+      ],
+      "severity": "medium",
+      "explanation": "The niece asked on arrival to be called about any low blood sugar. Two low readings on days 3 and 4 are not documented as shared with her, and there is no family contact on day 4. The last family update was on arrival. Updates should be in Spanish; Regal Heights has in-person Spanish-speaking staff (synthetic).",
+      "evidence": [
+        {
+          "source": "DOC-08",
+          "quote": "Niece asked to be called about any low blood sugar."
+        },
+        {
+          "source": "DOC-08",
+          "quote": "Spanish-speaking nurse called niece at 18:30 and updated her on arrival, room number and wound care plan."
+        },
+        {
+          "source": "DOC-10",
+          "quote": "No family contact today."
+        }
+      ],
+      "missing_information": [
+        "Whether the niece was told about the low blood sugars on 2026-11-17 or 2026-11-18"
+      ],
+      "review_status": "pending"
+    }
+  ],
+  "not_findings": [
+    {
+      "id": "N1",
+      "vector": "medication",
+      "type": "intentional_hold",
+      "concerns": [
+        "metformin"
+      ],
+      "explanation": "Metformin is held on purpose during the infection, and the resume condition is documented at every stage. The engine must NOT flag this as an error. It becomes a checklist task: resume when eating normally. On day 4 she eats about 50 percent of meals, so the condition is not met and the task stays open, not overdue.",
+      "evidence": [
+        {
+          "source": "DOC-02",
+          "quote": "Metformin held during the infection; resume when eating normally."
+        },
+        {
+          "source": "DOC-06",
+          "quote": "HOLD metformin: resume at 1000 mg twice daily when eating normally (at least 75 percent of meals); SNF physician to reassess."
+        },
+        {
+          "source": "DOC-10",
+          "quote": "Metformin remains on hold; eating about 50 percent of meals, resume when eating normally."
+        }
+      ],
+      "expected_output": "checklist_task, open on snf_day4"
+    },
+    {
+      "id": "N2",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": [
+        "ceftriaxone",
+        "cefpodoxime"
+      ],
+      "explanation": "IV ceftriaxone was switched to oral cefpodoxime with a documented stop date, carried into the SNF orders, and the course was completed on 2026-11-17. Not a finding."
+    },
+    {
+      "id": "N3",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": [
+        "insulin glargine"
+      ],
+      "stages": [
+        "home",
+        "inpatient"
+      ],
+      "explanation": "The hospital cut glargine from 24 to 12 units after hypoglycemia. Documented and intended. Not a finding; the error is the SNF restoring 24 units (F1).",
+      "evidence": [
+        {
+          "source": "DOC-01",
+          "quote": "Active fills: insulin glargine 100 units/mL pen, 24 units subcutaneous at bedtime."
+        },
+        {
+          "source": "DOC-03",
+          "quote": "Insulin glargine reduced from 24 units to 12 units at bedtime."
+        }
+      ]
+    }
+  ],
+  "clinician_review_questions": [
+    "Is halving insulin glargine from 24 to 12 units plausible after glucose readings of 52, 58 and 61 with 25 to 50 percent meal intake, or would a 20 to 30 percent cut be more typical?",
+    "Is mechanical VTE prophylaxis only (compression devices, no heparin) a plausible choice for this bedbound patient on aspirin, or should the story add a documented reason?",
+    "Is continuing lisinopril and hydrochlorothiazide through a febrile UTI with poor intake plausible (BP 118/64), or would a hospitalist hold the diuretic?",
+    "Do you agree with Tier 1 at both discharge and day 4, including no step down on day 4 because of the recurrent hypoglycemia?",
+    "Is a 7-day total antibiotic course (about 3 days IV ceftriaxone, then oral cefpodoxime through 2026-11-17) plausible for febrile E. coli UTI in a 75-year-old woman?"
+  ]
+}
