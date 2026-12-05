@@ -271,6 +271,11 @@ class PortalTest(unittest.TestCase):
         snf("amend-plan", offer=new_offer, note=amendment)
         hospital = next(item for item in request()["profiles"] if item["id"] == pid)
         self.assertEqual(hospital["receipt"]["amendments"], [amendment])
+        handoff = next(r for r in opened["assessment"]["risks"] if r["type"] == "hold_handoff")
+        for status in ("approved", "dismissed"):
+            reviewed = snf("review", key=handoff["key"], status=status)
+            self.assertEqual(reviewed["reviews"][handoff["key"]], status)
+
         def followups(profile, finding_type):
             assessment = profile["assessment"]
             finding = next(item for item in assessment["findings"]["findings"] if item["type"] == finding_type)
@@ -278,6 +283,8 @@ class PortalTest(unittest.TestCase):
 
         omission_check = followups(opened, "omission")[0]["key"]
         tier_check = followups(opened, "tier")[0]["key"]
+        tier_key = opened["assessment"]["tier_finding"]["key"]
+        self.assertEqual(snf("review", key=tier_key, status="approved")["reviews"][tier_key], "approved")
         assert_failed_save_preserves(lambda: snf("complete", key=omission_check, done=True, expect=500), inbox_path)
         for key in (omission_check, tier_check):
             snf("complete", key=key, done=True)
@@ -296,6 +303,8 @@ class PortalTest(unittest.TestCase):
         self.assertNotIn(admission_check, admission["completed"])
         self.assertTrue(admission["completed"][tier_check])
         latest_tier = admission["assessment"]["tier_finding"]
+        self.assertEqual(admission["reviews"][latest_tier["key"]], "approved")
+        self.assertEqual(snf("review", key=latest_tier["key"], status="dismissed")["reviews"][tier_key], "dismissed")
         self.assertEqual(latest_tier["stages"], ["hospital_discharge"])
         self.assertTrue(latest_tier["evidence"])
         self.assertIn(tier_check, {t["key"] for t in admission["assessment"]["followups"][latest_tier["key"]]})

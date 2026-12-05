@@ -221,8 +221,15 @@ function taskCard(task, profile, editable) {
   </article>`;
 }
 
-function riskCard(item, profile, editable) {
+function reviewControls(item, profile) {
   const status = profile.reviews?.[item.key] ?? item.review_status;
+  return `<div class="review"><span>${esc(status)}</span>
+    <button type="button" data-review="${esc(item.key)}" data-status="${status === "approved" ? "pending" : "approved"}" aria-pressed="${status === "approved"}" aria-label="Approve ${esc(item.id)}">Approve</button>
+    <button type="button" data-review="${esc(item.key)}" data-status="${status === "dismissed" ? "pending" : "dismissed"}" aria-pressed="${status === "dismissed"}" aria-label="Dismiss ${esc(item.id)}">Dismiss</button>
+  </div>`;
+}
+
+function riskCard(item, profile, editable) {
   const hospitalNote = role === "snf" && profile.hospital_review?.[item.key]?.note;
   const followups = profile.assessment.followups?.[item.key] ?? [];
   const relevant = profile.assessment.findings.tasks.filter((task) => task.key === item.mitigation_task);
@@ -250,10 +257,7 @@ function riskCard(item, profile, editable) {
       ${item.missing_information.length ? `<p>Confirm missing information:</p>${list(item.missing_information)}` : ""}
       ${relevant.map((task) => taskCard(task, profile, editable && Boolean(item.mitigation_task))).join("")}
     </div>` : ""}
-    ${editable ? `<div class="review"><span>${esc(status)}</span>
-      <button type="button" data-review="${esc(item.key)}" data-status="${status === "approved" ? "pending" : "approved"}" aria-pressed="${status === "approved"}" aria-label="Approve ${esc(item.id)}">Approve</button>
-      <button type="button" data-review="${esc(item.key)}" data-status="${status === "dismissed" ? "pending" : "dismissed"}" aria-pressed="${status === "dismissed"}" aria-label="Dismiss ${esc(item.id)}">Dismiss</button>
-    </div>` : ""}
+    ${editable ? reviewControls(item, profile) : ""}
   </article>`;
 }
 
@@ -263,6 +267,7 @@ function placementTier(profile, editable = false) {
   const finding = assessment.tier_finding;
   const blockers = finding?.blocked_by ?? [];
   const followups = assessment.followups?.[finding?.key] ?? [];
+  const savedReview = role === "snf" && profile.reviews?.[finding?.key];
   return tier ? `<div class="tier"><strong>Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}</strong><p>Setting considered: ${esc(tier.setting)}.</p>
       ${blockers.length ? `<p class="blocked">Step-down blocked: ${esc(blockers.join(", "))} must be resolved.</p>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
@@ -270,7 +275,9 @@ function placementTier(profile, editable = false) {
       ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>
         <p class="muted">Draft follow-ups, pending clinician sign-off</p>
         ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :
-          list(followups.map(({description}) => description))}</div>` : ""}</div>` : "";
+          list(followups.map(({description}) => description))}</div>` : ""}
+      ${finding && editable ? reviewControls(finding, profile) :
+        savedReview ? `<p>Review status: ${esc(savedReview)}</p>` : ""}</div>` : "";
 }
 
 const visibleRisks = (profile) => (profile.assessment.risks ?? profile.assessment.findings.findings).filter((item) => item.type !== "tier");
