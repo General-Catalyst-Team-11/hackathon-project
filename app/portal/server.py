@@ -1,6 +1,7 @@
 import argparse
 import json
 from copy import deepcopy
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
@@ -135,6 +136,7 @@ class Handler(BaseHTTPRequestHandler):
                     flow.EPIC_PATIENT, profile["stage"], profile["assigned"],
                     lambda step, status: emit({"step": step, "status": status}),
                 )
+                profile["epic_synced_at"] = datetime.now(timezone.utc).isoformat()
                 profiles = {**self.server.profiles, profile["id"]: profile}
                 self.server.save(profiles)
                 self.server.profiles = profiles

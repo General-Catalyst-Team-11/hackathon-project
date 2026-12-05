@@ -4,6 +4,7 @@ import tempfile
 import threading
 import unittest
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -187,6 +188,10 @@ class PortalTest(unittest.TestCase):
         self.assertEqual([e["step"] for e in updates if e.get("status") == "done"],
                          ["extraction", "medication", "interactions", "monitoring", "facility", "ranking"])
         self.assertEqual(updates[-1], {"id": pid})
+        refreshed = next(p for p in request()["profiles"] if p["id"] == pid)
+        synced_at = refreshed["epic_synced_at"]
+        self.assertEqual(datetime.fromisoformat(synced_at).tzinfo, timezone.utc)
+        self.assertEqual(flow.read(store)[pid]["epic_synced_at"], synced_at)
         options = discharge["assessment"]["recommendations"]
         self.assertEqual(len(options), 3)
         self.assertEqual((options[0]["ccn"], options[0]["top"]), ("335791", True))
