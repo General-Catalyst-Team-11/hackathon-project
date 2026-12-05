@@ -29,31 +29,38 @@ async function refresh() {
   await exchange.load();
 }
 
-async function perform(work, loading = "") {
+async function perform(work, loading = "", errorTarget = "") {
   if (busy) return;
   busy = true;
   $("message").textContent = loading;
+  $(errorTarget)?.replaceChildren();
   $("workspace").inert = true;
   $("workspace").setAttribute("aria-busy", "true");
+  let failure;
   try {
     const message = await work();
     render();
     $("message").replaceChildren(message || "");
     return message;
   } catch (error) {
-    $("message").textContent = error.message;
+    failure = error.message;
     if (error.status === 409) {
       try {
         await refresh();
         render();
       } catch {
-        $("message").textContent += " The refresh failed. Refresh the inbox and reopen the profile.";
+        failure += " The refresh failed. Refresh the inbox and reopen the profile.";
       }
     }
   } finally {
     $("workspace").inert = false;
     $("workspace").removeAttribute("aria-busy");
     busy = false;
+    if (failure) {
+      const alert = $(errorTarget);
+      (alert ?? $("message")).textContent = failure;
+      alert?.scrollIntoView({block: "nearest"});
+    }
   }
 }
 

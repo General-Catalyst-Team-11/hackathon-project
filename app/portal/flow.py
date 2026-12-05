@@ -284,9 +284,13 @@ def view(profile, receiving_ccn=None):
     marketplace = profile.get("marketplace")
     offer = marketplace_offer(profile, receiving_ccn)
     referral = placement_agent.DEMO_REFERRALS.get(profile["patient_id"])
+    ccn = receiving_ccn or profile["assigned"]
+    match = next((item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn), None)
+    fit = placement_agent.fit(match)
     if offer and offer["status"] not in ("pending", "provisional", "accepted"):
         return {key: profile[key] for key in ("id", "patient_id", "name", "stage")} | {
             "receipt": offer, "assigned": None, "seen": offer.get("seen", False), "referral": referral,
+            "receiving_fit": {"score": fit["score"], "reasons": []} if fit else None,
             "next_actions": [], "fit_verdict": {}}
 
     assessment = {k: v for k, v in profile["assessment"].items() if k != "_extraction"}
@@ -299,17 +303,15 @@ def view(profile, receiving_ccn=None):
         risks.append({**risk, "hospital_note": review.get("note", "")})
     tier_finding = next((item for stage in reversed(STAGES[:STAGES.index(profile["stage"]) + 1])
                          for item in risks if item["type"] == "tier" and stage in item["stages"]), None)
-    ccn = receiving_ccn or profile["assigned"]
-    assigned_match = next((item for item in assessment["recommendations"] if item["ccn"] == ccn), None)
     receipt = receipt_for(profile) if profile["assigned"] else None
     result = {**profile, "receipt": receipt, "discharge_status": discharge_status(profile),
-        "referral": referral, "receiving_fit": placement_agent.fit(assigned_match),
+        "referral": referral, "receiving_fit": fit,
         "marketplace_candidates": [item["ccn"] for item in marketplace_candidates(profile)],
         "assessment": {
         **assessment, "risks": risks, "tier_finding": tier_finding,
         "recommendations": [dict(item, placement_fit=placement_agent.fit(item))
                             for item in eligible_recommendations(profile)],
-        "snf_guidance": snf_agent.guidance(risks, assessment["limits"], assigned_match),
+        "snf_guidance": snf_agent.guidance(risks, assessment["limits"], match),
         "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
         "followups": risk_followups(findings["findings"]),

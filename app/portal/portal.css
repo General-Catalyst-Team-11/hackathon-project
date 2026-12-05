@@ -16,6 +16,18 @@ h3, h4 { font: var(--type-headline); }
 .profile-link[aria-current="true"] { background: var(--accent-tint); }
 .profile-link:focus-visible { outline-offset: -3px; }
 .profile-link .row-sub { display: block; }
+.patient-layout { margin-block: var(--space-4); }
+.patient-layout.has-sidebar { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-4); align-items: start; }
+.status-section { border-block-end: 1px solid var(--separator); padding-block: var(--space-2); }
+.status-section > summary { line-height: 1.5; padding-block: var(--space-2); }
+.status-section > summary > h2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.status-section .profile-link { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-2); }
+#patient-sidebar { position: sticky; top: calc(var(--hit) * 2); max-height: calc(100dvh - var(--hit) * 2);
+  min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-group); padding: 0 var(--space-4) var(--space-4); }
+.sidebar-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--space-2); background: var(--card); border-block-end: 1px solid var(--border); padding-block: var(--space-2); }
+.sidebar-heading { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+#patient-sidebar .lanes { grid-template-columns: minmax(0, 1fr); }
 .tier, .notice { margin-block: var(--space-3); }
 #profile, .risk { scroll-margin-top: calc(var(--hit) + var(--space-8)); }
 .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
@@ -33,11 +45,16 @@ summary { min-height: var(--hit); line-height: var(--hit); font-weight: 600; col
 figure, blockquote { margin: 0; }
 blockquote { white-space: pre-wrap; }
 .task-card { padding-top: var(--space-3); border-top: 1px solid var(--separator); }
-[data-section-toggle] > summary > h2 { display: inline; }
+[data-section-toggle]:not(.status-section) > summary > h2 { display: inline; }
 .agent-message { white-space: pre-line; }
 .agent textarea { display: block; width: 100%; }
 .button, .badge { white-space: normal; }
 .button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 960px) { .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 850px) {
+  .patient-layout.has-sidebar { display: block; }
+  #patient-sidebar { position: fixed; inset: 0 0 0 auto; z-index: 20; width: min(36rem, 85vw);
+    max-height: none; border-radius: var(--radius-group) 0 0 var(--radius-group); box-shadow: -4px 0 20px #0002; }
+}
 @media (max-width: 700px) { .lanes { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .glance { position: static; } }

@@ -267,7 +267,8 @@ export function createExchange(portal) {
   const view = () => location.hash.slice(1).split("/")[0] || "landing";
   const selected = () => location.hash.slice(1).split("/")[1] || "SYN-001";
   const profile = () => portal.profiles.find((p) => p.id === selected());
-  const legacy = new URLSearchParams(location.search).get("workspace") === "legacy";
+  const workspace = new URLSearchParams(location.search).get("workspace");
+  const legacy = workspace === "legacy" || workspace === "";
   const showing = () => !legacy && (portal.role === "hospital" || ["patient", "personas"].includes(view()));
 
   async function load() {
