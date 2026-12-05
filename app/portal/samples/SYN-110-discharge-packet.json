@@ -1,0 +1,120 @@
+{
+  "_synthetic": "Fictional portal-only demo patient SYN-110. Not a real person. Not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-110",
+    "display_name": "Mina Park (synthetic)",
+    "age": 76,
+    "sex": "F",
+    "languages": [
+      "Korean"
+    ],
+    "home_area": "Whitestone, Queens",
+    "lives_with": "Adult daughter",
+    "history": [
+      "Type 2 diabetes"
+    ]
+  },
+  "episode": {
+    "reason": "Rehabilitation after hospital-associated weakness",
+    "stages": [
+      {
+        "stage": "home",
+        "label": "Home medication list",
+        "date": "2026-11-20"
+      },
+      {
+        "stage": "inpatient",
+        "label": "Inpatient medication reconciliation",
+        "date": "2026-11-21"
+      },
+      {
+        "stage": "hospital_discharge",
+        "label": "Hospital discharge summary",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-20",
+      "text": "Home medication list. Metformin 500 mg, oral, twice daily. Losartan 25 mg, oral, daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Inpatient medication reconciliation",
+      "date": "2026-11-21",
+      "text": "Inpatient medication reconciliation. Metformin 500 mg, oral, twice daily. Losartan 25 mg, oral, daily."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-25",
+      "text": "Hospital discharge summary. Rehabilitation after hospital-associated weakness. Short-term skilled nursing rehabilitation planned. Metformin 500 mg, oral, twice daily. Losartan 25 mg, oral, daily."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "metformin",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "metformin",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "metformin",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "twice daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ]
+  }
+}

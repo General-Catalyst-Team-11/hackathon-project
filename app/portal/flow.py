@@ -1,22 +1,23 @@
 import hashlib
 import json
 import os
+from copy import deepcopy
 from pathlib import Path
-from uuid import uuid4
 
 from engine import extract, facilities, pipeline, rules_engine
 from med_engine.run import run_record as medication
+
+from .agents import placement_agent, snf_agent
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data/synthetic"
 STAGES = ("hospital_discharge", "snf_admission", "snf_day4")
+SAMPLES = Path(__file__).with_name("samples")
 EPIC_PATIENT = "SYN-001"
-SAMPLE_PACKETS = {pid: f"samples/{pid}-discharge-packet.json" for pid in (EPIC_PATIENT, "SYN-002")}
-RECORDS = {
-    **{path.parent.name: path for path in DATA.glob("patients/*/patient_record.json")},
-    **{pid: Path(__file__).parent / filename for pid, filename in SAMPLE_PACKETS.items()},
-}
+ORIGINAL_PATIENTS = (EPIC_PATIENT, "SYN-002")
+EXISTING_PACKETS = ("SYN-003", "SYN-004", "SYN-005")
+DEMO_PATIENTS = (*ORIGINAL_PATIENTS, *EXISTING_PACKETS, *(f"SYN-{n}" for n in range(101, 111)))
 FOLLOWUPS = {
     "interaction": (
         "Verify both orders and the last doses in the medication administration record.",
@@ -62,18 +63,22 @@ def read(path):
     return json.loads(path.read_text())
 
 
+RECORDS = {pid: read(DATA / "patients" / pid / "patient_record.json" if pid in EXISTING_PACKETS else
+                     SAMPLES / f"{pid}-discharge-packet.json") for pid in DEMO_PATIENTS}
+
+
 def record_for(upload):
     patient = upload.get("patient") if isinstance(upload, dict) else None
     pid = patient.get("id") if isinstance(patient, dict) else None
-    path = RECORDS.get(pid) if isinstance(pid, str) else None
-    if not path or upload != read(path):
-        raise ValueError("Upload an unmodified demo packet or synthetic patient_record.json from this repository.")
+    if pid not in DEMO_PATIENTS or upload != RECORDS[pid]:
+        raise ValueError("Upload an unmodified bundled synthetic demo packet.")
     return pid
 
 
-def assess(pid, stage, selected=None):
-    record = read(RECORDS[pid])
-    raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == EPIC_PATIENT else {}
+def assess(pid, stage, selected=None, progress=lambda *_: None):
+    progress("extraction", "running")
+    record = deepcopy(RECORDS[pid])
+    raw = read(ROOT / "engine/fixtures/SYN-001_raw_extraction.json") if pid == "SYN-001" else {}
     document_stages, _, _ = extract.clean_facts(record, {**raw, "facts": []})
     episode = record["episode"]
     index = next(i for i, item in enumerate(episode["stages"]) if item["stage"] == stage)
@@ -91,19 +96,35 @@ def assess(pid, stage, selected=None):
         scoped = {**raw, "facts": [f for f in raw["facts"] if f.get("document") in docs]}
         _, facts, rejected = extract.clean_facts(record, scoped)
         extraction = {"facts": facts, "rejected": rejected, "model": "Saved, verified extraction"}
-    elif os.getenv("LLM_BASE_URL"):
+    elif pid in ORIGINAL_PATIENTS and os.getenv("LLM_BASE_URL"):
         try:
             extraction = extract.extract(record)
         except Exception:
             limits.append("The configured extraction service did not return a usable result.")
-    if extraction["facts"]:
+    assessed = bool(extraction["facts"])
+    progress("extraction", "done" if assessed else "not assessed")
+    progress("medication", "running")
+    progress("interactions", "running")
+    if assessed:
+        progress("monitoring", "running")
+        progress("facility", "running")
         output = pipeline.run(record, extraction)
     else:
         med = medication(record, facts=[])
         output = {**med, "tiers": {}, "facilities": [], "facility_alternatives": []}
         limits.append("Monitoring, communication, and tier-based facility assessment were not scored. No verified extraction was available.")
-    return {"findings": output, "limits": limits, "documents": docs,
-            "recommendations": rank(record, extraction, output, stage) if stage == STAGES[0] else []}
+    progress("medication", "done")
+    progress("interactions", "done")
+    progress("monitoring", "done" if assessed else "not assessed")
+    progress("facility", "done" if assessed else "not assessed")
+    recommendations = []
+    if stage == STAGES[0]:
+        progress("ranking", "running")
+        recommendations = rank(record, extraction, output, stage)
+        progress("ranking", "done")
+    else:
+        progress("ranking", "not applicable")
+    return {"findings": output, "limits": limits, "documents": docs, "recommendations": recommendations}
 
 
 def rank(record, extraction, output, stage):
@@ -118,6 +139,10 @@ def rank(record, extraction, output, stage):
 def risk_key(item):
     fields = ("vector", "type", "concerns", "stages", "severity", "explanation", "evidence", "missing_information", "risk_factors")
     return hashlib.sha256(json.dumps([item.get(key) for key in fields], sort_keys=True).encode()).hexdigest()[:20]
+
+
+def risk_identity(item):
+    return json.dumps([item["vector"], item["type"], sorted(item["concerns"])])
 
 
 def risk_followups(findings):
@@ -157,15 +182,16 @@ def delta(previous, current):
 
 
 def create(pid, source):
-    patient = read(RECORDS[pid])["patient"]
-    return {"id": uuid4().hex, "patient_id": pid, "name": patient["display_name"],
+    patient = RECORDS[pid]["patient"]
+    return {"id": pid, "patient_id": pid, "name": patient["display_name"],
             "source": source, "stage": STAGES[0], "assigned": None, "seen": False,
             "reviews": {}, "completed": {}, "changes": None, "assessment": assess(pid, STAGES[0])}
 
 
 def advance(profile):
     idx = STAGES.index(profile["stage"])
-    if idx + 1 == len(STAGES):
+    if idx + 1 == len(STAGES) or not any(
+            item["stage"] == STAGES[idx + 1] for item in RECORDS[profile["patient_id"]]["episode"]["stages"]):
         raise ValueError("No later documents are bundled for this patient.")
     stage = STAGES[idx + 1]
     current = assess(profile["patient_id"], stage, profile["assigned"])
@@ -176,17 +202,115 @@ def advance(profile):
     remaining = followup_keys(current["findings"]["findings"])
     for key in previous - remaining:
         profile["completed"].pop(key, None)
+    hospital_reviews = profile.get("hospital_review", {})
+    if hospital_reviews:
+        for risk in portal_risks(profile):
+            if risk["key"] in hospital_reviews:
+                hospital_reviews[risk["key"]].setdefault("identity", risk_identity(risk))
     profile.update(stage=stage, changes=changes, assessment=current)
 
 
-def view(profile):
+def portal_risks(profile):
+    findings = profile["assessment"]["findings"]
+    risks = [{**item, "key": risk_key(item)} for item in findings["findings"]]
+    for task in findings["tasks"]:
+        stage = profile["stage"]
+        if task["type"] != "resume_check" or "lisinopril" not in task["concerns"]:
+            continue
+        details = task.get("stage_details", {}).get(stage, task)
+        if not details["evidence"]:
+            continue
+        risks.append({"id": task["id"], "key": "hold:" + task_version(task), "vector": "medication",
+                      "type": "hold_handoff", "concerns": task["concerns"], "stages": [stage],
+                      "title": "Held medication: lisinopril restart plan",
+                      "severity": None, "review_status": "pending", "missing_information": [],
+                      "explanation": ("The discharge record gives a restart condition. The receiving team must "
+                                      "verify that the plan is carried into its orders and confirm who will reassess."),
+                      "evidence": details["evidence"], "mitigation_task": task_key(task)})
+    return risks
+
+
+def receipt_for(profile):
+    return profile.get("receipt") or {
+        "status": "accepted" if profile["stage"] != STAGES[0] else "pending",
+        "offer": "",
+    }
+
+
+def eligible_recommendations(profile):
+    rejected = {item["ccn"] for item in profile.get("rejections", [])}
+    return [{**item, "top": i == 0 and item["available"] and not item["hard"]}
+            for i, item in enumerate(item for item in profile["assessment"]["recommendations"] if item["ccn"] not in rejected)]
+
+
+def marketplace_candidates(profile):
+    return [item for item in eligible_recommendations(profile) if item["available"] and not item["hard"]][:3]
+
+
+def discharge_status(profile):
+    if profile["stage"] != STAGES[0]:
+        return "placed_in_snf"
+    if profile["assigned"] and receipt_for(profile)["status"] == "accepted":
+        return "placed_in_snf"
+    if any(offer["status"] == "provisional" for offer in
+           profile.get("marketplace", {}).get("offers", {}).values()):
+        return "awaiting_snf_placement"
+    if profile["assigned"] or any(offer["status"] == "pending" for offer in
+                                  profile.get("marketplace", {}).get("offers", {}).values()):
+        return "tasks_pending_from_snf_nurse"
+    return "needs_new_discharge"
+
+
+def marketplace_offer(profile, ccn):
+    return profile.get("marketplace", {}).get("offers", {}).get(ccn)
+
+
+def view(profile, receiving_ccn=None):
+    marketplace = profile.get("marketplace")
+    offer = marketplace_offer(profile, receiving_ccn)
+    referral = placement_agent.DEMO_REFERRALS.get(profile["patient_id"])
+    if offer and offer["status"] not in ("pending", "provisional", "accepted"):
+        return {key: profile[key] for key in ("id", "patient_id", "name", "stage")} | {
+            "receipt": offer, "assigned": None, "seen": offer.get("seen", False), "referral": referral}
+
     assessment = profile["assessment"]
     findings = assessment["findings"]
-    return {**profile, "assessment": {
-        **assessment, "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
+    hospital_reviews = profile.get("hospital_review", {})
+    by_identity = {review["identity"]: review for review in hospital_reviews.values() if "identity" in review}
+    risks = []
+    for risk in portal_risks(profile):
+        review = hospital_reviews.get(risk["key"]) or by_identity.get(risk_identity(risk), {})
+        risks.append({**risk, "hospital_note": review.get("note", "")})
+    tier_finding = next((item for stage in reversed(STAGES[:STAGES.index(profile["stage"]) + 1])
+                         for item in risks if item["type"] == "tier" and stage in item["stages"]), None)
+    ccn = receiving_ccn or profile["assigned"]
+    assigned_match = next((item for item in assessment["recommendations"] if item["ccn"] == ccn), None)
+    receipt = receipt_for(profile) if profile["assigned"] else None
+    result = {**profile, "receipt": receipt, "discharge_status": discharge_status(profile),
+        "referral": referral, "receiving_fit": placement_agent.fit(assigned_match),
+        "marketplace_candidates": [item["ccn"] for item in marketplace_candidates(profile)],
+        "assessment": {
+        **assessment, "risks": risks, "tier_finding": tier_finding,
+        "recommendations": [dict(item, placement_fit=placement_agent.fit(item))
+                            for item in eligible_recommendations(profile)],
+        "snf_guidance": snf_agent.guidance(risks, assessment["limits"], assigned_match),
+        "tiers": {stage: {**tier, **rules_engine.RULES["tiers"].get(str(tier["tier"]), {})}
                                for stage, tier in findings["tiers"].items()},
         "followups": risk_followups(findings["findings"]),
         "findings": {**findings, "findings": [{**item, "key": risk_key(item)} for item in findings["findings"]],
                      "tasks": [{**item, "key": task_key(item), "version": task_version(item)}
                                for item in findings["tasks"]]},
     }}
+    if receiving_ccn and marketplace:
+        result.pop("marketplace", None)
+        result.pop("rejections", None)
+        result.pop("marketplace_candidates", None)
+        result["placement_messages"] = [message for message in profile.get("placement_messages", [])
+                                        if offer and message["ccn"] == receiving_ccn
+                                        and message["offer"] == offer["offer"]]
+        if offer and offer["status"] in ("pending", "provisional"):
+            result.update(receipt=offer, seen=offer.get("seen", False), marketplace_receipt=True)
+    if not receiving_ccn:
+        patient = RECORDS.get(profile["patient_id"], {}).get("patient", {})
+        result["summary"] = {key: patient.get(key) for key in ("age", "home_area", "lives_with", "languages", "history")}
+    return result

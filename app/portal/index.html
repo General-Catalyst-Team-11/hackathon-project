@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,19 +11,32 @@
 </head>
 <body>
   <header class="app-bar">
-    <div class="container top"><span class="brand">Transfer Portal</span><span class="synthetic badge-synthetic">Synthetic data</span></div>
+    <div class="container"><span class="title">Transfer Portal</span><span class="badge-synthetic">Synthetic data · Epic feed simulated · Facility capabilities: Synthetic, for demonstration</span></div>
   </header>
-  <main class="container">
-    <div class="rolebar">
-      <nav id="roles" aria-label="Demo role">
-        <button type="button" data-role="hospital" aria-pressed="true">Hospital discharge nurse</button>
-        <button type="button" data-role="snf" aria-pressed="false">SNF nurse</button>
+  <div class="glance chrome">
+    <div class="container rolebar">
+      <nav id="roles" aria-label="Nurse role">
+        <button class="btn btn-tinted" type="button" data-role="hospital" aria-pressed="true">Hospital discharge nurse</button>
+        <button class="btn btn-tinted" type="button" data-role="snf" aria-pressed="false">SNF nurse</button>
       </nav>
-      <span class="muted">Demo roles. No live login.</span>
+      <span class="next" id="glance-status" role="status">Role preview. No live login.</span>
     </div>
+  </div>
+  <main class="container">
     <p id="message" role="status" aria-live="polite"></p>
+    <section id="refresh-checks" class="panel card" aria-live="polite" hidden></section>
     <div id="workspace">Loading transfer portal.</div>
-    <footer>Local decision support only. This portal does not administer medications, book beds, or change real placements. Thresholds are team-set demo values.</footer>
   </main>
+  <dialog id="transfer-sheet" class="sheet" aria-labelledby="transfer-sheet-title">
+    <header class="sheet-bar">
+      <form method="dialog"><button class="btn btn-plain" type="submit" autofocus>Cancel</button></form>
+      <h2 id="transfer-sheet-title">Review transfer</h2>
+    </header>
+    <div class="sheet-body" id="transfer-sheet-body"></div>
+    <div class="sheet-foot">
+      <p id="transfer-sheet-message" role="status"></p>
+      <button class="btn btn-filled" type="button" id="confirm-transfer">Confirm</button>
+    </div>
+  </dialog>
 </body>
 </html>
