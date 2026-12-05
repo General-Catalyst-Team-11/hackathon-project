@@ -110,7 +110,7 @@ All three are routes in the portal, built only from `app/design` classes. Each v
 |---|---|---|
 | App bar | `.app-bar` | Back link "Referrals", patient name, synthetic badge |
 | Glance strip | `.glance.chrome` | Tier `.badge.critical`, "74 · hip fracture repair · Astoria", status `.badge`, caregiver and language |
-| Offers table | `.card` + `.scroll-area` > `table.table` (`.table-header`, `.table-row`, `.table-head[scope]`, `.table-cell`) | One column per offer or candidate. Rows: status, fit verdict, adjusted RN hours (CMS), discharge to community (CMS), staff languages (synthetic), plan changes proposed, actions. The agent-suggested column gets an accent tint |
+| Offers table | `.card` + `.scroll-area` > `table.table` (`<thead>`, `.table-row`, `.table-head[scope]`, `.table-cell`) | One column per offer or candidate. Rows: status, fit verdict, adjusted RN hours (CMS), discharge to community (CMS), staff languages (synthetic), plan changes proposed, actions. The agent-suggested column gets an accent tint |
 | Actions row | `.button` | Suggested offer: `.button-default` "Approve this plan" (opens the review sheet); others: `.button-secondary` "Decline" (requires a reason, uses `deny-plan`); missing capacity: `.button-outline` "Ask about beds" (`contact_facility`) |
 | Risks | `.group > .row` with severity badges (`finding-pills.js`) | Verified risks and tasks that travel with the patient, each with its quote and document |
 | Agent rail | sticky `.card` aside | "Placement agent"; persona `.badge`s (Hospital · Patient · N SNF personas); `.alert.info` recommendation sentence; "Next best actions" `.group` from `next_actions`; footnote "The agent suggests; you approve. Every reason links to its CMS field or chart quote." |
