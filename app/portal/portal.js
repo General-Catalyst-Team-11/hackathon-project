@@ -21,6 +21,12 @@ const activeProfile = () => profiles.find((item) => item.id === active);
 const draftKey = (profile) => profile.receipt.offer || `${profile.id}:${profile.assigned}`;
 const draftValue = (profile, field, fallback = "") => snfDrafts.get(draftKey(profile))?.[field] ?? fallback;
 const latestRejection = (profile) => profile.rejections?.at(-1);
+const sectionStates = new Map();
+const sectionToggle = (section, title) => {
+  const key = `${role}:${section}`;
+  return `<details class="${section}" data-section-toggle="${key}" ${sectionStates.get(key) !== false ? "open" : ""}>
+    <summary><h2>${title}</h2></summary>`;
+};
 
 async function request(url, body) {
   const response = await fetch(url, body ? {
@@ -156,7 +162,7 @@ function hospitalProfile(profile) {
       ${list(profile.receipt.amendments)}</section>` : ""}
     ${hospitalAgent(profile)}
     ${riskProfile(profile, false)}
-    <section class="placement"><h2>Placement</h2>
+    ${sectionToggle("placement", "SNF Placement")}
     ${placementTier(profile)}
     ${profile.assigned ? `<div class="notice"><strong>Nurse's decision: ${esc(facilityName(profile.assigned))}</strong><p>This profile is in the receiving SNF inbox. No real placement was changed.</p>
       ${profile.receipt?.status === "pending" ? `<button type="button" data-action="undo-assignment" data-ccn="${esc(profile.assigned)}" data-offer="${esc(profile.receipt.offer)}">Undo SNF selection</button>` : ""}
@@ -167,7 +173,7 @@ function hospitalProfile(profile) {
       <div class="decision"><span>${selected ? `Nurse's choice: <strong>${esc(facilityName(selected))}</strong>` : "Select a facility to record the nurse's choice."}</span>
         <button class="primary" type="button" data-action="assign" ${selected ? "" : "disabled"}>Record choice and send to SNF</button></div>
     </section>`}
-    </section>
+    </details>
   </section>`;
 }
 
@@ -273,8 +279,8 @@ function riskProfile(profile, editable) {
   const {assessment, stage, changes} = profile;
   const risks = visibleRisks(profile);
   const unattachedTasks = assessment.findings.tasks.filter((task) => !risks.some((risk) => risk.mitigation_task === task.key));
-  return `<section class="risk-profile">
-    <h2>Risk profile</h2><p>Risks that need review and mitigation before or during transfer.</p>
+  return `${sectionToggle("risk-profile", "Risk Profile")}
+    <p>Risks that need review and mitigation before or during transfer.</p>
     ${changes ? `<div class="notice"><strong>What changed since the previous review</strong>
       <p>${changes.documents} new documents · ${changes.risks.length} new or changed risks · ${changes.tasks.length} new or updated tasks</p></div>` : ""}
     ${role === "snf" && unattachedTasks.length ? `<section class="checklist"><h3>Other follow-ups</h3>
@@ -289,7 +295,7 @@ function riskProfile(profile, editable) {
         ${items.length ? items.map((item) => riskCard(item, profile, editable)).join("") : unknownFacilities.length ? "" :
         `<p class="empty">${unscored ? "Not assessed. Verified extraction unavailable." : "No findings reported."}</p>`}</section>`;
     }).join("")}</div>
-  </section>`;
+  </details>`;
 }
 
 function snfReview(profile) {
@@ -341,7 +347,7 @@ function snf(profile) {
     ${profile ? `<section id="profile" tabindex="-1">
       <header class="section-title"><div><p class="eyebrow">${accepted ? "Accepted transfer" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(profile.assigned))}</p></div></header>
       ${assessmentNotice(profile)}
-      ${placementTier(profile, accepted)}
+      ${sectionToggle("placement", "SNF Placement")}${placementTier(profile, accepted)}</details>
       ${riskProfile(profile, accepted)}
       ${accepted ? `${snfCarePlan(profile)}<div class="notice"><strong>Daily documents</strong>
       ${stageNext(profile.stage) ? `<p>Load the records for ${esc(stageNext(profile.stage))} and reassess.</p>
@@ -355,6 +361,9 @@ function stageNext(stage) {
 }
 
 function render() {
+  for (const section of $("workspace").querySelectorAll("[data-section-toggle]")) {
+    sectionStates.set(section.dataset.sectionToggle, section.open);
+  }
   const profile = profiles.find((item) => item.id === active);
   for (const button of document.querySelectorAll("[data-role]")) {
     button.setAttribute("aria-pressed", String(button.dataset.role === role));
