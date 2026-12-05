@@ -519,7 +519,9 @@ $("workspace").onclick = ({target}) => {
   } else if (action) {
     if (action === "review-transfer") {
       const profile = activeProfile();
-      const risks = visibleRisks(profile);
+      const risks = visibleRisks(profile).filter((risk) => risk.vector !== "facility");
+      const match = profile.assessment.recommendations.find((item) => item.ccn === profile.assigned);
+      const facilityFlags = match ? [...match.hard, ...match.fit, ...match.other] : [];
       const tier = profile.assessment.tiers[profile.stage];
       $("transfer-sheet-body").innerHTML = `<div class="card stack"><h3>${esc(patientName(profile))}</h3>
         <p>${esc(facilityName(profile.assigned))} · ${esc(labels[profile.stage])}</p>
@@ -528,7 +530,10 @@ $("workspace").onclick = ({target}) => {
         ${profile.assessment.limits.length ? assessmentNotice(profile) : ""}
         ${risks.length ? `<div class="group">${risks.map((risk) => `<div class="evidence" data-state="suggested">
           <strong>${esc(risk.title ?? (risk.concerns.join(", ") || words(risk.type)))}</strong><p>${esc(risk.explanation)}</p>
-          ${evidence(risk.evidence)}</div>`).join("")}</div>` : '<p class="muted">No risks flagged in the available assessment.</p>'}`;
+          ${evidence(risk.evidence)}</div>`).join("")}</div>` : '<p class="muted">No medication or monitoring risks flagged in the available assessment.</p>'}
+        <div class="card stack"><h3>Receiving facility fit</h3>
+          ${match ? (facilityFlags.length ? list(facilityFlags) : "<p>No flags in the available facility checks.</p>") +
+            evidence(match.evidence) : '<p class="muted">Facility fit not assessed for this offer.</p>'}</div>`;
       $("confirm-transfer").textContent = "Accept transfer";
       $("transfer-sheet-message").textContent = "";
       transferSheet.showModal();
