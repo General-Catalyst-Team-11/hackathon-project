@@ -128,9 +128,9 @@ function comparison(profile, data, name, showExcluded, receiving) {
     ["Adjusted RN hours", (snf) => measurement(snf, "adjusted_rn_hours")],
     ["Discharge to community", (snf) => measurement(snf, "discharge_to_community")],
     ["Staff languages", (snf) => `${parameterValue(parameter(snf, "staff_languages"))}<p class="t-footnote secondary">
-      ${esc(parameter(snf, "staff_languages").collapsible)}</p>`],
+      ${esc(parameter(snf, "staff_languages").disclosure)}</p>`],
     ["Open beds", (snf) => `${parameterValue(parameter(snf, "beds_open_today"))}<p class="t-footnote secondary">
-      ${esc(parameter(snf, "beds_open_today").collapsible)}</p>`],
+      ${esc(parameter(snf, "beds_open_today").disclosure)}</p>`],
     ["Plan changes proposed", (snf) => {
       const plan = offers[snf.id]?.plan;
       return plan ? (plan.adjustments.map((item) => `<p>${esc(item.hospital_note ?? item.proposal)}</p>`).join("") ||
@@ -253,7 +253,7 @@ function personaIndex(profile, data, dictionary, ccn) {
       <div class="group">${persona?.parameters.map((item) => `<div class="row" data-parameter="${esc(item.key)}"><div class="row-main">
         <p class="row-title">${esc(item.label)}</p><p class="row-sub">${esc(item.source)} · ${esc(words(item.effect))}</p>
         ${item.applies_to ? `<p class="t-footnote secondary">${esc(item.applies_to)}</p>` : ""}
-        ${[item.period, item.collapsible, ruleText(item)].filter(Boolean).map((line) => `<p class="t-footnote secondary">${esc(line)}</p>`).join("")}
+        ${[item.period, item.disclosure, ruleText(item)].filter(Boolean).map((line) => `<p class="t-footnote secondary">${esc(line)}</p>`).join("")}
         ${item.evidence?.length && typeof item.evidence[0] === "object" ? evidence(item.evidence) :
           item.evidence?.length ? `<p class="t-footnote secondary">${esc(item.evidence.join(", "))}</p>` : ""}
       </div><div class="row-trail">${parameterValue(item)}</div></div>`).join("") || '<p class="row">No facility persona available.</p>'}</div>
