@@ -6,8 +6,9 @@ import {$} from "./portal-ui.js";
 import {withAgentThinking} from "/design/agent-thinking.js";
 
 const workspace = new URLSearchParams(location.search).get("workspace");
-const hospitalLink = workspace === "" || workspace === "legacy" || /^#(?:patient|personas)(?:\/|$)/.test(location.hash);
-let role = hospitalLink ? "hospital" : "snf", facility = hospitalLink ? "" : "335791", active = null;
+const defaultFacility = "335791";
+const snfLink = workspace !== "" && workspace !== "legacy" && location.hash === "#our-criteria";
+let role = snfLink ? "snf" : "hospital", facility = snfLink ? defaultFacility : "", active = null;
 let profiles = [], facilities = [], snfProfile = null, snfMarket = null, snfExcluded = [], busy = false;
 const activeProfile = () => profiles.find((item) => item.id === active);
 const sectionStates = new Map();
@@ -98,7 +99,7 @@ function render() {
   else $("refresh-checks").hidden = true;
 }
 
-async function switchTo(nextRole, nextFacility = facility) {
+async function switchTo(nextRole, nextFacility = facility || (nextRole === "snf" ? defaultFacility : "")) {
   const previous = {role, facility, active};
   role = nextRole;
   facility = nextFacility;

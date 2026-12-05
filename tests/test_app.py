@@ -129,7 +129,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chrome or Chromium is required for the app smoke test")
 class AppTest(unittest.TestCase):
-    def test_default_snf_and_collapsed_evaluation(self):
+    def test_default_hospital_and_snf_evaluation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shutil.copytree(ROOT / "app/design", root / "design")
@@ -153,14 +153,26 @@ class AppTest(unittest.TestCase):
                                               "evidence": []}])
             payload = {"profiles": [profile], "snf_market": market,
                        "facilities": [{"ccn": ccn, "name": market["name"]}]}
+            hospital_payload = {"profiles": [flow.view(record)], "facilities": payload["facilities"]}
             script = """
 <script>
 const payload = %s;
+const hospitalPayload = %s;
 let requested;
 window.fetch = async (url, options) => {
   if (url.startsWith("/api/portal?")) requested = new URL(url, location.href).searchParams;
-  return new Response(JSON.stringify(options?.method === "POST" ? {} : payload));
+  return new Response(JSON.stringify(options?.method === "POST" ? {} :
+    requested.get("role") === "hospital" ? hospitalPayload : payload));
 };
+const hospital = new MutationObserver(() => {
+  if (!document.querySelector(".exchange-board")) return;
+  hospital.disconnect();
+  if (requested.get("role") === "hospital" && document.querySelector('[data-exchange-role][value=hospital]').checked) {
+    document.body.dataset.hospitalDefault = "passed";
+    setTimeout(() => document.querySelector('[data-exchange-role][value=snf]').click(), 0);
+  }
+});
+hospital.observe(document.body, {childList: true, subtree: true});
 const ready = new MutationObserver(() => {
   const match = document.querySelector(".snf-market-referral button");
   if (!match) return;
@@ -174,32 +186,27 @@ const ready = new MutationObserver(() => {
     if (!sections.length) return;
     evaluation.disconnect();
     document.body.dataset.snfDefault = "evaluation rendered";
-    if (sections.length < 6 || sections.some(section => section.open
-        || section.querySelector("summary").getAttribute("aria-expanded") !== "false")
+    if (sections.length < 6 || !sections[0].classList.contains("snf-evaluation-needs")
+        || sections.some((section, index) => section.open !== (index === 0)
+        || section.querySelector("summary").getAttribute("aria-expanded") !== String(index === 0))
         || !document.querySelector(".snf-offer-actions [data-action=reject-transfer]")
         || document.querySelector("#profile").innerText.includes("Findings use verified source quotes.")
         || [...document.querySelectorAll("#workspace .button-default")].filter(el => el.getClientRects().length).length !== 1) {
-      document.body.dataset.snfDefault = "invalid collapsed evaluation";
+      document.body.dataset.snfDefault = "invalid evaluation section defaults";
       return;
     }
-    const summary = sections[0].querySelector("summary");
-    summary.focus();
-    sections[0].addEventListener("toggle", () => {
-      const quotes = sections[0].querySelector(".table-cell details");
-      quotes.querySelector("summary").click();
-      if (summary.getAttribute("aria-expanded") === "true" && !quotes.querySelector("summary svg")
-          && quotes.querySelector("blockquote").textContent === "Original text"
-          && quotes.querySelector("figcaption").textContent.trim() === "Chart note"
-          && sections[0].innerText.includes("Facility profile")) document.body.dataset.snfDefault = "passed";
-    }, {once: true});
-    setTimeout(() => summary.click(), 0);
+    const quotes = sections[0].querySelector(".table-cell details");
+    quotes.querySelector("summary").click();
+    if (!quotes.querySelector("summary svg") && quotes.querySelector("blockquote").textContent === "Original text"
+        && quotes.querySelector("figcaption").textContent.trim() === "Chart note"
+        && sections[0].innerText.includes("Facility profile")) document.body.dataset.snfDefault = "passed";
   });
   evaluation.observe(document.body, {childList: true, subtree: true});
   setTimeout(() => match.click(), 0);
 });
 ready.observe(document.body, {childList: true, subtree: true});
 </script>
-""" % json.dumps(payload).replace("<", "\\u003c")
+""" % (json.dumps(payload).replace("<", "\\u003c"), json.dumps(hospital_payload).replace("<", "\\u003c"))
             html = (ROOT / "app/portal/index.html").read_text()
             (root / "index.html").write_text(html.replace("</body>", script + "</body>"))
             handler = functools.partial(QuietHandler, directory=root)
@@ -217,6 +224,7 @@ ready.observe(document.body, {childList: true, subtree: true});
                     server.shutdown()
                     worker.join()
         body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
+        self.assertIn('data-hospital-default="passed"', body_tag)
         self.assertIn('data-snf-default="passed"', body_tag)
 
     def test_transfer_review_sheet_shows_staffing_release(self):
@@ -332,10 +340,14 @@ const observer = new MutationObserver(() => {
     }, 0);
   } else if (step === 1 && document.querySelector("#facility")) {
     step++;
-    const facility = document.querySelector("#facility");
-    facility.value = payload.facilities[0].ccn;
-    facility.dispatchEvent(new Event("change", {bubbles: true}));
-  } else if (step === 2 && document.querySelector("[data-open]")) {
+    setTimeout(() => {
+      const facility = document.querySelector("#facility");
+      facility.value = payload.facilities[0].ccn;
+      facility.dispatchEvent(new Event("change", {bubbles: true}));
+    }, 0);
+  } else if (step === 2 && !document.querySelector("#workspace").inert
+      && document.querySelector("#facility").value === payload.facilities[0].ccn
+      && document.querySelector("[data-open]")) {
     const board = document.querySelector(".receiving-board");
     const sections = [...board.querySelectorAll(":scope > details")];
     const keys = ["needs-review", "awaiting-approval", "admitted", "closed"];
@@ -349,7 +361,7 @@ const observer = new MutationObserver(() => {
     }
     sections[3].querySelector("summary").click();
     step++;
-    document.querySelector("[data-open]").click();
+    setTimeout(() => document.querySelector("[data-open]").click(), 0);
   } else if (step === 3 && document.querySelector("[data-action=review-transfer]")) {
     const board = document.querySelector(".receiving-board");
     const sidebar = document.querySelector("#patient-sidebar:not([hidden])");

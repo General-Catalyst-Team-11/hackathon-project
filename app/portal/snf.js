@@ -249,7 +249,7 @@ export function createSnf(portal) {
     const accepted = profile.receipt?.status === "accepted";
     const provisional = profile.receipt?.status === "provisional";
     const market = !portal.legacy && portal.snfMarket;
-    const evalToggle = (section, title) => sectionToggle(section, title, false, true);
+    const evalToggle = (section, title, expanded = false) => sectionToggle(section, title, expanded, true);
     const section = market ? evalToggle : sectionToggle;
     const wrap = (key, title, body) => market && body ?
       `${evalToggle(key, title)}<div class="collapsible-content">${body}</div></details>` : body;
