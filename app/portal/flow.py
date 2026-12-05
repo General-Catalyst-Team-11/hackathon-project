@@ -105,13 +105,17 @@ def task_key(item):
     return json.dumps([item["type"], item["concerns"]])
 
 
+def task_state(item):
+    return item["status"], item["description"], item["evidence"]
+
+
 def delta(previous, current):
     old, new = previous["findings"], current["findings"]
     previous_risks = {risk_key(item) for item in old["findings"]}
-    previous_tasks = {task_key(item): (item["status"], item["description"]) for item in old["tasks"]}
+    previous_tasks = {task_key(item): task_state(item) for item in old["tasks"]}
     new_docs = set(current["documents"]) - set(previous["documents"])
     return {"risks": [risk_key(item) for item in new["findings"] if risk_key(item) not in previous_risks],
-            "tasks": [task_key(item) for item in new["tasks"] if previous_tasks.get(task_key(item)) != (item["status"], item["description"])],
+            "tasks": [task_key(item) for item in new["tasks"] if previous_tasks.get(task_key(item)) != task_state(item)],
             "documents": len(new_docs)}
 
 
@@ -129,11 +133,8 @@ def advance(profile):
     stage = STAGES[idx + 1]
     current = assess(profile["patient_id"], stage, profile["assigned"])
     changes = delta(profile["assessment"], current)
-    prior_tasks = {task_key(item): item for item in profile["assessment"]["findings"]["tasks"]}
-    for item in current["findings"]["tasks"]:
-        key = task_key(item)
-        if key in prior_tasks and prior_tasks[key]["status"] != item["status"]:
-            profile["completed"].pop(key, None)
+    for key in changes["tasks"]:
+        profile["completed"].pop(key, None)
     profile.update(stage=stage, changes=changes, assessment=current)
 
 

@@ -30,6 +30,30 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(view["reviews"][discharge["key"]], "approved")
         self.assertEqual(view["reviews"].get(admission["key"], admission["review_status"]), "pending")
 
+    @patch.dict("os.environ", {"LLM_BASE_URL": ""})
+    def test_new_task_evidence_clears_completion_without_status_change(self):
+        profile = flow.create("SYN-005", "Synthetic upload")
+        profile["assigned"] = "335791"
+        flow.advance(profile)
+
+        def metformin_task():
+            return next(task for task in flow.view(profile)["assessment"]["findings"]["tasks"]
+                        if "metformin" in task["concerns"])
+
+        admission = metformin_task()
+        profile["completed"][admission["key"]] = True
+        flow.advance(profile)
+        day4 = metformin_task()
+        self.assertEqual(day4["key"], admission["key"])
+        self.assertEqual(day4["description"], admission["description"])
+        self.assertEqual(day4["status"], admission["status"])
+        intake = {"source": "DOC-10",
+                  "quote": "Metformin remains on hold; eating about 50 percent of meals, resume when eating normally."}
+        self.assertNotIn(intake, admission["evidence"])
+        self.assertIn(intake, day4["evidence"])
+        self.assertIn(day4["key"], profile["changes"]["tasks"])
+        self.assertNotIn(day4["key"], profile["completed"])
+
     def test_transfer_and_daily_documents(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict("os.environ", {"LLM_BASE_URL": ""}):
             store = Path(directory) / "transfers.json"
