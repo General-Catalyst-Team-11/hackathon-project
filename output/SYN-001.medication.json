@@ -43,7 +43,7 @@
         "hospital_discharge",
         "snf_admission"
       ],
-      "severity": "medium",
+      "severity": "high",
       "explanation": "The hospital discharge set enoxaparin to stop on 2026-11-30. The SNF admission orders have no stop date.",
       "evidence": [
         {
@@ -83,7 +83,7 @@
       ],
       "missing_information": [],
       "review_status": "pending",
-      "severity_before_context": "medium",
+      "severity_before_context": "high",
       "risk_factors": [
         {
           "drug_class": "opioid",

@@ -39,7 +39,7 @@
       "type": "duration",
       "concerns": ["enoxaparin"],
       "stages": ["hospital_discharge", "snf_admission"],
-      "severity": "medium",
+      "severity": "high",
       "explanation": "The hospital set enoxaparin to stop on 2026-11-30 to complete 28 days. The SNF orders have no stop date.",
       "evidence": [
         {"source": "DOC-06", "quote": "Enoxaparin 40 mg subcutaneous daily, continue through 2026-11-30 to complete 28 days."},

@@ -9,7 +9,8 @@ from .tables import ALLERGY_KEYWORDS, DURATION_CLASSES, INTERACTIONS, SEVERITY
 
 LABEL = {"home": "home list", "inpatient": "hospital stay", "hospital_discharge": "hospital discharge",
          "snf_admission": "SNF admission", "snf_day4": "SNF day 4"}
-HIGH_RISK = {"anticoagulant", "insulin", "diuretic"}
+# Discrepancies in these classes are high severity (clinician rules table SEV-HIGH, Dec 4, 2026).
+HIGH_RISK = {"anticoagulant", "insulin", "opioid", "diuretic"}
 
 
 def _f(type_, concerns, stages, explanation, evidence, missing=None, severity=None):
@@ -53,7 +54,8 @@ def duration(rec, g):
                 b = before[0]
                 out.append(_f("duration", [b["drug"]], [s, t],
                               f"The {LABEL[s]} set {b['drug']} to stop on {b['stop_date']}. The {LABEL[t]} orders have no stop date.",
-                              [item_quote(rec, b), item_quote(rec, after[0])]))
+                              [item_quote(rec, b), item_quote(rec, after[0])],
+                              severity="high" if classes_of(ing) & HIGH_RISK else None))
                 break
     return out
 

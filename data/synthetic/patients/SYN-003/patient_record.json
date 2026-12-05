@@ -1,0 +1,194 @@
+{
+  "_synthetic": "SYNTHETIC DATA. DRAFT written by Claude for clinician review; not clinical guidance. Fictional patient for the Health Frontier NYC hackathon, built on Synthetic Hospital source patient sh_2304 (MIT, fully synthetic) with a fictional overlay. Facility names and CMS fields are real public data; facility capabilities are synthetic.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-003",
+    "display_name": "Frank Kowalski (synthetic)",
+    "age": 72,
+    "sex": "M",
+    "languages": ["Polish", "English (limited)"],
+    "home_area": "Greenpoint, Brooklyn, NY (ZIP 11222)",
+    "lives_with": "Wife, in a second-floor walk-up apartment (18 steps)",
+    "caregivers": [
+      {
+        "id": "CG-1",
+        "relationship": "Wife",
+        "name": "Halina Kowalski (synthetic)",
+        "preferred_language": "Polish",
+        "distance": "Lives with patient",
+        "availability": "Home most days; whether she can manage continuous oxygen and 18 stairs with him is not documented",
+        "contact_on_file": true
+      }
+    ],
+    "history": [
+      "Chronic obstructive pulmonary disease (COPD), severe (GOLD stage 4), nocturnal home oxygen",
+      "Heart failure with reduced ejection fraction",
+      "Cor pulmonale",
+      "Atrial fibrillation on apixaban (added by test seed)",
+      "Advanced dementia (vascular type)",
+      "Prior stroke with residual left hemiparesis",
+      "Former smoker, 60 pack-years, quit 4 years ago"
+    ],
+    "allergies": ["NKDA"]
+  },
+  "episode": {
+    "reason": "COPD exacerbation with right lower lobe pneumonia and acute on chronic hypercapnic respiratory failure",
+    "procedure": "Flexible bronchoscopy with bronchoalveolar lavage and endobronchial biopsy (2026-11-13)",
+    "stages": [
+      {"stage": "home", "label": "Before admission", "date": "2026-11-10"},
+      {"stage": "inpatient", "label": "Hospital, including 1 night on BiPAP in step-down", "start": "2026-11-11", "end": "2026-11-15"},
+      {"stage": "hospital_discharge", "label": "Hospital discharge to SNF", "date": "2026-11-15", "planned_facility": {"ccn": "335626", "name": "Bedford Center for Nursing and Rehabilitation"}, "note": "Planned facility before the facility fit check; the care manager switches to Regal Heights Rehabilitation and Health Care Cente."},
+      {"stage": "snf_admission", "label": "SNF admission (SNF day 1)", "date": "2026-11-15", "facility": {"ccn": "335820", "name": "Regal Heights Rehabilitation and Health Care Cente"}},
+      {"stage": "snf_day4", "label": "SNF day 4", "date": "2026-11-18", "facility": "Same as SNF admission"}
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list (pharmacy fill history)",
+      "date": "2026-11-10",
+      "text": "Active fills: tiotropium 18 mcg inhalation capsule, inhaled daily. Fluticasone/salmeterol 250/50 mcg inhaler, 1 puff twice daily. Albuterol 90 mcg inhaler, 2 puffs every 4 hours as needed for wheezing. Furosemide 40 mg tablet, 1 daily. Lisinopril 5 mg tablet, 1 daily. Metoprolol succinate 25 mg tablet, 1 daily. Apixaban 5 mg tablet, 1 twice daily. Atorvastatin 40 mg tablet, 1 daily. Donepezil 10 mg tablet, 1 at bedtime. Home oxygen 2 L/min by nasal cannula at night, from DME supplier."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Emergency department and admission note",
+      "date": "2026-11-11",
+      "text": "72M, Polish-speaking, brought in by wife with 3 days of worsening shortness of breath, cough with yellow sputum, and fever to 38.4 C. History from wife through a Polish phone interpreter. PMH COPD (severe, GOLD stage 4, home oxygen 2 L at night), heart failure with reduced ejection fraction, cor pulmonale, atrial fibrillation on apixaban, advanced vascular dementia, prior stroke with residual left hemiparesis. Former smoker, 60 pack-years, quit 4 years ago. NKDA. Lives with wife in a second-floor walk-up in Greenpoint. SpO2 84% on room air, 91% on 2 L nasal cannula, RR 26. ABG pH 7.31, pCO2 62. Chest X-ray: right lower lobe consolidation. Assessment: acute on chronic hypercapnic respiratory failure from COPD exacerbation with right lower lobe pneumonia. Methylprednisolone 125 mg IV given once in the ED. Plan: admit to step-down, BiPAP overnight. Ceftriaxone 1 g IV daily and azithromycin 500 mg by mouth daily, 5-day course for each, through 2026-11-15. Prednisone 40 mg by mouth daily for 5 days, first dose 2026-11-12, last dose 2026-11-16. Continue home tiotropium, fluticasone/salmeterol, albuterol as needed, furosemide, lisinopril, metoprolol succinate, apixaban, atorvastatin and donepezil. Home meds reviewed with wife and match pharmacy list."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital progress note",
+      "date": "2026-11-12",
+      "text": "Hospital day 2. Off BiPAP since 04:00, on 3 L nasal cannula, SpO2 90%. CT chest: right lower lobe collapse, likely mucus plugging, endobronchial lesion not excluded. Pulmonology plans bronchoscopy with bronchoalveolar lavage and endobronchial biopsy on 2026-11-13. Apixaban held for the procedure; last dose taken at home 2026-11-11 at 08:00. Sequential compression devices while apixaban is held. Prednisone 40 mg daily started this morning. Azithromycin and ceftriaxone day 2 of 5. Oriented to self only, which wife reports is his baseline; no delirium."
+    },
+    {
+      "id": "DOC-04",
+      "type": "Bronchoscopy procedure note",
+      "date": "2026-11-13",
+      "text": "Flexible bronchoscopy under moderate sedation. Thick mucus plug cleared from the right lower lobe bronchus. Bronchoalveolar lavage sent for bacterial, fungal and AFB culture. Endobronchial biopsy of right lower lobe mucosa; minor oozing controlled with cold saline. Post-procedure plan: keep apixaban on hold 48 hours, may restart 2026-11-15 evening if no hemoptysis."
+    },
+    {
+      "id": "DOC-05",
+      "type": "Physical therapy note",
+      "date": "2026-11-14",
+      "text": "Follows 1-step commands with Polish cues from wife. Bed mobility and sit-to-stand with moderate assist of 1. Ambulated 15 feet with rolling walker and assist of 1; SpO2 dropped to 85% on 3 L, back to 90% after 2 minutes rest. Left hemiparesis at baseline. Lives with wife on the second floor, 18 steps, no elevator. Recommend SNF for rehab with respiratory therapy support."
+    },
+    {
+      "id": "DOC-06",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-15",
+      "text": "Discharge to skilled nursing facility for rehab. Diagnoses: acute on chronic hypercapnic respiratory failure from COPD exacerbation, right lower lobe pneumonia, right lower lobe mucus plug cleared by bronchoscopy. Oxygen: new continuous requirement, 2 L/min nasal cannula at rest and with exertion, target SpO2 88 to 92%. Needs respiratory therapy for airway clearance and inhaler technique. Cognition: advanced vascular dementia, oriented to self, no delirium this admission. Vitals: BP 118/70, HR 84 irregular, RR 20, SpO2 91% on 2 L. Skin intact. Bronchoalveolar lavage cultures and biopsy pending; pulmonology will call the SNF with results. Discharge medications: Ceftriaxone completed 5-day course 2026-11-15, stopped. Azithromycin 500 mg daily completed 5-day course 2026-11-15, stopped. Prednisone 40 mg daily, continue through 2026-11-16 to complete 5 days, then stop; no taper needed. Resume apixaban 5 mg twice daily starting 2026-11-15 evening; no hemoptysis since biopsy. Tiotropium 18 mcg inhaled daily. Fluticasone/salmeterol 250/50 mcg 1 puff twice daily. Albuterol 90 mcg 2 puffs every 4 hours as needed. Furosemide 40 mg daily. Lisinopril 5 mg daily. Metoprolol succinate 25 mg daily. Atorvastatin 40 mg daily. Donepezil 10 mg at bedtime. Wife taught inhaler technique with spacer and home oxygen safety through a Polish phone interpreter; wife demonstrated teach-back."
+    },
+    {
+      "id": "DOC-07",
+      "type": "SNF admission orders",
+      "date": "2026-11-15",
+      "text": "Admission medication orders, transcribed from hospital discharge summary: prednisone 40 mg daily. Tiotropium 18 mcg inhaled daily. Fluticasone/salmeterol 250/50 mcg 1 puff twice daily. Albuterol 90 mcg 2 puffs every 4 hours as needed. Furosemide 40 mg daily. Lisinopril 5 mg daily. Metoprolol succinate 25 mg daily. Atorvastatin 40 mg daily. Donepezil 10 mg at bedtime. Oxygen 2 L/min nasal cannula continuous, titrate to SpO2 88 to 92%. Respiratory therapy evaluation and treatment. PT and OT 5 days per week. Fall and aspiration precautions."
+    },
+    {
+      "id": "DOC-08",
+      "type": "SNF admission nursing note",
+      "date": "2026-11-15",
+      "text": "Arrived by ambulance at 15:40 on 2 L nasal cannula, SpO2 91%. Oriented to self, calm. Skin intact. Wife at bedside; admission questions and oxygen plan reviewed with her in Polish by a Polish-speaking nurse. Wife asked when he can come home; told the team will discuss at the care conference. Respiratory therapist evaluated at 17:30 and started flutter valve airway clearance twice daily."
+    },
+    {
+      "id": "DOC-09",
+      "type": "SNF day 4 nursing note",
+      "date": "2026-11-18",
+      "text": "Prednisone 40 mg given this morning. Restless and awake most of last night, pulled off nasal cannula twice, redirected by staff. SpO2 89 to 92% on 2 L at rest. BP 136/78, HR 96 irregular, RR 20. Random fingerstick glucose 214 before lunch; no history of diabetes. Scattered wheeze, improved from admission. Skin intact. Wife visited and was updated in Polish on his sleep and oxygen; she asked why he is more restless at night. Physician to be notified of overnight restlessness and glucose."
+    },
+    {
+      "id": "DOC-10",
+      "type": "SNF day 4 physical and respiratory therapy note",
+      "date": "2026-11-18",
+      "text": "Ambulated 40 feet with rolling walker and moderate assist of 1; SpO2 86% on 2 L with exertion, 90% after 3 minutes rest. Sit-to-stand with minimal assist. Flutter valve twice daily; inhaler technique with spacer still needs hands-on staff help. Not yet safe for 18 steps at home. Continue SNF rehab; reassess in 1 week."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {"drug": "tiotropium", "dose": "18 mcg", "route": "inhaled", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "fluticasone/salmeterol", "dose": "250/50 mcg", "route": "inhaled", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "albuterol", "dose": "90 mcg", "route": "inhaled", "frequency": "every 4 hours as needed", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "furosemide", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "lisinopril", "dose": "5 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "metoprolol succinate", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "apixaban", "dose": "5 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-01"},
+      {"drug": "donepezil", "dose": "10 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-01"}
+    ],
+    "inpatient": [
+      {"drug": "methylprednisolone", "dose": "125 mg", "route": "intravenous", "frequency": "once", "status": "stopped", "reason": "One-time ED dose", "source": "DOC-02"},
+      {"drug": "ceftriaxone", "dose": "1 g", "route": "intravenous", "frequency": "daily", "status": "active", "stop_date": "2026-11-15", "source": "DOC-02"},
+      {"drug": "azithromycin", "dose": "500 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": "2026-11-15", "source": "DOC-02"},
+      {"drug": "prednisone", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": "2026-11-16", "source": "DOC-02"},
+      {"drug": "tiotropium", "dose": "18 mcg", "route": "inhaled", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "fluticasone/salmeterol", "dose": "250/50 mcg", "route": "inhaled", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "albuterol", "dose": "90 mcg", "route": "inhaled", "frequency": "every 4 hours as needed", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "furosemide", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "lisinopril", "dose": "5 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "metoprolol succinate", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "apixaban", "dose": "5 mg", "route": "oral", "frequency": "twice daily", "status": "held", "reason": "Held for bronchoscopy with endobronchial biopsy; may restart 2026-11-15 evening if no hemoptysis", "source": "DOC-03"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-02"},
+      {"drug": "donepezil", "dose": "10 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-02"}
+    ],
+    "hospital_discharge": [
+      {"drug": "ceftriaxone", "dose": "1 g", "route": "intravenous", "frequency": "daily", "status": "stopped", "reason": "Completed 5-day course 2026-11-15", "source": "DOC-06"},
+      {"drug": "azithromycin", "dose": "500 mg", "route": "oral", "frequency": "daily", "status": "stopped", "reason": "Completed 5-day course 2026-11-15", "source": "DOC-06"},
+      {"drug": "prednisone", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": "2026-11-16", "source": "DOC-06"},
+      {"drug": "apixaban", "dose": "5 mg", "route": "oral", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "tiotropium", "dose": "18 mcg", "route": "inhaled", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "fluticasone/salmeterol", "dose": "250/50 mcg", "route": "inhaled", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "albuterol", "dose": "90 mcg", "route": "inhaled", "frequency": "every 4 hours as needed", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "furosemide", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "lisinopril", "dose": "5 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "metoprolol succinate", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-06"},
+      {"drug": "donepezil", "dose": "10 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-06"}
+    ],
+    "snf_admission": [
+      {"drug": "prednisone", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "tiotropium", "dose": "18 mcg", "route": "inhaled", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "fluticasone/salmeterol", "dose": "250/50 mcg", "route": "inhaled", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "albuterol", "dose": "90 mcg", "route": "inhaled", "frequency": "every 4 hours as needed", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "furosemide", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "lisinopril", "dose": "5 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "metoprolol succinate", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "donepezil", "dose": "10 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-07"}
+    ],
+    "snf_day4": [
+      {"drug": "prednisone", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-09"},
+      {"drug": "tiotropium", "dose": "18 mcg", "route": "inhaled", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "fluticasone/salmeterol", "dose": "250/50 mcg", "route": "inhaled", "frequency": "twice daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "albuterol", "dose": "90 mcg", "route": "inhaled", "frequency": "every 4 hours as needed", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "furosemide", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "lisinopril", "dose": "5 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "metoprolol succinate", "dose": "25 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "atorvastatin", "dose": "40 mg", "route": "oral", "frequency": "daily", "status": "active", "stop_date": null, "source": "DOC-07"},
+      {"drug": "donepezil", "dose": "10 mg", "route": "oral", "frequency": "at bedtime", "status": "active", "stop_date": null, "source": "DOC-07"}
+    ]
+  },
+  "monitoring_factors": {
+    "hospital_discharge": {
+      "mobility": {"value": "Moderate assist of 1 for sit-to-stand; ambulates 15 feet with walker, desaturates to 85% with exertion", "source": "DOC-05"},
+      "cognition": {"value": "Advanced vascular dementia, oriented to self (baseline); no delirium this admission", "source": "DOC-06"},
+      "caregiver": {"value": "Lives with wife, Polish-speaking, second-floor walk-up with 18 steps", "source": "DOC-05"},
+      "high_risk_medications": {"value": ["apixaban", "prednisone", "furosemide"], "source": "DOC-06"},
+      "wound": {"value": "Skin intact", "source": "DOC-06"},
+      "vitals": {"value": "New continuous oxygen 2 L/min, SpO2 91%; BP 118/70, HR 84 irregular, RR 20", "source": "DOC-06"}
+    },
+    "snf_day4": {
+      "mobility": {"value": "Ambulates 40 feet with walker and moderate assist of 1; SpO2 86% with exertion; not safe for 18 steps", "source": "DOC-10"},
+      "cognition": {"value": "Oriented to self; new overnight restlessness, pulled off nasal cannula twice", "source": "DOC-09"},
+      "caregiver": {"value": "Wife visiting and updated in Polish; ability to manage oxygen and stairs at home not documented", "source": "DOC-09"},
+      "high_risk_medications": {"value": ["prednisone", "furosemide"], "source": "DOC-09"},
+      "wound": {"value": "Skin intact", "source": "DOC-09"},
+      "vitals": {"value": "SpO2 89 to 92% on 2 L at rest; HR 96 irregular; random glucose 214", "source": "DOC-09"}
+    }
+  },
+  "communication_events": [
+    {"date": "2026-11-15", "who": "Hospital nurse", "with": ["CG-1"], "channel": "In person with Polish phone interpreter", "topics": ["inhaler technique with spacer", "home oxygen safety"], "teach_back": true, "source": "DOC-06"},
+    {"date": "2026-11-15", "who": "SNF nurse (Polish-speaking)", "with": ["CG-1"], "channel": "In person, in Polish", "topics": ["admission questions", "oxygen plan", "care conference"], "teach_back": false, "source": "DOC-08"},
+    {"date": "2026-11-18", "who": "SNF nurse", "with": ["CG-1"], "channel": "In person, in Polish", "topics": ["sleep", "oxygen"], "teach_back": false, "source": "DOC-09"}
+  ]
+}

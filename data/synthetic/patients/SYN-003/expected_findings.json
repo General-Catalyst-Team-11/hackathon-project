@@ -1,0 +1,134 @@
+{
+  "_synthetic": "SYNTHETIC DATA. DRAFT written by Claude for clinician review; not clinical guidance. Planted answer key for patient SYN-003. Severities and wording are draft demo values. Facility CMS fields are real public data; facility capabilities are synthetic.",
+  "schema_version": "0.1",
+  "patient_id": "SYN-003",
+  "findings": [
+    {
+      "id": "F1",
+      "vector": "medication",
+      "type": "duration",
+      "concerns": ["prednisone"],
+      "stages": ["hospital_discharge", "snf_admission"],
+      "severity": "medium",
+      "explanation": "The hospital set a 5-day prednisone course ending 2026-11-16. The SNF admission orders have no stop date, and prednisone 40 mg is still being given on day 4 (2026-11-18). On day 4 he has new overnight restlessness and a random glucose of 214 with no history of diabetes, both possible steroid effects in a patient with dementia.",
+      "evidence": [
+        {"source": "DOC-06", "quote": "Prednisone 40 mg daily, continue through 2026-11-16 to complete 5 days, then stop; no taper needed."},
+        {"source": "DOC-07", "quote": "Admission medication orders, transcribed from hospital discharge summary: prednisone 40 mg daily."},
+        {"source": "DOC-09", "quote": "Prednisone 40 mg given this morning."},
+        {"source": "DOC-09", "quote": "Random fingerstick glucose 214 before lunch; no history of diabetes."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F2",
+      "vector": "medication",
+      "type": "omission",
+      "concerns": ["apixaban"],
+      "stages": ["hospital_discharge", "snf_admission", "snf_day4"],
+      "severity": "high",
+      "explanation": "Apixaban was held for the bronchoscopy biopsy. The discharge summary says to resume it on the evening of 2026-11-15, but the SNF admission orders leave it out and it is still not given on day 4. The patient has atrial fibrillation and a prior stroke, so missed anticoagulation raises stroke risk.",
+      "evidence": [
+        {"source": "DOC-01", "quote": "Apixaban 5 mg tablet, 1 twice daily."},
+        {"source": "DOC-02", "quote": "PMH COPD (severe, GOLD stage 4, home oxygen 2 L at night), heart failure with reduced ejection fraction, cor pulmonale, atrial fibrillation on apixaban, advanced vascular dementia, prior stroke with residual left hemiparesis."},
+        {"source": "DOC-03", "quote": "Apixaban held for the procedure; last dose taken at home 2026-11-11 at 08:00."},
+        {"source": "DOC-06", "quote": "Resume apixaban 5 mg twice daily starting 2026-11-15 evening; no hemoptysis since biopsy."},
+        {"source": "DOC-07", "quote": "Admission medication orders, transcribed from hospital discharge summary: prednisone 40 mg daily."}
+      ],
+      "missing_information": ["Whether the SNF physician intended to leave apixaban off"],
+      "review_status": "pending"
+    },
+    {
+      "id": "F3",
+      "vector": "facility",
+      "type": "fit",
+      "concerns": ["Bedford Center for Nursing and Rehabilitation (CCN 335626)"],
+      "stages": ["hospital_discharge"],
+      "severity": "high",
+      "explanation": "The patient leaves the hospital on new continuous oxygen and needs respiratory therapy for airway clearance and inhaler technique. The planned facility has no respiratory therapy program (synthetic capability data). It has 5 stars overall, so star ratings alone would not raise this. Its staff languages do not include Polish, which the patient and his wife prefer. Regal Heights Rehabilitation and Health Care Cente (CCN 335820, about 3.2 miles from Greenpoint) has respiratory therapy, Polish-speaking staff and 2 open beds (synthetic), but its discharge-to-community rate is worse than the national rate.",
+      "evidence": [
+        {"source": "DOC-06", "quote": "Needs respiratory therapy for airway clearance and inhaler technique."},
+        {"source": "SYNTHETIC snf_capabilities_synthetic.csv, CCN 335626", "quote": "respiratory_therapy: N"},
+        {"source": "SYNTHETIC snf_capabilities_synthetic.csv, CCN 335626", "quote": "staff_languages: English; Spanish; Russian; Haitian Creole; Yiddish"},
+        {"source": "CMS 4pq5-n9py, CCN 335626", "quote": "overall_rating: 5; staffing_rating: 4"},
+        {"source": "SYNTHETIC snf_capabilities_synthetic.csv, CCN 335820", "quote": "respiratory_therapy: Y; staff_languages: English; Spanish; Polish; beds_open_today: 2"},
+        {"source": "CMS 4pq5-n9py, CCN 335820", "quote": "overall_rating: 3; qrp_dtc_rs_rate_pct: 41.80; qrp_dtc_vs_national: Worse than the National Rate"},
+        {"source": "patient_record.json, CG-1", "quote": "CG-1 preferred_language: Polish"}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F4",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": ["tier 1"],
+      "stages": ["hospital_discharge"],
+      "severity": "info",
+      "explanation": "Tier 1: licensed nurse assessment at least every 12 hours. He has a new continuous oxygen requirement, desaturates with minimal walking, needs moderate assist to stand, has advanced dementia, and is restarting an anticoagulant.",
+      "evidence": [
+        {"source": "DOC-06", "quote": "Oxygen: new continuous requirement, 2 L/min nasal cannula at rest and with exertion, target SpO2 88 to 92%."},
+        {"source": "DOC-05", "quote": "Ambulated 15 feet with rolling walker and assist of 1; SpO2 dropped to 85% on 3 L, back to 90% after 2 minutes rest."},
+        {"source": "DOC-06", "quote": "Cognition: advanced vascular dementia, oriented to self, no delirium this admission."}
+      ],
+      "missing_information": [],
+      "review_status": "pending"
+    },
+    {
+      "id": "F5",
+      "vector": "monitoring",
+      "type": "tier",
+      "concerns": ["tier 1"],
+      "stages": ["snf_day4"],
+      "severity": "info",
+      "explanation": "Still Tier 1 on day 4. He desaturates to 86% with exertion, needs moderate assist to walk 40 feet, cannot yet manage the 18 steps at home, and has new overnight restlessness with pulling off his oxygen. Home with Tier 2 is not yet realistic.",
+      "evidence": [
+        {"source": "DOC-10", "quote": "Ambulated 40 feet with rolling walker and moderate assist of 1; SpO2 86% on 2 L with exertion, 90% after 3 minutes rest."},
+        {"source": "DOC-10", "quote": "Not yet safe for 18 steps at home."},
+        {"source": "DOC-09", "quote": "Restless and awake most of last night, pulled off nasal cannula twice, redirected by staff."}
+      ],
+      "missing_information": ["Whether his wife can manage continuous oxygen and the stairs once he is ready for home"],
+      "review_status": "pending"
+    }
+  ],
+  "not_findings": [
+    {
+      "id": "N1",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": ["azithromycin"],
+      "explanation": "Azithromycin was stopped after a completed 5-day course, documented in the discharge summary. Not a finding.",
+      "evidence": [
+        {"source": "DOC-02", "quote": "Ceftriaxone 1 g IV daily and azithromycin 500 mg by mouth daily, 5-day course for each, through 2026-11-15."},
+        {"source": "DOC-06", "quote": "Azithromycin 500 mg daily completed 5-day course 2026-11-15, stopped."}
+      ]
+    },
+    {
+      "id": "N2",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": ["ceftriaxone"],
+      "explanation": "Ceftriaxone was stopped after a completed 5-day course, documented. Not a finding.",
+      "evidence": [
+        {"source": "DOC-06", "quote": "Ceftriaxone completed 5-day course 2026-11-15, stopped."}
+      ]
+    },
+    {
+      "id": "N3",
+      "vector": "medication",
+      "type": "intentional_change",
+      "concerns": ["methylprednisolone"],
+      "explanation": "Methylprednisolone was a single documented ED dose before oral prednisone started. Not a finding.",
+      "evidence": [
+        {"source": "DOC-02", "quote": "Methylprednisolone 125 mg IV given once in the ED."}
+      ]
+    }
+  ],
+  "clinician_review_questions": [
+    "Is prednisone 40 mg daily for 5 days with no taper, after one ED dose of methylprednisolone 125 mg IV, the right regimen for this COPD exacerbation, and is medium the right severity for 2 or more extra days given his restlessness and glucose of 214?",
+    "Is holding apixaban about 48 hours before and 48 hours after an endobronchial biopsy plausible, and is apixaban 5 mg twice daily (not 2.5 mg) right for a 72-year-old man whose weight and creatinine are not documented?",
+    "Do you agree with Tier 1 on day 4 rather than Tier 2, given he desaturates to 86% with exertion but is improving?",
+    "Is Regal Heights a reasonable admitted facility given its discharge-to-community rate is worse than national and it has no memory care unit (synthetic), for a patient with advanced dementia?",
+    "Does a 5-day ceftriaxone plus azithromycin course for pneumonia with a COPD exacerbation read as complete and intended, so azithromycin should not be flagged?"
+  ]
+}
