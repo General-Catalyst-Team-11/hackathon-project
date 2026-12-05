@@ -1,0 +1,108 @@
+{
+  "_synthetic": "SYNTHETIC hospital personas for the placement marketplace demo (Option A, docs/marketplace-option-a.md). Hospitals are fictional and match app/portal/agents/placement_agent.py DEMO_REFERRALS. Values marked status 'placeholder' are team-set demo values still to be decided. Not clinical or policy guidance.",
+  "schema_version": "0.1",
+  "effects": {
+    "filter": "Excludes a facility",
+    "fit_flag": "Allowed with a nurse's reason",
+    "rank": "Orders the facilities that remain",
+    "gate": "Blocks a later step until known or approved"
+  },
+  "hospitals": [
+    {
+      "id": "HOSP-NORTHSIDE",
+      "name": "Northside Hospital (synthetic)",
+      "patients": ["SYN-001"],
+      "parameters": [
+        {
+          "key": "target_discharge",
+          "label": "Target discharge date",
+          "value": {"SYN-001": "2026-11-06"},
+          "source": "patient_record.json episode, hospital_discharge stage",
+          "effect": "rank"
+        },
+        {
+          "key": "episode_accountability",
+          "label": "Episode accountability",
+          "value": {"SYN-001": "CMS TEAM: surgical hip and femur fracture treatment, 30 days after discharge"},
+          "source": "CMS TEAM model (docs/research/Post acute transitions competitors.md)",
+          "effect": "rank"
+        },
+        {
+          "key": "qualified_snf_rule",
+          "label": "Qualified SNF for the 3-day rule waiver",
+          "value": {"min_overall_stars": 3, "months_required": 7, "lookback_months": 12},
+          "applies_to": "TEAM episodes only; skip when episode_accountability is null",
+          "demo_check": "overall_rating >= 3 in data/cms/snf_nyc_metro.csv (the CSV holds the current rating only, not 12 months of history)",
+          "source": "CMS TEAM model (docs/research/Post acute transitions competitors.md)",
+          "effect": "filter"
+        },
+        {
+          "key": "max_distance_from_family_mi",
+          "label": "Max distance from family",
+          "value": 5,
+          "unit": "miles",
+          "status": "placeholder",
+          "note": "Team to set. Measured from the patient's home area.",
+          "source": "hospital setting",
+          "effect": "rank"
+        },
+        {
+          "key": "plan_changes_need_approval",
+          "label": "SNF plan changes need hospital approval",
+          "value": true,
+          "source": "hospital setting (matches the existing approve-plan / deny-plan flow)",
+          "effect": "gate"
+        }
+      ]
+    },
+    {
+      "id": "HOSP-RIVERSIDE",
+      "name": "Riverside Hospital (synthetic)",
+      "patients": ["SYN-002"],
+      "parameters": [
+        {
+          "key": "target_discharge",
+          "label": "Target discharge date",
+          "value": {"SYN-002": "2026-11-15"},
+          "source": "patients/SYN-002/patient_record.json episode, hospital_discharge stage",
+          "effect": "rank"
+        },
+        {
+          "key": "episode_accountability",
+          "label": "Episode accountability",
+          "value": {"SYN-002": null},
+          "status": "not_applicable",
+          "note": "Heart failure is not one of the five TEAM episode types.",
+          "source": "CMS TEAM model (docs/research/Post acute transitions competitors.md)",
+          "effect": "rank"
+        },
+        {
+          "key": "qualified_snf_rule",
+          "label": "Qualified SNF for the 3-day rule waiver",
+          "value": {"min_overall_stars": 3, "months_required": 7, "lookback_months": 12},
+          "applies_to": "TEAM episodes only; skip when episode_accountability is null",
+          "demo_check": "overall_rating >= 3 in data/cms/snf_nyc_metro.csv (the CSV holds the current rating only, not 12 months of history)",
+          "source": "CMS TEAM model (docs/research/Post acute transitions competitors.md)",
+          "effect": "filter"
+        },
+        {
+          "key": "max_distance_from_family_mi",
+          "label": "Max distance from family",
+          "value": 5,
+          "unit": "miles",
+          "status": "placeholder",
+          "note": "Team to set. Measured from the patient's home area.",
+          "source": "hospital setting",
+          "effect": "rank"
+        },
+        {
+          "key": "plan_changes_need_approval",
+          "label": "SNF plan changes need hospital approval",
+          "value": true,
+          "source": "hospital setting (matches the existing approve-plan / deny-plan flow)",
+          "effect": "gate"
+        }
+      ]
+    }
+  ]
+}

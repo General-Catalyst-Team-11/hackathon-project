@@ -9,6 +9,7 @@
 | `facility_profiles_synthetic.json` | The 3 real demo facilities with their role in the demo and their synthetic capability values |
 | `snf_capabilities_synthetic.csv` | Synthetic capability data for all 439 NYC metro facilities, joined to CMS data on `ccn`. Made by `scripts/make_synthetic_capabilities.py` (seeded, so it is reproducible) |
 | `source_patients/sh_*.json` | 4 patients pulled from the [Synthetic Hospital](https://github.com/sparkcpark/synthetic_hospital) benchmark (MIT, fully synthetic; cite Park, Chen, Dettmers 2026): profile, home medications, allergies and every visit note split into sections. Made by `scripts/pull_synthetic_hospital.py` |
+| `hospital_personas.json` | Synthetic hospital personas for the placement marketplace (Northside for SYN-001, Riverside for SYN-002): target discharge, TEAM episode, qualified-SNF rule, max distance from family (5 mi placeholder, team to set), plan changes need approval |
 | `test_patient_seeds.json` | Our synthetic overlay for those 4 (SYN-002 to SYN-005): name, NYC neighborhood, language, caregiver, the hospital-to-SNF episode to write, facility needs, planted findings and must-not-flag items |
 
 ## Planted findings (demo patient)
