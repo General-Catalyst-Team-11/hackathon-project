@@ -10,7 +10,6 @@ import difflib
 import hashlib
 import json
 import re
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 
