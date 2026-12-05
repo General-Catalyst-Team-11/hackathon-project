@@ -1,6 +1,7 @@
 import {marketGlance} from "./snf-market.js";
 import {icon, STATES} from "/design/icons.js";
 import {severityPill} from "/design/finding-pills.js";
+import {periodLabel, publicRecord, sourceLabels} from "/design/source-labels.js";
 import {$, carePlanAmendments, displayAnnotation, displayName, esc, evidence, list, patientName, pill, planCard, words} from "./portal-ui.js";
 
 const statuses = [
@@ -116,7 +117,7 @@ function parameterValue(item) {
 function measurement(facility, key) {
   const field = parameter(facility, key);
   return `<div>${parameterValue(field)}</div><small class="t-footnote secondary">
-    ${esc(field?.source)}${field?.period ? ` · ${esc(field.period)}` : ""}${key === "adjusted_rn_hours" ? " · Measurement dates not supplied" : ""}
+    ${esc(sourceLabels(field?.source))}${field?.period ? ` · ${esc(periodLabel(field.period))}` : ""}${key === "adjusted_rn_hours" ? " · Measurement dates not supplied" : ""}
   </small>`;
 }
 
@@ -149,7 +150,7 @@ function comparison(profile, data, name, showExcluded, receiving) {
     }]] : []),
   ];
   return `<div class="card"><header class="card-header"><div><h2 class="card-title" id="compare-heading">Compare offers</h2>
-    <p class="card-description">CMS measures are public.</p></div></header>
+    <p class="card-description">${publicRecord}</p></div></header>
     <div class="card-content scroll-area exchange-table-scroll" tabindex="0" role="region" aria-labelledby="compare-heading"><table class="table exchange-table">
       <thead class="table-header"><tr class="table-row"><th class="table-head" scope="col">What to compare</th>${snfs.map((snf) => `<th class="table-head${snf.id === best ? ' exchange-suggested' : ""}" scope="col">
         ${snf.id === best ? statePill("Agent suggested", "suggested") : ""}<p>${esc(snf.name ?? name(snf.id))}</p></th>`).join("")}</tr></thead>
@@ -170,8 +171,8 @@ function risks(profile) {
   const periods = profile.assessment?.recommendations.find((item) => item.periods.staffing)?.periods;
   return `<section><h2 class="group-header">Risks and tasks for handoff</h2><div class="group">${rows.length ? rows.map((item) =>
     `<div class="row"><div class="row-main"><div class="badges">${item.badge}<strong>${esc(displayAnnotation(item.title))}</strong></div><p>${esc(displayAnnotation(item.text))}</p>
-      ${item.evidence.map((e) => `<figure class="evidence"><blockquote class="q">${esc(e.quote)}</blockquote><figcaption class="src">${esc(displayAnnotation(e.source))}
-        ${e.source.startsWith("CMS 4pq5-n9py") ? ` · ${esc(periods?.staffing ?? "Release date not provided")}` : ""}</figcaption></figure>`).join("")}
+      ${item.evidence.map((e) => `<figure class="evidence"><blockquote class="q">${esc(e.quote)}</blockquote><figcaption class="src">${esc(sourceLabels(e.source))}
+        ${e.source.startsWith("CMS 4pq5-n9py") ? ` · ${esc(periodLabel(periods?.staffing) || "Release date not provided")}` : ""}</figcaption></figure>`).join("")}
     </div></div>`).join("") : '<p class="row">No verified risks or tasks in the available assessment.</p>'}</div></section>`;
 }
 
@@ -252,14 +253,14 @@ function personaIndex(profile, data, dictionary, ccn) {
         <select id="persona-facility" class="select">${data.snfs.map((snf) =>
           `<option value="${esc(snf.id)}" ${snf.id === chosen?.id ? "selected" : ""}>${esc(snf.name)}</option>`).join("")}</select></label>` : ""}
       <div class="group">${persona?.parameters.map((item) => `<div class="row" data-parameter="${esc(item.key)}"><div class="row-main">
-        <p class="row-title">${esc(item.label)}</p><p class="row-sub">${esc(displayAnnotation(item.source))} · ${esc(words(item.effect))}</p>
+        <p class="row-title">${esc(item.label)}</p><p class="row-sub">${esc(sourceLabels(item.source))} · ${esc(words(item.effect))}</p>
         ${item.applies_to ? `<p class="t-footnote secondary">${esc(item.applies_to)}</p>` : ""}
-        ${[item.period, ruleText(item)].filter(Boolean).map((line) => `<p class="t-footnote secondary">${esc(line)}</p>`).join("")}
+        ${[periodLabel(item.period), ruleText(item)].filter(Boolean).map((line) => `<p class="t-footnote secondary">${esc(line)}</p>`).join("")}
         ${item.evidence?.length && typeof item.evidence[0] === "object" ? evidence(item.evidence) :
-          item.evidence?.length ? `<p class="t-footnote secondary">${esc(item.evidence.map(displayAnnotation).join(", "))}</p>` : ""}
+          item.evidence?.length ? `<p class="t-footnote secondary">${esc([...new Set(item.evidence.map(sourceLabels))].join(", "))}</p>` : ""}
       </div><div class="row-trail">${parameterValue(item)}</div></div>`).join("") || '<p class="row">No facility persona available.</p>'}</div>
       </section>`).join("")}</div>` : '<p class="card">Loading persona parameters.</p>'}
-    <p class="t-footnote secondary exchange-tools">CMS fields are public with their measurement period or release date.</p>`;
+    <p class="t-footnote secondary exchange-tools">${publicRecord} · Measurement periods or release dates shown where available.</p>`;
 }
 
 export function createExchange(portal) {

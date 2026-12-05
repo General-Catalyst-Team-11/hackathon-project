@@ -1,4 +1,5 @@
 """Handoff Witness tests. All records and calls are SYNTHETIC. The model is stubbed; no network."""
+import contextlib
 import http.client
 import json
 import os
@@ -323,6 +324,17 @@ class WitnessServerTest(unittest.TestCase):
         c.request(method, path, json.dumps(body).encode() if body is not None else None, headers)
         r = c.getresponse()
         return r.status, json.loads(r.read() or b"{}")
+
+    def test_enlace_favicon_is_served(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        with contextlib.closing(conn):
+            conn.request("GET", "/")
+            self.assertIn(b'href="/enlace-icon.png"', conn.getresponse().read())
+            conn.request("GET", "/enlace-icon.png")
+            result = conn.getresponse()
+            self.assertEqual(result.status, 200)
+            self.assertEqual(result.getheader("Content-Type"), "image/png")
+            self.assertTrue(result.read().startswith(b"\x89PNG"))
 
     def test_finalize_requires_approval_and_language_access(self):
         self.call("POST", "/api/turn", {"speaker": "nurse", "text": "Hoy le empezamos ibuprofeno.", "input": "typed"})

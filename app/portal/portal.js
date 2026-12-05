@@ -1,17 +1,21 @@
 import {createHospital} from "./hospital.js";
 import {createSnf} from "./snf.js";
 import {createExchange} from "./exchange.js";
+import {icon} from "/design/icons.js";
 import {$} from "./portal-ui.js";
 import {withAgentThinking} from "/design/agent-thinking.js";
 
-let role = "hospital", facility = "", active = null;
+const workspace = new URLSearchParams(location.search).get("workspace");
+const hospitalLink = workspace === "" || workspace === "legacy" || /^#(?:patient|personas)(?:\/|$)/.test(location.hash);
+let role = hospitalLink ? "hospital" : "snf", facility = hospitalLink ? "" : "335791", active = null;
 let profiles = [], facilities = [], snfProfile = null, snfMarket = null, snfExcluded = [], busy = false;
 const activeProfile = () => profiles.find((item) => item.id === active);
 const sectionStates = new Map();
-const sectionToggle = (section, title, expanded = true) => {
-  const key = `${role}:${section}`;
-  return `<details class="${section}" data-section-toggle="${key}" ${(sectionStates.get(key) ?? expanded) ? "open" : ""}>
-    <summary><h2>${title}</h2></summary>`;
+const sectionToggle = (section, title, expanded = true, collapsible = false) => {
+  const key = `${role}:${section}${collapsible ? `:${active}` : ""}`;
+  const open = sectionStates.get(key) ?? expanded;
+  return `<details class="${section}${collapsible ? " collapsible card" : ""}" data-section-toggle="${key}" ${open ? "open" : ""}>
+    <summary${collapsible ? ` class="collapsible-trigger${section === "snf-offer-actions" ? " button button-default" : ""}" aria-expanded="${open}"` : ""}>${collapsible ? `<span class="chev">${icon("chevron-right")}</span>` : ""}<h2>${title}</h2></summary>`;
 };
 
 async function request(url, body) {
@@ -144,6 +148,11 @@ for (const type of ["click", "input", "change"]) {
     if (type !== "click" || !busy) (exchange.showing() ? exchange : views[role]).events[type]?.(event);
   });
 }
+$("workspace").addEventListener("toggle", ({target}) => {
+  if (target.matches("details.collapsible[data-section-toggle]")) {
+    target.querySelector(":scope > summary").setAttribute("aria-expanded", String(target.open));
+  }
+}, true);
 for (const view of Object.values(views)) view.mount?.();
 exchange.mount();
 if (exchange.agentView()) portal.performAgent(refresh);

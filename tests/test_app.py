@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from app.portal import flow
-from app.portal.server import Handler
+from app.portal.server import Handler, Portal
 from engine import extract, pipeline
 from med_engine.run import run as run_medication
 
@@ -42,11 +42,13 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector(".review-status.badge.review .icon"), "pending review uses shared icon");
     assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
+    assert(stage.textContent.includes("Public record (Mimilabs, real CMS data)"), "plain CMS label");
+    assert(!/4pq5-n9py|fykj-qjee|, processed|\.csv/.test(stage.textContent), "no technical source labels");
     assert(stage.textContent.includes("Infections requiring hospitalization (info only)"), "HAI information label");
     assert(stage.querySelectorAll(".facility-card").length === 3, "planned facility and two alternatives");
     assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "discharge task status");
     assert(!stage.querySelector(".task").textContent.includes("158"), "no day 4 evidence at discharge");
-    assert(!stage.querySelector(".task").textContent.includes("DOC-07"), "no admission evidence at discharge");
+    assert(!stage.querySelector(".task").textContent.includes("Lisinopril on hold."), "no admission evidence at discharge");
     assert(stage.textContent.includes("2.9 miles from Astoria"), "planned facility distance");
     assert(stage.textContent.includes("1.7 miles from Astoria"), "Queens Boulevard distance");
     assert(stage.textContent.includes("0.6 miles from the patient's home"), "New York Center distance");
@@ -75,13 +77,13 @@ const observer = new MutationObserver(() => {
     assert(stage.textContent.includes("Caregiver update missing"), "communication gap");
     assert(stage.textContent.includes("raise bleeding risk"), "medication alert");
     assert(stage.textContent.includes("Engine status: overdue"), "overdue task");
-    assert(stage.querySelector(".task").textContent.includes("DOC-10"), "day 4 task evidence");
+    assert(stage.querySelector(".task").textContent.includes("Lisinopril remains on hold."), "day 4 task evidence");
     stage.querySelector('[data-task="T1"]').click();
     document.querySelector('[data-stage="snf_admission"]').click();
     assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "admission task status");
     assert(stage.querySelector(".task").textContent.includes("The SNF admission orders record the hold without the resume condition."), "admission handoff note");
-    assert(stage.querySelector(".task").textContent.includes("DOC-07"), "admission task evidence");
-    assert(!stage.querySelector(".task").textContent.includes("DOC-10"), "no day 4 evidence at admission");
+    assert(stage.querySelector(".task").textContent.includes("Lisinopril on hold."), "admission task evidence");
+    assert(!stage.querySelector(".task").textContent.includes("Lisinopril remains on hold."), "no day 4 evidence at admission");
     assert(stage.querySelector('[data-placement="335791"]').getAttribute("aria-pressed") === "true", "choice shared across stages");
     document.querySelector('[data-stage="snf_day4"]').click();
     assert(stage.querySelector('[data-task="T1"]').checked, "task completion recorded");
@@ -127,6 +129,96 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chrome or Chromium is required for the app smoke test")
 class AppTest(unittest.TestCase):
+    def test_default_snf_and_collapsed_evaluation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copytree(ROOT / "app/design", root / "design")
+            for asset in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
+                          "exchange.js", "exchange.css", "snf-market.js", "enlace-icon.png", "enlace-logo.png"):
+                shutil.copy(ROOT / "app/portal" / asset, root)
+            with Portal(("127.0.0.1", 0), root / "transfers.json") as seed:
+                recipients = list(seed.profiles.values())
+                ccn = "335791"
+                market = seed.snf_market_view(ccn, recipients)
+                record = next(p for p in recipients if p["patient_id"] == "SYN-003")
+                profile = flow.view(record, ccn)
+            profile.update(exchange_patient=flow.persona_view(record)["patient"],
+                           receipt={"status": "pending", "offer": "fixture"}, marketplace_receipt=True,
+                           can_support="yes", support_reason="Staffing reviewed",
+                           criteria_fit="unknown", criteria_reason="No payer reported",
+                           needs=[{"need": "Care", "offered": "Available", "verdict": "Fits",
+                                   "source": "snf_capabilities_synthetic.csv",
+                                   "evidence": [{"quote": "Original text", "source": "DOC-12"}]}],
+                           snf_next_actions=[{"kind": "ask_hospital", "title": "Ask the hospital", "reason": "No payer",
+                                              "evidence": []}])
+            payload = {"profiles": [profile], "snf_market": market,
+                       "facilities": [{"ccn": ccn, "name": market["name"]}]}
+            script = """
+<script>
+const payload = %s;
+let requested;
+window.fetch = async (url, options) => {
+  if (url.startsWith("/api/portal?")) requested = new URL(url, location.href).searchParams;
+  return new Response(JSON.stringify(options?.method === "POST" ? {} : payload));
+};
+const ready = new MutationObserver(() => {
+  const match = document.querySelector(".snf-market-referral button");
+  if (!match) return;
+  ready.disconnect();
+  document.body.dataset.snfDefault = "landing rendered";
+  if (requested.get("role") !== "snf" || requested.get("facility") !== "335791"
+      || document.querySelector("#facility").selectedOptions[0].textContent !== payload.snf_market.name
+      || !document.querySelector('[data-exchange-role][value=snf]').checked) return;
+  const evaluation = new MutationObserver(() => {
+    const sections = [...document.querySelectorAll("#profile > details.collapsible")];
+    if (!sections.length) return;
+    evaluation.disconnect();
+    document.body.dataset.snfDefault = "evaluation rendered";
+    if (sections.length < 6 || sections.some(section => section.open
+        || section.querySelector("summary").getAttribute("aria-expanded") !== "false")
+        || !document.querySelector(".snf-offer-actions [data-action=reject-transfer]")
+        || document.querySelector("#profile").innerText.includes("Findings use verified source quotes.")
+        || [...document.querySelectorAll("#workspace .button-default")].filter(el => el.getClientRects().length).length !== 1) {
+      document.body.dataset.snfDefault = "invalid collapsed evaluation";
+      return;
+    }
+    const summary = sections[0].querySelector("summary");
+    summary.focus();
+    sections[0].addEventListener("toggle", () => {
+      const quotes = sections[0].querySelector(".table-cell details");
+      quotes.querySelector("summary").click();
+      if (summary.getAttribute("aria-expanded") === "true" && !quotes.querySelector("summary svg")
+          && quotes.querySelector("blockquote").textContent === "Original text"
+          && quotes.querySelector("figcaption").textContent.trim() === "Chart note"
+          && sections[0].innerText.includes("Facility profile")) document.body.dataset.snfDefault = "passed";
+    }, {once: true});
+    setTimeout(() => summary.click(), 0);
+  });
+  evaluation.observe(document.body, {childList: true, subtree: true});
+  setTimeout(() => match.click(), 0);
+});
+ready.observe(document.body, {childList: true, subtree: true});
+</script>
+""" % json.dumps(payload).replace("<", "\\u003c")
+            html = (ROOT / "app/portal/index.html").read_text()
+            (root / "index.html").write_text(html.replace("</body>", script + "</body>"))
+            handler = functools.partial(QuietHandler, directory=root)
+            with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+                worker = threading.Thread(target=server.serve_forever)
+                worker.start()
+                try:
+                    result = subprocess.run(
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
+                         f"--user-data-dir={root / 'profile'}", "--virtual-time-budget=4500", "--dump-dom",
+                         f"http://127.0.0.1:{server.server_port}/"],
+                        check=True, capture_output=True, text=True, timeout=30,
+                    )
+                finally:
+                    server.shutdown()
+                    worker.join()
+        body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
+        self.assertIn('data-snf-default="passed"', body_tag)
+
     def test_transfer_review_sheet_shows_staffing_release(self):
         profile = flow.create("SYN-001", "Test fixture")
         ccn = "335472"
@@ -165,6 +257,13 @@ const rejectError = "Enter a reason for rejecting the transfer. Use up to 2,000 
 window.fetch = async (url, options) => {
   if (options?.body && JSON.parse(options.body).action === "reject-transfer") {
     return new Response(JSON.stringify({error: rejectError}), {status: 400});
+  }
+  if (options?.body && JSON.parse(options.body).action === "draft-plan") {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return new Response(JSON.stringify({receipt: {draft_plan: {reasoning_steps: [
+      {step: "Review referral", detail: "Compare documented needs."},
+      {step: "Review staffing", detail: "Check available staffing."}
+    ]}}}));
   }
   if (url !== "/api/portal/epic-refresh") {
     return new Response(JSON.stringify(url.includes("role=snf") ? payload : hospitalPayload));
@@ -284,8 +383,8 @@ const observer = new MutationObserver(() => {
     step++;
     document.querySelector("[data-action=review-transfer]").click();
     const evidence = [...document.querySelectorAll("#transfer-sheet .src")].find(
-      (item) => item.textContent.includes("CMS 4pq5-n9py"));
-    if (evidence?.textContent.includes(release) && !evidence.textContent.includes("Release date not provided")) {
+      (item) => item.textContent.includes("Public record (Mimilabs, real CMS data)"));
+    if (evidence?.textContent.includes(release) && !/Release date not provided|4pq5-n9py|processed/.test(evidence.textContent)) {
       document.body.dataset.staffingSmoke = "passed";
     }
     document.querySelector("#transfer-sheet").close();
@@ -303,12 +402,14 @@ const observer = new MutationObserver(() => {
     document.querySelector("[data-action=draft-plan]").click();
   } else if (step === 7 && !document.querySelector("#snf-thinking").hidden) {
     const workspace = document.querySelector("#workspace");
+    const thinking = document.querySelector("#snf-thinking");
     if (workspace.inert && workspace.getAttribute("aria-busy") === "true"
-        && document.querySelector("#snf-thinking .thinking-step[data-step=active]")
+        && thinking.querySelector(".thinking-step[data-step=active]")
+        && thinking.textContent.includes("Updating care plan for Central Queens Rehab & Nursing Center using Case Mix Index inference")
         && document.querySelector("#agent-thinking").hidden) {
       document.body.dataset.snfDraftProgress = "passed";
     }
-    step++;
+    if (document.body.dataset.snfDraftProgress === "passed") step++;
   } else if (step === 8 && !document.querySelector("#workspace").inert) {
     observer.disconnect();
     if (document.querySelector("#snf-thinking").hidden && document.querySelector("#agent-thinking").hidden) {
@@ -319,7 +420,7 @@ const observer = new MutationObserver(() => {
 observer.observe(document.body, {childList: true, attributes: true, subtree: true});
 </script>
 """ % (json.dumps(payload).replace("<", "\\u003c"), json.dumps(hospital_payload).replace("<", "\\u003c"),
-       json.dumps(match["periods"]["staffing"]))
+       json.dumps(match["periods"]["staffing"].rsplit(" ", 1)[-1]))
             (root / "index.html").write_text(html.replace("</body>", script + "</body>"))
             handler = functools.partial(QuietHandler, directory=root)
             with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:

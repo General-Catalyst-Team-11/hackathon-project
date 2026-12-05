@@ -30,6 +30,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/ja
           "/design/agent-thinking.js": ("../design/agent-thinking.js", "text/javascript"),
           "/design/icons.js": ("../design/icons.js", "text/javascript"),
           "/design/finding-pills.js": ("../design/finding-pills.js", "text/javascript"),
+          "/design/source-labels.js": ("../design/source-labels.js", "text/javascript"),
           **{f"/samples/{pid}-discharge-packet.json":
              (f"samples/{pid}-discharge-packet.json", "application/json")
              for pid in flow.DEMO_PATIENTS if pid not in flow.EXISTING_PACKETS}}

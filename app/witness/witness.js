@@ -137,7 +137,8 @@ function renderPrep() {
   const label = (id) => items().find((i) => i.id === id)?.label || id;
   const li = (es, en, src) => `<li><p class="es" lang="es">${esc(es)}</p><p class="en">${esc(en)}</p>${src ? `<p class="src">${src}</p>` : ""}</li>`;
   $("brief").innerHTML = li(b.opening[0], b.opening[1]) +
-    b.points.map((p) => li(p.es, p.en, `For: ${esc(label(p.item_id))} · ${esc(p.source)}`)).join("") + li(b.closing[0], b.closing[1]) +
+    b.points.map((p) => li(p.es, p.en, `For: ${esc(label(p.item_id))} · ${p.source?.startsWith("model") ? "Assistant draft" :
+      p.source === "fixed question" ? "Standard question" : "Standard script"}`)).join("") + li(b.closing[0], b.closing[1]) +
     `<li class="note t-footnote secondary">Draft. The Spanish needs a fluent speaker's review. ${b.stats ? `Drafted on-device in ${(b.stats.ms / 1000).toFixed(1)} s.` : "Drafted from templates."}</li>`;
 }
 
@@ -223,14 +224,14 @@ function renderResult() {
         ${tb.missing.map((m) => li(`Missing: ${m}`)).join("")}</ul></div>
       <div class="after"><h3>After the call</h3><ul>
         ${f.diff.resolved.map((r) => li(`${r.id} resolved`)).join("")}
-        ${f.diff.changed.map((r) => li(`${r.id}: ${r.cleared_rule_ids.length ? `Cleared ${r.cleared_rule_ids.join(", ")}. ` : ""}Still open: ${r.remaining_rule_ids.join(", ")}. ${r.explanation}`)).join("")}
+        ${f.diff.changed.map((r) => li(`${r.id}: ${r.cleared_rule_ids.length ? `${r.cleared_rule_ids.length} concern(s) cleared. ` : ""}Still open: ${r.explanation}`)).join("")}
         ${!f.diff.resolved.length && !f.diff.changed.length ? li("No findings resolved") : ""}
         ${li(ta.blocked_by.length ? `Still blocked by ${ta.blocked_by.join(", ")}. Tier ${ta.allowed_tier} remains the allowed setting.` : "No remaining step-down blockers")}
         ${ta.missing.length ? ta.missing.map((m) => li(`Still missing: ${m}`)).join("") : li("Caregiver supervision confirmed by the nurse")}
         ${f.diff.added.map((r) => li(`New: ${r.id} ${r.type}`)).join("")}</ul></div>
     </div>
     <div class="still"><h3>${icon("alert")}Still needs a clinician before any tier change</h3><ul>${f.open_items.map(li).join("") || li("Nothing listed")}</ul></div>
-    <p class="t-footnote secondary">The engine re-verified ${f.facts_added} quote(s) against the call and reran its rules. Saved to ${esc(f.saved_to)}. Source files are unchanged.</p>`;
+    <p class="t-footnote secondary">${f.facts_added} quote(s) were verified against the call before saving to the demo chart. The original chart was not changed.</p>`;
 }
 
 function render() {

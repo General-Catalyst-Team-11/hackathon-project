@@ -1,4 +1,5 @@
-import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, displayAnnotation, esc, evidence, heading, labels, list,
+import {periodLabel} from "/design/source-labels.js";
+import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, cms, displayAnnotation, esc, evidence, heading, labels, list,
   patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar, riskProfile,
   statusBoard, tierLabel, visibleRisks, words} from "./portal-ui.js";
 import {evaluation, facilityScreen, marketLanding, rankMarket, settingsForm} from "./snf-market.js";
@@ -115,7 +116,7 @@ export function createSnf(portal) {
       <label for="snf-draft-reason">SNF note for hospital review (optional)</label>
       <textarea class="textarea" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
       <div class="agent-actions">
-        <button class="button button-default" type="button" data-action="send-plan">${market ? "Send offer with this plan" : "Accept updates &amp; send to hospital"}</button>
+        <button class="button ${market ? "button-outline" : "button-default"}" type="button" data-action="send-plan">${market ? "Send offer with this plan" : "Accept updates &amp; send to hospital"}</button>
         <button class="button button-outline" type="button" data-action="draft-plan">Regenerate draft</button>
         <button class="button button-outline" type="button" data-action="discard-draft">Discard draft</button>
       </div>${market ? '<p class="muted">Sending holds 1 bed. Nothing is placed until the hospital approves.</p>' : ""}</div>`;
@@ -132,9 +133,9 @@ export function createSnf(portal) {
         <label for="snf-draft-reason">Facility notes or staffing rationale (optional)</label>
         <textarea class="textarea" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
         <div class="agent-actions">
-          <button class="button button-default" type="button" data-action="draft-plan">Generate updated care plan</button>
+          <button class="button ${market ? "button-outline" : "button-default"}" type="button" data-action="draft-plan">Generate updated care plan</button>
           <button class="button button-outline" type="button" data-action="review-transfer">Review and accept transfer</button>
-        </div>`) : `<div class="agent-actions"><button class="button button-default" type="button" data-action="review-transfer">Review and accept transfer</button></div>`}
+        </div>`) : `<div class="agent-actions"><button class="button ${market ? "button-outline" : "button-default"}" type="button" data-action="review-transfer">Review and accept transfer</button></div>`}
       <label for="rejection-note">Reason for rejection (required to reject)</label>
       <textarea class="textarea" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
       <button class="button ${market ? "button-secondary" : "button-outline"}" type="button" data-action="reject-transfer">${market ? "Decline with a reason" : "Reject transfer"}</button>
@@ -145,20 +146,21 @@ export function createSnf(portal) {
 
   function snfCarePlan(profile) {
     const {receipt} = profile;
+    const market = !portal.legacy && portal.snfMarket;
     return `<section class="panel card agent" aria-labelledby="snf-plan">
       <h3 id="snf-plan">Review and amend the care plan</h3>
       <p class="agent-message"><strong>Assistant:</strong> Write your synthesis of the risks you want to discuss with the hospital nurse. I can draft a call script from your notes.</p>
       <label for="risk-synthesis">Your synthesis of the risks</label>
       <textarea class="textarea" id="risk-synthesis" maxlength="2000" rows="3">${esc(draftValue(profile, "risk-synthesis", receipt.synthesis))}</textarea>
-      <button class="button ${receipt.script ? "button-outline" : "button-default"}" type="button" data-action="draft-call">Draft call script</button>
+      <button class="button ${receipt.script || market ? "button-outline" : "button-default"}" type="button" data-action="draft-call">Draft call script</button>
       ${actionError("draft-call")}
       ${receipt.script ? `<div class="agent-message"><strong>Assistant · Draft call script</strong><p>${esc(receipt.script)}</p></div>
         ${receipt.call_done ? pill("Call recorded as done", "confirmed", "check") :
-          `<button class="button button-default" type="button" data-action="finish-call">Mark call done</button>
+          `<button class="button ${market ? "button-outline" : "button-default"}" type="button" data-action="finish-call">Mark call done</button>
           ${actionError("finish-call")}`}` : ""}
       ${receipt.call_done ? `<label for="amendment-note">Agreed care-plan amendment</label>
         <textarea class="textarea" id="amendment-note" maxlength="2000" rows="3">${esc(draftValue(profile, "amendment-note"))}</textarea>
-        <button class="button button-default" type="button" data-action="amend-plan">Record amendment</button>
+        <button class="button ${market ? "button-outline" : "button-default"}" type="button" data-action="amend-plan">Record amendment</button>
         ${actionError("amend-plan")}` : ""}
       ${receipt.amendments?.length ? `<h4>Amendments shared with the hospital</h4>${list(receipt.amendments)}` : ""}
     </section>`;
@@ -187,7 +189,7 @@ export function createSnf(portal) {
     return `<details class="panel card" data-section-toggle="snf:facility-profile">
       <summary><strong>Facility profile &amp; Case Mix settings · ${esc(sp.facility_name)}</strong>
         (CMS Case-Mix Ratio: ${sp.cms_case_mix_ratio != null ? esc(sp.cms_case_mix_ratio) : "n/a"}, NYC metro median ${esc(sp.metro_cmi_median)})</summary>
-      <p class="citation">CMS staffing data (CMS 4pq5-n9py · ${esc(sp.cms_period || "Release date not provided")} · Adjusted RN hours/resident/day: ${esc(sp.adjusted_rn_hours ?? "n/a")}). Editable fields below are SNF-managed operational preferences used by the placement assistant to evaluate patient fit and care-plan alterations.</p>
+      <p class="citation">${cms("4pq5-n9py")} · ${esc(periodLabel(sp.cms_period) || "Release date not provided")} · Adjusted RN hours/resident/day: ${esc(sp.adjusted_rn_hours ?? "n/a")}. Editable fields below are SNF-managed operational preferences used by the placement assistant to evaluate patient fit and care-plan alterations.</p>
       <div class="stack">
         <label class="field">Target Case Mix band
           <input class="input" id="snf-target-cmi" maxlength="1000" value="${esc(sp.target_cmi_band || "")}"></label>
@@ -247,6 +249,10 @@ export function createSnf(portal) {
     const accepted = profile.receipt?.status === "accepted";
     const provisional = profile.receipt?.status === "provisional";
     const market = !portal.legacy && portal.snfMarket;
+    const evalToggle = (section, title) => sectionToggle(section, title, false, true);
+    const section = market ? evalToggle : sectionToggle;
+    const wrap = (key, title, body) => market && body ?
+      `${evalToggle(key, title)}<div class="collapsible-content">${body}</div></details>` : body;
     if (receiptSection(profile) === "closed") {
       return `<section id="profile" class="panel card" data-patient="${esc(profile.id)}" tabindex="-1">
         <h2>${esc(patientName(profile))}</h2>${pill(offerLabels[profile.receipt.status], "critical", "dash")}
@@ -255,15 +261,15 @@ export function createSnf(portal) {
     return `<section id="profile" data-patient="${esc(profile.id)}" tabindex="-1">
         <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${market && !accepted && !provisional ? "Can we take " : ""}${esc(patientName(profile))}${market && !accepted && !provisional ? "?" : ""}</h2><p>${esc(facilityName(facility))}</p></div>
           ${portal.legacy ? "" : `<a class="button ${provisional && !market ? "button-default" : "button-ghost"}" href="#patient/${encodeURIComponent(profile.id)}">View placement profile</a>`}</header>
-        ${market ? evaluation(profile) : ""}
-        ${assessmentNotice(profile)}
-        ${market ? riskProfile(profile, accepted, sectionToggle, true) : ""}
-        ${sectionToggle("placement", "SNF Placement")}${placementTier(profile, accepted, true)}</details>
-        ${profile.receipt?.status === "pending" ? snfReview(profile) : ""}
-        ${profile.receipt?.plan ? planCard(profile.receipt.plan, facilityName(facility)) : ""}
-        ${placementLog(profile, facilityName)}
-        ${market ? "" : riskProfile(profile, accepted, sectionToggle, true)}
-        ${accepted ? snfCarePlan(profile) : ""}
+        ${market ? evaluation(profile, evalToggle) : ""}
+        ${!market || profile.assessment.limits.length ? assessmentNotice(profile) : ""}
+        ${market ? riskProfile(profile, accepted, section, true) : ""}
+        ${section("placement", "SNF Placement")}${placementTier(profile, accepted, true)}</details>
+        ${profile.receipt?.status === "pending" ? wrap("snf-offer-actions", "Review plan, send offer or decline", snfReview(profile)) : ""}
+        ${profile.receipt?.plan ? wrap("snf-sent-plan", "Transfer plan", planCard(profile.receipt.plan, facilityName(facility))) : ""}
+        ${wrap("snf-messages", "Placement agent messages", placementLog(profile, facilityName))}
+        ${market ? "" : riskProfile(profile, accepted, section, true)}
+        ${accepted ? wrap("snf-amend-plan", "Review and amend the care plan", snfCarePlan(profile)) : ""}
       </section>`;
   }
 

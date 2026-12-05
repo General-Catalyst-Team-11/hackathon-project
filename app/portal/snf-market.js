@@ -1,4 +1,5 @@
-import {$, displayAnnotation, esc, evidence, patientName, pill} from "./portal-ui.js";
+import {periodLabel, publicRecord as publicRecordLabel, sourceLabels} from "/design/source-labels.js";
+import {$, cms, displayAnnotation, esc, evidence, patientName, pill} from "./portal-ui.js";
 
 const supportOrder = {yes: 0, with_plan: 1, gap: 2, no: 3};
 const criteriaOrder = {yes: 0, unknown: 1, watch: 2, no: 3};
@@ -127,26 +128,25 @@ export function marketLanding(facility, profiles, excluded, active, filter, sect
   </div>${marketRail(facility, profiles, active)}</div>`;
 }
 
-export function evaluation(profile) {
+export function evaluation(profile, sectionToggle) {
   const rows = profile.needs;
   if (!rows) return "";
-  return `<div class="snf-evaluation-grid">
-    <div class="scroll-area snf-needs card" role="region" aria-label="Needs compared with facility capabilities" tabindex="0">
+  return `${sectionToggle("snf-evaluation-needs", "Needs and facility fit")}
+    <div class="collapsible-content scroll-area snf-needs" role="region" aria-label="Needs compared with facility capabilities" tabindex="0">
       <table class="table"><thead><tr>${["Patient needs", "What we offer", "Source", "Verdict"].map((item) =>
         `<th class="table-head" scope="col">${item}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr class="table-row">
           <th class="table-cell" scope="row">${esc(row.need)}</th><td class="table-cell">${esc(row.offered || "Not reported")}</td>
-          <td class="table-cell">${esc(displayAnnotation(row.source))}${evidence(row.evidence)}</td>
+          <td class="table-cell">${esc(sourceLabels(row.source))}${evidence(row.evidence)}</td>
           <td class="table-cell">${row.verdict === "Fits" ? known("Fits") : status(row.verdict)}</td></tr>`).join("")}</tbody></table>
-    </div>
-    <aside class="card snf-market-agent"><h3>Placement agent</h3><div class="alert info">${supportBadge(profile)}
+    </div></details>
+    ${sectionToggle("snf-market-agent", "Placement agent")}<div class="collapsible-content"><div class="alert info">${supportBadge(profile)}
       <p>${esc(displayAnnotation(profile.support_reason))}</p></div>
-      ${profile.snf_next_actions?.length ? `<h4>Next best actions</h4><div class="group">
+      <p class="muted">The agent suggests; you decide. Nothing is sent outside the portal.</p></div></details>
+    ${profile.snf_next_actions?.length ? `${sectionToggle("snf-next-actions", "Next best actions")}<div class="group collapsible-content">
         ${profile.snf_next_actions.map((action) => `<div class="row"><div class="row-main"><strong>${esc(action.title)}</strong>
           <small>${esc(action.reason)}</small>${evidence(action.evidence)}
           ${action.kind === "update_beds" ? '<button type="button" class="button button-link" data-action="update-beds">Open our criteria</button>' : ""}
-        </div></div>`).join("")}</div>` : ""}
-      <p class="muted">The agent suggests; you decide. Nothing is sent outside the portal.</p></aside>
-  </div>`;
+        </div></div>`).join("")}</div></details>` : ""}`;
 }
 
 const numField = (id, val) => `<input class="input" id="${id}" type="number" min="0" max="9999" step="1" value="${esc(val ?? "")}">`;
@@ -161,8 +161,8 @@ export function facilityScreen(facility) {
     ${facility.beds_stale ? `<div class="alert review"><strong>Beds last reported: ${esc(bedDate(facility))}</strong>
       <p>Confirm the open bed count for today.</p></div>` : ""}
     <div class="snf-persona-grid">
-      <section><h2>Public record</h2><dl class="card group">
-        ${publicRecord.map((item) => `<div class="row"><dt class="row-main"><strong>${esc(item.label)}</strong><small>${esc(item.source)} · ${esc(item.period)}</small></dt>
+      <section><h2>${publicRecordLabel}</h2><dl class="card group">
+        ${publicRecord.map((item) => `<div class="row"><dt class="row-main"><strong>${esc(item.label)}</strong><small>${cms(item.source.startsWith("CMS fykj-qjee") ? "fykj-qjee" : "4pq5-n9py")} · ${esc(periodLabel(item.period))}</small></dt>
           <dd>${item.value == null ? "Not reported" : esc(`${item.value}${item.unit}`)}${item.comparison ? `<small>${esc(item.comparison)}</small>` : ""}</dd></div>`).join("")}
       </dl></section>
       <section><h2>What we offer</h2><div class="card group">
