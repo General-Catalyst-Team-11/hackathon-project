@@ -1,9 +1,21 @@
-import {$, assessmentNotice, esc, evidence, heading, labels, list,
-  patientName, pill, placementLog, placementTier, planCard, riskProfile, tierLabel, visibleRisks, words} from "./portal-ui.js";
+import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, esc, evidence, heading, labels, list,
+  patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar, riskProfile,
+  statusBoard, tierLabel, visibleRisks, words} from "./portal-ui.js";
 
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
   plan_denied: "Plan denied by hospital", placed_elsewhere: "Placed elsewhere", withdrawn: "Withdrawn", rejected: "Rejected"};
 const draftFields = {"reject-transfer": "rejection-note", "draft-call": "risk-synthesis", "amend-plan": "amendment-note"};
+const receiptActions = ["reject-transfer", "draft-call", "finish-call", "amend-plan"];
+const actionError = (action) => `<p class="receiving-error" id="${action}-error" role="alert"></p>`;
+const receivingSections = [
+  ["needs-review", "Needs review", "needs_review"],
+  ["awaiting-approval", "Plan proposed · Awaiting hospital approval", "next"],
+  ["admitted", "Admitted", "confirmed"],
+  ["closed", "Declined/closed", "not_discussed"],
+];
+const receiptSection = ({receipt}) => ({
+  pending: "needs-review", provisional: "awaiting-approval", accepted: "admitted",
+})[receipt?.status] ?? "closed";
 
 export function createSnf(portal) {
   const {perform, mutate, refresh, switchTo, activeProfile, facilityName, sectionToggle} = portal;
@@ -29,6 +41,7 @@ export function createSnf(portal) {
       <label for="rejection-note">Reason for rejection (required to reject)</label>
       <textarea class="textarea" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
       <button class="button button-outline" type="button" data-action="reject-transfer">Reject transfer</button>
+      ${actionError("reject-transfer")}
     </section>`;
   }
 
@@ -40,46 +53,62 @@ export function createSnf(portal) {
       <label for="risk-synthesis">Your synthesis of the risks</label>
       <textarea class="textarea" id="risk-synthesis" maxlength="2000" rows="3">${esc(draftValue(profile, "risk-synthesis", receipt.synthesis))}</textarea>
       <button class="button ${receipt.script ? "button-outline" : "button-default"}" type="button" data-action="draft-call">Draft call script</button>
+      ${actionError("draft-call")}
       ${receipt.script ? `<div class="agent-message"><strong>Assistant · Draft call script</strong><p>${esc(receipt.script)}</p></div>
         ${receipt.call_done ? pill("Call recorded as done", "confirmed", "check") :
-          '<button class="button button-outline" type="button" data-action="finish-call">Mark call done</button>'}` : ""}
+          `<button class="button button-default" type="button" data-action="finish-call">Mark call done</button>
+          ${actionError("finish-call")}`}` : ""}
       ${receipt.call_done ? `<label for="amendment-note">Agreed care-plan amendment</label>
         <textarea class="textarea" id="amendment-note" maxlength="2000" rows="3">${esc(draftValue(profile, "amendment-note"))}</textarea>
-        <button class="button button-outline" type="button" data-action="amend-plan">Record amendment</button>` : ""}
+        <button class="button button-default" type="button" data-action="amend-plan">Record amendment</button>
+        ${actionError("amend-plan")}` : ""}
       ${receipt.amendments?.length ? `<h4>Amendments shared with the hospital</h4>${list(receipt.amendments)}` : ""}
     </section>`;
   }
 
   function roster(items) {
-    if (!items.length) return '<p class="empty">No transfers for this facility.</p>';
+    if (!items.length) return '<p class="empty">No transfers in this status.</p>';
     return `<div class="roster group">${items.map((item) => {
       const accepted = item.receipt?.status === "accepted";
       const status = item.receipt?.plan?.status === "approved" ? "Approved by hospital" :
         offerLabels[item.receipt?.status] || (item.seen ? "Awaiting decision" : "New");
       const fit = item.receiving_fit;
-      return `<button type="button" class="row profile-link inbox-referral" data-open="${esc(item.id)}"${portal.active === item.id ? ' aria-current="true"' : ""}>
+      const closed = receiptSection(item) === "closed";
+      return `<button type="button" class="row profile-link inbox-referral" data-open="${esc(item.id)}" aria-controls="patient-sidebar"${portal.active === item.id ? ' aria-current="true"' : ""}>
         <span class="row-main"><strong class="row-title">${esc(patientName(item))}</strong><small class="row-sub">${esc(item.patient_id)} · ${esc(labels[item.stage])}
           ${item.referral ? ` · ${esc(item.referral.hospital)}` : ""}</small></span>
-        ${pill(status, accepted ? "confirmed" : "review", accepted ? "check" : "clock")}
-        ${fit ? `<span class="row-sub fit-reasons"><strong>Fit score: ${esc(fit.score)}</strong> · ${esc(fit.reasons.join(" · "))}</span>` : ""}
+        ${pill(status, accepted ? "confirmed" : closed ? "critical" : "review", accepted ? "check" : closed ? "dash" : "clock")}
+        ${fit ? `<span class="row-sub fit-reasons"><strong>Fit score: ${esc(fit.score)}</strong>${fit.reasons.length ? ` · ${esc(fit.reasons.join(" · "))}` : ""}</span>` : ""}
       </button>`;
     }).join("")}</div>`;
   }
 
   function snf(profile) {
     const {profiles, facility, facilities} = portal;
-    const accepted = profile?.receipt?.status === "accepted";
-    const provisional = profile?.receipt?.status === "provisional";
-    const closed = profile && !["pending", "provisional", "accepted"].includes(profile.receipt?.status);
+    const actionable = profile && ["pending", "accepted"].includes(profile.receipt?.status);
+    const ranked = [...profiles].sort((a, b) => (b.receiving_fit?.score ?? -1) - (a.receiving_fit?.score ?? -1)
+      || a.patient_id.localeCompare(b.patient_id));
     return `${heading("Receiving care team", "SNF transfer inbox", "Review incoming transfers, decide whether to accept, and coordinate the care plan.")}
       <section class="panel card">
-        <div class="inbox-toolbar"><label for="facility">Receiving facility</label><select class="select" id="facility">
+        <div class="inbox-toolbar"><label class="label" for="facility">Receiving facility</label><select class="select" id="facility">
           <option value="">Choose facility</option>${facilities.map((item) => `<option value="${esc(item.ccn)}" ${facility === item.ccn ? "selected" : ""}>${esc(item.name)}</option>`).join("")}
-          </select><button class="button button-outline" type="button" data-action="refresh">Refresh inbox</button></div>
-        ${facility ? roster(profiles) : '<p class="empty">Choose a facility to see its assigned transfers.</p>'}
+          </select><button class="button ${actionable ? "button-outline" : "button-default"}" type="button" data-action="refresh">Refresh inbox</button></div>
+        ${facility ? "" : '<p class="empty">Choose a facility to see its assigned transfers.</p>'}
       </section>
-      ${closed ? `<section id="profile" class="panel card" tabindex="-1"><h2>${esc(patientName(profile))}</h2>
-        <p>${esc(offerLabels[profile.receipt.status])}</p>${profile.receipt.reason ? `<p>${esc(profile.receipt.reason)}</p>` : ""}</section>` : profile ? `<section id="profile" tabindex="-1">
+      ${facility ? patientLayout(statusBoard("receiving-board", receivingSections, ranked, receiptSection, roster,
+        sectionToggle), profile, "Receiving actions", snfProfile) : ""}`;
+  }
+
+  function snfProfile(profile) {
+    const {facility} = portal;
+    const accepted = profile.receipt?.status === "accepted";
+    const provisional = profile.receipt?.status === "provisional";
+    if (receiptSection(profile) === "closed") {
+      return `<section id="profile" class="panel card" data-patient="${esc(profile.id)}" tabindex="-1">
+        <h2>${esc(patientName(profile))}</h2>${pill(offerLabels[profile.receipt.status], "critical", "dash")}
+        ${profile.receipt.reason ? `<p>${esc(profile.receipt.reason)}</p>` : ""}</section>`;
+    }
+    return `<section id="profile" data-patient="${esc(profile.id)}" tabindex="-1">
         <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(facility))}</p></div></header>
         ${assessmentNotice(profile)}
         ${sectionToggle("placement", "SNF Placement")}${placementTier(profile, accepted, true)}</details>
@@ -88,7 +117,7 @@ export function createSnf(portal) {
         ${placementLog(profile, facilityName)}
         ${riskProfile(profile, accepted, sectionToggle, true)}
         ${accepted ? snfCarePlan(profile) : ""}
-      </section>` : ""}`;
+      </section>`;
   }
 
   function showTransferReview() {
@@ -137,7 +166,7 @@ export function createSnf(portal) {
           return activeProfile()?.receipt?.status === "provisional"
             ? "Draft sent for hospital review. Placement is not yet approved." : "Transfer accepted.";
         });
-        $("profile")?.focus();
+        $("profile")?.focus({preventScroll: true});
       } catch (error) {
         $("transfer-sheet-message").textContent = error.message;
         if (error.status === 409) {
@@ -166,7 +195,9 @@ export function createSnf(portal) {
         }
         portal.active = open;
         await refresh();
-      }).then(() => $("profile")?.focus());
+      }).then(() => $("profile")?.focus({preventScroll: true}));
+    } else if (action === "close-sidebar") {
+      closePatientSidebar(portal);
     } else if (review) {
       perform(async () => {
         await mutate("review", {key: review, status});
@@ -184,7 +215,6 @@ export function createSnf(portal) {
           else snfGuides.add(key);
           return;
         }
-        const receiptActions = ["reject-transfer", "draft-call", "finish-call", "amend-plan"];
         if (receiptActions.includes(action)) {
           const profile = activeProfile();
           const receipt = profile?.receipt;
@@ -202,7 +232,7 @@ export function createSnf(portal) {
         await mutate(action, {stage: button.dataset.stage});
         await refresh();
         return "New documents assessed.";
-      }).then(() => {
+      }, "", receiptActions.includes(action) ? `${action}-error` : undefined).then(() => {
         if (action === "snf-guide") document.querySelector("[data-action=snf-guide]")?.focus();
       });
     }
@@ -235,6 +265,8 @@ export function createSnf(portal) {
     render: snf,
     events: {click, input, change},
     mount,
+    beforeRender: capturePatientSidebar,
+    afterRender: restorePatientSidebar,
     requestFields: (profile) => ({offer: profile?.receipt?.offer}),
     glance() {
       if (!portal.facility) return;
