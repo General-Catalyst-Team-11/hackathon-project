@@ -26,15 +26,22 @@ def _d(s):
     return date.fromisoformat(s[:10])
 
 
-_GENERIC = {"new", "medication", "medications", "order", "started", "stopped", "change", "changes", "with", "from", "that", "this", "patient"}
+_GENERIC = {"new", "medication", "medications", "meds", "order", "started", "stopped", "change", "changes", "with", "from", "that", "this",
+            "patient", "elevated", "increased", "decreased", "high", "worse", "improved",
+            "daily", "twice", "hours", "needed", "dose", "tablet"}
+_DOSE = re.compile(r"\d+(\.\d+)?(mg|mcg|g|ml|units?|meq|mmol|h|hrs?|hours?|d|days?|wks?|weeks?|min|mins|x)?")
 
-
-_ABBREV = {"bp": "pressure", "hr": "heart", "o2": "oxygen", "pt": "therapy", "ot": "therapy", "meds": "medication"}
+_PHRASES = {"blood pressure": "bp", "heart rate": "hr", "oxygen": "o2", "physical therapy": "pt", "occupational therapy": "ot"}
+_ABBREV = set(_PHRASES.values())
 
 
 def _keywords(text):
-    words = re.findall(r"[a-z0-9]+", (text or "").lower())
-    return {_ABBREV.get(w, w) for w in words if w in _ABBREV or (len(w) >= 4 and w.isalpha() and w not in _GENERIC)}
+    t = re.sub(r"(?<=[a-z0-9])-(?=[a-z0-9])", "", (text or "").lower())
+    t = re.sub(r"\b(by|per) mouth\b", " ", t)
+    for phrase, abbr in _PHRASES.items():
+        t = re.sub(rf"\b{phrase}\b", f" {abbr} ", t)
+    words = re.findall(r"[a-z0-9]+", t)
+    return {w for w in words if w in _ABBREV or (len(w) >= 4 and not _DOSE.fullmatch(w) and w not in _GENERIC)}
 
 
 def _mentions(comm, words):
