@@ -39,16 +39,24 @@ export function placementLog(profile, facilityName) {
       <p>${esc(message)}</p></div></li>`).join("")}</ol></section>`;
 }
 
-export function planCard(plan, receivingName, actions = "") {
+export function planCard(plan, receivingName, actions = "", options = {}) {
   const approved = plan.status === "approved";
+  const snfDraft = Boolean(options.snfDraft);
   const careItems = plan.care_plan_items ?? [];
   const missing = plan.missing_information ?? [];
   const provenance = plan.source === "llm"
     ? pill(`SNF assistant draft · ${plan.model || "LLM"}`, "suggested", "info")
     : "";
-  return `<section class="panel card"><h3>${approved ? "Approved care plan" : "Adapted care plan"} · ${esc(receivingName)}</h3>
-    <div class="badges">${pill(approved ? "Approved" : "Draft pending clinician sign-off", approved ? "confirmed" : "review", approved ? "check" : "clock")}${provenance}</div>
+  const statusPill = snfDraft
+    ? pill("SNF review · Not yet sent to hospital", "review", "clock")
+    : pill(approved ? "Approved" : "Draft pending clinician sign-off", approved ? "confirmed" : "review", approved ? "check" : "clock");
+  const title = snfDraft
+    ? `Draft adapted care plan · ${esc(receivingName)}`
+    : `${approved ? "Approved care plan" : "Adapted care plan"} · ${esc(receivingName)}`;
+  return `<section class="panel card"><h3>${title}</h3>
+    <div class="badges">${statusPill}${provenance}</div>
     ${plan.summary ? `<p>${esc(plan.summary)}</p>` : ""}
+    ${plan.snf_note ? `<p><strong>Receiving SNF note:</strong> ${esc(plan.snf_note)}</p>` : ""}
     ${careItems.length ? `<div class="group">${careItems.map((item) => `<div class="evidence" data-state="suggested">
       <p><strong>${esc(words(item.area))} · ${esc(item.owner)} (${esc(item.timing)})</strong></p>
       <p>${esc(item.action)}</p>${evidence(item.evidence)}</div>`).join("")}</div>` : ""}

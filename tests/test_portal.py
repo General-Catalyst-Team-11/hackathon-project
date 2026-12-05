@@ -760,3 +760,67 @@ class PortalTest(unittest.TestCase):
 
         self.run_marketplace(check_nonblocking)
 
+    def test_snf_two_step_draft_review_and_send_to_hospital(self):
+        def exercise(request):
+            sent = request(payload={"action": "send-marketplace", "id": "SYN-001", "role": "hospital"})
+            offer = sent["marketplace"]["offer"]
+            calls = []
+
+            def fake_adapt(match, **kwargs):
+                calls.append(match["ccn"])
+                return {
+                    "status": "draft",
+                    "source": "llm",
+                    "model": "mock-snf-model",
+                    "summary": f"Adapted plan for {match['name']}.",
+                    "adjustments": [],
+                    "care_plan_items": [{
+                        "area": "monitoring",
+                        "action": "Assign RN for q12h Tier 1 checks.",
+                        "owner": "Receiving SNF RN",
+                        "timing": "Every 12 hours",
+                        "evidence": [],
+                    }],
+                    "missing_information": ["Confirm family phone interpreter on admission."],
+                }
+
+            with patch("app.portal.server.placement_agent.adapt", side_effect=fake_adapt):
+                drafted = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                           "facility": "335472", "offer": offer, "reason": "RN assigned."})
+                self.assertEqual(drafted["receipt"]["status"], "pending")
+                self.assertEqual(drafted["receipt"]["draft_plan"]["source"], "llm")
+                # Hospital does not see provisional draft yet while SNF is still reviewing.
+                hospital_before = next(p for p in request()["profiles"] if p["id"] == "SYN-001")
+                self.assertEqual(hospital_before["discharge_status"], "tasks_pending_from_snf_nurse")
+                self.assertEqual(hospital_before["marketplace"]["offers"]["335472"]["status"], "pending")
+
+                # Discarding clears the draft and prevents use_draft send.
+                discarded = request(payload={"action": "discard-draft", "id": "SYN-001", "role": "snf",
+                                             "facility": "335472", "offer": offer})
+                self.assertNotIn("draft_plan", discarded["receipt"])
+                request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                 "facility": "335472", "offer": offer, "use_draft": True}, expect=409)
+
+                # Regenerate draft, then send reviewed draft to hospital without calling LLM again.
+                request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
+                                 "facility": "335472", "offer": offer, "reason": "RN assigned."})
+                self.assertEqual(len(calls), 2)
+                pushed = request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                          "facility": "335472", "offer": offer, "reason": "Confirmed by charge RN.",
+                                          "use_draft": True})
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(pushed["receipt"]["status"], "provisional")
+                self.assertNotIn("draft_plan", pushed["receipt"])
+                self.assertTrue(pushed["receipt"]["plan"]["snf_reviewed"])
+                self.assertEqual(pushed["receipt"]["plan"]["snf_note"], "Confirmed by charge RN.")
+
+                # Hospital now sees the provisional plan and can approve it.
+                hospital_after = next(p for p in request()["profiles"] if p["id"] == "SYN-001")
+                self.assertEqual(hospital_after["discharge_status"], "awaiting_snf_placement")
+                approved = request(payload={"action": "approve-plan", "id": "SYN-001", "role": "hospital",
+                                            "ccn": "335472", "offer": offer})
+                self.assertEqual(approved["discharge_status"], "placed_in_snf")
+                self.assertEqual(approved["receipt"]["plan"]["status"], "approved")
+
+        self.run_marketplace(exercise)
+

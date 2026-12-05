@@ -3,7 +3,13 @@ import {$, assessmentNotice, esc, evidence, heading, labels, list,
 
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
   plan_denied: "Plan denied by hospital", placed_elsewhere: "Placed elsewhere", withdrawn: "Withdrawn", rejected: "Rejected"};
-const draftFields = {"reject-transfer": "rejection-note", "draft-call": "risk-synthesis", "amend-plan": "amendment-note"};
+const draftFields = {
+  "reject-transfer": "rejection-note",
+  "draft-call": "risk-synthesis",
+  "amend-plan": "amendment-note",
+  "draft-plan": "snf-draft-reason",
+  "send-plan": "snf-draft-reason",
+};
 
 export function createSnf(portal) {
   const {perform, mutate, refresh, switchTo, activeProfile, facilityName, sectionToggle} = portal;
@@ -17,15 +23,32 @@ export function createSnf(portal) {
     const {receipt, assessment} = profile;
     const expanded = snfGuides.has(receipt.offer || profile.id);
     const guidance = assessment.snf_guidance;
+    const marketplace = Boolean(profile.marketplace_receipt);
+    const draft = receipt.draft_plan;
+    const draftNote = draftValue(profile, "snf-draft-reason", receipt.draft_reason || "");
+    const draftActions = `<div class="plan-decisions">
+      <label for="snf-draft-reason">SNF note for hospital review (optional)</label>
+      <textarea class="input" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
+      <div class="agent-actions">
+        <button class="btn btn-filled" type="button" data-action="send-plan">Accept updates &amp; send to hospital</button>
+        <button class="btn btn-tinted" type="button" data-action="draft-plan">Regenerate draft</button>
+        <button class="btn btn-tinted" type="button" data-action="discard-draft">Discard draft</button>
+      </div></div>`;
     return `<section class="panel card agent" aria-labelledby="snf-guide">
       <h3 id="snf-guide">Placement assistant · Receiving review</h3>
-      <p class="agent-message"><strong>Assistant:</strong> Review this transfer's risks and staffing needs. You decide whether the facility can accept.</p>
+      <p class="agent-message"><strong>Assistant:</strong> Review this transfer's risks and staffing needs. ${marketplace ? "Generate an updated care plan tailored to this facility, review the draft, then decide whether to send it to the hospital or reject." : "You decide whether the facility can accept."}</p>
       <button class="btn btn-tinted" type="button" data-action="snf-guide" data-key="${esc(receipt.offer || profile.id)}" aria-expanded="${expanded}">
         ${expanded ? "Hide review guidance" : "Help me review this transfer"}</button>
       ${expanded ? `<div class="agent-message" role="status"><strong>Assistant:</strong> ${esc(guidance.question)}
         ${guidance.risks.length ? list(guidance.risks) : "<p>No risks were flagged in the available assessment.</p>"}
         ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
-      <div class="agent-actions"><button class="btn btn-filled" type="button" data-action="review-transfer">Review and accept transfer</button></div>
+      ${marketplace ? (draft ? planCard(draft, facilityName(portal.facility), draftActions, {snfDraft: true}) : `
+        <label for="snf-draft-reason">Facility notes or staffing rationale (optional)</label>
+        <textarea class="input" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
+        <div class="agent-actions">
+          <button class="btn btn-filled" type="button" data-action="draft-plan">Generate updated care plan</button>
+          <button class="btn btn-tinted" type="button" data-action="review-transfer">Review and accept transfer</button>
+        </div>`) : `<div class="agent-actions"><button class="btn btn-filled" type="button" data-action="review-transfer">Review and accept transfer</button></div>`}
       <label for="rejection-note">Reason for rejection (required to reject)</label>
       <textarea class="input" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
       <button class="btn btn-tinted" type="button" data-action="reject-transfer">Reject transfer</button>
@@ -183,6 +206,29 @@ export function createSnf(portal) {
           if (snfGuides.has(key)) snfGuides.delete(key);
           else snfGuides.add(key);
           return;
+        }
+        if (action === "draft-plan" || action === "discard-draft" || action === "send-plan") {
+          const profile = activeProfile();
+          const receipt = profile?.receipt;
+          if (!receipt) throw Error("Reopen the current transfer.");
+          const reason = $("snf-draft-reason")?.value ?? "";
+          if (action === "draft-plan") {
+            await mutate("draft-plan", {offer: receipt.offer, reason});
+            await refresh();
+            return "Updated care plan draft ready for SNF review. Not yet sent to the hospital.";
+          }
+          if (action === "discard-draft") {
+            await mutate("discard-draft", {offer: receipt.offer});
+            const drafts = snfDrafts.get(draftKey(profile));
+            if (drafts) delete drafts["snf-draft-reason"];
+            await refresh();
+            return "Draft discarded.";
+          }
+          await mutate("accept-transfer", {offer: receipt.offer, reason, use_draft: true});
+          const drafts = snfDrafts.get(draftKey(profile));
+          if (drafts) delete drafts["snf-draft-reason"];
+          await refresh();
+          return "Updated care plan sent to the hospital for review and approval.";
         }
         const receiptActions = ["reject-transfer", "draft-call", "finish-call", "amend-plan"];
         if (receiptActions.includes(action)) {

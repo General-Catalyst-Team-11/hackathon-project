@@ -217,7 +217,10 @@ class Handler(BaseHTTPRequestHandler):
         }, sort_keys=True)
 
     def draft_marketplace_plan(self, request):
-        if request.get("role") != "snf" or request.get("action") != "accept-transfer":
+        action = request.get("action")
+        if request.get("role") != "snf" or action not in ("draft-plan", "accept-transfer"):
+            return None
+        if action == "accept-transfer" and request.get("use_draft"):
             return None
         key, ccn = request.get("id"), request.get("facility")
         reason = request.get("reason", "")
@@ -306,11 +309,12 @@ class Handler(BaseHTTPRequestHandler):
                 raise StaleProfile("This offer is no longer open. Review the current inbox.")
             if offer["status"] == "pending":
                 plan = None
+                context_version = self._plan_context_version(profile)
                 if draft is not None:
-                    plan, context_version = draft
-                    if context_version != self._plan_context_version(profile):
+                    plan, draft_version = draft
+                    if draft_version != context_version:
                         raise StaleProfile("The discharge assessment or hospital mitigation notes changed while drafting. Review and try again.")
-                self.update_marketplace_offer(profile, ccn, offer, action, request, plan=plan)
+                self.update_marketplace_offer(profile, ccn, offer, action, request, plan=plan, context_version=context_version)
                 return profile, False
         if role != "snf" or not profile["assigned"] or profile["assigned"] != ccn:
             raise ValueError("This profile is not assigned to the selected SNF.")
@@ -381,7 +385,7 @@ class Handler(BaseHTTPRequestHandler):
             Handler.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("offer"))
 
     @staticmethod
-    def update_marketplace_offer(profile, ccn, offer, action, request, use_llm=True, plan=None):
+    def update_marketplace_offer(profile, ccn, offer, action, request, use_llm=True, plan=None, context_version=None):
         if action == "open":
             if not offer["seen"]:
                 offer["seen"] = True
@@ -390,15 +394,10 @@ class Handler(BaseHTTPRequestHandler):
                     risk, message = question
                     Handler.placement_message(profile, ccn, "snf", message)
                     Handler.placement_message(profile, ccn, "hospital", hospital_agent.placement_message("reply", risk))
-        elif action == "reject-transfer":
-            reason = note_from(request, "Enter a reason for rejecting the transfer.")
-            offer.update(status="rejected", reason=reason)
-            profile.setdefault("rejections", []).append({"ccn": ccn, "reason": reason})
-            Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(False, reason))
-        elif action == "accept-transfer":
+        elif action == "draft-plan":
             reason = request.get("reason", "")
             if not isinstance(reason, str) or len(reason) > 2000:
-                raise ValueError("Enter an acceptance rationale of up to 2,000 characters.")
+                raise ValueError("Enter an SNF note of up to 2,000 characters.")
             if plan is None:
                 match = next(item for item in flow.marketplace_candidates(profile) if item["ccn"] == ccn)
                 plan = placement_agent.adapt(
@@ -409,8 +408,50 @@ class Handler(BaseHTTPRequestHandler):
                     reason=reason.strip(),
                     use_llm=use_llm,
                 )
+            offer["draft_plan"] = plan
+            offer["draft_reason"] = reason.strip()
+            offer["draft_context_version"] = context_version or Handler._plan_context_version(profile)
+        elif action == "discard-draft":
+            offer.pop("draft_plan", None)
+            offer.pop("draft_reason", None)
+            offer.pop("draft_context_version", None)
+        elif action == "reject-transfer":
+            reason = note_from(request, "Enter a reason for rejecting the transfer.")
+            offer.pop("draft_plan", None)
+            offer.pop("draft_reason", None)
+            offer.pop("draft_context_version", None)
+            offer.update(status="rejected", reason=reason)
+            profile.setdefault("rejections", []).append({"ccn": ccn, "reason": reason})
+            Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(False, reason))
+        elif action == "accept-transfer":
+            reason = request.get("reason", "")
+            if not isinstance(reason, str) or len(reason) > 2000:
+                raise ValueError("Enter an acceptance rationale of up to 2,000 characters.")
+            note = reason.strip()
+            if request.get("use_draft"):
+                if not offer.get("draft_plan"):
+                    raise StaleProfile("Generate an updated care plan draft before sending it to the hospital.")
+                current_version = context_version or Handler._plan_context_version(profile)
+                if offer.get("draft_context_version") != current_version:
+                    raise StaleProfile("The discharge assessment or hospital mitigation notes changed since this draft was generated. Regenerate the draft plan before sending.")
+                plan = {**offer["draft_plan"], "snf_reviewed": True}
+                if note:
+                    plan["snf_note"] = note
+            elif plan is None:
+                match = next(item for item in flow.marketplace_candidates(profile) if item["ccn"] == ccn)
+                plan = placement_agent.adapt(
+                    match,
+                    profile=profile,
+                    risks=flow.portal_risks(profile),
+                    tasks=profile["assessment"]["findings"]["tasks"],
+                    reason=note,
+                    use_llm=use_llm,
+                )
+            offer.pop("draft_plan", None)
+            offer.pop("draft_reason", None)
+            offer.pop("draft_context_version", None)
             offer.update(status="provisional", plan=plan)
-            Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(True, reason.strip()))
+            Handler.placement_message(profile, ccn, "snf", snf_agent.placement_decision(True, note))
         else:
             raise ValueError("Accept the transfer before acting on the care plan.")
 
