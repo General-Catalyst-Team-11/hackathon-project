@@ -702,3 +702,31 @@ class PortalTest(unittest.TestCase):
             with Portal(("127.0.0.1", 0), Path(directory) / "transfers.json") as seeded_server:
                 self.assertTrue(seeded_server.profiles)
 
+        # Remote LLM plan drafting does not hold the portal lock or stall concurrent inbox loads.
+        def check_nonblocking(request):
+            sent = request(payload={"action": "send-marketplace", "id": "SYN-001", "role": "hospital"})
+            offer = sent["marketplace"]["offer"]
+            started = threading.Event()
+            release = threading.Event()
+
+            def slow_adapt(*args, **kwargs):
+                started.set()
+                release.wait(timeout=5)
+                return {"status": "draft", "source": "llm", "model": "mock-snf-model",
+                        "summary": "Async drafted plan.", "adjustments": [], "care_plan_items": [],
+                        "missing_information": []}
+
+            with patch("app.portal.server.placement_agent.adapt", side_effect=slow_adapt):
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    fut = pool.submit(request, payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                                                        "facility": "335791", "offer": offer, "reason": "RN ready."})
+                    self.assertTrue(started.wait(timeout=5))
+                    # Must complete immediately without waiting for release.
+                    inbox = request("/api/portal?role=snf&facility=335472")
+                    self.assertEqual(len(inbox["profiles"]), 1)
+                    release.set()
+                    accepted = fut.result(timeout=5)
+            self.assertEqual(accepted["receipt"]["plan"]["summary"], "Async drafted plan.")
+
+        self.run_marketplace(check_nonblocking)
+

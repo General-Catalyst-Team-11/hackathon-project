@@ -154,6 +154,7 @@ class Handler(BaseHTTPRequestHandler):
             request = json.loads(self.rfile.read(size))
             if not isinstance(request, dict):
                 raise ValueError("Send a JSON object.")
+            draft_plan = self.draft_marketplace_plan(request)
             with self.server.lock:
                 if request.get("role") == "hospital" and request.get("action") == "reset-demo":
                     profiles = self.server.seed_profiles()
@@ -161,7 +162,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.server.profiles = profiles
                     self.reply(200, {"reset": True})
                     return
-                profile, already_exists = self.update(request)
+                profile, already_exists = self.update(request, plan=draft_plan)
                 if not already_exists:
                     profiles = {**self.server.profiles, profile["id"]: profile}
                     self.server.save(profiles)
@@ -206,7 +207,33 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, OSError):
             emit({"error": "Could not refresh the profile. Try again."})
 
-    def update(self, request):
+    def draft_marketplace_plan(self, request):
+        if request.get("role") != "snf" or request.get("action") != "accept-transfer":
+            return None
+        key, ccn = request.get("id"), request.get("facility")
+        reason = request.get("reason", "")
+        if not isinstance(key, str) or not isinstance(ccn, str) or not isinstance(reason, str) or len(reason) > 2000:
+            return None
+        with self.server.lock:
+            profile = self.server.profiles.get(key)
+            if not profile or not profile.get("marketplace"):
+                return None
+            offer = flow.marketplace_offer(profile, ccn)
+            if not offer or request.get("offer") != offer["offer"] or offer["status"] != "pending":
+                return None
+            snapshot = deepcopy(profile)
+        match = next((item for item in flow.marketplace_candidates(snapshot) if item["ccn"] == ccn), None)
+        if match is None:
+            return None
+        return placement_agent.adapt(
+            match,
+            profile=snapshot,
+            risks=flow.portal_risks(snapshot),
+            tasks=snapshot["assessment"]["findings"]["tasks"],
+            reason=reason.strip(),
+        )
+
+    def update(self, request, plan=None):
         action, role = request.get("action"), request.get("role")
         if role == "hospital" and action in ("upload", "epic"):
             pid = flow.record_for(request.get("record")) if action == "upload" else flow.EPIC_PATIENT
@@ -267,7 +294,7 @@ class Handler(BaseHTTPRequestHandler):
             if not offer or request.get("offer") != offer["offer"] or offer["status"] not in ("pending", "accepted"):
                 raise StaleProfile("This offer is no longer open. Review the current inbox.")
             if offer["status"] == "pending":
-                self.update_marketplace_offer(profile, ccn, offer, action, request)
+                self.update_marketplace_offer(profile, ccn, offer, action, request, plan=plan)
                 return profile, False
         if role != "snf" or not profile["assigned"] or profile["assigned"] != ccn:
             raise ValueError("This profile is not assigned to the selected SNF.")
