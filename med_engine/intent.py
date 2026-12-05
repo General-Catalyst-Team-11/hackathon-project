@@ -104,13 +104,19 @@ def _switch_includes_stop(quote, switch, start, end):
     )
 
 
-def _switch_is_negated(prefix):
+def _switch_is_negated(prefix, suffix):
     auxiliary = r"am|is|are|was|were|to|be|been|being|has|have|had|get|gets|got|gotten"
-    adverb = r"(?!(?:merely|simply|only|just|solely|purely|exclusively)\b)(?:\w+ly|ever|yet)"
-    return bool(re.search(
+    adverb = r"\w+ly|ever|yet|just"
+    negation = re.search(
         rf"\b(?:never|not|no\s+longer|\w+n['’]t)\s+(?:(?:{auxiliary}|{adverb})\s+)*\Z",
         prefix, re.I
-    ))
+    )
+    if not negation:
+        return False
+    return not (
+        re.fullmatch(r"not\s+(?:merely|simply|only|just|solely|purely|exclusively)\s+", negation[0], re.I)
+        and re.match(r"(?:[^.!?;]|\.(?=\d))*\bbut\s+also\b", suffix, re.I)
+    )
 
 
 def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
@@ -132,7 +138,7 @@ def quotes_switch(quote, outgoing, incoming=None, *, stop_quote=None):
             rf"{STOP_TERM}\s+{name}\s+and\s+(?P<verb>replaced)\s+(?:it\s+)?with\s+{replacement}",
         ):
             for match in re.finditer(pattern, quote, re.I):
-                if _switch_is_negated(quote[:match.start("verb")]):
+                if _switch_is_negated(quote[:match.start("verb")], quote[match.end():]):
                     continue
                 if stop_actions:
                     if all(_switch_includes_stop(quote, match, start, end) for start, end in stop_actions):

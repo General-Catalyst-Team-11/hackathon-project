@@ -250,11 +250,14 @@ class SharedExtractionTest(unittest.TestCase):
         prior_doc = next(d for d in self.record["documents"] if d["id"] == prior["document"])
         prior = {**prior, "quote": "Continue insulin glargine.", "drug": "insulin glargine", "action": "continue"}
         prior_doc["text"] += "\n" + prior["quote"]
-        for prefix in ("Patient was never", "Patient was not", "Patient wasn't", "Patient didn’t get",
-                       "Patient was no longer", "Patient had not ever been", "Patient was not to be",
-                       "Patient was not ultimately", "Patient was not successfully", "Patient had not yet actually"):
-            with self.subTest(prefix=prefix):
-                quote = f"{prefix} switched from insulin to insulin glargine after insulin was stopped for hypoglycemia."
+        prefixes = ("Patient was never", "Patient was not", "Patient wasn't", "Patient didn’t get",
+                    "Patient was no longer", "Patient had not ever been", "Patient was not to be",
+                    "Patient was not ultimately", "Patient was not successfully", "Patient had not yet actually",
+                    "Patient was not exclusively")
+        switch = "switched from insulin to insulin glargine after insulin was stopped for hypoglycemia"
+        for quote in (*(f"{prefix} {switch}." for prefix in prefixes),
+                      f"Patient was never exclusively {switch}; the team decided to use metformin instead."):
+            with self.subTest(quote=quote):
                 doc["text"] += "\n" + quote
                 stop = {"kind": "medication", "document": doc["id"], "quote": quote,
                         "drug": "insulin", "action": "stop"}
