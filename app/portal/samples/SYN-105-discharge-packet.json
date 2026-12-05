@@ -1,0 +1,120 @@
+{
+  "_synthetic": "Fictional portal-only demo patient SYN-105. Not a real person. Not clinical guidance.",
+  "schema_version": "0.1",
+  "patient": {
+    "id": "SYN-105",
+    "display_name": "Lin Zhao (synthetic)",
+    "age": 81,
+    "sex": "F",
+    "languages": [
+      "Mandarin"
+    ],
+    "home_area": "Flushing, Queens",
+    "lives_with": "Adult daughter",
+    "history": [
+      "Osteoarthritis"
+    ]
+  },
+  "episode": {
+    "reason": "Rehabilitation after knee replacement",
+    "stages": [
+      {
+        "stage": "home",
+        "label": "Home medication list",
+        "date": "2026-11-20"
+      },
+      {
+        "stage": "inpatient",
+        "label": "Inpatient medication reconciliation",
+        "date": "2026-11-21"
+      },
+      {
+        "stage": "hospital_discharge",
+        "label": "Hospital discharge summary",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "DOC-01",
+      "type": "Home medication list",
+      "date": "2026-11-20",
+      "text": "Home medication list. Acetaminophen 500 mg, oral, every 8 hours as needed. Losartan 25 mg, oral, daily."
+    },
+    {
+      "id": "DOC-02",
+      "type": "Inpatient medication reconciliation",
+      "date": "2026-11-21",
+      "text": "Inpatient medication reconciliation. Acetaminophen 500 mg, oral, every 8 hours as needed. Losartan 25 mg, oral, daily."
+    },
+    {
+      "id": "DOC-03",
+      "type": "Hospital discharge summary",
+      "date": "2026-11-25",
+      "text": "Hospital discharge summary. Rehabilitation after knee replacement. Short-term skilled nursing rehabilitation planned. Acetaminophen 500 mg, oral, every 8 hours as needed. Losartan 25 mg, oral, daily."
+    }
+  ],
+  "medication_lists": {
+    "home": [
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-01"
+      }
+    ],
+    "inpatient": [
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-02"
+      }
+    ],
+    "hospital_discharge": [
+      {
+        "drug": "acetaminophen",
+        "dose": "500 mg",
+        "route": "oral",
+        "frequency": "every 8 hours as needed",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      },
+      {
+        "drug": "losartan",
+        "dose": "25 mg",
+        "route": "oral",
+        "frequency": "daily",
+        "status": "active",
+        "stop_date": null,
+        "source": "DOC-03"
+      }
+    ]
+  }
+}
