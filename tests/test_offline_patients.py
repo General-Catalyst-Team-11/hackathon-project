@@ -76,6 +76,18 @@ class OfflinePatientTest(unittest.TestCase):
 
 
 class EngineScorerTest(unittest.TestCase):
+    def test_evidence_checks_task_stages_beyond_latest_and_respects_vector_filter(self):
+        record = {"patient": {}, "documents": [{"id": "D1", "text": "Resume when eating."}]}
+        good = {"source": "D1", "quote": "Resume when eating."}
+        bad = {"source": "D1", "quote": "Resume now."}
+        output = {"findings": [], "tasks": [{"id": "T1", "evidence": [good], "stage_details": {
+            "hospital_discharge": {"evidence": [bad]},
+            "snf_day4": {"evidence": [good]},
+        }}]}
+        self.assertEqual(score.check_evidence(output, record, ["medication"]),
+                         ([("T1 (hospital_discharge)", "D1")], 0))
+        self.assertEqual(score.check_evidence(output, record, ["monitoring"]), ([], 0))
+
     def test_evidence_checks_exact_substrings_and_rejects_unknown_sources(self):
         record = {"patient": {"allergies": ["Example allergy"]},
                   "documents": [{"id": "D1", "text": "Reviewed today."}]}

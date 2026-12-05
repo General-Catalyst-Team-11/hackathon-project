@@ -59,8 +59,12 @@ def check_evidence(output, record, vectors=None):
     items = [f for f in output["findings"] if not vectors or f["vector"] in vectors]
     items.extend(t for t in output.get("tasks", []) if not vectors or t.get("vector", "medication") in vectors)
     for item in items:
-        evidence = [*item.get("evidence", []), *(f["evidence"] for f in item.get("risk_factors", []))]
-        for entry in evidence:
+        evidence = [(item["id"], entry) for entry in item.get("evidence", [])]
+        evidence.extend((item["id"], f["evidence"]) for f in item.get("risk_factors", []))
+        evidence.extend((f"{item['id']} ({stage})", entry)
+                        for stage, detail in item.get("stage_details", {}).items()
+                        for entry in detail.get("evidence", []))
+        for label, entry in evidence:
             source, quote = entry.get("source"), entry.get("quote")
             valid = False
             if isinstance(source, str) and isinstance(quote, str) and quote.strip():
@@ -79,7 +83,7 @@ def check_evidence(output, record, vectors=None):
                     external += 1
                     continue
             if not valid:
-                bad.append((item["id"], source))
+                bad.append((label, source))
     return bad, external
 
 
