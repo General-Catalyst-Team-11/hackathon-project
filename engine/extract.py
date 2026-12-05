@@ -155,11 +155,14 @@ def verify_quote(quote, doc_text, fuzzy_threshold=0.9):
     n = len(nq)
     if n < 12:
         return None, "not_found"
+    nums = _numbers(nq)
     for start in range(0, max(1, len(nt) - n + 1)):
+        if _numbers(nt[start:start + n]) != nums:
+            continue
         r = difflib.SequenceMatcher(None, nq, nt[start:start + n], autojunk=False).ratio()
         if r > best:
             best, best_pos = r, start
-    if best >= fuzzy_threshold and _numbers(nq) == _numbers(nt[best_pos:best_pos + n]):
+    if best >= fuzzy_threshold:
         return doc_text[idx[best_pos]: idx[min(best_pos + n, len(idx)) - 1] + 1], f"fuzzy:{best:.2f}"
     return None, f"not_found(best {best:.2f})"
 
