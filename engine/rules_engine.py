@@ -57,7 +57,8 @@ _GENERIC = {"new", "medication", "medications", "meds", "order", "started", "sto
             "daily", "twice", "hours", "needed", "dose", "tablet"}
 _DOSE = re.compile(r"\d+(\.\d+)?(mg|mcg|g|ml|units?|meq|mmol|h|hrs?|hours?|d|days?|wks?|weeks?|min|mins|x)?")
 
-_PHRASES = {"blood pressure": "bp", "heart rate": "hr", "oxygen": "o2", "physical therapy": "pt", "occupational therapy": "ot"}
+_PHRASES = {"blood pressure": "bp", "heart rate": "hr", "oxygen": "o2", "physical therapy": "pt", "occupational therapy": "ot",
+            "low blood sugar": "hypoglycemia", "low blood glucose": "hypoglycemia", "low glucose": "hypoglycemia"}
 _ABBREV = set(_PHRASES.values())
 
 
@@ -390,7 +391,9 @@ def _snf_events(ctx, snf_stages, starts, tier_evidence):
     changes = {"fall": "medium", "fall_with_injury": config["fall_with_injury_severity"],
                "discharge_plan": "medium", "discharge_readiness": "medium"}
     for f in ctx.facts_at(stage, "change"):
-        if f["category"] in changes:
+        if f["category"] == "hypoglycemia":
+            yield "low blood sugar", f, "medium"
+        elif f["category"] in changes:
             yield f["description"], f, changes[f["category"]]
     readings = sorted(_readings(ctx, snf_stages), key=lambda item: _time(item[1]))
     high = config["systolic_bp_high_two_readings"]

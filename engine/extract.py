@@ -13,7 +13,7 @@ from pathlib import Path
 
 from engine import llm
 
-PROMPT_VERSION = "extract-v6"
+PROMPT_VERSION = "extract-v7"
 
 MED_ACTIONS = ["new", "continue", "hold", "stop", "resume", "change", "listed"]
 FACTORS = {
@@ -28,7 +28,7 @@ FACTORS = {
 LEVELS = sorted({lvl for v in FACTORS.values() for lvl in v})
 NEEDS = ["wound_care", "iv_therapy", "dialysis", "respiratory_therapy", "ventilator", "stroke_rehab", "bariatric", "memory_care", "cardiac_monitoring", "oxygen"]
 CHANGE_CATEGORIES = ["new_medication", "medication_stopped", "vital_signs", "function", "discharge_readiness",
-                     "discharge_plan", "fall", "fall_with_injury", "condition", "other"]
+                     "discharge_plan", "fall", "fall_with_injury", "hypoglycemia", "condition", "other"]
 MEASURES = ["systolic_bp", "spo2_rest", "spo2_exertion", "hospital_score", "four_at", "cam_positive",
             "vasopressor", "new_continuous_oxygen", "continuous_oxygen_discontinued"]
 HANDOFF_ITEMS = ["medication_list_with_reasons", "hold_resume_criteria", "anticoagulant_stop_date",
@@ -58,7 +58,7 @@ Fact kinds:
    Also set "value": a short plain-language summary of the fact.
 3. "communication": a documented update, teaching or conversation with the patient or family/caregiver, OR an explicit statement that no such contact happened (no_contact=true). Fields: with (list of "patient" and/or caregiver ids such as "CG-1"), topics (list of short strings; name drugs by the same generic name used in medication facts, e.g. "warfarin" not "Coumadin"; spell out abbreviations, e.g. "blood pressure" not "BP"), teach_back (true only if teach-back/return demonstration is documented), no_contact.
    Also extract interpreter (qualified, in_person_staff, family, unqualified, none, unknown), and transfer_notification (true only if the caregiver was told of the transfer).
-4. "change": a significant event; category is one of {", ".join(CHANGE_CATEGORIES)}. Field: description. For a fall, distinguish falls with documented injury.
+4. "change": a significant event; category is one of {", ".join(CHANGE_CATEGORIES)}. Field: description. For a fall, distinguish falls with documented injury. Use hypoglycemia for a documented episode of low blood sugar, not a history or risk of hypoglycemia. Separate episodes into separate facts with their documented event times.
 5. "care_need": a care capability the receiving facility must provide: {", ".join(NEEDS)}. Field: need.
 6. "caregiver_supervision": whether a caregiver is confirmed able to provide supervision/help after discharge. status: confirmed, not_available, unknown (when a document says it is needed or undetermined). Field: value.
 7. "measure": metric is one of {", ".join(MEASURES)}. Use number for an observed numeric reading/score and 1 for an explicitly positive boolean event. Emit separate facts for separate measured readings; never infer a reading or a positive test.

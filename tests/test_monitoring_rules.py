@@ -99,6 +99,21 @@ class MonitoringTest(unittest.TestCase):
         self.facts[-1]["event_time"] = "2026-11-01T11:00"
         self.assertNotIn("C-4", self.compute()[2].get(stage, {}).get("rule_ids", []))
 
+    def test_c4_low_blood_sugar_requires_matching_notification(self):
+        stage = "snf_day4"
+        quote = "Fingerstick glucose 66 yesterday at 05:30; treated with juice."
+        self.fact(stage, "change", quote, category="hypoglycemia",
+                  description="low blood sugar", event_time="2026-11-04T05:30")
+        self.fact(stage, "communication", "Patient updated about high blood sugar",
+                  **{"with": ["patient"], "topics": ["high blood sugar"], "event_time": "2026-11-04T09:00"})
+        flag = self.compute()[2][stage]
+        self.assertIn("C-4", flag["rule_ids"])
+        self.assertEqual(flag["severity"], "medium")
+        self.assertIn(quote, [e["quote"] for e in flag["evidence"]])
+        self.fact(stage, "communication", "Patient updated about hypoglycemia",
+                  **{"with": ["patient"], "topics": ["hypoglycemia"], "event_time": "2026-11-04T10:00"})
+        self.assertNotIn("C-4", self.compute()[2].get(stage, {}).get("rule_ids", []))
+
     def test_c4_two_high_readings_wait_until_notification_window_expires(self):
         stage = "snf_admission"
         self.fact(stage, "measure", "SBP 150 at 10:00", metric="systolic_bp", number=150,

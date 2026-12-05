@@ -254,6 +254,7 @@
       "systolic_bp_low": 90,
       "events": [
         "new high-alert or interacting order",
+        "documented hypoglycemia",
         "fall",
         "tier change",
         "discharge plan change"
