@@ -11,11 +11,17 @@ export const words = (value) => String(value ?? "").replaceAll("_", " ");
 export const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
 export const pill = (label, kind = "", glyph = "info") => `<span class="badge ${kind}">${icon(glyph)}${esc(label)}</span>`;
 export const cms = (id) => `<a href="https://data.cms.gov/provider-data/dataset/${id}">CMS ${id}</a>`;
-export const patientName = (profile) => profile.name.replace(/ \(synthetic\)$/i, "");
+export const displayName = (name) => name?.replace(/ \(synthetic\)$/i, "");
+export const patientName = (profile) => displayName(profile.name);
+export const displayAnnotation = (text) => String(text ?? "").replaceAll(" (synthetic capability data)", "")
+  .replace("Simulated receiving nurse review for the demo.", "Receiving review recorded.")
+  .replace(/; synthetic (?:SNF-managed )?profile\)/g, ")")
+  .replace("and synthetic SNF-managed profile", "and the SNF-managed profile")
+  .replace(/(?:SYNTHETIC )?snf_capabilities_synthetic\.csv/g, "Facility capability CSV");
 export function evidence(items, periods = {}) {
   if (!items.length) return "";
   return `<details><summary>${icon("quote")} Source quotes (${items.length})</summary><div class="group">${items.map(({source, quote}) => `<figure class="evidence" data-state="suggested">
-    <blockquote class="q">${esc(quote)}</blockquote><figcaption class="src">${esc(source)}
+    <blockquote class="q">${esc(quote)}</blockquote><figcaption class="src">${esc(displayAnnotation(source))}
     ${source.startsWith("CMS 4pq5-n9py") ? `<br>${esc(periods.staffing || "Release date not provided")}. Measurement dates not supplied.` : ""}
     </figcaption>
   </figure>`).join("")}</div></details>`;
@@ -37,8 +43,7 @@ export function patientLayout(board, profile, title, content) {
   return `<div class="patient-layout${profile ? " has-sidebar" : ""}">
     ${board}
     <aside id="patient-sidebar" class="scroll-area"${profile ? ' aria-labelledby="sidebar-title"' : " hidden"}>${profile ? `
-      <div class="sidebar-bar"><div class="sidebar-heading"><strong id="sidebar-title">${title}</strong>
-        <span class="badge badge-outline sidebar-disclosure">Synthetic data</span></div>
+      <div class="sidebar-bar"><strong id="sidebar-title">${title}</strong>
         <button class="button button-outline" type="button" data-action="close-sidebar">Close</button></div>
       ${content(profile)}` : ""}</aside></div>`;
 }
@@ -70,7 +75,12 @@ export function placementLog(profile, facilityName) {
   return `<section class="panel card" aria-labelledby="placement-log"><h3 id="placement-log">Placement agent messages</h3>
     <ol class="group">${messages.map(({ccn, author, message}) => `<li class="row"><div class="row-main">
       <strong>Placement assistant · ${author === "hospital" ? "Hospital" : "Receiving"} · ${esc(facilityName(ccn))}</strong>
-      <p>${esc(message)}</p></div></li>`).join("")}</ol></section>`;
+      <p>${esc(displayAnnotation(message))}</p></div></li>`).join("")}</ol></section>`;
+}
+
+export function carePlanAmendments(profile) {
+  const amendments = profile.receipt?.amendments ?? [];
+  return amendments.length ? `<section class="notice card"><h3>Care plan amended by SNF</h3>${list(amendments)}</section>` : "";
 }
 
 export function planCard(plan, receivingName, actions = "", options = {}) {
@@ -97,17 +107,17 @@ export function planCard(plan, receivingName, actions = "", options = {}) {
       <div class="badges"><strong>Case Mix Index &amp; patient fit</strong>${cmiFitLabel ? pill(cmiFitLabel, cmiFitTone, cmi.fit_level === "strong" ? "check" : "alert") : ""}</div>
       <p><strong>Facility CMS Case-Mix Ratio:</strong> ${cmi.facility_cms_cmi_ratio != null ? esc(cmi.facility_cms_cmi_ratio) : "Not available"}
         (NYC metro median ${esc(cmi.metro_cmi_median)}, p75 ${esc(cmi.metro_cmi_p75)}; ${cms("4pq5-n9py")}${cmi.cms_period ? ` · ${esc(cmi.cms_period)}` : ""})</p>
-      <p><strong>SNF-managed target (Synthetic, for demonstration):</strong> ${esc(cmi.target_cmi_band)} · Routine up to Tier ${esc(cmi.max_monitoring_tier)}</p>
+      <p><strong>SNF-managed target:</strong> ${esc(cmi.target_cmi_band)} · Routine up to Tier ${esc(cmi.max_monitoring_tier)}</p>
       ${cmi.patient_acuity_summary ? `<p><strong>Target patient acuity:</strong> ${esc(cmi.patient_acuity_summary)}</p>` : ""}
       ${cmi.rationale ? `<p>${esc(cmi.rationale)}</p>` : ""}
-      <p class="citation">${esc(cmi.operational_aid_note || "Operational fit aid, not a clinical probability.")}</p>
+      <p class="citation">${esc(displayAnnotation(cmi.operational_aid_note || "Operational fit aid, not a clinical probability."))}</p>
     </div>` : ""}
     ${plan.snf_note ? `<p><strong>Receiving SNF note:</strong> ${esc(plan.snf_note)}</p>` : ""}
     ${careItems.length ? `<div class="group">${careItems.map((item) => `<div class="evidence" data-state="suggested">
       <p><strong>${esc(words(item.area))} · ${esc(item.owner)} (${esc(item.timing)})</strong></p>
       <p>${esc(item.action)}</p>${evidence(item.evidence)}</div>`).join("")}</div>` : ""}
     ${plan.adjustments.length ? plan.adjustments.map((item) => `<div class="evidence" data-state="suggested">
-      <p><strong>Capability gap:</strong> ${esc(item.gap)}</p><p>${esc(item.proposal)}</p>${evidence(item.evidence)}</div>`).join("") :
+      <p><strong>Capability gap:</strong> ${esc(displayAnnotation(item.gap))}</p><p>${esc(item.hospital_note ?? item.proposal)}</p>${evidence(item.evidence)}</div>`).join("") :
       careItems.length ? "" : "<p>No capability-based adjustment was flagged. Review the existing plan before sign-off.</p>"}
     ${missing.length ? `<div class="follow-up"><strong>Needs confirmation at handoff</strong>${list(missing)}</div>` : ""}
     ${actions}</section>`;
@@ -127,7 +137,7 @@ function taskCard(task, profile, editable) {
     <div class="badges"><strong>${esc(task.concerns.join(", "))} · ${esc(words(task.type))}</strong>
       ${pill(status, status === "overdue" ? "critical" : "", status === "overdue" ? "alert" : "clock")}
       ${profile.changes?.tasks.includes(task.key) ? pill("Updated", "review", "alert") : ""}</div>
-    <p>${esc(details.description)}</p>
+    <p>${esc(profile.hospital_task_notes?.[task.key] ?? details.description)}</p>
     ${evidence(details.evidence)}
     ${editable ? checklistItem(task.key, "Mark checked", profile, task.version) : ""}
   </article>`;
@@ -152,9 +162,9 @@ function riskCard(item, profile, editable, receiving) {
   return `<article class="card risk" id="risk-${esc(item.key)}">
     <div class="badges">${item.severity ? severityPill(item.severity) : pill("Handoff risk · not graded", "review", "alert")}
       ${profile.changes?.risks.includes(item.key) ? pill("New or changed", "review", "clock") : ""}<small>${esc(item.id)}</small></div>
-    <h4>${esc(item.title ?? (item.type === "communication_gap" ? "Caregiver update missing" : item.concerns.join(", ") || words(item.type)))}</h4>
+    <h4>${esc(displayAnnotation(item.title ?? (item.type === "communication_gap" ? "Caregiver update missing" : item.concerns.join(", ") || words(item.type))))}</h4>
     <p class="citation">${item.stages.map((stage) => esc(labels[stage] ?? words(stage))).join(" · ")}</p>
-    <p>${esc(item.explanation)}</p>
+    <p>${esc(displayAnnotation(item.explanation))}</p>
     ${hospitalNote ? `<p><strong>Hospital note:</strong> ${esc(hospitalNote)}</p>` : ""}
     ${item.evidence.some(({source}) => source.startsWith("CMS 4pq5-n9py")) ?
       `<p class="citation">${cms("4pq5-n9py")} · ${esc(periods?.staffing || "Release date not provided")} · Measurement dates not supplied</p>` : ""}
@@ -185,7 +195,7 @@ export function placementTier(profile, editable = false, receiving = false) {
   return tier ? `<div class="tier card"><strong>${tierLabel(tier)}</strong>${tier.setting ? `<p>Setting considered: ${esc(tier.setting)}.</p>` : ""}
       ${blockers.length ? `<div class="alert critical">${icon("alert")}<p><strong>Step-down blocked:</strong> ${esc(blockers.join(", "))} must be resolved.${tier.allowed_tier ? ` Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p></div>` : ""}
       ${tier.missing.length ? `<strong>Missing information</strong>${list(tier.missing)}` : ""}
-      ${finding ? `<p>${esc(finding.explanation)}</p>${evidence(finding.evidence)}` : ""}
+      ${finding ? `<p>${esc(displayAnnotation(finding.explanation))}</p>${evidence(finding.evidence)}` : ""}
       ${followups.length ? `<div class="follow-up"><strong>Monitoring follow-ups</strong>
         <p class="muted">Draft follow-ups, pending clinician sign-off</p>
         ${editable ? followups.map(({key, description}) => checklistItem(key, description, profile)).join("") :

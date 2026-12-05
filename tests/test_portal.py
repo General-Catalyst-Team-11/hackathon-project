@@ -15,6 +15,94 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
+    def test_exchange_actions_follow_current_offers_and_cite_evidence(self):
+        def exercise(request):
+            def act(action, expect=200, **fields):
+                return request(payload={"action": action, "id": "SYN-001", "role": "hospital", **fields}, expect=expect)
+
+            sent = act("send-marketplace")
+            version = sent["marketplace"]["offer"]
+            self.assertNotIn("approve_plan", [a["kind"] for a in sent["next_actions"]])
+            for ccn in sent["marketplace_candidates"]:
+                act("accept-transfer", role="snf", facility=ccn, offer=version)
+            current = next(item for item in request()["profiles"] if item["id"] == "SYN-001")
+            actions = current["next_actions"]
+            self.assertEqual(actions[0]["kind"], "approve_plan")
+            self.assertEqual(actions[0]["target"]["ccn"], "335791")
+            self.assertLessEqual(len(actions), 3)
+            self.assertTrue(all(item["requires_human"] and item["evidence"] for item in actions))
+            act("approve-plan", role="snf", facility="335791", ccn="335791", offer=version, expect=409)
+            act("update-plan", role="snf", facility="335791", ccn="335791", offer=version, expect=409)
+            act("deny-plan", ccn="335791", offer=version, expect=400)
+            denied = act("deny-plan", ccn="335791", offer=version, note="Follow-up coverage unconfirmed.")
+            self.assertTrue(all(item["target"].get("ccn") != "335791" for item in denied["next_actions"]))
+            adjustment = denied["marketplace"]["offers"]["335472"]["plan"]["adjustments"][0]
+            revised = act("update-plan", ccn="335472", offer=version, adjustment=0,
+                          previous=adjustment["proposal"], note="Confirm interpreter coverage before teach-back.")
+            self.assertIn("hospital_note", revised["marketplace"]["offers"]["335472"]["plan"]["adjustments"][0])
+            act("update-plan", ccn="335472", offer=version, adjustment=0, previous=adjustment["proposal"],
+                note="Obsolete plan note.", expect=409)
+            act("approve-plan", ccn="335472", offer=version, nurse="Demo nurse", expect=409)
+            revision = revised["marketplace"]["offers"]["335472"]["revision"]
+            self.assertEqual(revised["next_actions"][0]["target"]["revision"], revision)
+            revised_again = act("update-plan", ccn="335472", offer=version, revision=revision, adjustment=0,
+                                previous="Confirm interpreter coverage before teach-back.", note="Verify interpreter before the call.")
+            act("approve-plan", ccn="335472", offer=version, revision=revision, nurse="Demo nurse", expect=409)
+            placed = act("approve-plan", ccn="335472", offer=version, nurse="Demo nurse",
+                         revision=revised_again["marketplace"]["offers"]["335472"]["revision"])
+            self.assertEqual(placed["next_actions"], [])
+            self.assertEqual(placed["marketplace"]["offers"]["335472"]["approved_by"], "Demo nurse")
+        self.run_marketplace(exercise)
+
+    def test_persona_routes_and_snf_scope(self):
+        def exercise(request):
+            path = "/api/personas?patient=SYN-001"
+            data = request(path)
+            self.assertEqual(data["hospital"]["persona"], "hospital")
+            self.assertEqual(data["patient"]["persona"], "patient")
+            self.assertEqual({s["id"] for s in data["snfs"]}, {"335472", "335791", "335838"})
+            gate = next(p for p in data["patient"]["parameters"] if p["key"] == "caregiver_supervision")
+            self.assertEqual((gate["value"], gate["status"]), (None, "missing"))
+            index = request("/api/personas/index")["parameters"]
+            self.assertEqual({p["persona"] for p in index}, {"hospital", "patient", "snf"})
+            self.assertTrue(all({"key", "label", "source", "effect", "rule"} <= p.keys() for p in index))
+            request(path + "&role=snf&facility=335791", expect=404)
+            request(payload={"action": "send-marketplace", "id": "SYN-001", "role": "hospital"})
+            request(path + "&role=snf&facility=335838", expect=404)
+            snf = request(path + "&role=snf&facility=335791")
+            self.assertEqual([s["id"] for s in snf["snfs"]], ["335791"])
+            receiving, = request("/api/portal?role=snf&facility=335791")["profiles"]
+            self.assertNotIn("marketplace", receiving)
+            self.assertEqual(set(receiving["fit_verdict"]), {"335791"})
+            self.assertEqual(receiving["next_actions"], [])
+        self.run_marketplace(exercise)
+
+    def test_fit_verdicts_and_unreported_capacity_action(self):
+        profile = flow.create("SYN-001", "Test")
+        match = next(m for m in profile["assessment"]["recommendations"] if m["ccn"] == "335791")
+        for hard, flags, beds, state, label in (
+            (["hard"], [], 2, "critical", "Excluded"),
+            ([], [], 2, "confirmed", "Strong fit"),
+            ([], ["one", "two"], 2, "review", "2 flags"),
+            ([], [], None, "neutral", "Can't rank: capacity unknown"),
+        ):
+            verdict = placement_agent.fit_verdict({**match, "hard": hard, "fit": flags, "other": [],
+                "context": {**match["context"], "beds_open_today_synthetic": beds}})
+            self.assertEqual((verdict["state"], verdict["label"]), (state, label))
+        data = flow.persona_view(profile)
+        profile = flow.view(profile)
+        snf = next(s for s in data["snfs"] if s["id"] == "335838")
+        param = next(p for p in snf["parameters"] if p["key"] == "beds_open_today")
+        param.update(value=None, status="missing")
+        actions = placement_agent.next_actions(profile, data)
+        contact = next(a for a in actions if a["kind"] == "contact_facility")
+        self.assertEqual(contact["target"]["ccn"], "335838")
+        self.assertNotIn(profile["name"], contact["target"]["draft"])
+        self.assertEqual(contact["evidence"][0]["quote"], "beds_open_today: (blank)")
+        for status in ("placed_elsewhere", "plan_denied"):
+            profile["marketplace"] = {"offers": {"335838": {"status": status}}}
+            self.assertNotIn("contact_facility", [a["kind"] for a in placement_agent.next_actions(profile, data)])
+
     def test_marketplace_broadcast_provisional_acceptance_and_first_approval(self):
         def exercise(request):
             pid = "SYN-001"
@@ -305,6 +393,8 @@ class PortalTest(unittest.TestCase):
                     favicon = b'<link rel="icon" type="image/png" href="/enlace-icon.png">'
                     self.assertIn(header_logo, workspace)
                     self.assertIn(favicon, workspace)
+                    self.assertIn(b'<span id="app-title">Placement marketplace</span>', workspace)
+                    self.assertNotIn(b'<img src="/pitch.png"', workspace)
                     assets = (
                         ("design/tokens.css", "text/css"), ("design/components.css", "text/css"),
                         ("design/icons.js", "text/javascript"), ("design/finding-pills.js", "text/javascript"),
@@ -983,6 +1073,54 @@ class PortalTest(unittest.TestCase):
                 self.assertEqual(approved["receipt"]["plan"]["status"], "approved")
 
         self.run_marketplace(exercise)
+
+    def test_plan_change_cites_monitoring_limit_without_staffing_quotes(self):
+        profile = flow.create("SYN-001", "Test")
+        Handler.update_marketplace(profile, "send-marketplace", {})
+        ccn = "335791"
+        match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
+        self.assertFalse(match["evidence"])
+        plan = placement_agent.adapt(match, profile=profile, use_llm=False, snf_profile={"max_monitoring_tier": 2})
+        profile["marketplace"]["offers"][ccn].update(status="provisional", plan=plan)
+        update = next(item for item in flow.view(profile)["next_actions"] if item["kind"] == "update_plan")
+        self.assertEqual(update["evidence"], [{"source": "SNF-managed facility profile, CCN 335791",
+                                               "quote": "max_monitoring_tier: 2"}])
+        plan["adjustments"][0]["evidence"] = []
+        update = next(item for item in flow.view(profile)["next_actions"] if item["kind"] == "update_plan")
+        self.assertEqual(update["evidence"], [])
+        self.assertIn("Source evidence for this adjustment is missing.", update["reason"])
+
+    def test_model_plan_change_only_keeps_verified_evidence_from_matching_gap(self):
+        profile = flow.create("SYN-001", "Test")
+        Handler.update_marketplace(profile, "send-marketplace", {})
+        ccn = "335791"
+        match = next(item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn)
+        snf_profile = {"max_monitoring_tier": 2}
+        deterministic = placement_agent.adapt(match, profile=profile, use_llm=False, snf_profile=snf_profile)
+        gap = deterministic["adjustments"][0]
+        self.assertTrue(gap["evidence"])
+        citation = {"source": "SNF-managed facility profile, CCN 335791", "quote": "max_monitoring_tier: 2"}
+        self.assertIn(citation, gap["evidence"])
+        fabricated = {"source": citation["source"], "quote": "max_monitoring_tier: 1"}
+        cases = (
+            (gap["proposal"], [citation], [citation]),
+            ("Request a transfer to the night-shift unit.", [], []),
+            ("Request a transfer to the night-shift unit.", [fabricated], []),
+        )
+        for proposal, cited, expected in cases:
+            with self.subTest(cited=cited):
+                raw = {"adjustments": [{"gap": gap["gap"], "proposal": proposal, "evidence": cited}]}
+                with (patch.dict("os.environ", {"LLM_BASE_URL": "https://example.test/v1"}),
+                      patch.object(placement_agent.llm, "chat_json", return_value=(raw, "mock-snf-model")) as mock_llm):
+                    plan = placement_agent.adapt(match, profile=profile, snf_profile=snf_profile, force_refresh=True)
+                self.assertIn(citation, json.loads(mock_llm.call_args.args[1])["allowed_evidence"])
+                self.assertEqual(plan["source"], "llm")
+                self.assertEqual(plan["adjustments"][0]["evidence"], expected)
+                profile["marketplace"]["offers"][ccn].update(status="provisional", plan=plan)
+                update = next(item for item in flow.view(profile)["next_actions"] if item["kind"] == "update_plan")
+                self.assertEqual(update["evidence"], expected)
+                self.assertEqual(update["reason"], proposal if expected else
+                                 f"{proposal} Source evidence for this adjustment is missing.")
 
     def test_snf_managed_profile_and_case_mix_evaluation(self):
         # Real CMS Case-Mix Ratio (reported / adjusted nurse hours) distinguishes facility acuity profiles.

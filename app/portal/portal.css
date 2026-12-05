@@ -1,8 +1,10 @@
 h1 { font: var(--type-large-title); }
 h2 { font: var(--type-title2); }
 h3, h4 { font: var(--type-headline); }
+.app-bar { anchor-name: --portal-app-bar; }
 .app-bar .container { flex-wrap: wrap; padding-block: var(--space-2); }
 .app-bar .badge-outline { white-space: normal; }
+.app-bar #app-title { white-space: normal; }
 .rolebar, .section-title, .badges, .review, .agent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .rolebar, .section-title { justify-content: space-between; }
 .rolebar nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -26,7 +28,11 @@ h3, h4 { font: var(--type-headline); }
   min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-group); padding: 0 var(--space-4) var(--space-4); }
 .sidebar-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-2); background: var(--card); border-block-end: 1px solid var(--border); padding-block: var(--space-2); }
-.sidebar-heading { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+dialog.sheet {
+  top: calc(var(--hit) * 3);
+  top: anchor(--portal-app-bar bottom, calc(var(--hit) * 3));
+  max-height: min(calc(100dvh - var(--hit) * 3), 60rem);
+}
 #patient-sidebar .lanes { grid-template-columns: minmax(0, 1fr); }
 .tier, .notice { margin-block: var(--space-3); }
 #profile, .risk { scroll-margin-top: calc(var(--hit) + var(--space-8)); }
@@ -53,7 +59,8 @@ blockquote { white-space: pre-wrap; }
 @media (max-width: 960px) { .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 850px) {
   .patient-layout.has-sidebar { display: block; }
-  #patient-sidebar { position: fixed; inset: 0 0 0 auto; z-index: 20; width: min(36rem, 85vw);
+  #patient-sidebar { position: fixed; inset: calc(var(--hit) * 3) 0 0 auto; z-index: calc(var(--z-chrome) - 1); width: min(36rem, 85vw);
+    top: anchor(--portal-app-bar bottom, calc(var(--hit) * 3));
     max-height: none; border-radius: var(--radius-group) 0 0 var(--radius-group); box-shadow: -4px 0 20px #0002; }
 }
 @media (max-width: 700px) { .lanes { grid-template-columns: 1fr; } }

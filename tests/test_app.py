@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 from app.portal import flow
+from app.portal.server import Handler
 from engine import extract, pipeline
 from med_engine.run import run as run_medication
 
@@ -24,7 +25,8 @@ const observer = new MutationObserver(() => {
   if (stage.hidden || !stage.textContent.trim()) return;
   observer.disconnect();
   try {
-    assert(document.querySelector(".synthetic").textContent === "Synthetic data", "synthetic label");
+    assert(document.querySelector(".app-bar .synthetic-indicator").textContent === "Synthetic data", "header synthetic label");
+    assert(!/synthetic/i.test(document.querySelector("main").textContent), "no repeated synthetic labels");
     assert(getComputedStyle(document.body).getPropertyValue("--bg-page").trim(), "shared design tokens");
     assert(matchMedia("(prefers-color-scheme: dark)").matches, "dark browser preference");
     assert(matchMedia("(prefers-contrast: more)").matches, "high contrast browser preference");
@@ -40,7 +42,6 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelector(".review-status.badge.review .icon"), "pending review uses shared icon");
     assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
     assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
-    assert(stage.textContent.includes("Synthetic, for demonstration"), "synthetic capabilities label");
     assert(stage.textContent.includes("Infections requiring hospitalization (info only)"), "HAI information label");
     assert(stage.querySelectorAll(".facility-card").length === 3, "planned facility and two alternatives");
     assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "discharge task status");
@@ -130,6 +131,11 @@ class AppTest(unittest.TestCase):
         profile = flow.create("SYN-001", "Test fixture")
         ccn = "335472"
         profile.update(assigned=ccn, receipt={"status": "pending", "offer": "fixture"})
+        task = next(item for item in profile["assessment"]["findings"]["tasks"] if item["status"] == "open" and item["evidence"])
+        Handler.update_exchange_plan(profile, "update-plan", {
+            "key": flow.task_key(task), "version": flow.task_version(task),
+            "previous": task["description"], "note": "Confirm the monitoring owner at handoff.",
+        })
         payload = {"profiles": [flow.view(profile, ccn)],
                    "facilities": [{"ccn": ccn, "name": "Central Queens Rehab & Nursing Center"}]}
         hospital_payload = {**payload, "profiles": [flow.view(profile)]}
@@ -145,7 +151,8 @@ class AppTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             shutil.copytree(ROOT / "app/design", root / "design")
-            for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css"):
+            for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
+                         "exchange.js", "exchange.css"):
                 shutil.copy(ROOT / "app/portal" / file, root)
             html = (ROOT / "app/portal/index.html").read_text()
             script = """
@@ -252,9 +259,15 @@ const observer = new MutationObserver(() => {
         && document.querySelectorAll("#workspace .button-default").length === 1) {
       document.body.dataset.snfSidebar = "passed";
     }
-    const disclosure = sidebar?.querySelector(".sidebar-bar .sidebar-disclosure");
-    if (disclosure?.textContent === "Synthetic data" && disclosure.getBoundingClientRect().height > 0) {
+    const disclosure = document.querySelector(".app-bar .synthetic-indicator");
+    const rect = disclosure.getBoundingClientRect();
+    if (disclosure.textContent === "Synthetic data"
+        && disclosure.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
+        && !/synthetic/i.test(document.querySelector("main").textContent)) {
       document.body.dataset.snfDisclosure = "passed";
+    }
+    if ([...sidebar.querySelectorAll(".task-card p")].some(item => item.textContent === "Confirm the monitoring owner at handoff.")) {
+      document.body.dataset.snfMitigationNote = "passed";
     }
     step = -3;
     setTimeout(() => {
@@ -296,8 +309,8 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
                 try:
                     result = subprocess.run(
                         [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode", "--force-high-contrast",
-                         "--no-first-run", f"--user-data-dir={root / 'profile'}",
-                         "--virtual-time-budget=9000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/"],
+                         "--no-first-run", "--window-size=375,900", f"--user-data-dir={root / 'profile'}",
+                         "--virtual-time-budget=9000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/?workspace"],
                         check=True, capture_output=True, text=True, timeout=30,
                     )
                 finally:
@@ -315,6 +328,84 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
         self.assertIn('data-snf-close="passed"', body_tag)
         self.assertIn('data-snf-reject-error="passed"', body_tag)
         self.assertIn('data-snf-disclosure="passed"', body_tag)
+        self.assertIn('data-snf-mitigation-note="passed"', body_tag)
+
+    def exchange_smoke(self, profiles, checks):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / "app/design", root / "design")
+            for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
+                         "exchange.js", "exchange.css"):
+                shutil.copy(ROOT / "app/portal" / file, root)
+            html = (ROOT / "app/portal/index.html").read_text()
+            payload = {"profiles": [flow.view(profile) for profile in profiles], "facilities": []}
+            personas = flow.persona_view(profiles[0])
+            script = """
+<script>
+window.fetch = async (url) => new Response(JSON.stringify(url.startsWith("/api/personas") ? %s : %s));
+const observer = new MutationObserver(() => {
+  if (!document.querySelector(".exchange-table")) return;
+  observer.disconnect();
+  try {
+    const assert = (condition, message) => { if (!condition) throw Error(message); };
+    assert(document.querySelector('.app-bar a[href="/pitch"]'), "Pitch link missing from marketplace header");
+    %s
+    document.body.dataset.exchangeSmoke = "passed";
+  } catch (error) {
+    document.body.dataset.exchangeSmoke = error.message;
+  }
+});
+observer.observe(document.body, {childList: true, subtree: true});
+</script>
+""" % (json.dumps(personas).replace("<", "\\u003c"), json.dumps(payload).replace("<", "\\u003c"), checks)
+            (root / "index.html").write_text(html.replace("</body>", script + "</body>"))
+            handler = functools.partial(QuietHandler, directory=root)
+            with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+                thread = threading.Thread(target=server.serve_forever)
+                thread.start()
+                try:
+                    result = subprocess.run(
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
+                         f"--user-data-dir={root / 'profile'}", "--virtual-time-budget=4000", "--dump-dom",
+                         f"http://127.0.0.1:{server.server_port}/#patient/SYN-001"],
+                        check=True, capture_output=True, text=True, timeout=30,
+                    )
+                finally:
+                    server.shutdown()
+                    thread.join()
+        body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
+        self.assertIn('data-exchange-smoke="passed"', body_tag)
+
+    def test_non_suggested_offer_shows_fit_evidence_before_approval(self):
+        profile = flow.create("SYN-001", "Test fixture")
+        Handler.update_marketplace(profile, "send-marketplace", {})
+        for offer in profile["marketplace"]["offers"].values():
+            offer.update(status="provisional", plan={"status": "draft", "adjustments": []})
+        self.exchange_smoke([profile], """
+    const review = document.querySelector('[data-exchange=approve][data-ccn="335472"]');
+    assert(review?.textContent === "Review plan", "expected non-suggested plan");
+    const col = review.closest("td").cellIndex;
+    const row = [...document.querySelectorAll(".exchange-table tbody tr")]
+        .find(row => row.cells[0].textContent === "Fit verdict");
+    const hasFit = cell => cell.textContent.includes("bottom quarter of NYC metro")
+        && cell.querySelector("blockquote")?.textContent.includes("adjusted_rn_staffing_hours");
+    assert(hasFit(row.cells[col]), "missing fit reason or quote in comparison");
+    review.click();
+    const fit = [...document.querySelectorAll("#exchange-sheet section")].find(section => section.querySelector("h3")?.textContent === "Facility fit");
+    assert(fit && hasFit(fit), "missing fit reason or quote in approval sheet");
+""")
+
+    def test_marketplace_profile_shows_recorded_snf_amendments(self):
+        profile = flow.create("SYN-001", "Test fixture")
+        profile.update(assigned="335472", receipt={"status": "accepted", "offer": "fixture", "call_done": True})
+        Handler.update_receipt(profile, profile["receipt"], "amend-plan",
+                               {"note": "Hospital and SNF will confirm the follow-up owner."})
+        self.exchange_smoke([profile], """
+    const amendments = [...document.querySelectorAll(".exchange-results .notice")]
+      .find(section => section.querySelector("h3")?.textContent === "Care plan amended by SNF");
+    assert(amendments?.querySelector("li").textContent === "Hospital and SNF will confirm the follow-up owner.",
+      "recorded amendment is missing from placement profile");
+""")
 
     def test_design_gallery_tabs_tooltip_and_dialog(self):
         with tempfile.TemporaryDirectory() as temporary:
