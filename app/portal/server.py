@@ -326,7 +326,12 @@ class Handler(BaseHTTPRequestHandler):
                 profile.setdefault("rejections", []).append({"ccn": profile["assigned"], "reason": reason})
                 profile.update(assigned=None, seen=False, receipt=None, reviews={}, completed={})
                 return
+            reason = request.get("reason", "")
+            if not isinstance(reason, str) or len(reason) > 2000:
+                raise ValueError("Enter an acceptance rationale of up to 2,000 characters.")
             receipt["status"] = "accepted"
+            if reason.strip():
+                receipt["reason"] = reason.strip()
         elif receipt["status"] != "accepted":
             raise ValueError("Accept the transfer before editing the care plan.")
         elif action == "draft-call":
