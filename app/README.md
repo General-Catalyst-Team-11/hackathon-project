@@ -6,6 +6,8 @@ From the repository root, run `python3 -m app.witness.server` and open <http://l
 
 ## Two-role transfer portal
 
+The default portal opens **Placement marketplace**. Send SYN-001 from **Referrals and offers**, switch to **SNF**, choose a facility and accept provisionally, then return to **Hospital** to compare and approve. **Personas** opens the matching inputs and their sources. The existing Epic refresh and discharge tools remain under **Discharge workspace and Epic refresh**. Facility drafts are logged locally only.
+
 From the repository root, run `python3 -m app.portal.server --port 8877` and open <http://localhost:8877/>. It runs on loopback and stores synthetic transfer state in `out/portal/transfers.json`. The store contains only SYN-001 and SYN-002. On startup, the portal retains the first saved profile per demo patient and seeds any missing profile. To start both patients at discharge without changing the old store, pass a new path such as `--store out/portal/fresh-demo.json`.
 
 1. In the hospital role, select **Refresh** under **Epic live feed · FHIR** to reassess the bundled SYN-001 record and watch the assessment checks. The **Last synced** time updates after a successful refresh. The file upload is not exposed in the workspace; the bundled [SYN-001](portal/samples/SYN-001-discharge-packet.json) and [SYN-002](portal/samples/SYN-002-discharge-packet.json) packets are available in the repository. Use the risk review assistant to ask for evidence, record a review, or note a proposed mitigation.

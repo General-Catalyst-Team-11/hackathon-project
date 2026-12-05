@@ -75,12 +75,13 @@ export function createSnf(portal) {
       <section class="panel card">
         <div class="inbox-toolbar"><label for="facility">Receiving facility</label><select class="select" id="facility">
           <option value="">Choose facility</option>${facilities.map((item) => `<option value="${esc(item.ccn)}" ${facility === item.ccn ? "selected" : ""}>${esc(item.name)}</option>`).join("")}
-          </select><button class="button button-outline" type="button" data-action="refresh">Refresh inbox</button></div>
+          </select><button class="button ${!portal.legacy && (!profile || closed || (accepted && profile.receipt.script)) ? "button-default" : "button-outline"}" type="button" data-action="refresh">Refresh inbox</button></div>
         ${facility ? roster(profiles) : '<p class="empty">Choose a facility to see its assigned transfers.</p>'}
       </section>
       ${closed ? `<section id="profile" class="panel card" tabindex="-1"><h2>${esc(patientName(profile))}</h2>
         <p>${esc(offerLabels[profile.receipt.status])}</p>${profile.receipt.reason ? `<p>${esc(profile.receipt.reason)}</p>` : ""}</section>` : profile ? `<section id="profile" tabindex="-1">
-        <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(facility))}</p></div></header>
+        <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(profile.name)}</h2><p>${esc(facilityName(facility))}</p></div>
+          ${portal.legacy ? "" : `<a class="button ${provisional ? "button-default" : "button-ghost"}" href="#patient/${encodeURIComponent(profile.id)}">View placement profile</a>`}</header>
         ${assessmentNotice(profile)}
         ${sectionToggle("placement", "SNF Placement")}${placementTier(profile, accepted, true)}</details>
         ${profile.receipt?.status === "pending" ? snfReview(profile) : ""}

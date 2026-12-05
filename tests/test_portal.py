@@ -15,6 +15,87 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
+    def test_exchange_actions_follow_current_offers_and_cite_evidence(self):
+        def exercise(request):
+            def act(action, expect=200, **fields):
+                return request(payload={"action": action, "id": "SYN-001", "role": "hospital", **fields}, expect=expect)
+
+            sent = act("send-marketplace")
+            version = sent["marketplace"]["offer"]
+            self.assertNotIn("approve_plan", [a["kind"] for a in sent["next_actions"]])
+            for ccn in sent["marketplace_candidates"]:
+                act("accept-transfer", role="snf", facility=ccn, offer=version)
+            current = next(item for item in request()["profiles"] if item["id"] == "SYN-001")
+            actions = current["next_actions"]
+            self.assertEqual(actions[0]["kind"], "approve_plan")
+            self.assertEqual(actions[0]["target"]["ccn"], "335791")
+            self.assertLessEqual(len(actions), 3)
+            self.assertTrue(all(item["requires_human"] and item["evidence"] for item in actions))
+            act("approve-plan", role="snf", facility="335791", ccn="335791", offer=version, expect=409)
+            act("update-plan", role="snf", facility="335791", ccn="335791", offer=version, expect=409)
+            act("deny-plan", ccn="335791", offer=version, expect=400)
+            denied = act("deny-plan", ccn="335791", offer=version, note="Follow-up coverage unconfirmed.")
+            self.assertTrue(all(item["target"].get("ccn") != "335791" for item in denied["next_actions"]))
+            adjustment = denied["marketplace"]["offers"]["335472"]["plan"]["adjustments"][0]
+            revised = act("update-plan", ccn="335472", offer=version, adjustment=0,
+                          previous=adjustment["proposal"], note="Confirm interpreter coverage before teach-back.")
+            self.assertIn("hospital_note", revised["marketplace"]["offers"]["335472"]["plan"]["adjustments"][0])
+            act("update-plan", ccn="335472", offer=version, adjustment=0, previous=adjustment["proposal"],
+                note="Obsolete plan note.", expect=409)
+            placed = act("approve-plan", ccn="335472", offer=version, nurse="Demo nurse")
+            self.assertEqual(placed["next_actions"], [])
+            self.assertEqual(placed["marketplace"]["offers"]["335472"]["approved_by"], "Demo nurse")
+        self.run_marketplace(exercise)
+
+    def test_persona_routes_and_snf_scope(self):
+        def exercise(request):
+            path = "/api/personas?patient=SYN-001"
+            data = request(path)
+            self.assertEqual(data["hospital"]["persona"], "hospital")
+            self.assertEqual(data["patient"]["persona"], "patient")
+            self.assertEqual({s["id"] for s in data["snfs"]}, {"335472", "335791", "335838"})
+            gate = next(p for p in data["patient"]["parameters"] if p["key"] == "caregiver_supervision")
+            self.assertEqual((gate["value"], gate["status"]), (None, "missing"))
+            index = request("/api/personas/index")["parameters"]
+            self.assertEqual({p["persona"] for p in index}, {"hospital", "patient", "snf"})
+            self.assertTrue(all({"key", "label", "source", "effect", "rule"} <= p.keys() for p in index))
+            request(path + "&role=snf&facility=335791", expect=404)
+            request(payload={"action": "send-marketplace", "id": "SYN-001", "role": "hospital"})
+            request(path + "&role=snf&facility=335838", expect=404)
+            snf = request(path + "&role=snf&facility=335791")
+            self.assertEqual([s["id"] for s in snf["snfs"]], ["335791"])
+            receiving, = request("/api/portal?role=snf&facility=335791")["profiles"]
+            self.assertNotIn("marketplace", receiving)
+            self.assertEqual(set(receiving["fit_verdict"]), {"335791"})
+            self.assertEqual(receiving["next_actions"], [])
+        self.run_marketplace(exercise)
+
+    def test_fit_verdicts_and_unreported_capacity_action(self):
+        profile = flow.create("SYN-001", "Test")
+        match = next(m for m in profile["assessment"]["recommendations"] if m["ccn"] == "335791")
+        for hard, flags, beds, state, label in (
+            (["hard"], [], 2, "critical", "Excluded"),
+            ([], [], 2, "confirmed", "Strong fit"),
+            ([], ["one", "two"], 2, "review", "2 flags"),
+            ([], [], None, "neutral", "Can't rank: capacity unknown"),
+        ):
+            verdict = placement_agent.fit_verdict({**match, "hard": hard, "fit": flags, "other": [],
+                "context": {**match["context"], "beds_open_today_synthetic": beds}})
+            self.assertEqual((verdict["state"], verdict["label"]), (state, label))
+        data = flow.persona_view(profile)
+        profile = flow.view(profile)
+        snf = next(s for s in data["snfs"] if s["id"] == "335838")
+        param = next(p for p in snf["parameters"] if p["key"] == "beds_open_today")
+        param.update(value=None, status="missing")
+        actions = placement_agent.next_actions(profile, data)
+        contact = next(a for a in actions if a["kind"] == "contact_facility")
+        self.assertEqual(contact["target"]["ccn"], "335838")
+        self.assertNotIn(profile["name"], contact["target"]["draft"])
+        self.assertEqual(contact["evidence"][0]["quote"], "beds_open_today: (blank)")
+        for status in ("placed_elsewhere", "plan_denied"):
+            profile["marketplace"] = {"offers": {"335838": {"status": status}}}
+            self.assertNotIn("contact_facility", [a["kind"] for a in placement_agent.next_actions(profile, data)])
+
     def test_marketplace_broadcast_provisional_acceptance_and_first_approval(self):
         def exercise(request):
             pid = "SYN-001"
@@ -697,4 +778,3 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(fallback["source"], "deterministic")
         self.assertIn("fallback_reason", fallback)
         self.assertTrue(any("CG-1 prefers Spanish" in adj["gap"] for adj in fallback["adjustments"]))
-

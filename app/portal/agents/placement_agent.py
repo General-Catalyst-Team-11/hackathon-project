@@ -104,6 +104,91 @@ def fit(match):
     return {"score": score, "reasons": [*reasons, capacity]}
 
 
+def fit_verdict(match):
+    if match["hard"]:
+        state, label = "critical", "Excluded"
+    elif match["context"]["beds_open_today_synthetic"] is None:
+        state, label = "neutral", "Can't rank: capacity unknown"
+    elif concerns := len(match["fit"] + match["other"]):
+        state, label = "review", f"{concerns} {'flag' if concerns == 1 else 'flags'}"
+    else:
+        state, label = "confirmed", "Strong fit"
+    return {"state": state, "label": label, **fit(match)}
+
+
+def next_actions(profile, personas):
+    recommendations = {m["ccn"]: m for m in profile["assessment"]["recommendations"]}
+    offers = profile.get("marketplace", {}).get("offers", {})
+    inactive = {"placed_elsewhere", "plan_denied", "withdrawn", "rejected", "accepted"}
+    approvals, blockers, updates, send = [], [], [], []
+
+    def action(kind, key, title, reason, target, evidence):
+        return {"id": f"{kind.replace('_', '-')}-{key}", "kind": kind, "title": title, "reason": reason,
+                "target": target, "evidence": evidence, "requires_human": True}
+
+    def source(name, quote):
+        return {"source": name, "quote": quote}
+
+    for ccn, offer in sorted(offers.items(), key=lambda row: (-fit(recommendations[row[0]])["score"]
+                             if row[0] in recommendations else 0, row[0])):
+        match = recommendations.get(ccn)
+        if offer["status"] != "provisional" or not match or match["hard"]:
+            continue
+        target = {"ccn": ccn, "offer": offer["offer"]}
+        proof = [source("Placement marketplace", "Offer status: provisional"), *match["evidence"]]
+        if not match["evidence"]:
+            proof.append(source("snf_capabilities_synthetic.csv",
+                                f"beds_open_today: {match['context']['beds_open_today_synthetic']}"))
+        approvals.append(action("approve_plan", ccn, f"Review {match['name']}'s plan",
+                                "; ".join(fit(match)["reasons"]), target, proof))
+        for index, adjustment in enumerate(offer["plan"]["adjustments"]):
+            updates.append(action("update_plan", f"{ccn}-{index}", "Review proposed plan change",
+                                  adjustment["proposal"], {**target, "adjustment": index},
+                                  adjustment["evidence"] or proof))
+    if profile["discharge_status"] == "placed_in_snf":
+        return []
+    patient = {item["key"]: item for item in personas["patient"]["parameters"]}
+    for facility in personas["snfs"]:
+        ccn = facility["id"]
+        match = recommendations.get(ccn)
+        if not match or match["hard"] or offers.get(ccn, {}).get("status") in inactive:
+            continue
+        params = {item["key"]: item for item in facility["parameters"]}
+        beds, programs = params["beds_open_today"], params["programs"]
+        unknown = [name for name in patient["needed_programs"]["value"] or []
+                   if (programs["value"] or {}).get(name) is None]
+        evidence = []
+        if beds["value"] is None:
+            evidence.append(source(beds["source"], "beds_open_today: (blank)"))
+        if unknown:
+            evidence.append(source(programs["source"], f"Unreported programs: {', '.join(unknown)}"))
+        if evidence:
+            reason = "Capacity not reported, so it can't be ranked." if beds["value"] is None else "A needed program is not reported."
+            draft = ("Can you confirm how many beds are open today?" if beds["value"] is None else "")
+            if unknown:
+                draft += (" " if draft else "") + f"Can you confirm availability for {', '.join(unknown)}?"
+            blockers.append(action("contact_facility", ccn, f"Contact {facility['name']}", reason,
+                                   {"ccn": ccn, "draft": draft}, evidence))
+    for item in patient.values():
+        if item["effect"] == "gate" and item["value"] is None:
+            blockers.append(action("ask_caregiver", item["key"], "Ask about supervision",
+                                   "Caregiver supervision is not documented.", {"key": item["key"],
+                                   "draft": "Can someone supervise and help at home after discharge?"},
+                                   item["evidence"] or [source(item["source"], f"{item['key']}: (not documented)")]))
+    for task in profile["assessment"]["findings"]["tasks"]:
+        if task["status"] != "open" or not task["evidence"]:
+            continue
+        updates.append(action("update_plan", task["key"], "Review mitigation task", task["description"],
+                              {"key": task["key"], "version": task["version"]}, task["evidence"]))
+    if profile["discharge_status"] == "needs_new_discharge" and profile["marketplace_candidates"]:
+        send.append(action("send_marketplace", profile["id"], "Send to the marketplace",
+                           "An eligible facility reports an open bed.", {},
+                           [source("snf_capabilities_synthetic.csv", f"CCN {ccn}, beds_open_today: "
+                                   f"{recommendations[ccn]['context']['beds_open_today_synthetic']}")
+                            for ccn in profile["marketplace_candidates"]]))
+    return (approvals[:1] + blockers + updates + send + approvals[1:])[:3]
+
+
 def _deterministic_adapt(match):
     adjustments = []
     for gap in match.get("other", []):

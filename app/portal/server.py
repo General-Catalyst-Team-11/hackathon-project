@@ -8,12 +8,14 @@ from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from . import flow
+from . import flow, personas
 from .agents import hospital_agent, placement_agent, snf_agent
 
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
           "/portal.css": ("portal.css", "text/css"),
+          "/exchange.js": ("exchange.js", "text/javascript"),
+          "/exchange.css": ("exchange.css", "text/css"),
           "/portal-ui.js": ("portal-ui.js", "text/javascript"),
           "/hospital.js": ("hospital.js", "text/javascript"),
           "/hospital.css": ("hospital.css", "text/css"),
@@ -112,6 +114,8 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
+        elif url.path in ("/api/personas", "/api/personas/index"):
+            self.get_personas(url)
         elif url.path == "/api/portal":
             params = parse_qs(url.query)
             role = params.get("role", ["hospital"])[0]
@@ -131,6 +135,22 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, {"profiles": profiles, "facilities": options})
         else:
             self.reply(404, {"error": "Not found."})
+
+    def get_personas(self, url):
+        params = parse_qs(url.query)
+        role = params.get("role", ["hospital"])[0]
+        ccn = params.get("facility", [""])[0]
+        pid = params.get("patient", ["SYN-001" if url.path.endswith("/index") and role == "hospital" else ""])[0]
+        with self.server.lock:
+            profile = next((item for item in self.server.profiles.values() if item["patient_id"] == pid), None)
+            allowed = role == "hospital" or (role == "snf" and ccn and profile and
+                      (profile["assigned"] == ccn or (flow.marketplace_offer(profile, ccn) or {}).get("status")
+                       in ("pending", "provisional", "accepted")))
+            data = flow.persona_view(profile, ccn if role == "snf" else None) if profile and allowed else None
+        if data is None:
+            self.reply(404, {"error": "Patient persona not found for this workspace."})
+        else:
+            self.reply(200, personas.index(data) if url.path.endswith("/index") else data)
 
     def do_POST(self):
         if self.headers.get_content_type() != "application/json":
@@ -242,6 +262,9 @@ class Handler(BaseHTTPRequestHandler):
         if role == "hospital" and action in ("approve-plan", "deny-plan"):
             self.decide_plan(profile, action, request)
             return profile, False
+        if role == "hospital" and action in ("contact-facility", "update-plan"):
+            self.update_exchange_plan(profile, action, request)
+            return profile, False
         if role == "hospital" and action == "undo-assignment":
             receipt = flow.receipt_for(profile)
             if (not profile["assigned"] or profile["assigned"] != request.get("ccn")
@@ -314,8 +337,47 @@ class Handler(BaseHTTPRequestHandler):
     @staticmethod
     def placement_message(profile, ccn, author, message):
         profile.setdefault("placement_messages", []).append({
-            "offer": profile["marketplace"]["offer"], "ccn": ccn, "author": author, "message": message,
+            "offer": profile.get("marketplace", {}).get("offer"), "ccn": ccn, "author": author,
+            "message": message, "at": datetime.now(timezone.utc).isoformat(),
         })
+
+    @staticmethod
+    def update_exchange_plan(profile, action, request):
+        if action == "contact-facility":
+            suggestion = next((item for item in flow.view(profile)["next_actions"]
+                               if item["kind"] == "contact_facility" and item["id"] == request.get("suggestion")), None)
+            if not suggestion:
+                raise StaleProfile("Review the current facility questions before logging a draft.")
+            target = suggestion["target"]
+            profile.setdefault("placement_messages", []).append({
+                "offer": None, "ccn": target["ccn"], "author": "hospital", "kind": "draft",
+                "message": target["draft"], "at": datetime.now(timezone.utc).isoformat(),
+            })
+            return
+        if flow.discharge_status(profile) == "placed_in_snf":
+            raise StaleProfile("This transfer has already been placed.")
+        note = note_from(request, "Enter the agreed care-plan change.")
+        if "ccn" in request:
+            ccn, index = request["ccn"], request.get("adjustment")
+            offer = flow.marketplace_offer(profile, ccn) if isinstance(ccn, str) else None
+            if (not offer or offer["status"] != "provisional" or offer["offer"] != request.get("offer")
+                    or type(index) is not int or not 0 <= index < len(offer["plan"]["adjustments"])):
+                raise StaleProfile("This proposed adjustment is no longer open.")
+            adjustment = offer["plan"]["adjustments"][index]
+            if adjustment.get("hospital_note", adjustment["proposal"]) != request.get("previous"):
+                raise StaleProfile("Another nurse changed this adjustment. Review the latest plan.")
+            adjustment["hospital_note"] = note
+            Handler.placement_message(profile, ccn, "hospital", "A hospital nurse reviewed a proposed plan adjustment.")
+        else:
+            task = next((t for t in profile["assessment"]["findings"]["tasks"] if t["status"] == "open"
+                         and t["evidence"] and flow.task_key(t) == request.get("key")
+                         and flow.task_version(t) == request.get("version")), None)
+            if task is None:
+                raise StaleProfile("This mitigation task has changed.")
+            notes = profile.setdefault("hospital_task_notes", {})
+            if notes.get(request["key"], task["description"]) != request.get("previous"):
+                raise StaleProfile("Another nurse changed this task note. Review the latest plan.")
+            notes[request["key"]] = note
 
     @staticmethod
     def update_marketplace(profile, action, request):
@@ -388,6 +450,14 @@ class Handler(BaseHTTPRequestHandler):
             profile.setdefault("rejections", []).append({"ccn": ccn, "reason": reason, "by_hospital": True})
             Handler.placement_message(profile, ccn, "hospital", f"Draft plan denied: {reason}")
             return
+        match = next((item for item in profile["assessment"]["recommendations"] if item["ccn"] == ccn), None)
+        if match and match["hard"]:
+            raise StaleProfile("This facility is excluded by the current assessment.")
+        if request.get("nurse") is not None:
+            nurse = request["nurse"]
+            if not isinstance(nurse, str) or not nurse.strip() or len(nurse) > 120:
+                raise ValueError("Enter the approving nurse's name (up to 120 characters).")
+            offer["approved_by"] = nurse.strip()
         offer.update(status="accepted", plan={**offer["plan"], "status": "approved"})
         profile.update(assigned=ccn, seen=True, receipt={
             "offer": offer["offer"], "status": "accepted", "plan": offer["plan"],

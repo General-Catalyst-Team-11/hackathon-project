@@ -1,5 +1,6 @@
 import {createHospital} from "./hospital.js";
 import {createSnf} from "./snf.js";
+import {createExchange} from "./exchange.js";
 import {$} from "./portal-ui.js";
 
 let role = "hospital", facility = "", active = null;
@@ -25,6 +26,7 @@ async function refresh() {
   const data = await request(`/api/portal?${new URLSearchParams({role, facility})}`);
   ({profiles, facilities} = data);
   if (active && !profiles.some((item) => item.id === active)) active = null;
+  await exchange.load();
 }
 
 async function perform(work, loading = "") {
@@ -69,10 +71,13 @@ function render() {
   for (const button of document.querySelectorAll("[data-role]")) {
     button.setAttribute("aria-pressed", String(button.dataset.role === role));
   }
-  $("workspace").innerHTML = view.render(profile);
+  const useExchange = exchange.showing();
+  $("workspace").innerHTML = useExchange ? exchange.render() : view.render(profile);
   const glance = view.glance?.() ?? "Role preview. No live login.";
   if ($("glance-status").textContent !== glance) $("glance-status").textContent = glance;
-  view.afterRender?.(profile, previous);
+  exchange.chrome();
+  if (!useExchange) view.afterRender?.(profile, previous);
+  else $("refresh-checks").hidden = true;
 }
 
 async function switchTo(nextRole, nextFacility = facility) {
@@ -90,24 +95,37 @@ async function switchTo(nextRole, nextFacility = facility) {
 }
 
 const portal = {
+  get role() { return role; },
+  get legacy() { return exchange.legacy; },
   get active() { return active; },
   set active(id) { active = id; },
   get profiles() { return profiles; },
   get facilities() { return facilities; },
   get facility() { return facility; },
-  activeProfile, facilityName, mutate, perform, refresh, render, sectionToggle, switchTo,
+  activeProfile, facilityName, mutate, perform, refresh, render, request, sectionToggle, switchTo,
   resetViews() { Object.values(views).forEach((view) => view.reset?.()); },
 };
 const views = {hospital: createHospital(portal), snf: createSnf(portal)};
+const exchange = createExchange(portal);
 
 $("roles").onclick = ({target}) => {
   const next = target.closest("[data-role]")?.dataset.role;
   if (next && next !== role) perform(() => switchTo(next));
 };
+$("exchange-roles").addEventListener("change", ({target}) => {
+  if (target.checked && target.value !== role) perform(() => switchTo(target.value));
+});
+window.addEventListener("hashchange", async () => {
+  if (exchange.legacy) return;
+  await perform(() => exchange.load());
+  window.scrollTo(0, 0);
+  $("workspace").querySelector("h1")?.focus({preventScroll: true});
+});
 for (const type of ["click", "input", "change"]) {
   $("workspace").addEventListener(type, (event) => {
-    if (type !== "click" || !busy) views[role].events[type]?.(event);
+    if (type !== "click" || !busy) (exchange.showing() ? exchange : views[role]).events[type]?.(event);
   });
 }
 for (const view of Object.values(views)) view.mount?.();
+exchange.mount();
 perform(refresh);

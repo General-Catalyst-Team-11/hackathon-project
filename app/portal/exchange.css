@@ -1,0 +1,57 @@
+.exchange-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-6) var(--space-4); }
+.exchange-heading p:last-child { margin-block-start: var(--space-2); }
+.exchange-heading .eyebrow { font: var(--type-footnote); color: var(--label-2); text-transform: uppercase; }
+.exchange-glance { display: flex; flex: 1; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.exchange-glance:empty { display: none; }
+.app-bar .title { white-space: normal; }
+.app-bar .radio-group span { min-height: var(--hit); }
+.exchange-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.exchange-board, .exchange-personas, .exchange-profile-grid { display: grid; gap: var(--space-3); align-items: start; }
+.exchange-board { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: var(--space-4); }
+.exchange-personas { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-start: var(--space-4); }
+.exchange-profile-grid { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); }
+.exchange-stats .stat, .exchange-board > section, .exchange-personas > section { min-width: 0; }
+.exchange-board .group-header, .exchange-activity .group-header, .exchange-results .group-header { margin-inline: 0; }
+.exchange-referral + .exchange-referral { margin-block-start: var(--space-3); }
+.exchange-referral a { overflow-wrap: anywhere; }
+.exchange-referral h3 a, .exchange-activity a { display: inline-flex; align-items: center; min-height: var(--hit); }
+.exchange-referral .button { width: 100%; }
+.exchange-highlight { outline: 2px solid var(--primary); outline-offset: -2px; }
+.exchange-tools { margin-block: var(--space-4); }
+.exchange-activity .row { flex-wrap: wrap; }
+.exchange-results > * + * { margin-block-start: var(--space-3); }
+.exchange-rail { position: sticky; top: calc(var(--hit) * 3 + var(--space-4)); overflow-wrap: anywhere; }
+.exchange-rail .button { text-align: left; }
+.exchange-table th, .exchange-table td { padding: var(--space-2); vertical-align: top; }
+.exchange-table thead th { font: var(--type-headline); }
+.exchange-table td .button { width: 100%; margin-block-end: var(--space-1); }
+.exchange-table .exchange-suggested { background: var(--accent-tint); }
+.exchange-suggested .badge { background: var(--bg-surface); }
+.exchange-ranking .badges > span:not(.badge) { font: var(--type-subhead); color: var(--label-2); }
+.exchange-persona-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-block-end: var(--space-2); }
+.exchange-personas .row { align-items: start; overflow-wrap: anywhere; }
+.exchange-personas .row-trail { max-width: 43%; text-align: end; }
+#exchange-form { display: flex; flex-direction: column; min-height: 0; }
+#exchange-form .sheet-header { grid-template-columns: auto minmax(0, 1fr) auto; }
+#exchange-form .sheet-header h2 { justify-self: center; }
+#exchange-form textarea { padding-block: var(--space-2); }
+#exchange-form .field { min-width: 0; }
+@media (max-width: 1100px) {
+  .exchange-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .exchange-profile-grid { grid-template-columns: minmax(0, 1fr); }
+  .exchange-rail { position: static; }
+}
+@media (max-width: 760px) {
+  .exchange-personas { grid-template-columns: minmax(0, 1fr); }
+  .exchange-table th, .exchange-table td { min-width: calc(var(--hit) * 4); }
+}
+@media (max-width: 560px) {
+  .exchange-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exchange-board { grid-template-columns: minmax(0, 1fr); }
+  .exchange-heading { align-items: start; }
+  .app-bar #exchange-roles { grid-auto-flow: column; }
+  .exchange-glance .next { margin-inline-start: 0; }
+  .exchange-activity .row-main { flex-basis: 100%; }
+}

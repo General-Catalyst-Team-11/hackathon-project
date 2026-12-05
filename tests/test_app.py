@@ -133,7 +133,8 @@ class AppTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             shutil.copytree(ROOT / "app/design", root / "design")
-            for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css"):
+            for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
+                         "exchange.js", "exchange.css"):
                 shutil.copy(ROOT / "app/portal" / file, root)
             html = (ROOT / "app/portal/index.html").read_text()
             script = """
@@ -238,7 +239,7 @@ observer.observe(document.querySelector("#workspace"), {childList: true});
                     result = subprocess.run(
                         [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--force-dark-mode", "--force-high-contrast",
                          "--no-first-run", f"--user-data-dir={root / 'profile'}",
-                         "--virtual-time-budget=9000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/"],
+                         "--virtual-time-budget=9000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/?workspace=legacy"],
                         check=True, capture_output=True, text=True, timeout=30,
                     )
                 finally:

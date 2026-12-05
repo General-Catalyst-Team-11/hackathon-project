@@ -53,7 +53,7 @@ export function planCard(plan, receivingName, actions = "") {
       <p><strong>${esc(words(item.area))} · ${esc(item.owner)} (${esc(item.timing)})</strong></p>
       <p>${esc(item.action)}</p>${evidence(item.evidence)}</div>`).join("")}</div>` : ""}
     ${plan.adjustments.length ? plan.adjustments.map((item) => `<div class="evidence" data-state="suggested">
-      <p><strong>Capability gap:</strong> ${esc(item.gap)}</p><p>${esc(item.proposal)}</p>${evidence(item.evidence)}</div>`).join("") :
+      <p><strong>Capability gap:</strong> ${esc(item.gap)}</p><p>${esc(item.hospital_note ?? item.proposal)}</p>${evidence(item.evidence)}</div>`).join("") :
       careItems.length ? "" : "<p>No capability-based adjustment was flagged. Review the existing plan before sign-off.</p>"}
     ${missing.length ? `<div class="follow-up"><strong>Needs confirmation at handoff</strong>${list(missing)}</div>` : ""}
     ${actions}</section>`;

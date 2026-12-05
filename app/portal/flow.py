@@ -7,6 +7,7 @@ from pathlib import Path
 from engine import extract, facilities, pipeline, rules_engine
 from med_engine.run import run_record as medication
 
+from . import personas
 from .agents import placement_agent, snf_agent
 
 
@@ -271,13 +272,22 @@ def marketplace_offer(profile, ccn):
     return profile.get("marketplace", {}).get("offers", {}).get(ccn)
 
 
+def persona_view(profile, receiving_ccn=None):
+    ccns = [receiving_ccn] if receiving_ccn else [
+        *(item["ccn"] for item in profile["assessment"]["recommendations"]),
+        *profile.get("marketplace", {}).get("offers", {}),
+    ]
+    return personas.build(profile, RECORDS[profile["patient_id"]], ccns)
+
+
 def view(profile, receiving_ccn=None):
     marketplace = profile.get("marketplace")
     offer = marketplace_offer(profile, receiving_ccn)
     referral = placement_agent.DEMO_REFERRALS.get(profile["patient_id"])
     if offer and offer["status"] not in ("pending", "provisional", "accepted"):
         return {key: profile[key] for key in ("id", "patient_id", "name", "stage")} | {
-            "receipt": offer, "assigned": None, "seen": offer.get("seen", False), "referral": referral}
+            "receipt": offer, "assigned": None, "seen": offer.get("seen", False), "referral": referral,
+            "next_actions": [], "fit_verdict": {}}
 
     assessment = {k: v for k, v in profile["assessment"].items() if k != "_extraction"}
     findings = assessment["findings"]
@@ -319,4 +329,12 @@ def view(profile, receiving_ccn=None):
     if not receiving_ccn:
         patient = RECORDS.get(profile["patient_id"], {}).get("patient", {})
         result["summary"] = {key: patient.get(key) for key in ("age", "home_area", "lives_with", "languages", "history")}
+        data = persona_view(profile)
+        result["exchange_patient"] = data["patient"]
+        result["next_actions"] = placement_agent.next_actions(result, data)
+    else:
+        result["next_actions"] = []
+    result["fit_verdict"] = {item["ccn"]: placement_agent.fit_verdict(item)
+                             for item in result["assessment"]["recommendations"]
+                             if not receiving_ccn or item["ccn"] == receiving_ccn}
     return result
