@@ -78,19 +78,31 @@ _MEDICATION_SUFFIX = (
 )
 
 
+def quotes_switch(quote, outgoing, incoming=None):
+    replacement = r"\w" if incoming is None else rf"\b{re.escape(incoming)}\b{_MEDICATION_SUFFIX}"
+    for candidate in dict.fromkeys((outgoing, outgoing.split()[0])):
+        name = rf"\b{re.escape(candidate)}\b"
+        if re.search(
+            rf"{name}\s+(?:{STOP_TERM}\s+and\s+)?(?:was\s+)?replaced\s+by\s+{replacement}"
+            rf"|\b(?:switched|changed)\s+(?:from\s+)?{name}\s+to\s+{replacement}"
+            rf"|\breplaced\s+{name}\s+with\s+{replacement}"
+            rf"|{STOP_TERM}\s+{name}\s+and\s+replaced\s+(?:it\s+)?with\s+{replacement}",
+            quote, re.I
+        ):
+            return True
+    return False
+
+
 def quotes_stop(quote, drug):
     for candidate in dict.fromkeys((drug, drug.split()[0])):
         name = rf"\b{re.escape(candidate)}\b"
         if re.search(
             rf"{name}\s+(?:(?:was|is|has been|had been)\s+)?(?:permanently\s+)?{STOP_TERM}"
-            rf"|{STOP_TERM}\s+{name}{_MEDICATION_SUFFIX}"
-            rf"|{name}\s+(?:was\s+)?replaced\s+by\s+\w"
-            rf"|\b(?:switched|changed)\s+(?:from\s+)?{name}\s+to\s+\w"
-            rf"|\breplaced\s+{name}\s+with\s+\w",
+            rf"|{STOP_TERM}\s+{name}{_MEDICATION_SUFFIX}",
             quote, re.I
         ):
             return True
-    return False
+    return quotes_switch(quote, drug)
 
 
 def judge(rec, question, drug):

@@ -149,6 +149,32 @@ class SharedExtractionTest(unittest.TestCase):
                 names = [drug for drug, _, _ in ctx.high_risk_meds(stage)]
                 self.assertEqual("insulin lispro" in names, stage == "inpatient")
 
+    def test_monitoring_keeps_a_named_replacement_independent_of_fact_order(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        prior = next(f for f in self.raw["facts"] if f.get("drug") == "insulin lispro")
+        stage = "hospital_discharge"
+        switch = "Switched from insulin to insulin glargine."
+        stop_only = "Insulin stopped."
+        replacement_with_dose = "Insulin stopped and was replaced by insulin glargine 10 units nightly."
+        doc["text"] += "\n" + "\n".join((switch, stop_only, replacement_with_dose))
+        base = {"kind": "medication", "document": doc["id"]}
+        for stop_quote, new_quote in ((switch, switch), (stop_only, switch),
+                                     (replacement_with_dose, replacement_with_dose), (stop_only, None)):
+            stop = {**base, "quote": stop_quote, "drug": "insulin", "action": "stop"}
+            orders = [stop]
+            if new_quote:
+                orders.append({**base, "quote": new_quote, "drug": "insulin glargine", "action": "new"})
+            for ordered in (orders, list(reversed(orders))) if new_quote else (orders,):
+                with self.subTest(stop=stop_quote, new=new_quote, order=[f["action"] for f in ordered]):
+                    _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": [prior, *ordered]})
+                    self.assertEqual(rejected, [])
+                    extraction = {"facts": facts, "rejected": rejected}
+                    ctx = rules_engine.Context(self.record, extraction)
+                    self.assertEqual([drug for drug, _, _ in ctx.high_risk_meds(stage)],
+                                     ["insulin glargine"] if new_quote else [])
+                    self.assertEqual(pipeline.run(self.record, extraction)["tiers"][stage]["tier"],
+                                     2 if new_quote else 3)
+
     def test_monitoring_does_not_propagate_another_formulations_stop(self):
         doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
         quote = "Insulin glargine stopped."
