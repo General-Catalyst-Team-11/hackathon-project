@@ -9,7 +9,7 @@ const dischargeStatuses = [
   ["awaiting_snf_placement", "Awaiting SNF placement", "next"],
   ["placed_in_snf", "Placed in SNF", "confirmed"],
 ];
-const offerLabels = {accepted: "Approved by hospital", provisional: "Hospital decision pending",
+const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
   plan_denied: "Plan denied by hospital", placed_elsewhere: "Placed elsewhere", withdrawn: "Withdrawn", rejected: "Rejected"};
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
@@ -103,7 +103,8 @@ function roster(items, isSnf = false) {
   if (!items.length) return `<p class="empty">${isSnf ? "No transfers for this facility." : "No patients in this status."}</p>`;
   return `<div class="roster group">${items.map((item) => {
     const accepted = item.receipt?.status === "accepted";
-    const status = isSnf ? (offerLabels[item.receipt?.status] || (item.seen ? "Awaiting decision" : "New")) :
+    const status = isSnf ? (item.receipt?.plan?.status === "approved" ? "Approved by hospital" :
+      offerLabels[item.receipt?.status] || (item.seen ? "Awaiting decision" : "New")) :
       item.assigned ? facilityName(item.assigned) : "";
     const fit = isSnf && item.receiving_fit;
     return `<button type="button" class="row profile-link" data-open="${esc(item.id)}"${active === item.id ? ' aria-current="true"' : ""}>
@@ -215,8 +216,7 @@ function hospitalProfile(profile) {
       `<section class="notice card"><h3>Marketplace offers</h3>${pending.length ? list(pending.map(([ccn]) => facilityName(ccn))) : "<p>No other offers are open.</p>"}
         ${drafts.length ? "" : '<button class="btn btn-tinted" type="button" data-action="withdraw-marketplace">Withdraw marketplace offer</button>'}</section>` : `<section class="match">
       <h3>Eligible marketplace recipients</h3>
-      ${candidates.length ? `<p>All listed facilities will receive this offer. Placement is recorded only after the hospital approves a receiving facility’s plan.</p>
-      ` : "<p>No eligible recommended SNFs have a reported open bed.</p>"}
+      ${candidates.length ? `<p>${candidates.length} eligible facilities will receive this offer. Placement is recorded only after the hospital approves a receiving facility’s plan.</p>` : "<p>No eligible recommended SNFs have a reported open bed.</p>"}
       ${assessment.recommendations.length ? `<div class="group">${assessment.recommendations.map(matchCard).join("")}</div>` : ""}
       <div class="action-bar chrome decision"><div class="container"><span class="hint">Offers do not reserve a bed or change orders.</span>
         <button class="btn btn-filled" type="button" data-action="send-marketplace" ${candidates.length ? "" : "disabled"}>Send to SNF marketplace</button></div></div>
@@ -531,7 +531,8 @@ $("confirm-transfer").onclick = async () => {
     transferSheet.close();
     await perform(async () => {
       await refresh();
-      return "Draft sent for hospital review. Placement is not yet approved.";
+      return activeProfile()?.receipt?.status === "provisional"
+        ? "Draft sent for hospital review. Placement is not yet approved." : "Transfer accepted.";
     });
     $("profile")?.focus();
   } catch (error) {
@@ -577,10 +578,11 @@ $("workspace").onclick = ({target}) => {
       const match = profile.assessment.recommendations.find((item) => item.ccn === facility);
       const facilityFlags = match ? [...match.hard, ...match.fit, ...match.other] : [];
       const tier = profile.assessment.tiers[profile.stage];
+      const provisional = profile.marketplace_receipt;
       $("transfer-sheet-body").innerHTML = `<div class="card stack"><h3>${esc(patientName(profile))}</h3>
         <p>${esc(facilityName(facility))} · ${esc(labels[profile.stage])}</p>
         <p>${tier ? `Monitoring tier ${esc(tier.tier)} · ${esc(tier.cadence)}` : "Monitoring tier not assessed."}</p>
-        <p>Confirm that your team can carry out the monitoring and mitigation plan. Provisional acceptance sends a draft for hospital review. It does not book a bed or change orders.</p></div>
+        <p>Confirm that your team can carry out the monitoring and mitigation plan. ${provisional ? "Provisional acceptance sends a draft for hospital review." : "Acceptance records your decision here."} It does not book a bed or change orders.</p></div>
         ${profile.assessment.limits.length ? assessmentNotice(profile) : ""}
         ${risks.length ? `<div class="group">${risks.map((risk) => `<div class="evidence" data-state="suggested">
           <strong>${esc(risk.title ?? (risk.concerns.join(", ") || words(risk.type)))}</strong><p>${esc(risk.explanation)}</p>
@@ -590,7 +592,7 @@ $("workspace").onclick = ({target}) => {
             evidence(match.evidence, match.periods) : '<p class="muted">Facility fit not assessed for this offer.</p>'}</div>
         <label class="field">Acceptance rationale (optional)
           <textarea id="acceptance-reason" class="input" maxlength="2000" rows="2"></textarea></label>`;
-      $("confirm-transfer").textContent = "Accept provisionally";
+      $("confirm-transfer").textContent = provisional ? "Accept provisionally" : "Accept transfer";
       $("transfer-sheet-message").textContent = "";
       transferSheet.showModal();
       return;

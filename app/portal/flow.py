@@ -270,7 +270,7 @@ def marketplace_offer(profile, ccn):
 def view(profile, receiving_ccn=None):
     marketplace = profile.get("marketplace")
     offer = marketplace_offer(profile, receiving_ccn)
-    referral = placement_agent.DEMO_REFERRALS[profile["patient_id"]]
+    referral = placement_agent.DEMO_REFERRALS.get(profile["patient_id"])
     if offer and offer["status"] not in ("pending", "provisional", "accepted"):
         return {key: profile[key] for key in ("id", "patient_id", "name", "stage")} | {
             "receipt": offer, "assigned": None, "seen": offer.get("seen", False), "referral": referral}
@@ -311,8 +311,8 @@ def view(profile, receiving_ccn=None):
                                         if offer and message["ccn"] == receiving_ccn
                                         and message["offer"] == offer["offer"]]
         if offer and offer["status"] in ("pending", "provisional"):
-            result.update(receipt=offer, seen=offer.get("seen", False))
+            result.update(receipt=offer, seen=offer.get("seen", False), marketplace_receipt=True)
     if not receiving_ccn:
-        patient = RECORDS[profile["patient_id"]]["patient"]
+        patient = RECORDS.get(profile["patient_id"], {}).get("patient", {})
         result["summary"] = {key: patient.get(key) for key in ("age", "home_area", "lives_with", "languages", "history")}
     return result
