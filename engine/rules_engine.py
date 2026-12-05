@@ -37,6 +37,7 @@ _ABBREV = set(_PHRASES.values())
 
 def _keywords(text):
     t = re.sub(r"(?<=[a-z0-9])-(?=[a-z0-9])", "", (text or "").lower())
+    t = re.sub(r"\b(by|per) mouth\b", " ", t)
     for phrase, abbr in _PHRASES.items():
         t = t.replace(phrase, f" {abbr} ")
     words = re.findall(r"[a-z0-9]+", t)
