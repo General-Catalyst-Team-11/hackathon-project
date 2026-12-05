@@ -13,7 +13,7 @@
     {"kind":"monitoring","document":"DOC-03","quote":"Heels and sacrum intact; no open wound.","factor":"wound","level":"none"},
     {"kind":"monitoring","document":"DOC-03","quote":"Her daughter can supervise meals and mobility during mornings and evenings; a plan for midday support has not been confirmed.","factor":"caregiver","level":"limited"},
     {"kind":"measure","document":"DOC-03","quote":"BP 124/72","metric":"systolic_bp","number":124},
-    {"kind":"caregiver_supervision","document":"DOC-03","quote":"Her daughter can supervise meals and mobility during mornings and evenings; a plan for midday support has not been confirmed.","status":"not_available"},
+    {"kind":"caregiver_supervision","document":"DOC-03","quote":"Her daughter can supervise meals and mobility during mornings and evenings; a plan for midday support has not been confirmed.","status":"unknown"},
     {"kind":"handoff","document":"DOC-03","quote":"Continue metformin with meals for diabetes at the reconciled dose and losartan for blood pressure; no new glucose-lowering drug is ordered.","handoff_item":"medication_list_with_reasons"},
     {"kind":"handoff","document":"DOC-03","quote":"Authorized caregiver: Hana Park (adult daughter), 718-555-0110 (fictional contact for this synthetic case).","handoff_item":"caregiver_contact"},
     {"kind":"handoff","document":"DOC-03","quote":"Track meal intake and ordered glucose readings, and ask case management to confirm accessible meal preparation and midday support before home discharge.","handoff_item":"pending_tasks"},

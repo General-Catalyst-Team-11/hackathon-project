@@ -180,6 +180,9 @@ class PortalTest(unittest.TestCase):
                 self.assertTrue(any(f["type"] == "fit" and need in f["explanation"]
                                     for f in assessment["findings"]["findings"]))
                 self.assertNotIn("335472", profiles[pid]["marketplace_candidates"])
+            mina_tier = profiles["SYN-110"]["assessment"]["tiers"]["hospital_discharge"]
+            self.assertTrue(any("a plan for midday support has not been confirmed" in item
+                                for item in mina_tier["missing"]))
             request(payload={"role": "hospital", "action": "send-marketplace", "id": "SYN-001"})
             request(payload={"role": "hospital", "action": "reset-demo"})
             self.assertEqual({p["id"]: p["discharge_status"] for p in request()["profiles"]},
