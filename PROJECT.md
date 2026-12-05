@@ -77,6 +77,7 @@ These are not in public data, so the team decided to manufacture them for the de
 | 3. Model on Modal, monitoring and facility engines | Engineer (John) | Open-weight model served on Modal; one extraction call (facts with exact quotes) shared by all three vectors; tier, communication and facility fit rules coded from the clinician's table; pipeline that writes `findings.json` for any patient |
 | 4. App, audio briefing and pitch | Product manager (Shiv) | Care manager app (timeline with three risk lanes, approve and dismiss, day 4 alert view, "Synthetic" labels), ElevenLabs SNF nurse briefing, pitch script, rehearsals, README disclosure |
 | 5. Demo reliability and QA | Oscar (joins Saturday) | Run the full demo on a clean machine, record a backup, check synthetic labels and CMS citations on every screen, run the eval, and time the rehearsals. Pair with another workstream instead if his skills fit it better |
+| 6. Market research | Eshan | Size and cost of the problem: SNF transitions, readmissions, and medication errors at transitions. Who pays and who buys: hospitals, health systems, accountable care organizations (ACOs), and payers. Competitors, current tools, and why now. One-page brief for the pitch's impact section and the Percepta Transformation Prize case. Cite a source for every number |
 
 Why this split: Rex owns the clinical rules and test cases. John owns the model and pipeline. Shiv owns what judges see and hear. Handoffs: Rex's rules table is on main in `docs/clinical_rules.md`. John records the model path Friday. Live `findings.json` goes to the app Saturday morning.
 
@@ -111,9 +112,10 @@ Why this split: Rex owns the clinical rules and test cases. John owns the model 
 6. Fri late night, optional: pick any task. Use a pull request for any changes. None of this work blocks Saturday.
    - Rex can answer the remaining plausibility questions for SYN-002 to SYN-005 in `data/synthetic/patients/CLINICIAN_REVIEW.md` and send any corrections in a follow-up PR.
    - John can run SYN-001 live on Modal or the fallback, pass the gate with 0 unverifiable quotes, and save the raw output as a fixture.
+   - Eshan can start the market research brief and use a Devin session to find sources for the numbers.
    - Anyone can start a Devin session for the README safety disclosure, the architecture slide, or a follow-up to `scoring/score_all.py`. The existing scorer is on main and covers medication for all 5 patients.
 7. Sat 8:00 to 8:30 AM: standup, read the handoff in `DEVIN.md` section 7, and onboard Oscar.
-8. Sat 8:30 to 10:00 AM: wire live engine output into the app and report the 5-patient eval scores ("caught X of Y"). PR #7 is already on main. Shiv writes the SNF nurse briefing script (about 120 words), generates the ElevenLabs audio, and adds a play button at the handoff stage. At 9:00 AM, decide on the caregiver page.
+8. Sat 8:30 to 10:00 AM: wire live engine output into the app and report the 5-patient eval scores ("caught X of Y"). PR #7 is already on main. Shiv writes the SNF nurse briefing script (about 120 words), generates the ElevenLabs audio, and adds a play button at the handoff stage. Eshan finishes the one-page market research brief by 10:00 AM, and Shiv uses its cited numbers in the pitch. At 9:00 AM, decide on the caregiver page.
 9. Sat 10:00 AM to 12:00 PM: polish, README disclosure, safety answers.
 10. Sat 12:00 to 12:45 PM: 3 rehearsals and a recorded backup.
 11. Sat 1:00 PM: submit. 1:15 PM: demo.
@@ -126,7 +128,7 @@ Why this split: Rex owns the clinical rules and test cases. John owns the model 
 - ~~Facility capability data?~~ **Decided: manufacture it, labeled "Synthetic, for demonstration".** `data/synthetic/snf_capabilities_synthetic.csv` covers all 439 facilities; the 3 demo facilities have fixed values. If a teammate's real source turns up and can be shown publicly, swap it in and cite it.
 - Model: John will record the Friday go or no-go at wrap. Each teammate has $200 in Modal credits. If the open-weight model is not stable on Modal, use a hosted model API for the demo and keep the Modal path in the pitch.
 - App framework?
-- ~~Owners?~~ **Decided:** Rex owns clinical rules and test patients, Eshan owns the medication engine and eval, John owns the model and pipeline, Shiv owns the app and pitch, and Oscar joins Saturday for demo reliability and QA.
+- ~~Owners?~~ **Decided:** Rex owns clinical rules and test patients, Eshan owns the medication engine, eval, and market research, John owns the model and pipeline, Shiv owns the app and pitch, and Oscar joins Saturday for demo reliability and QA.
 
 ## Judging criteria (from the event guide)
 
