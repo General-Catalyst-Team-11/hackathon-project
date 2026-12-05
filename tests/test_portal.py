@@ -11,6 +11,26 @@ from app.portal.server import Handler, Portal
 
 
 class PortalTest(unittest.TestCase):
+    def test_shared_design_assets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with Portal(("127.0.0.1", 0), Path(directory) / "transfers.json") as server, patch.object(Handler, "log_message"):
+                worker = threading.Thread(target=server.serve_forever)
+                worker.start()
+                connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                try:
+                    for file, media in (("tokens.css", "text/css"), ("components.css", "text/css"),
+                                        ("icons.js", "text/javascript"), ("finding-pills.js", "text/javascript")):
+                        with self.subTest(file=file):
+                            connection.request("GET", f"/design/{file}")
+                            response = connection.getresponse()
+                            self.assertEqual(response.status, 200)
+                            self.assertEqual(response.getheader("Content-Type"), f"{media}; charset=utf-8")
+                            self.assertEqual(response.read(), (Path(__file__).resolve().parents[1] / "app/design" / file).read_bytes())
+                finally:
+                    connection.close()
+                    server.shutdown()
+                    worker.join()
+
     def test_followup_table_covers_current_finding_types_and_falls_back(self):
         types = {"interaction", "duplication", "duration", "allergy_conflict", "omission",
                  "dose", "tier", "communication_gap", "fit"}
