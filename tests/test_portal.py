@@ -333,6 +333,7 @@ class PortalTest(unittest.TestCase):
                     self.assertIn(b'<img src="/pitch.png"', pitch)
                     self.assertIn(b'href="/">Open live demo</a>', pitch)
                     self.assertLess(pitch.index(b'id="pitch-title"'), pitch.index(b'<img src="/pitch.png"'))
+                    self.assertRegex(pitch, rb'<figure class="container card pitch-infographic">\s*<img src="/pitch.png"')
                     for filename in ("pitch.png", "enlace-logo.png", "enlace-icon.png"):
                         with self.subTest(filename=filename):
                             connection.request("GET", "/" + filename)

@@ -31,7 +31,8 @@
     .pitch-hero .secondary { max-width: 42ch; }
     .pitch-illustration { width: 100%; max-width: 26rem; justify-self: center; color: var(--primary); }
     .pitch-illustration rect { fill: var(--bg-surface); stroke: currentColor; }
-    main > img { display: block; width: 100%; height: auto; }
+    .pitch-infographic { margin-block: var(--space-4); }
+    .pitch-infographic img { display: block; width: 100%; max-width: 56rem; height: auto; margin-inline: auto; }
     @media (max-width: 37rem) {
       .pitch-hero { grid-template-columns: minmax(0, 1fr); }
       .pitch-illustration { max-width: 18rem; }
@@ -69,7 +70,9 @@
         </g>
       </svg>
     </section>
-    <img src="/pitch.png" width="1376" height="768" alt="Hospital-to-SNF smart matching and safe transitions. The infographic shows the needs of discharge planners, SNF admissions teams, and families; a $472 million annual U.S. market estimate; and a two-sided marketplace that uses clinical extraction and risk assessment to match patient needs to facility case mix and availability.">
+    <figure class="container card pitch-infographic">
+      <img src="/pitch.png" width="1376" height="768" alt="Hospital-to-SNF smart matching and safe transitions. The infographic shows the needs of discharge planners, SNF admissions teams, and families; a $472 million annual U.S. market estimate; and a two-sided marketplace that uses clinical extraction and risk assessment to match patient needs to facility case mix and availability.">
+    </figure>
   </main>
 </body>
 </html>
