@@ -4,7 +4,13 @@ import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, display
 
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
   plan_denied: "Plan denied by hospital", placed_elsewhere: "Placed elsewhere", withdrawn: "Withdrawn", rejected: "Rejected"};
-const draftFields = {"reject-transfer": "rejection-note", "draft-call": "risk-synthesis", "amend-plan": "amendment-note"};
+const draftFields = {
+  "reject-transfer": "rejection-note",
+  "draft-call": "risk-synthesis",
+  "amend-plan": "amendment-note",
+  "draft-plan": "snf-draft-reason",
+  "send-plan": "snf-draft-reason",
+};
 const receiptActions = ["reject-transfer", "draft-call", "finish-call", "amend-plan"];
 const actionError = (action) => `<p class="receiving-error" id="${action}-error" role="alert"></p>`;
 const receivingSections = [
@@ -29,15 +35,32 @@ export function createSnf(portal) {
     const {receipt, assessment} = profile;
     const expanded = snfGuides.has(receipt.offer || profile.id);
     const guidance = assessment.snf_guidance;
+    const marketplace = Boolean(profile.marketplace_receipt);
+    const draft = receipt.draft_plan;
+    const draftNote = draftValue(profile, "snf-draft-reason", receipt.draft_reason || "");
+    const draftActions = `<div class="plan-decisions">
+      <label for="snf-draft-reason">SNF note for hospital review (optional)</label>
+      <textarea class="textarea" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
+      <div class="agent-actions">
+        <button class="button button-default" type="button" data-action="send-plan">Accept updates &amp; send to hospital</button>
+        <button class="button button-outline" type="button" data-action="draft-plan">Regenerate draft</button>
+        <button class="button button-outline" type="button" data-action="discard-draft">Discard draft</button>
+      </div></div>`;
     return `<section class="panel card agent" aria-labelledby="snf-guide">
       <h3 id="snf-guide">Placement assistant · Receiving review</h3>
-      <p class="agent-message"><strong>Assistant:</strong> Review this transfer's risks and staffing needs. You decide whether the facility can accept.</p>
+      <p class="agent-message"><strong>Assistant:</strong> Review this transfer's risks and staffing needs. ${marketplace ? "Generate an updated care plan tailored to this facility, review the draft, then decide whether to send it to the hospital or reject." : "You decide whether the facility can accept."}</p>
       <button class="button button-outline" type="button" data-action="snf-guide" data-key="${esc(receipt.offer || profile.id)}" aria-expanded="${expanded}">
         ${expanded ? "Hide review guidance" : "Help me review this transfer"}</button>
       ${expanded ? `<div class="agent-message" role="status"><strong>Assistant:</strong> ${esc(guidance.question)}
         ${guidance.risks.length ? list(guidance.risks.map(displayAnnotation)) : "<p>No risks were flagged in the available assessment.</p>"}
         ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
-      <div class="agent-actions"><button class="button button-default" type="button" data-action="review-transfer">Review and accept transfer</button></div>
+      ${marketplace ? (draft ? planCard(draft, facilityName(portal.facility), draftActions, {snfDraft: true}) : `
+        <label for="snf-draft-reason">Facility notes or staffing rationale (optional)</label>
+        <textarea class="textarea" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
+        <div class="agent-actions">
+          <button class="button button-default" type="button" data-action="draft-plan">Generate updated care plan</button>
+          <button class="button button-outline" type="button" data-action="review-transfer">Review and accept transfer</button>
+        </div>`) : `<div class="agent-actions"><button class="button button-default" type="button" data-action="review-transfer">Review and accept transfer</button></div>`}
       <label for="rejection-note">Reason for rejection (required to reject)</label>
       <textarea class="textarea" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
       <button class="button button-outline" type="button" data-action="reject-transfer">Reject transfer</button>
@@ -83,6 +106,39 @@ export function createSnf(portal) {
     }).join("")}</div>`;
   }
 
+  function snfProfileCard() {
+    const sp = portal.snfProfile;
+    if (!sp) return "";
+    return `<details class="panel card" data-section-toggle="snf:facility-profile">
+      <summary><strong>Facility profile &amp; Case Mix settings · ${esc(sp.facility_name)}</strong>
+        (CMS Case-Mix Ratio: ${sp.cms_case_mix_ratio != null ? esc(sp.cms_case_mix_ratio) : "n/a"}, NYC metro median ${esc(sp.metro_cmi_median)})</summary>
+      <p class="citation">CMS staffing data (CMS 4pq5-n9py · ${esc(sp.cms_period || "Release date not provided")} · Adjusted RN hours/resident/day: ${esc(sp.adjusted_rn_hours ?? "n/a")}). Editable fields below are SNF-managed operational preferences used by the placement assistant to evaluate patient fit and care-plan alterations.</p>
+      <div class="stack">
+        <label class="field">Target Case Mix band
+          <input class="input" id="snf-target-cmi" maxlength="1000" value="${esc(sp.target_cmi_band || "")}"></label>
+        <label class="field">Routine monitoring tier capability (1 = highest acuity q12h, 2 = q24h, 3 = stable)
+          <select class="select" id="snf-max-tier">
+            <option value="1" ${Number(sp.max_monitoring_tier) === 1 ? "selected" : ""}>Tier 1 (q12h RN monitoring)</option>
+            <option value="2" ${Number(sp.max_monitoring_tier) === 2 ? "selected" : ""}>Tier 2 (q24h RN monitoring)</option>
+            <option value="3" ${Number(sp.max_monitoring_tier) === 3 ? "selected" : ""}>Tier 3 (stable post-acute)</option>
+          </select></label>
+        <label class="field">RN-to-patient ratio
+          <input class="input" id="snf-rn-ratio" maxlength="1000" value="${esc(sp.rn_to_patient_ratio || "")}"></label>
+        <label class="field">Pharmacy turnaround
+          <input class="input" id="snf-pharmacy" maxlength="1000" value="${esc(sp.pharmacy_turnaround || "")}"></label>
+        <label class="field">Lab draw cadence
+          <input class="input" id="snf-lab-cadence" maxlength="1000" value="${esc(sp.lab_draw_cadence || "")}"></label>
+        <label class="field">Rehab capacity
+          <input class="input" id="snf-rehab" maxlength="1000" value="${esc(sp.rehab_capacity || "")}"></label>
+        <label class="field">Care-plan &amp; treatment preferences
+          <textarea class="textarea" id="snf-preferences" maxlength="1000" rows="2">${esc(sp.care_plan_preferences || "")}</textarea></label>
+        <div class="agent-actions">
+          <button class="button button-outline" type="button" data-action="save-snf-profile">Save facility profile</button>
+        </div>
+      </div>
+    </details>`;
+  }
+
   function snf(profile) {
     const {profiles, facility, facilities} = portal;
     const primaryInSidebar = profile && (["pending", "accepted"].includes(profile.receipt?.status)
@@ -96,6 +152,7 @@ export function createSnf(portal) {
           </select><button class="button ${primaryInSidebar ? "button-outline" : "button-default"}" type="button" data-action="refresh">Refresh inbox</button></div>
         ${facility ? "" : '<p class="empty">Choose a facility to see its assigned transfers.</p>'}
       </section>
+      ${facility ? snfProfileCard() : ""}
       ${facility ? patientLayout(statusBoard("receiving-board", receivingSections, ranked, receiptSection, roster,
         sectionToggle), profile, "Receiving actions", snfProfile) : ""}`;
   }
@@ -130,6 +187,7 @@ export function createSnf(portal) {
     const facilityFlags = match ? [...match.hard, ...match.fit, ...match.other] : [];
     const tier = profile.assessment.tiers[profile.stage];
     const provisional = profile.marketplace_receipt;
+    const prefillReason = $("snf-draft-reason")?.value ?? draftValue(profile, "snf-draft-reason", profile.receipt?.draft_reason || "");
     $("transfer-sheet-body").innerHTML = `<div class="card stack"><h3>${esc(patientName(profile))}</h3>
       <p>${esc(facilityName(facility))} · ${esc(labels[profile.stage])}</p>
       <p>${tierLabel(tier)}${tier?.blocked_by?.length ? `. Tier ${esc(tier.allowed_tier)} remains the allowed setting.` : ""}</p>
@@ -142,7 +200,7 @@ export function createSnf(portal) {
         ${match ? (facilityFlags.length ? list(facilityFlags.map(displayAnnotation)) : "<p>No flags in the available facility checks.</p>") +
           evidence(match.evidence, match.periods) : '<p class="muted">Facility fit not assessed for this offer.</p>'}</div>
       <label class="field">Acceptance rationale (optional)
-        <textarea id="acceptance-reason" class="textarea" maxlength="2000" rows="2"></textarea></label>`;
+        <textarea id="acceptance-reason" class="textarea" maxlength="2000" rows="2">${esc(prefillReason)}</textarea></label>`;
     $("confirm-transfer").textContent = provisional ? "Accept provisionally" : "Accept transfer";
     $("transfer-sheet-message").textContent = "";
     transferSheet.showModal();
@@ -162,6 +220,9 @@ export function createSnf(portal) {
       $("transfer-sheet-message").textContent = "Preparing the draft plan.";
       try {
         await mutate("accept-transfer", {offer: receipt.offer, reason: $("acceptance-reason").value});
+        const active = activeProfile();
+        const drafts = active && snfDrafts.get(draftKey(active));
+        if (drafts) delete drafts["snf-draft-reason"];
         transferSheet.close();
         await perform(async () => {
           await refresh();
@@ -216,6 +277,53 @@ export function createSnf(portal) {
           if (snfGuides.has(key)) snfGuides.delete(key);
           else snfGuides.add(key);
           return;
+        }
+        if (action === "save-snf-profile") {
+          await mutate("save-snf-profile", {
+            profile: {
+              target_cmi_band: $("snf-target-cmi")?.value ?? "",
+              max_monitoring_tier: Number($("snf-max-tier")?.value ?? 2),
+              rn_to_patient_ratio: $("snf-rn-ratio")?.value ?? "",
+              pharmacy_turnaround: $("snf-pharmacy")?.value ?? "",
+              lab_draw_cadence: $("snf-lab-cadence")?.value ?? "",
+              rehab_capacity: $("snf-rehab")?.value ?? "",
+              care_plan_preferences: $("snf-preferences")?.value ?? "",
+            },
+          });
+          await refresh();
+          return "Facility profile saved. Regenerate any open draft plan to apply updated capabilities.";
+        }
+        if (action === "draft-plan" || action === "discard-draft" || action === "send-plan") {
+          const profile = activeProfile();
+          const receipt = profile?.receipt;
+          if (!receipt) throw Error("Reopen the current transfer.");
+          const reason = $("snf-draft-reason")?.value ?? "";
+          if (action === "draft-plan") {
+            await mutate("draft-plan", {
+              offer: receipt.offer,
+              reason,
+              regenerate: Boolean(receipt.draft_plan),
+            });
+            await refresh();
+            return "Updated care plan draft ready for SNF review. Not yet sent to the hospital.";
+          }
+          if (action === "discard-draft") {
+            await mutate("discard-draft", {offer: receipt.offer});
+            const drafts = snfDrafts.get(draftKey(profile));
+            if (drafts) delete drafts["snf-draft-reason"];
+            await refresh();
+            return "Draft discarded.";
+          }
+          await mutate("accept-transfer", {
+            offer: receipt.offer,
+            reason,
+            use_draft: true,
+            draft_id: receipt.draft_id,
+          });
+          const drafts = snfDrafts.get(draftKey(profile));
+          if (drafts) delete drafts["snf-draft-reason"];
+          await refresh();
+          return "Updated care plan sent to the hospital for review and approval.";
         }
         if (receiptActions.includes(action)) {
           const profile = activeProfile();
