@@ -14,6 +14,8 @@ from .agents import hospital_agent, placement_agent, snf_agent
 
 ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/javascript"),
           "/pitch": ("pitch.html", "text/html"), "/pitch.png": ("pitch.png", "image/png"),
+          "/enlace-logo.png": ("enlace-logo.png", "image/png"),
+          "/enlace-icon.png": ("enlace-icon.png", "image/png"),
           "/portal.css": ("portal.css", "text/css"),
           "/exchange.js": ("exchange.js", "text/javascript"),
           "/exchange.css": ("exchange.css", "text/css"),

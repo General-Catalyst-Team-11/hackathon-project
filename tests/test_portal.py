@@ -434,7 +434,14 @@ class PortalTest(unittest.TestCase):
                 connection = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
                 try:
                     connection.request("GET", "/")
-                    self.assertIn(b'href="/pitch">Pitch</a>', connection.getresponse().read())
+                    workspace = connection.getresponse().read()
+                    self.assertIn(b'href="/pitch">Pitch</a>', workspace)
+                    header_logo = b'<span class="title"><img src="/enlace-logo.png" alt="Enlace"'
+                    favicon = b'<link rel="icon" type="image/png" href="/enlace-icon.png">'
+                    self.assertIn(header_logo, workspace)
+                    self.assertIn(favicon, workspace)
+                    self.assertIn(b'<span id="app-title">Placement marketplace</span>', workspace)
+                    self.assertNotIn(b'<img src="/pitch.png"', workspace)
                     assets = (
                         ("design/tokens.css", "text/css"), ("design/components.css", "text/css"),
                         ("design/icons.js", "text/javascript"), ("design/finding-pills.js", "text/javascript"),
@@ -455,14 +462,23 @@ class PortalTest(unittest.TestCase):
                     self.assertEqual(response.status, 200)
                     self.assertEqual(response.getheader("Content-Type"), "text/html; charset=utf-8")
                     pitch = response.read()
+                    self.assertIn("<title>Enlace — Pitch</title>".encode(), pitch)
+                    self.assertIn(header_logo, pitch)
+                    self.assertIn(favicon, pitch)
+                    self.assertIn(b'<img class="wordmark" src="/enlace-logo.png" alt="Enlace"', pitch)
                     self.assertIn(b'href="/">Workspace</a>', pitch)
                     self.assertIn(b'<img src="/pitch.png"', pitch)
-                    connection.request("GET", "/pitch.png")
-                    response = connection.getresponse()
-                    self.assertEqual(response.status, 200)
-                    self.assertEqual(response.getheader("Content-Type"), "image/png")
-                    image = Path(__file__).resolve().parents[1] / "app" / "portal" / "pitch.png"
-                    self.assertEqual(response.read(), image.read_bytes())
+                    self.assertIn(b'href="/">Open live demo</a>', pitch)
+                    self.assertLess(pitch.index(b'id="pitch-title"'), pitch.index(b'<img src="/pitch.png"'))
+                    self.assertRegex(pitch, rb'<figure class="container card pitch-infographic">\s*<img src="/pitch.png"')
+                    for filename in ("pitch.png", "enlace-logo.png", "enlace-icon.png"):
+                        with self.subTest(filename=filename):
+                            connection.request("GET", "/" + filename)
+                            response = connection.getresponse()
+                            self.assertEqual(response.status, 200)
+                            self.assertEqual(response.getheader("Content-Type"), "image/png")
+                            image = Path(__file__).resolve().parents[1] / "app" / "portal" / filename
+                            self.assertEqual(response.read(), image.read_bytes())
                 finally:
                     connection.close()
                     server.shutdown()
