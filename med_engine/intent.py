@@ -105,10 +105,10 @@ def _switch_includes_stop(quote, switch, start, end):
 
 
 def _switch_is_negated(prefix):
+    auxiliaries = r"(?:(?:am|is|are|was|were|to|be|been|being|has|have|had|get|gets|got|gotten)\s+)*"
+    adverb = r"(?!(?:merely|simply|only|just)\b)(?:\w+ly|ever|yet)\s+"
     return bool(re.search(
-        r"\b(?:never|not|no\s+longer|\w+n['’]t)\s+"
-        r"(?:(?:am|is|are|was|were|to|be|been|being|has|have|had|get|gets|got|gotten"
-        r"|ever|yet|ultimately|actually|formally|immediately|previously|recently|subsequently|officially)\s+)*\Z",
+        rf"\b(?:never|not|no\s+longer|\w+n['’]t)\s+{auxiliaries}(?:{adverb}{auxiliaries})?\Z",
         prefix, re.I
     ))
 
