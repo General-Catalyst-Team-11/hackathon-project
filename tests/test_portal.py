@@ -31,6 +31,14 @@ class PortalTest(unittest.TestCase):
                     server.shutdown()
                     worker.join()
 
+    def test_facility_ranking_uses_allowed_tier_when_step_down_is_blocked(self):
+        stage = "hospital_discharge"
+        record = flow.read(flow.RECORDS["SYN-001"])
+        output = {"tiers": {stage: {"tier": 2, "calculated_tier": 2, "allowed_tier": 1}}}
+        recommendations = flow.rank(record, {"facts": []}, output, stage)
+        self.assertTrue(recommendations)
+        self.assertEqual({item["tier"] for item in recommendations}, {1})
+
     def test_followup_table_covers_current_finding_types_and_falls_back(self):
         types = {"interaction", "duplication", "duration", "allergy_conflict", "omission",
                  "dose", "tier", "communication_gap", "fit"}

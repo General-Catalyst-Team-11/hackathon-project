@@ -111,7 +111,8 @@ def assess(pid, stage, selected=None, *, reviews=None, saved_extraction=None):
 
 
 def rank(record, extraction, output, stage):
-    tier = output["tiers"].get(stage, {}).get("tier")
+    stage_tier = output["tiers"].get(stage, {})
+    tier = stage_tier.get("allowed_tier", stage_tier.get("tier"))
     ctx = rules_engine.Context(record, extraction)
     result = rules_engine.rank_facilities(ctx, tier, stage)
     for i, item in enumerate(result):
