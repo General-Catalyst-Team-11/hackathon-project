@@ -30,6 +30,7 @@ const observer = new MutationObserver(() => {
     assert(stage.querySelectorAll(".facility-card").length === 3, "planned facility and two alternatives");
     assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "discharge task status");
     assert(!stage.querySelector(".task").textContent.includes("158"), "no day 4 evidence at discharge");
+    assert(!stage.querySelector(".task").textContent.includes("DOC-07"), "no admission evidence at discharge");
     assert(stage.textContent.includes("2.9 miles from Astoria"), "planned facility distance");
     assert(stage.textContent.includes("1.7 miles from Astoria"), "Queens Boulevard distance");
     assert(stage.textContent.includes("0.6 miles from the patient's home"), "New York Center distance");
@@ -53,9 +54,13 @@ const observer = new MutationObserver(() => {
     assert(stage.textContent.includes("Caregiver update missing"), "communication gap");
     assert(stage.textContent.includes("raise bleeding risk"), "medication alert");
     assert(stage.textContent.includes("Engine status: overdue"), "overdue task");
+    assert(stage.querySelector(".task").textContent.includes("DOC-10"), "day 4 task evidence");
     stage.querySelector('[data-task="T1"]').click();
     document.querySelector('[data-stage="snf_admission"]').click();
     assert(stage.querySelector(".task").textContent.includes("Engine status: open"), "admission task status");
+    assert(stage.querySelector(".task").textContent.includes("The SNF admission orders record the hold without the resume condition."), "admission handoff note");
+    assert(stage.querySelector(".task").textContent.includes("DOC-07"), "admission task evidence");
+    assert(!stage.querySelector(".task").textContent.includes("DOC-10"), "no day 4 evidence at admission");
     assert(stage.querySelector('[data-placement="335791"]').getAttribute("aria-pressed") === "true", "choice shared across stages");
     document.querySelector('[data-stage="snf_day4"]').click();
     assert(stage.querySelector('[data-task="T1"]').checked, "task completion recorded");

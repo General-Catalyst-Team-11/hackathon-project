@@ -135,17 +135,20 @@ function show(data, tierRules, distances) {
     const stageTasks = tasks.flatMap((task) => {
       const latest = !task.due_stage || stages.indexOf(task.due_stage) <= stages.indexOf(stage);
       const status = task.stage_statuses?.[stage] ?? (latest ? task.status : null);
-      return status ? [{ task, latest, status }] : [];
+      const details = task.stage_details?.[stage] ?? (latest ? task : {
+        description: task.condition, evidence: task.evidence.slice(0, 1),
+      });
+      return status ? [{ task, latest, status, details }] : [];
     });
     if (!stageTasks.length) return "";
     return `<section class="checklist" aria-labelledby="checklist-title">
       <h3 id="checklist-title">Tasks checklist</h3>
-      ${stageTasks.map(({ task, latest, status }) => `<article class="card task">
+      ${stageTasks.map(({ task, latest, status, details }) => `<article class="card task">
         <label><input type="checkbox" data-task="${esc(task.id)}" ${completed[task.id] ? "checked" : ""}>
           <strong>${esc(task.concerns.join(", "))}</strong> · ${esc(words(task.type))}</label>
         <span class="badge ${status === "overdue" ? "high" : ""}">Engine status: ${esc(words(status))}</span>
-        <p>${latest ? `${task.due_stage ? `<strong>Due: ${esc(stageName(task.due_stage))}.</strong> ` : ""}${esc(task.description)}` : esc(task.condition)}</p>
-        ${evidence(latest ? task.evidence : task.evidence.slice(0, 1))}
+        <p>${latest && task.due_stage ? `<strong>Due: ${esc(stageName(task.due_stage))}.</strong> ` : ""}${esc(details.description)}</p>
+        ${evidence(details.evidence)}
       </article>`).join("")}
     </section>`;
   }
