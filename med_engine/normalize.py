@@ -10,6 +10,14 @@ CACHE = os.path.join(os.path.dirname(__file__), "rxnorm_cache.json")
 _KNOWN = set().union(*CLASSES.values()) | set(BRANDS.values())
 
 
+def same_drug_name(left, right):
+    left, right = left.strip().casefold(), right.strip().casefold()
+    if not left or not right:
+        return False
+    a, b = left.split(), right.split()
+    return left == right or (min(len(a), len(b)) == 1 and a[0] == b[0])
+
+
 def _local(name):
     n = name.lower().strip()
     if n in BRANDS:

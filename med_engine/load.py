@@ -5,10 +5,13 @@ STAGES = ["home", "inpatient", "hospital_discharge", "snf_admission", "snf_day4"
 
 def load(path):
     with open(path) as f:
-        rec = json.load(f)
-    rec["_docs"] = {d["id"]: d for d in rec.get("documents", [])}
-    rec["_stages"] = [s for s in STAGES if s in rec.get("medication_lists", {})]
-    return rec
+        return prepare(json.load(f))
+
+
+def prepare(record):
+    return {**record,
+            "_docs": {d["id"]: d for d in record.get("documents", [])},
+            "_stages": [s for s in STAGES if s in record.get("medication_lists", {})]}
 
 
 if __name__ == "__main__":
