@@ -173,7 +173,9 @@ def tier_findings(ctx, comm_by_stage):
         if hr_txt:
             parts.append(f"High-risk medications: {hr_txt}.")
         if t["no_caregiver"]:
-            parts.append(f"Caregiver: {t['factors']['caregiver'].get('value') or t['factors']['caregiver']['level']}.")
+            cg_txt = t['factors']['caregiver'].get('value') or t['factors']['caregiver']['level']
+            profile = "; ".join(", ".join(x for x in [c.get("relationship"), c.get("distance"), c.get("availability")] if x) for c in ctx.caregivers)
+            parts.append(f"Caregiver: {cg_txt}" + (f" ({profile}, per patient profile)" if profile else "") + ".")
         missing = list(t["missing"])
         if prev is not None and t["tier"] > prev["tier"]:
             parts.insert(0, f"Re-scored from Tier {prev['tier']} to Tier {t['tier']}.")
