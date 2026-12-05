@@ -98,7 +98,7 @@ Why this split: Rex owns the clinical rules and test cases. John owns the model 
 
 ## Timeline
 
-1. Fri 5:00 to 6:40 PM (done): kickoff, roles confirmed, prep merged to main, Devin connecting to GitHub, ElevenLabs accounts ready. Building started about 1 hour 40 minutes behind plan, so Friday checkpoints move about an hour. Saturday does not move.
+1. Fri 5:00 to 6:40 PM (done): kickoff, roles confirmed, prep merged to main, Devin connecting to GitHub. Building started about 1 hour 40 minutes behind plan, so Friday checkpoints move about an hour. Saturday does not move.
 2. Fri 6:45 to 8:00 PM, build status: Eshan's rules-only medication pass is on main. App v1 is in PR #9. Rex's rules table and the reconciled test cases are on main via PR #10, which includes PR #7.
 3. Fri 8:00 PM, handoff status: the rules table is available to John. The live extraction path is still pending John's model decision.
 4. Fri 9:00 PM, Modal go or no-go (in progress): John is deciding. If serving is not stable, use a hosted model API for the demo and keep Modal in the pitch.
@@ -106,15 +106,14 @@ Why this split: Rex owns the clinical rules and test cases. John owns the model 
    - Eshan and Shiv finish reviewing PR #9 (app v1) and merge it if it passes review.
    - John records the Modal go or no-go in `DEVIN.md` section 7.
    - Rex's clinical rules review and merge are done. PR #10 also merged the reconciled SYN-002 to SYN-005 from PR #7.
-   - Shiv drafts the SNF nurse briefing script (about 120 words).
+   - Shiv and Eshan set up ElevenLabs accounts.
    - Everyone working Friday pushes their branches and leaves a one-line status in `DEVIN.md` section 7.
 6. Fri late night, optional: pick any task. Use a pull request for any changes. None of this work blocks Saturday.
    - Rex can answer the remaining plausibility questions for SYN-002 to SYN-005 in `data/synthetic/patients/CLINICIAN_REVIEW.md` and send any corrections in a follow-up PR.
    - John can run SYN-001 live on Modal or the fallback, pass the gate with 0 unverifiable quotes, and save the raw output as a fixture.
-   - Shiv can generate the ElevenLabs briefing audio and add a play button at the handoff stage.
    - Anyone can start a Devin session for the README safety disclosure, the architecture slide, or a follow-up to `scoring/score_all.py`. The existing scorer is on main and covers medication for all 5 patients.
 7. Sat 8:00 to 8:30 AM: standup, read the handoff in `DEVIN.md` section 7, and onboard Oscar.
-8. Sat 8:30 to 10:00 AM: wire live engine output into the app and report the 5-patient eval scores ("caught X of Y"). PR #7 is already on main. At 9:00 AM, decide on the caregiver page.
+8. Sat 8:30 to 10:00 AM: wire live engine output into the app and report the 5-patient eval scores ("caught X of Y"). PR #7 is already on main. Shiv writes the SNF nurse briefing script (about 120 words), generates the ElevenLabs audio, and adds a play button at the handoff stage. At 9:00 AM, decide on the caregiver page.
 9. Sat 10:00 AM to 12:00 PM: polish, README disclosure, safety answers.
 10. Sat 12:00 to 12:45 PM: 3 rehearsals and a recorded backup.
 11. Sat 1:00 PM: submit. 1:15 PM: demo.
