@@ -222,6 +222,14 @@ class PortalTest(unittest.TestCase):
                     server.shutdown()
                     worker.join()
 
+    def test_facility_ranking_uses_allowed_tier_when_step_down_is_blocked(self):
+        stage = "hospital_discharge"
+        record = flow.RECORDS["SYN-001"]
+        output = {"tiers": {stage: {"tier": 2, "calculated_tier": 2, "allowed_tier": 1}}}
+        recommendations = flow.rank(record, {"facts": []}, output, stage)
+        self.assertTrue(recommendations)
+        self.assertEqual({item["tier"] for item in recommendations}, {1})
+
     def test_followup_table_covers_current_finding_types_and_falls_back(self):
         types = {"interaction", "duplication", "duration", "allergy_conflict", "omission",
                  "dose", "tier", "communication_gap", "fit"}
@@ -524,8 +532,8 @@ class PortalTest(unittest.TestCase):
             return assessment["followups"][finding["key"]]
 
         omission_check = followups(opened, "omission")[0]["key"]
-        tier_check = followups(opened, "tier")[0]["key"]
         tier_key = opened["assessment"]["tier_finding"]["key"]
+        tier_check = opened["assessment"]["followups"][tier_key][0]["key"]
         self.assertEqual(snf("review", key=tier_key, status="approved")["reviews"][tier_key], "approved")
         assert_failed_save_preserves(lambda: snf("complete", key=omission_check, done=True, expect=500), inbox_path)
         for key in (omission_check, tier_check):
@@ -580,6 +588,15 @@ class PortalTest(unittest.TestCase):
         interaction_tasks = day4["assessment"]["followups"][bleeding["key"]]
         self.assertTrue(any("bleeding each shift" in task["description"] for task in interaction_tasks))
         self.assertTrue(any(item["type"] == "communication_gap" for item in findings))
+        gap = next(item for item in findings if item["type"] == "communication_gap" and item["stages"] == ["snf_day4"])
+        self.assertIn(gap["id"], day4["assessment"]["tiers"]["snf_day4"]["blocked_by"])
+        with patch.object(flow.extract, "extract", side_effect=AssertionError("Unexpected model call")):
+            dismissed = snf("review", key=gap["key"], status="dismissed")
+            reopened = snf("review", key=gap["key"], status="pending")
+        self.assertNotIn("_extraction", dismissed["assessment"])
+        self.assertNotIn(gap["id"], dismissed["assessment"]["tiers"]["snf_day4"]["blocked_by"])
+        self.assertIn("G-1", dismissed["assessment"]["tiers"]["snf_day4"]["blocked_by"])
+        self.assertIn(gap["id"], reopened["assessment"]["tiers"]["snf_day4"]["blocked_by"])
         assert_failed_save_preserves(
             lambda: snf("review", key=bleeding["key"], status="approved", expect=500), inbox_path)
         snf("review", key=bleeding["key"], status="approved")

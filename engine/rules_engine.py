@@ -4,7 +4,7 @@ AI extracted the facts (engine/extract.py); these rules make every call. Thresho
 """
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from engine import facilities as fac
@@ -13,6 +13,8 @@ from med_engine.normalize import same_drug_name
 
 RULES = json.loads((Path(__file__).parent / "rules.json").read_text())
 LEVEL_RANK = {"mobility": ["independent", "supervised", "assisted", "dependent"]}
+SULFONYLUREAS = {"glipizide", "glyburide", "glibenclamide", "glimepiride", "gliclazide", "tolbutamide",
+                "chlorpropamide", "tolazamide", "acetohexamide"}
 NEED_TO_CAPABILITY = {
     "wound_care": "wound_care_program", "iv_therapy": "iv_therapy", "dialysis": "dialysis_on_site",
     "respiratory_therapy": "respiratory_therapy", "ventilator": "ventilator_unit", "stroke_rehab": "stroke_rehab_program",
@@ -28,12 +30,35 @@ def _d(s):
     return date.fromisoformat(s[:10])
 
 
+def _timestamp(value):
+    if not value or not re.match(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", value):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _elapsed_hours(start, end):
+    a, b = _timestamp(start), _timestamp(end)
+    if a is None or b is None or (a.utcoffset() is None) != (b.utcoffset() is None):
+        return None
+    return (b - a).total_seconds() / 3600
+
+
+def _recent(fact, as_of, hours):
+    elapsed = _elapsed_hours(fact.get("event_time"), as_of)
+    return (0 <= elapsed <= hours if elapsed is not None
+            else 0 <= (_d(as_of) - _d(fact.get("event_time") or fact["date"])).days * 24 < hours)
+
+
 _GENERIC = {"new", "medication", "medications", "meds", "order", "started", "stopped", "change", "changes", "with", "from", "that", "this",
             "patient", "elevated", "increased", "decreased", "high", "worse", "improved",
             "daily", "twice", "hours", "needed", "dose", "tablet"}
 _DOSE = re.compile(r"\d+(\.\d+)?(mg|mcg|g|ml|units?|meq|mmol|h|hrs?|hours?|d|days?|wks?|weeks?|min|mins|x)?")
 
-_PHRASES = {"blood pressure": "bp", "heart rate": "hr", "oxygen": "o2", "physical therapy": "pt", "occupational therapy": "ot"}
+_PHRASES = {"blood pressure": "bp", "heart rate": "hr", "oxygen": "o2", "physical therapy": "pt", "occupational therapy": "ot",
+            "low blood sugar": "hypoglycemia", "low blood glucose": "hypoglycemia", "low glucose": "hypoglycemia"}
 _ABBREV = set(_PHRASES.values())
 
 
@@ -112,6 +137,8 @@ class Context:
         return out
 
     def drug_class(self, drug):
+        if set(re.findall(r"[a-z]+", drug)) & SULFONYLUREAS:
+            return "sulfonylurea"
         for cls, names in self.rules["high_risk_medication_classes"].items():
             if any(n in drug for n in names):
                 return cls
@@ -130,8 +157,7 @@ class Context:
         return fs[-1] if fs else None
 
     def scored_stages(self):
-        start = next((i for i, s in enumerate(self.stage_ids) if "discharge" in s), 1)
-        return self.stage_ids[start:]
+        return self.stage_ids
 
 
 # ---------------------------------------------------------------- monitoring tier
@@ -142,40 +168,98 @@ def score_tier(ctx, stage):
     hr = ctx.high_risk_meds(stage)
     no_caregiver = factors["caregiver"] is not None and factors["caregiver"]["level"] in ("none", "limited")
     missing = [f"{k.replace('_', ' ').capitalize()} not documented" for k in r["required_factors"] if factors.get(k) is None]
+    now = ctx.stage_date(stage)
+    measures = ctx.facts_through(stage, "measure")
+    cutoffs = ctx.rules["pending_implementation"]["T1-c_thresholds"]
+
+    def add(out, reason, fs):
+        if fs:
+            out.append(({"reason": reason}, fs))
 
     def hits(rule_list):
         out = []
         for rule in rule_list:
+            if rule.get("requires_no_caregiver"):
+                continue  # Caregiver availability gates placement, not the clinical tier.
             if rule["factor"] == "high_risk_medications":
                 if len(hr) >= rule.get("min_count", 1):
                     out.append((rule, [f for _, _, f in hr]))
                 continue
             f = factors.get(rule["factor"])
-            if f and f["level"] in rule["levels"] and (not rule.get("requires_no_caregiver") or no_caregiver):
-                out.append((rule, [f] + ([factors["caregiver"]] if rule.get("requires_no_caregiver") else [])))
+            if f and f["level"] in rule["levels"]:
+                if rule["id"] == "vitals_unstable" and not _recent(f, now, cutoffs["vasopressor_within_hours"]):
+                    continue
+                out.append((rule, [f]))
         return out
 
     t1 = hits(r["tier1_any"])
+    mobility, wound = factors["mobility"], factors["wound"]
+    add(t1, "Transfers require moderate assistance", [mobility] if mobility and mobility["level"] == "moderate_assist" else [])
+    add(t1, "Complex wound needs skilled treatment", [wound] if wound and wound["level"] == "complex" else [])
+    cognition = factors["cognition"]
+    active_delirium = [
+        f for f in measures if _recent(f, now, 48)
+        and ((f["metric"] == "four_at" and f["number"] >= 4) or (f["metric"] == "cam_positive" and f["number"] == 1))
+        and not (cognition and cognition["level"] == "resolved_delirium" and ctx.facts.index(f) < ctx.facts.index(cognition))
+    ]
+    add(t1, "Positive delirium screen in the past 48 hours", active_delirium)
+    vitals = factors["vitals"]
+    timed = []
+    latest_vitals = [f for f in measures if f["metric"] in {"systolic_bp", "spo2_rest", "spo2_exertion"}
+                     and (not vitals or ctx.stage_index(f["stage"]) >= ctx.stage_index(vitals["stage"]))]
+    for f in latest_vitals:
+        metric, reading = f["metric"], f["number"]
+        if ((metric == "systolic_bp" and (reading < cutoffs["systolic_bp_low"] or reading >= cutoffs["systolic_bp_high"]))
+                or (metric == "spo2_rest" and reading < cutoffs["spo2_rest_below"])
+                or (metric == "spo2_exertion" and reading <= cutoffs["spo2_exertion_at_or_below"])):
+            timed.append(f)
+    oxygen = None
+    for f in measures:
+        if f["number"] != 1:
+            continue
+        if f["metric"] == "vasopressor" and _recent(f, now, cutoffs["vasopressor_within_hours"]):
+            timed.append(f)
+        elif f["metric"] == "new_continuous_oxygen":
+            oxygen = f
+        elif f["metric"] == "continuous_oxygen_discontinued":
+            oxygen = None
+    if oxygen and cutoffs["new_continuous_oxygen"]:
+        timed.append(oxygen)
+    add(t1, "Vital sign, oxygen or vasopressor threshold met", timed)
     if t1:
         tier, triggered = 1, t1
     else:
         t2 = hits(r["tier2_any"])
-        tier, triggered = (2, t2) if t2 else (3, [])
+        stairs = ctx.factor(stage, "stairs")
+        add(t2, "Needs contact guard on stairs", [stairs] if stairs and stairs["level"] == "assisted" else [])
+        resolved = [f for f in ctx.facts_through(stage, "monitoring") if f["factor"] == "cognition"
+                    and (f["level"] == "resolved_delirium" or "delirium resolved" in f["quote"].lower())]
+        add(t2, "Delirium during this admission has resolved", resolved[-1:])
+        scores = [f for f in measures if f["metric"] == "hospital_score"]
+        add(t2, "HOSPITAL score is at least 7", scores[-1:] if scores and scores[-1]["number"] >= 7 else [])
+        if t2:
+            tier, triggered = 2, t2
+        elif vitals and vitals["level"] == "stable":
+            tier, triggered = 3, [({"reason": "Stable vitals documented"}, [vitals])]
+        else:
+            tier, triggered = None, []
     sup = ctx.supervision(stage)
     if tier == 2 and r.get("tier2_requires_caregiver_supervision"):
-        if sup is None or sup.get("status") != "confirmed":
+        caregiver = factors["caregiver"]
+        unknown = sup["status"] == "unknown" if sup else not caregiver or caregiver["level"] == "limited"
+        if unknown:
             missing.append("Whether a caregiver can provide supervision after discharge" + (f" ({sup['quote']})" if sup else ""))
-    return {"stage": stage, "tier": tier, "triggered": triggered, "factors": factors, "high_risk": hr, "no_caregiver": no_caregiver,
+    return {"stage": stage, "tier": tier, "calculated_tier": tier, "triggered": triggered, "factors": factors, "high_risk": hr, "no_caregiver": no_caregiver,
             "supervision": sup, "missing": missing}
 
 
-def tier_findings(ctx, comm_by_stage):
+def tier_findings(ctx, tiers):
     out, prev = [], None
-    tiers = {}
     for s in ctx.scored_stages():
-        t = score_tier(ctx, s)
-        tiers[s] = t
-        if prev is not None and t["tier"] == prev["tier"]:
+        t = tiers[s]
+        if t["calculated_tier"] is None or (prev is not None
+                and all(t[k] == prev[k] for k in ("calculated_tier", "allowed_tier", "blocked_by"))
+                and s != "hospital_discharge"):
             prev = t
             continue
         meta = ctx.rules["tiers"][str(t["tier"])]
@@ -203,89 +287,256 @@ def tier_findings(ctx, comm_by_stage):
             profile = "; ".join(", ".join(x for x in [c.get("relationship"), c.get("distance"), c.get("availability")] if x) for c in ctx.caregivers)
             parts.append(f"Caregiver: {cg_txt}" + (f" ({profile}, per patient profile)" if profile else "") + ".")
         missing = list(t["missing"])
-        if prev is not None and t["tier"] > prev["tier"]:
+        if prev is not None and prev["tier"] is not None and t["tier"] > prev["tier"]:
             parts.insert(0, f"Re-scored from Tier {prev['tier']} to Tier {t['tier']}.")
-            gap = comm_by_stage.get(s)
-            if gap and ctx.rules["communication"].get("blocks_tier_step_down"):
-                parts.append(f"The move down to Tier {t['tier']} is blocked until the communication gap ({gap['id']}) is resolved.")
+        if t["blocked_by"]:
+            parts.append(f"Step-down is blocked by {', '.join(t['blocked_by'])}; Tier {t['allowed_tier']} remains the allowed setting.")
         if t["supervision"] and t["tier"] == 2:
             evidence.append(_ev(t["supervision"]))
         out.append({
             "vector": "monitoring", "type": "tier", "concerns": [f"tier {t['tier']}"], "stages": [s],
             "severity": ctx.rules["severity"]["tier"], "explanation": " ".join(parts), "evidence": evidence,
             "missing_information": missing, "review_status": "pending",
-            "tier": t["tier"], "blocked_by": [comm_by_stage[s]["id"]] if prev is not None and t["tier"] > prev["tier"] and s in comm_by_stage else [],
+            "tier": t["tier"], "calculated_tier": t["calculated_tier"], "allowed_tier": t["allowed_tier"], "blocked_by": t["blocked_by"],
         })
         prev = t
-    return out, tiers
+    return out
 
 
 # ---------------------------------------------------------------- communication
 
-def communication_findings(ctx):
+def apply_gates(ctx, tiers, communications):
+    prior = None
+    open_flags = []
+    for stage, t in tiers.items():
+        open_flags.extend(f["id"] for f in communications if stage in f["stages"]
+                          and f["severity"] in {"medium", "high"}
+                          and f["review_status"] not in {"dismissed", "resolved"})
+        tier = t["calculated_tier"]
+        blocked = []
+        if tier == 2:
+            sup, caregiver = t["supervision"], t["factors"]["caregiver"]
+            confirmed = sup["status"] == "confirmed" if sup else caregiver and caregiver["level"] == "available"
+            if ctx.rules["tier_rules"]["tier2_requires_caregiver_supervision"] and not confirmed:
+                blocked.append("G-1")
+            if prior == 1 and ctx.rules["communication"]["blocks_tier_step_down"]:
+                blocked.extend(open_flags)
+        t["blocked_by"] = blocked
+        t["allowed_tier"] = 1 if blocked else tier
+        if t["allowed_tier"] is not None:
+            prior = t["allowed_tier"]
+
+
+_HANDOFF_ITEMS = {
+    "medication_list_with_reasons": "medication list with change reasons",
+    "hold_resume_criteria": "resume criteria for held medications",
+    "anticoagulant_stop_date": "anticoagulant stop date",
+    "caregiver_contact": "caregiver contact",
+    "pending_tasks": "pending tasks",
+}
+
+
+def _handoff(ctx, stage):
+    docs = [d for d in ctx.record["documents"] if "discharge summary" in d["type"].casefold()
+            and _d(d["date"]) == _d(ctx.stage_date(stage))]
+    sources = {d["id"] for d in docs}
+    present = set()
+    for f in ctx.facts_at(stage):
+        if f["document"] not in sources:
+            continue
+        if f["kind"] == "handoff":
+            present.add(f["handoff_item"])
+        elif f["kind"] == "medication":
+            if f["action"] == "hold" and re.search(r"\bresume\b.+\b(if|when|after|once)\b", f["quote"], re.I):
+                present.add("hold_resume_criteria")
+            if f.get("stop_date") and ctx.drug_class(f["drug"]) == "anticoagulant":
+                present.add("anticoagulant_stop_date")
+        elif f["kind"] == "monitoring" and re.search(r"\bremove\b.+\bday", f["quote"], re.I):
+            present.add("pending_tasks")
+    evidence = [{"source": d["id"], "quote": d["text"]} for d in docs if d["text"].strip()]
+    if not evidence:
+        evidence = [_ev(f) for f in ctx.facts_at(stage)[:1]]
+    return [label for key, label in _HANDOFF_ITEMS.items() if key not in present], evidence
+
+
+def _time(fact):
+    return fact.get("event_time") or fact["date"]
+
+
+def _readings(ctx, stages):
+    for stage in stages:
+        explicit = [f for f in ctx.facts_at(stage, "measure") if f["metric"] == "systolic_bp"]
+        unique = {(f["document"], f["quote"], _time(f), f["number"]): f for f in explicit}
+        yield from ((f["number"], f) for f in unique.values())
+        measured = {f["document"] for f in explicit}
+        for f in ctx.facts_at(stage, "monitoring"):
+            if f["factor"] == "vitals" and f["document"] not in measured:
+                yield from ((int(n), f) for n in re.findall(r"\b(\d{2,3})/\d{2,3}\b", f["quote"]))
+
+
+def _risky_starts(ctx, stage, medication):
+    anticoag = any(c == "anticoagulant" for _, c, _ in ctx.high_risk_meds(stage))
+    interactions = {d.casefold() for f in medication if f["type"] == "interaction" and stage in f["stages"]
+                    for d in f["concerns"]}
+    return [(drug, v["fact"]) for drug, v in ctx.med_state[stage].items()
+            if v["started_here"] and v["status"] == "active"
+            and (ctx.drug_class(drug) or drug in interactions
+                 or (anticoag and any(b in drug for b in ctx.rules["bleeding_risk_with_anticoagulant"])))]
+
+
+def _snf_events(ctx, snf_stages, starts, tier_evidence):
+    stage = snf_stages[-1]
+    config = ctx.rules["pending_implementation"]["C-4_significant_change_triggers"]
+    yield from ((drug, fact, "medium") for drug, fact in starts)
+    changes = {"fall": "medium", "fall_with_injury": config["fall_with_injury_severity"],
+               "discharge_plan": "medium", "discharge_readiness": "medium"}
+    for f in ctx.facts_at(stage, "change"):
+        if f["category"] == "hypoglycemia":
+            yield "low blood sugar", f, "medium"
+        elif f["category"] in changes:
+            yield f["description"], f, changes[f["category"]]
+    readings = sorted(_readings(ctx, snf_stages), key=lambda item: _time(item[1]))
+    high = config["systolic_bp_high_two_readings"]
+    previous_high = None
+    for n, f in readings:
+        if f["stage"] == stage and n < config["systolic_bp_low"]:
+            yield "blood pressure", f, "medium"
+        if n >= high:
+            if previous_high and f["stage"] == stage:
+                yield "blood pressure", {**f, "prior_reading": previous_high}, "medium"
+            previous_high = f
+    if tier_evidence:
+        when = ctx.stage_date(stage)
+        yield "monitoring tier", {**tier_evidence[0], "date": when, "event_time": when}, "medium"
+
+
+def _addresses_event(comm, label, event):
+    if not _mentions(comm, _keywords(label)):
+        return False
+    if event.get("category") == "hypoglycemia":
+        episode = _timestamp(_time(event))
+        notified = _timestamp(comm.get("notified_event_time"))
+        if episode is None or notified is None or (episode.utcoffset() is None) != (notified.utcoffset() is None):
+            return False
+        if episode.utcoffset() is not None:
+            episode, notified = episode.astimezone(timezone.utc), notified.astimezone(timezone.utc)
+        return episode.replace(second=0, microsecond=0) == notified.replace(second=0, microsecond=0)
+    return True
+
+
+def communication_findings(ctx, tiers, medication):
     rules = ctx.rules
     window = rules["communication"]["significant_change_update_window_hours"]
-    bleeding = rules["bleeding_risk_with_anticoagulant"]
-    family_ids = {"patient"} | {c["id"] for c in ctx.caregivers}
-    out = []
-    for s in ctx.scored_stages():
-        flags, evidence, missing, concerns = [], [], [], set()
-        stage_comms = [f for f in ctx.facts_at(s, "communication") if not f.get("no_contact") and set(f.get("with", [])) & family_ids]
-        no_contact = [f for f in ctx.facts_at(s, "communication") if f.get("no_contact")]
-        changes = list(ctx.facts_at(s, "change"))
-        new_meds = [(d, v["fact"]) for d, v in ctx.med_state[s].items() if v["started_here"] and v["status"] == "active"]
-        change_ids = {c["id"] for c in changes}
-        for d, f in new_meds:
-            if f["id"] not in change_ids and not any(d in (c.get("description") or "").lower() for c in changes):
-                changes.append({**f, "kind": "change", "category": "new_medication", "description": f"New medication: {d}"})
+    caregivers = {c["id"]: c for c in ctx.caregivers}
+    family = {"patient", *caregivers}
+    snf_stages, out, pending_events = [], [], []
+    prior_tier = None
+    for stage in ctx.scored_stages():
+        flags, evidence, missing, rule_ids = [], [], [], []
+        severity = "low"
 
-        # 1. significant change with no update within the window
-        uncovered = []
-        for c in changes:
-            words = _keywords(c.get("drug")) or _keywords(c.get("description")) or _keywords(c.get("category"))
-            ok = any(0 <= (_d(m["date"]) - _d(c["date"])).days * 24 <= window and _mentions(m, words) for m in stage_comms)
-            if not ok:
-                uncovered.append(c)
-        if uncovered:
-            descs = [c.get("description") or c["quote"] for c in uncovered]
-            flags.append(f"{len(uncovered)} change(s) with no documented update to the patient or caregiver within {window} hours: " + "; ".join(descs) + ".")
-            evidence += [_ev(c) for c in uncovered]
+        def flag(rule, level, text, ev=(), absent=()):
+            nonlocal severity
+            flags.append(text)
+            evidence.extend(ev)
+            missing.extend(absent)
+            if rule not in rule_ids:
+                rule_ids.append(rule)
+            levels = ("low", "medium", "high")
+            if levels.index(level) > levels.index(severity):
+                severity = level
 
-        # 2. high-risk item with no teach-back
-        active_anticoag = any(c == "anticoagulant" for _, c, _ in ctx.high_risk_meds(s))
-        need_tb = [(d, f) for d, f in new_meds if ctx.drug_class(d) or (active_anticoag and any(b in d for b in bleeding))]
-        teach = [m for m in stage_comms if m.get("teach_back")]
-        need_tb = [(d, f) for d, f in need_tb
-                   if not any(_mentions(m, _keywords(d) | ({"bleeding"} if active_anticoag and not ctx.drug_class(d) else set())) for m in teach)]
-        if need_tb:
-            flags.append("No teach-back documented for " + ", ".join(d for d, _ in need_tb) + (" (bleeding risk with anticoagulant)" if active_anticoag else "") + ".")
-            for _, f in need_tb:
-                if _ev(f) not in evidence:
-                    evidence.append(_ev(f))
+        current = [f for f in ctx.facts_at(stage, "communication")
+                   if not f.get("no_contact") and family.intersection(f.get("with", []))]
+        t = tiers[stage]
+        tier = t["calculated_tier"]
+        tier_changed = tier is not None and prior_tier is not None and tier != prior_tier
+        if tier is not None:
+            prior_tier = tier
+        tier_evidence = [f for _, fs in t["triggered"] for f in fs] if tier_changed else []
+        if stage.startswith("snf"):
+            snf_stages.append(stage)
+        at_snf = stage in snf_stages
 
-        # 3. caregiver contact on file / updated since admission
-        for cg in ctx.caregivers:
-            if not cg.get("contact_on_file", True):
-                flags.append(f"No contact on file for caregiver {cg['id']}.")
-                concerns.add(cg["id"])
-        if flags:
-            past = [f for f in ctx.facts_through(s, "communication") if not f.get("no_contact") and set(f.get("with", [])) & family_ids]
-            if past:
-                last = past[-1]
-                flags.append(f"Last documented family update: {last['date']}" + (f" ({', '.join(last.get('topics', []))})" if last.get("topics") else "") + ".")
-                evidence.insert(0, _ev(last))
-                concerns |= set(last.get("with", [])) - {"patient"}
-            for f in no_contact:
-                evidence.append(_ev(f))
-            for cg in ctx.caregivers:
-                concerns.add(cg["id"])
-                lang = cg.get("preferred_language")
-                if lang and lang.lower() != "english":
-                    missing.append(f"Whether updates to {cg['id']} ({cg.get('relationship', 'caregiver')}) are given in {lang}")
+        if stage == "hospital_discharge":
+            absent, summary = _handoff(ctx, stage)
+            if absent:
+                flag("C-1", "medium", "Discharge summary lacks: " + "; ".join(absent) + ".", summary, absent)
+            if not caregivers:
+                flag("C-2", "medium", "No caregiver recorded or notified of transfer.", summary)
+            for cg_id, person in caregivers.items():
+                fields = [k for k in ("name", "relationship", "phone") if not person.get(k)]
+                if not any(cg_id in f.get("with", []) and f.get("transfer_notification") for f in current):
+                    fields.append("documented transfer notification")
+                if fields:
+                    flag("C-2", "medium", f"Caregiver {cg_id} lacks: " + "; ".join(fields) + ".",
+                         [_ev(f) for f in current if cg_id in f.get("with", [])] or summary, fields)
+
+        if stage != "home":
+            starts = _risky_starts(ctx, stage, medication)
+            for drug, fact in starts:
+                if not any(f.get("teach_back") and _mentions(f, _keywords(drug)) for f in current):
+                    flag("C-3", "medium", f"No teach-back documented for {drug}.", [_ev(fact)])
+        for f in current:
+            for cg_id in sorted(caregivers.keys() & set(f.get("with", []))):
+                lang = caregivers[cg_id].get("preferred_language")
+                if lang and lang.casefold() != "english" and f.get("interpreter") != "qualified":
+                    flag("C-6", "medium", f"Qualified {lang} interpreter use not documented for {cg_id}.", [_ev(f)])
+
+        if at_snf:
+            events = [*pending_events, *_snf_events(ctx, snf_stages, starts, tier_evidence)]
+            pending_events = []
+            seen = set()
+            for label, f, level in events:
+                key = (label, f["document"], f["quote"], _time(f))
+                if key in seen:
+                    continue
+                seen.add(key)
+                updates = [c for c in current if _d(_time(c)) >= _d(_time(f)) and _addresses_event(c, label, f)]
+                delays = [_elapsed_hours(_time(f), _time(c)) for c in updates]
+                if any(h is not None and 0 <= h <= window for h in delays):
+                    continue
+                as_of = ctx.stage_date(stage)
+                age = _elapsed_hours(_time(f), as_of)
+                date_only_age = (_d(as_of) - _d(_time(f))).days * 24
+                unverifiable = (_timestamp(_time(f)) is None or any(h is None for h in delays)
+                                or (age is None and date_only_age <= window))
+                if not unverifiable and age is not None and age <= window:
+                    pending_events.append((label, f, level))
+                    continue
+                detail = "update timing unverifiable (date-only or missing comparable timestamps)" if unverifiable else f"no documented update within {window} hours"
+                ev = [_ev(f), *map(_ev, updates)]
+                if "prior_reading" in f:
+                    ev.append(_ev(f["prior_reading"]))
+                flag("C-4", level, f"{label.capitalize()}: {detail}.", ev,
+                     ["Comparable event and update timestamps"] if unverifiable else [])
+
+            contacts = [f for f in ctx.facts_through(stage, "communication")
+                        if f["stage"] in snf_stages and not f.get("no_contact")
+                        and caregivers.keys() & set(f.get("with", []))]
+            last = max(contacts, key=_time, default=None)
+            since = _time(last) if last else ctx.stage_date(snf_stages[0])
+            now = ctx.stage_date(stage)
+            elapsed = _elapsed_hours(since, now)
+            if elapsed is None:
+                elapsed = (_d(now) - _d(since)).days * 24
+            if elapsed > rules["pending_implementation"]["C-5"]["hours"]:
+                flag("C-5", "low", "No caregiver contact documented for more than 72 hours during the SNF stay.",
+                     [_ev(last)] if last else [_ev(f) for f in ctx.facts_at(stage)[:1]])
+
+            high = [f for f in medication if f["severity"] == "high" and stage in f["stages"]]
+            if (tier_changed or high or severity == "high") and not ctx.facts_at(stage, "sbar"):
+                ev = list(evidence) if severity == "high" else []
+                ev.extend(map(_ev, tier_evidence))
+                ev.extend(e for f in high for e in f["evidence"])
+                flag("C-7", "low", "No SBAR note back to the hospital or primary care provider.", ev)
+
+        if flags and evidence:
             out.append({
-                "vector": "monitoring", "subtype": "communication", "type": "communication_gap", "concerns": sorted(concerns) or ["patient"],
-                "stages": [s], "severity": rules["severity"]["communication_gap"], "explanation": " ".join(flags),
-                "evidence": _dedupe(evidence), "missing_information": missing, "review_status": "pending",
+                "id": f"COM-{len(out) + 1}", "vector": "monitoring", "subtype": "communication",
+                "type": "communication_gap", "concerns": sorted(caregivers) or ["patient"],
+                "stages": [stage], "severity": severity, "explanation": " ".join(flags), "rule_ids": rule_ids,
+                "evidence": _dedupe(evidence), "missing_information": list(dict.fromkeys(missing)), "review_status": "pending",
             })
     return out
 

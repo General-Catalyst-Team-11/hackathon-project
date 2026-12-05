@@ -220,8 +220,10 @@ function renderResult() {
         ${li(tb.blocked_by.length ? `Move to Tier ${tb.tier} blocked by ${tb.blocked_by.join(", ")}` : `Tier ${tb.tier}`)}
         ${tb.missing.map((m) => li(`Missing: ${m}`)).join("")}</ul></div>
       <div class="after"><h3>After the call</h3><ul>
-        ${f.diff.resolved.map((r) => li(`${r.id} resolved`)).join("") || li("No findings resolved")}
-        ${li(ta.blocked_by.length ? `Still blocked by ${ta.blocked_by.join(", ")}` : "Communication gate cleared")}
+        ${f.diff.resolved.map((r) => li(`${r.id} resolved`)).join("")}
+        ${f.diff.changed.map((r) => li(`${r.id}: ${r.cleared_rule_ids.length ? `Cleared ${r.cleared_rule_ids.join(", ")}. ` : ""}Still open: ${r.remaining_rule_ids.join(", ")}. ${r.explanation}`)).join("")}
+        ${!f.diff.resolved.length && !f.diff.changed.length ? li("No findings resolved") : ""}
+        ${li(ta.blocked_by.length ? `Still blocked by ${ta.blocked_by.join(", ")}. Tier ${ta.allowed_tier} remains the allowed setting.` : "No remaining step-down blockers")}
         ${ta.missing.length ? ta.missing.map((m) => li(`Still missing: ${m}`)).join("") : li("Caregiver supervision confirmed by the nurse")}
         ${f.diff.added.map((r) => li(`New: ${r.id} ${r.type}`)).join("")}</ul></div>
     </div>

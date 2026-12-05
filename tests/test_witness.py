@@ -86,8 +86,9 @@ class WitnessTest(unittest.TestCase):
         self.assertIn("supervision", kinds)
         self.assertTrue(all(i["finding"] for i in s.items))
 
-    def test_scripted_call_clears_gate_but_not_clinical_review(self):
+    def test_scripted_call_clears_teach_back_and_supervision_but_not_other_blockers(self):
         s = session()
+        gap = next(f for f in s.day4_findings() if f["type"] == "communication_gap")
         play(s)
         self.assertTrue(all(s.coverage.values()))
         with self.assertRaises(PermissionError):
@@ -96,9 +97,19 @@ class WitnessTest(unittest.TestCase):
             s.finalize(True, "Ana", None)
         f = s.finalize(True, "Ana Torres (synthetic)", "qualified_bilingual_staff", supervision_confirmed=True)
         self.assertEqual(f["quotes_rejected_on_save"], 0)
-        self.assertIn("communication_gap", [r["type"] for r in f["diff"]["resolved"]])
-        self.assertEqual(f["diff"]["tier"]["before"]["blocked_by"], ["COM-1"])
-        self.assertEqual(f["diff"]["tier"]["after"]["blocked_by"], [])
+        self.assertEqual(f["diff"]["resolved"], [])
+        change, = f["diff"]["changed"]
+        self.assertEqual(change["id"], gap["id"])
+        self.assertEqual(change["cleared_rule_ids"], ["C-3"])
+        self.assertEqual(change["remaining_rule_ids"], ["C-4", "C-7"])
+        self.assertIn("update timing unverifiable", change["explanation"])
+        self.assertIn("No SBAR note", change["explanation"])
+        before, after = (f["diff"]["tier"][key] for key in ("before", "after"))
+        self.assertIn("G-1", before["blocked_by"])
+        self.assertIn(gap["id"], before["blocked_by"])
+        self.assertTrue(any(blocker not in ("G-1", gap["id"]) for blocker in before["blocked_by"]))
+        self.assertEqual(after["blocked_by"], [b for b in before["blocked_by"] if b != "G-1"])
+        self.assertEqual((after["calculated_tier"], after["allowed_tier"]), (2, 1))
         self.assertEqual(f["diff"]["tier"]["after"]["missing"], [])
         self.assertEqual(f["diff"]["added"], [])
         joined = " ".join(f["open_items"])
@@ -114,6 +125,21 @@ class WitnessTest(unittest.TestCase):
         self.assertTrue(any("supervision" in m for m in f["diff"]["tier"]["after"]["missing"]))
         self.assertFalse(f["supervision_confirmed"])
         self.assertTrue(any("C-6" in m for m in f["open_items"]))
+
+    def test_supervision_only_call_includes_language_access_in_findings(self):
+        for language_access in ("neither", "qualified_bilingual_staff"):
+            with self.subTest(language_access=language_access):
+                s = session()
+                s.add_turn("caregiver", "Yo puedo quedarme con ella esas dos semanas.")
+                self.assertEqual([key for key, value in s.coverage.items() if value], ["supervision"])
+                f = s.finalize(True, "Ana", language_access, supervision_confirmed=True)
+                self.assertTrue(f["supervision_confirmed"])
+                self.assertEqual(f["quotes_rejected_on_save"], 0)
+                output = json.loads((ROOT / Path(f["saved_to"]) / "findings_after.json").read_text())
+                gap = next(r for r in output["findings"]
+                           if r["type"] == "communication_gap" and w.STAGE in r["stages"])
+                self.assertEqual("C-6" in gap["rule_ids"], language_access == "neither")
+                self.assertIn("C-3", gap["rule_ids"])
 
     def test_fabricated_quote_is_rejected(self):
         fake = {3: [{"item_id": "change-3", "turn": 3, "quote": "Le cambiamos la dosis de warfarina.",
@@ -201,12 +227,17 @@ class WitnessTest(unittest.TestCase):
         self.assertEqual(s.item_status(s.items[0]), "needs_review")
         f = s.finalize(True, "Ana", "qualified_bilingual_staff", accepted=["change-1", "change-2", "change-3"])
         self.assertNotIn("communication_gap", [r["type"] for r in f["diff"]["resolved"]])  # teach-back still missing
+        findings = json.loads((ROOT / Path(f["saved_to"]) / "findings_after.json").read_text())
+        gap = next(r for r in findings["findings"] if r["type"] == "communication_gap" and w.STAGE in r["stages"])
+        self.assertIn("C-3", gap["rule_ids"])
 
     def test_marked_not_discussed_is_not_written_to_chart(self):
         s = session()
         play(s)
         f = s.finalize(True, "Ana", "qualified_bilingual_staff", supervision_confirmed=True, not_discussed=["change-2"])
         self.assertNotIn("communication_gap", [r["type"] for r in f["diff"]["resolved"]])  # BP update no longer counted
+        decisions = json.loads((ROOT / Path(f["saved_to"]) / "decisions.json").read_text())
+        self.assertFalse(any("bp" in fact.get("topics", []) for fact in decisions["facts_added"]))
         self.assertIn("Not discussed on the call: Blood pressure elevated", f["open_items"])
         self.assertEqual(s.item_status(next(i for i in s.items if i["id"] == "change-2")), "not_discussed")
         self.assertEqual(s.item_status(next(i for i in s.items if i["id"] == "change-1")), "confirmed")
@@ -234,16 +265,21 @@ class WitnessTest(unittest.TestCase):
         s = session(brief=[{"item_id": "supervision", "es": "Esto es peligroso.", "en": "This is dangerous."}])
         with self.assertRaises(ValueError):
             s.make_brief(["F99"])
-        b = s.make_brief(["MON-2"])
+        tier_id = next(f["id"] for f in s.day4_findings() if f["type"] == "tier")
+        b = s.make_brief([tier_id])
         self.assertEqual([p["item_id"] for p in b["points"]], ["supervision"])
         self.assertEqual(b["points"][0]["source"], "fixed question")
         s2 = session(brief=[{"item_id": "change-2", "es": "Su presión es peligrosa.", "en": "Her pressure is dangerous."}])
-        b2 = s2.make_brief(["COM-1"])
+        gap_id = next(f["id"] for f in s2.day4_findings() if f["type"] == "communication_gap")
+        b2 = s2.make_brief([gap_id])
         bp = next(p for p in b2["points"] if p["item_id"] == "change-2")
         self.assertTrue(bp["source"].startswith("template (model text added"))
 
     def test_offline_brief_uses_templates(self):
-        b = w.Session(llm=offline).make_brief(["COM-1", "MON-2"])
+        s = w.Session(llm=offline)
+        ids = [f["id"] for f in s.day4_findings() if f["type"] in ("communication_gap", "tier")]
+        self.assertEqual(len(ids), 2)
+        b = s.make_brief(ids)
         self.assertEqual(b["mode"], "template (model offline)")
         self.assertTrue(all(p["es"] and p["en"] for p in b["points"]))
 
