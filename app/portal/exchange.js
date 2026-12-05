@@ -1,3 +1,4 @@
+import {marketGlance} from "./snf-market.js";
 import {icon, STATES} from "/design/icons.js";
 import {severityPill} from "/design/finding-pills.js";
 import {$, carePlanAmendments, displayAnnotation, displayName, esc, evidence, list, patientName, pill, planCard, words} from "./portal-ui.js";
@@ -270,7 +271,8 @@ export function createExchange(portal) {
   const workspace = new URLSearchParams(location.search).get("workspace");
   const legacy = workspace === "legacy" || workspace === "";
   const showing = () => !legacy && (portal.role === "hospital" || ["patient", "personas"].includes(view()));
-  const agentView = () => !legacy && ["patient", "personas"].includes(view());
+  const agentView = () => !legacy && (["patient", "personas"].includes(view()) ||
+    (portal.role === "snf" && portal.snfMarket && view() === "our-criteria"));
 
   async function load() {
     const key = showing() && ["patient", "personas"].includes(view()) && `${portal.role}/${portal.facility}/${selected()}/${view()}`;
@@ -295,20 +297,27 @@ export function createExchange(portal) {
     document.querySelectorAll("[data-exchange-role]").forEach((radio) => { radio.checked = radio.value === portal.role; });
     if (legacy) return;
     const current = profile();
-    $("app-title").textContent = view() === "patient" && current ? patientName(current) : "Placement marketplace";
+    const snfMarket = portal.role === "snf" && portal.snfMarket;
+    const ourCriteria = snfMarket && view() === "our-criteria";
+    $("app-title").textContent = ourCriteria ? "Our facility persona" :
+      view() === "patient" && current ? patientName(current) : "Placement marketplace";
     const links = view() === "landing" ?
       (portal.role === "hospital" || portal.active ? `<a class="button button-ghost" href="${path("personas", portal.active ?? "SYN-001")}">Personas</a>` : "") :
       '<a class="button button-ghost" href="#">Referrals</a>';
-    $("exchange-links").innerHTML = `${links}<a class="button button-ghost" href="/pitch">Pitch</a>`;
+    $("exchange-links").innerHTML = `${snfMarket && view() === "landing" ?
+      '<a class="button button-link" href="#our-criteria">Our criteria</a>' :
+      ourCriteria ? '<a class="button button-link" href="#">Marketplace</a>' : links}<a class="button button-ghost" href="/pitch">Pitch</a>`;
     const glance = $("exchange-glance");
     const patient = current?.exchange_patient ?? data?.patient;
     glance.innerHTML = "";
-    $("glance-bar").hidden = view() === "personas";
+    $("glance-bar").hidden = view() === "personas" || ourCriteria;
     if (view() === "patient" && current && patient) {
       const status = statuses.find(([id]) => id === current.discharge_status);
       glance.innerHTML = `${tierPill(patient)}<span>${esc(patient.age ?? "Age missing")} · ${esc(patient.reason ?? "Reason missing")} ·
         ${esc(value(patient, "home_area") ?? "Home area missing")}</span>${status ? statePill(...status.slice(1)) : ""}
         <span class="next">${esc(patient.caregiver ?? "Caregiver not documented")} · ${esc(value(patient, "caregiver_language") ?? "Language not documented")}</span>`;
+    } else if (snfMarket && view() === "landing") {
+      glance.innerHTML = marketGlance(snfMarket, portal.profiles, portal.activeProfile());
     } else if (portal.role === "hospital" && view() === "landing") {
       const hero = portal.profiles.find((p) => p.referral?.hero && selectedCards(p).length);
       const waiting = portal.profiles.filter((p) => selectedCards(p).length).sort((a, b) => selectedCards(b).length - selectedCards(a).length);
@@ -322,7 +331,7 @@ export function createExchange(portal) {
         <span class="next">${first ? `Agent: <a href="${path("patient", first.id)}">${selectedCards(first).length} ${selectedCards(first).length === 1 ? "plan" : "plans"} for ${esc(patientName(first))} ready to review</a>` :
           "Agent: No plans are waiting for approval."}</span>`;
     }
-    $("glance-status").hidden = Boolean(glance.innerHTML) || view() === "personas";
+    $("glance-status").hidden = Boolean(glance.innerHTML) || view() === "personas" || ourCriteria;
   }
 
   function render() {

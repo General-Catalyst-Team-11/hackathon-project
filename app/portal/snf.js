@@ -1,6 +1,7 @@
 import {$, assessmentNotice, capturePatientSidebar, closePatientSidebar, displayAnnotation, esc, evidence, heading, labels, list,
   patientLayout, patientName, pill, placementLog, placementTier, planCard, restorePatientSidebar, riskProfile,
   statusBoard, tierLabel, visibleRisks, words} from "./portal-ui.js";
+import {evaluation, facilityScreen, marketLanding, rankMarket, settingsForm} from "./snf-market.js";
 import {withAgentThinking} from "/design/agent-thinking.js";
 
 const offerLabels = {accepted: "Accepted", provisional: "Hospital decision pending",
@@ -28,6 +29,7 @@ export function createSnf(portal) {
   const {perform, mutate, refresh, switchTo, activeProfile, facilityName, sectionToggle} = portal;
   const snfGuides = new Set();
   const snfDrafts = new Map();
+  let filter = "best", focusBeds = false;
   const draftKey = (profile) => `${portal.facility}:${profile.receipt.offer || profile.id}`;
   const draftValue = (profile, field, fallback = "") => snfDrafts.get(draftKey(profile))?.[field] ?? fallback;
   const transferSheet = $("transfer-sheet");
@@ -95,25 +97,26 @@ export function createSnf(portal) {
     const expanded = snfGuides.has(receipt.offer || profile.id);
     const guidance = assessment.snf_guidance;
     const marketplace = Boolean(profile.marketplace_receipt);
+    const market = !portal.legacy && Boolean(portal.snfMarket);
     const draft = receipt.draft_plan;
     const draftNote = draftValue(profile, "snf-draft-reason", receipt.draft_reason || "");
     const draftActions = `<div class="plan-decisions">
       <label for="snf-draft-reason">SNF note for hospital review (optional)</label>
       <textarea class="textarea" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
       <div class="agent-actions">
-        <button class="button button-default" type="button" data-action="send-plan">Accept updates &amp; send to hospital</button>
+        <button class="button button-default" type="button" data-action="send-plan">${market ? "Send offer with this plan" : "Accept updates &amp; send to hospital"}</button>
         <button class="button button-outline" type="button" data-action="draft-plan">Regenerate draft</button>
         <button class="button button-outline" type="button" data-action="discard-draft">Discard draft</button>
-      </div></div>`;
-    return `<section class="panel card agent" aria-labelledby="snf-guide">
-      <h3 id="snf-guide">Placement assistant · Receiving review</h3>
+      </div>${market ? '<p class="muted">Sending holds 1 bed. Nothing is placed until the hospital approves.</p>' : ""}</div>`;
+    return `<section class="panel card agent" aria-labelledby="snf-guide" id="snf-adapted-plan">
+      <h3 id="snf-guide">${market && marketplace ? "Our adapted plan" : "Placement assistant · Receiving review"}</h3>
       <p class="agent-message"><strong>Assistant:</strong> Review this transfer's risks and staffing needs. ${marketplace ? "Generate an updated care plan tailored to this facility, review the draft, then decide whether to send it to the hospital or reject." : "You decide whether the facility can accept."}</p>
       <button class="button button-outline" type="button" data-action="snf-guide" data-key="${esc(receipt.offer || profile.id)}" aria-expanded="${expanded}">
         ${expanded ? "Hide review guidance" : "Help me review this transfer"}</button>
       ${expanded ? `<div class="agent-message" role="status"><strong>Assistant:</strong> ${esc(guidance.question)}
         ${guidance.risks.length ? list(guidance.risks.map(displayAnnotation)) : "<p>No risks were flagged in the available assessment.</p>"}
         ${guidance.limits.length ? list(guidance.limits) : ""}</div>` : ""}
-      <div id="snf-thinking" class="agent-thinking" aria-hidden="true" hidden></div>
+      <div id="snf-thinking" class="snf-draft-thinking" aria-hidden="true" hidden></div>
       ${marketplace ? (draft ? planCard(draft, facilityName(portal.facility), draftActions, {snfDraft: true}) : `
         <label for="snf-draft-reason">Facility notes or staffing rationale (optional)</label>
         <textarea class="textarea" id="snf-draft-reason" maxlength="2000" rows="2">${esc(draftNote)}</textarea>
@@ -123,7 +126,8 @@ export function createSnf(portal) {
         </div>`) : `<div class="agent-actions"><button class="button button-default" type="button" data-action="review-transfer">Review and accept transfer</button></div>`}
       <label for="rejection-note">Reason for rejection (required to reject)</label>
       <textarea class="textarea" id="rejection-note" maxlength="2000" rows="2">${esc(draftValue(profile, "rejection-note"))}</textarea>
-      <button class="button button-outline" type="button" data-action="reject-transfer">Reject transfer</button>
+      <button class="button ${market ? "button-secondary" : "button-outline"}" type="button" data-action="reject-transfer">${market ? "Decline with a reason" : "Reject transfer"}</button>
+      ${actionError("send-plan")}${actionError("draft-plan")}
       ${actionError("reject-transfer")}
     </section>`;
   }
@@ -205,13 +209,23 @@ export function createSnf(portal) {
       || (!portal.legacy && profile.receipt?.status === "provisional"));
     const ranked = [...profiles].sort((a, b) => (b.receiving_fit?.score ?? -1) - (a.receiving_fit?.score ?? -1)
       || a.patient_id.localeCompare(b.patient_id));
-    return `${heading("Receiving care team", "SNF transfer inbox", "Review incoming transfers, decide whether to accept, and coordinate the care plan.")}
-      <section class="panel card">
+    if (!portal.legacy && location.hash === "#our-criteria" && portal.snfMarket) return facilityScreen(portal.snfMarket);
+    const market = !portal.legacy && portal.snfMarket;
+    const toolbar = `<section class="panel card">
         <div class="inbox-toolbar"><label class="label" for="facility">Receiving facility</label><select class="select" id="facility">
           <option value="">Choose facility</option>${facilities.map((item) => `<option value="${esc(item.ccn)}" ${facility === item.ccn ? "selected" : ""}>${esc(item.name)}</option>`).join("")}
-          </select><button class="button ${primaryInSidebar ? "button-outline" : "button-default"}" type="button" data-action="refresh">Refresh inbox</button></div>
+          </select><button class="button ${market || primaryInSidebar ? "button-outline" : "button-default"}" type="button" data-action="refresh">${market ? "Refresh marketplace" : "Refresh inbox"}</button></div>
         ${facility ? "" : '<p class="empty">Choose a facility to see its assigned transfers.</p>'}
-      </section>
+      </section>`;
+    if (market) {
+      const sections = statusBoard("receiving-board", receivingSections.slice(1), rankMarket(profiles),
+        receiptSection, roster, sectionToggle);
+      return `${toolbar}<div class="snf-market-layout">${patientLayout(
+        marketLanding(market, profiles, portal.snfExcluded, profile?.id, filter, sectionToggle, sections),
+        profile, "Evaluate a patient", snfProfile)}</div>`;
+    }
+    return `${heading("Receiving care team", "SNF transfer inbox", "Review incoming transfers, decide whether to accept, and coordinate the care plan.")}
+      ${toolbar}
       ${facility ? snfProfileCard() : ""}
       ${facility ? patientLayout(statusBoard("receiving-board", receivingSections, ranked, receiptSection, roster,
         sectionToggle), profile, "Receiving actions", snfProfile) : ""}`;
@@ -221,20 +235,23 @@ export function createSnf(portal) {
     const {facility} = portal;
     const accepted = profile.receipt?.status === "accepted";
     const provisional = profile.receipt?.status === "provisional";
+    const market = !portal.legacy && portal.snfMarket;
     if (receiptSection(profile) === "closed") {
       return `<section id="profile" class="panel card" data-patient="${esc(profile.id)}" tabindex="-1">
         <h2>${esc(patientName(profile))}</h2>${pill(offerLabels[profile.receipt.status], "critical", "dash")}
         ${profile.receipt.reason ? `<p>${esc(displayAnnotation(profile.receipt.reason))}</p>` : ""}</section>`;
     }
     return `<section id="profile" data-patient="${esc(profile.id)}" tabindex="-1">
-        <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${esc(patientName(profile))}</h2><p>${esc(facilityName(facility))}</p></div>
-          ${portal.legacy ? "" : `<a class="button ${provisional ? "button-default" : "button-ghost"}" href="#patient/${encodeURIComponent(profile.id)}">View placement profile</a>`}</header>
+        <header class="section-title"><div><p class="eyebrow">${accepted ? "Approved transfer" : provisional ? "Hospital decision pending" : "Incoming transfer"}</p><h2>${market && !accepted && !provisional ? "Can we take " : ""}${esc(patientName(profile))}${market && !accepted && !provisional ? "?" : ""}</h2><p>${esc(facilityName(facility))}</p></div>
+          ${portal.legacy ? "" : `<a class="button ${provisional && !market ? "button-default" : "button-ghost"}" href="#patient/${encodeURIComponent(profile.id)}">View placement profile</a>`}</header>
+        ${market ? evaluation(profile) : ""}
         ${assessmentNotice(profile)}
+        ${market ? riskProfile(profile, accepted, sectionToggle, true) : ""}
         ${sectionToggle("placement", "SNF Placement")}${placementTier(profile, accepted, true)}</details>
         ${profile.receipt?.status === "pending" ? snfReview(profile) : ""}
         ${profile.receipt?.plan ? planCard(profile.receipt.plan, facilityName(facility)) : ""}
         ${placementLog(profile, facilityName)}
-        ${riskProfile(profile, accepted, sectionToggle, true)}
+        ${market ? "" : riskProfile(profile, accepted, sectionToggle, true)}
         ${accepted ? snfCarePlan(profile) : ""}
       </section>`;
   }
@@ -314,14 +331,29 @@ export function createSnf(portal) {
     if (!button) return;
     const {action, open, review, status} = button.dataset;
     if (open) {
+      const profile = portal.profiles.find((item) => item.id === open);
+      const market = !portal.legacy && portal.snfMarket && profile?.marketplace_receipt;
       perform(async () => {
-        const receipt = portal.profiles.find((item) => item.id === open)?.receipt;
+        const receipt = profile?.receipt;
         if (["pending", "accepted"].includes(receipt?.status)) {
           await mutate("open", {id: open, offer: receipt.offer});
         }
         portal.active = open;
+        if (market && receipt?.status === "pending" && !receipt.draft_plan) {
+          await mutate("draft-plan", {id: open, offer: receipt.offer});
+        }
         await refresh();
-      }).then(() => $("profile")?.focus({preventScroll: true}));
+      }, "", undefined, Boolean(market)).then(() => $("profile")?.focus({preventScroll: true}));
+    } else if (action === "update-beds") {
+      focusBeds = true;
+      location.hash = "#our-criteria";
+    } else if (action === "save-market-settings") {
+      if (!$("snf-market-settings").reportValidity()) return;
+      perform(async () => {
+        await mutate("save-snf-marketplace", settingsForm());
+        await refresh();
+        return "Facility criteria and capabilities saved.";
+      });
     } else if (action === "close-sidebar") {
       closePatientSidebar(portal);
     } else if (review) {
@@ -408,8 +440,8 @@ export function createSnf(portal) {
         await mutate(action, {stage: button.dataset.stage});
         await refresh();
         return "New documents assessed.";
-      }, "", receiptActions.includes(action) ? `${action}-error` : undefined,
-      ["draft-plan", "send-plan", "draft-call"].includes(action) ||
+      }, "", [...receiptActions, "send-plan", "draft-plan"].includes(action) ? `${action}-error` : undefined,
+      ["send-plan", "draft-call"].includes(action) ||
       (action === "snf-guide" && !snfGuides.has(button.dataset.key))).then(() => {
         if (action === "snf-guide") document.querySelector("[data-action=snf-guide]")?.focus();
       });
@@ -425,7 +457,11 @@ export function createSnf(portal) {
     snfDrafts.set(key, drafts);
   }
   function change({target}) {
-    if (target.id === "facility") {
+    if (target.name === "snf-filter") {
+      filter = target.value;
+      portal.render();
+      document.querySelector('[name="snf-filter"]:checked')?.focus();
+    } else if (target.id === "facility") {
       const value = target.value;
       perform(() => switchTo("snf", value));
     } else if (target.dataset.complete) {
@@ -444,7 +480,13 @@ export function createSnf(portal) {
     events: {click, input, change},
     mount,
     beforeRender: capturePatientSidebar,
-    afterRender: restorePatientSidebar,
+    afterRender(profile, previous) {
+      if ($("patient-sidebar")) restorePatientSidebar(profile, previous);
+      if (focusBeds && $("snf-beds")) {
+        focusBeds = false;
+        requestAnimationFrame(() => $("snf-beds")?.focus());
+      }
+    },
     requestFields: (profile) => ({offer: profile?.receipt?.offer}),
     glance() {
       if (!portal.facility) return;

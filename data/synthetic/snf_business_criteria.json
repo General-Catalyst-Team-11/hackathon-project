@@ -1,0 +1,20 @@
+{
+  "335472": {
+    "programs_to_fill": {"value": null, "status": "placeholder"},
+    "tier_1_admissions_per_day": {"value": null, "status": "placeholder"},
+    "bed_hold": {"value": null, "status": "placeholder"},
+    "readmission_risk": {"value": "show, don't filter"}
+  },
+  "335791": {
+    "programs_to_fill": {"value": ["Wound care", "Respiratory therapy", "Stroke rehab"], "status": "placeholder"},
+    "tier_1_admissions_per_day": {"value": 2, "status": "placeholder"},
+    "bed_hold": {"value": "17:00", "status": "placeholder"},
+    "readmission_risk": {"value": "show, don't filter"}
+  },
+  "335838": {
+    "programs_to_fill": {"value": null, "status": "placeholder"},
+    "tier_1_admissions_per_day": {"value": null, "status": "placeholder"},
+    "bed_hold": {"value": null, "status": "placeholder"},
+    "readmission_risk": {"value": "show, don't filter"}
+  }
+}

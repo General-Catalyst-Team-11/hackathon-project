@@ -8,7 +8,7 @@ from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from . import flow, personas
+from . import flow, personas, snf_market
 from .agents import hospital_agent, placement_agent, snf_agent
 
 
@@ -23,6 +23,7 @@ ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/ja
           "/hospital.js": ("hospital.js", "text/javascript"),
           "/hospital.css": ("hospital.css", "text/css"),
           "/snf.js": ("snf.js", "text/javascript"),
+          "/snf-market.js": ("snf-market.js", "text/javascript"),
           "/snf.css": ("snf.css", "text/css"),
           "/design/tokens.css": ("../design/tokens.css", "text/css"),
           "/design/components.css": ("../design/components.css", "text/css"),
@@ -75,6 +76,21 @@ class Portal(ThreadingHTTPServer):
 
     def snf_profile_for(self, ccn):
         return placement_agent.sanitize_snf_profile(ccn, self.snf_profiles.get(ccn))
+
+    def snf_market_view(self, ccn, recipients):
+        persona = personas.snf_persona(ccn)
+        stored = self.snf_profiles.get(ccn, {}).get("marketplace", {})
+        persona["capabilities"].update(stored.get("capabilities", {}))
+        for key, value in stored.get("criteria", {}).items():
+            persona["criteria"][key].update(value=value, source="Facility report")
+        local_today = snf_market.today()
+        held = sum((flow.marketplace_offer(profile, ccn) or {}).get("status") == "provisional"
+                   for profile in recipients)
+        admissions = sum((flow.marketplace_offer(profile, ccn) or {}).get("approved_on") == local_today
+                         and profile["assessment"]["findings"]["tiers"]["hospital_discharge"]["tier"] == 1
+                         for profile in recipients)
+        return {**persona, "held": held, "tier_1_admissions_today": admissions,
+                "beds_stale": persona["capabilities"]["synthetic_as_of"] != local_today}
 
     def snf_profile_view(self, ccn):
         managed = self.snf_profile_for(ccn)
@@ -162,11 +178,31 @@ class Handler(BaseHTTPRequestHandler):
             role = params.get("role", ["hospital"])[0]
             ccn = params.get("facility", [""])[0]
             with self.server.lock:
-                profiles = [flow.view(p, ccn if role == "snf" else None)
-                            for p in reversed(list(self.server.profiles.values()))
+                recipients = [p for p in reversed(list(self.server.profiles.values()))
                             if role == "hospital" or (role == "snf" and ccn and
                                                        (p["assigned"] == ccn or flow.marketplace_offer(p, ccn)))]
+                profiles = [flow.view(p, ccn if role == "snf" else None) for p in recipients]
                 snf_profile = self.server.snf_profile_view(ccn) if (role == "snf" and ccn and flow.facilities.facility(ccn)) else None
+                market = self.server.snf_market_view(ccn, recipients) if role == "snf" and ccn in flow.facilities.DEMO_CCNS else None
+                excluded = []
+                if market:
+                    for raw, view in zip(recipients, profiles):
+                        if "assessment" not in view:
+                            continue
+                        match = next((row for row in raw["assessment"]["recommendations"] if row["ccn"] == ccn), None)
+                        view.update(snf_market.assessment(raw, flow.RECORDS[raw["patient_id"]], match, market,
+                                                          market["tier_1_admissions_today"]))
+                        if view["receipt"]["status"] != "pending":
+                            view["snf_next_actions"] = []
+                    for raw in self.server.profiles.values():
+                        if (flow.marketplace_offer(raw, ccn) or raw["assigned"]
+                                or not any(item["status"] in ("pending", "provisional")
+                                           for item in raw.get("marketplace", {}).get("offers", {}).values())):
+                            continue
+                        match = next((row for row in raw["assessment"]["recommendations"] if row["ccn"] == ccn), None)
+                        if match and (match["hard"] or market["capabilities"]["beds_open_today"] == 0):
+                            excluded.append({"name": raw["name"], "patient_id": raw["patient_id"],
+                                             "support_reason": "; ".join(match["hard"] or ["No open beds reported."])})
             options = [{"ccn": c, "name": flow.facilities.facility(c)["name"]}
                        for c in flow.facilities.DEMO_CCNS]
             if role == "snf":
@@ -177,6 +213,8 @@ class Handler(BaseHTTPRequestHandler):
             payload = {"profiles": profiles, "facilities": options}
             if snf_profile is not None:
                 payload["snf_profile"] = snf_profile
+            if market is not None:
+                payload.update(snf_market=market, snf_excluded=excluded)
             self.reply(200, payload)
         else:
             self.reply(404, {"error": "Not found."})
@@ -234,10 +272,23 @@ class Handler(BaseHTTPRequestHandler):
                     if not isinstance(ccn, str) or not flow.facilities.facility(ccn):
                         raise ValueError("Select a valid receiving facility.")
                     sanitized = placement_agent.sanitize_snf_profile(ccn, request.get("profile"))
+                    if market := self.server.snf_profiles.get(ccn, {}).get("marketplace"):
+                        sanitized["marketplace"] = market
                     updated_profiles = {**self.server.snf_profiles, ccn: sanitized}
                     self.server.save_snf_profiles(updated_profiles)
                     self.server.snf_profiles = updated_profiles
                     self.reply(200, {"snf_profile": self.server.snf_profile_view(ccn)})
+                    return
+                if request.get("role") == "snf" and request.get("action") == "save-snf-marketplace":
+                    ccn = request.get("facility")
+                    if ccn not in flow.facilities.DEMO_CCNS:
+                        raise ValueError("Select a valid receiving facility.")
+                    stored = self.server.snf_profiles.get(ccn, {})
+                    market = snf_market.settings(request, stored.get("marketplace", {}))
+                    updated = {**self.server.snf_profiles, ccn: {**stored, "marketplace": market}}
+                    self.server.save_snf_profiles(updated)
+                    self.server.snf_profiles = updated
+                    self.reply(200, {"saved": True})
                     return
                 profile, already_exists = self.update(request, draft=draft)
                 if not already_exists:
@@ -616,7 +667,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(nurse, str) or not nurse.strip() or len(nurse) > 120:
                 raise ValueError("Enter the approving nurse's name (up to 120 characters).")
             offer["approved_by"] = nurse.strip()
-        offer.update(status="accepted", plan={**offer["plan"], "status": "approved"})
+        offer.update(status="accepted", plan={**offer["plan"], "status": "approved"}, approved_on=snf_market.today())
         profile.update(assigned=ccn, seen=True, receipt={
             "offer": offer["offer"], "status": "accepted", "plan": offer["plan"],
         })

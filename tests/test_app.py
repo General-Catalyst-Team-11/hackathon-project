@@ -140,7 +140,8 @@ class AppTest(unittest.TestCase):
                    "facilities": [{"ccn": ccn, "name": "Central Queens Rehab & Nursing Center"}]}
         hospital_payload = {**payload, "profiles": [flow.view(profile)]}
         snf_profile, = payload["profiles"]
-        payload["profiles"] = [{**snf_profile, "id": "low-fit", "receiving_fit": {"score": 0, "reasons": []}},
+        payload["profiles"] = [{**snf_profile, "id": "low-fit", "marketplace_receipt": True,
+                                "receiving_fit": {"score": 0, "reasons": []}},
                                snf_profile,
                                *[{**snf_profile, "id": status, "receipt": {"status": status, "plan": plan}}
                                  for status, plan in [("provisional", {"status": "draft"}),
@@ -152,7 +153,7 @@ class AppTest(unittest.TestCase):
             root = Path(temporary)
             shutil.copytree(ROOT / "app/design", root / "design")
             for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
-                         "exchange.js", "exchange.css"):
+                         "exchange.js", "exchange.css", "snf-market.js"):
                 shutil.copy(ROOT / "app/portal" / file, root)
             html = (ROOT / "app/portal/index.html").read_text()
             script = """
@@ -292,9 +293,27 @@ const observer = new MutationObserver(() => {
   } else if (step === 5 && !document.querySelector("#workspace").inert
       && [document.querySelector("#message"), document.querySelector("#reject-transfer-error")]
         .some(node => node?.textContent === rejectError)) {
-    observer.disconnect();
     const alert = document.querySelector("#patient-sidebar #reject-transfer-error[role=alert]");
     document.body.dataset.snfRejectError = alert?.textContent === rejectError ? "passed" : "outside sidebar";
+    step++;
+    document.querySelector("[data-open=low-fit]").click();
+  } else if (step === 6 && !document.querySelector("#workspace").inert
+      && document.querySelector("[data-action=draft-plan]")) {
+    step++;
+    document.querySelector("[data-action=draft-plan]").click();
+  } else if (step === 7 && !document.querySelector("#snf-thinking").hidden) {
+    const workspace = document.querySelector("#workspace");
+    if (workspace.inert && workspace.getAttribute("aria-busy") === "true"
+        && document.querySelector("#snf-thinking .thinking-step[data-step=active]")
+        && document.querySelector("#agent-thinking").hidden) {
+      document.body.dataset.snfDraftProgress = "passed";
+    }
+    step++;
+  } else if (step === 8 && !document.querySelector("#workspace").inert) {
+    observer.disconnect();
+    if (document.querySelector("#snf-thinking").hidden && document.querySelector("#agent-thinking").hidden) {
+      document.body.dataset.snfDraftResolved = "passed";
+    }
   }
 });
 observer.observe(document.body, {childList: true, attributes: true, subtree: true});
@@ -329,13 +348,15 @@ observer.observe(document.body, {childList: true, attributes: true, subtree: tru
         self.assertIn('data-snf-reject-error="passed"', body_tag)
         self.assertIn('data-snf-disclosure="passed"', body_tag)
         self.assertIn('data-snf-mitigation-note="passed"', body_tag)
+        self.assertIn('data-snf-draft-progress="passed"', body_tag)
+        self.assertIn('data-snf-draft-resolved="passed"', body_tag)
 
     def exchange_smoke(self, profiles, checks):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             shutil.copytree(ROOT / "app/design", root / "design")
             for file in ("portal.js", "portal-ui.js", "hospital.js", "snf.js", "portal.css", "hospital.css", "snf.css",
-                         "exchange.js", "exchange.css"):
+                         "exchange.js", "exchange.css", "snf-market.js"):
                 shutil.copy(ROOT / "app/portal" / file, root)
             html = (ROOT / "app/portal/index.html").read_text()
             payload = {"profiles": [flow.view(profile) for profile in profiles], "facilities": []}
