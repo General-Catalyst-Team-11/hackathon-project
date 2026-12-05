@@ -13,7 +13,7 @@ from pathlib import Path
 
 from engine import llm
 
-PROMPT_VERSION = "extract-v5"
+PROMPT_VERSION = "extract-v6"
 
 MED_ACTIONS = ["new", "continue", "hold", "stop", "resume", "change", "listed"]
 FACTORS = {
@@ -30,7 +30,7 @@ NEEDS = ["wound_care", "iv_therapy", "dialysis", "respiratory_therapy", "ventila
 CHANGE_CATEGORIES = ["new_medication", "medication_stopped", "vital_signs", "function", "discharge_readiness",
                      "discharge_plan", "fall", "fall_with_injury", "condition", "other"]
 MEASURES = ["systolic_bp", "spo2_rest", "spo2_exertion", "hospital_score", "four_at", "cam_positive",
-            "vasopressor", "new_continuous_oxygen"]
+            "vasopressor", "new_continuous_oxygen", "continuous_oxygen_discontinued"]
 HANDOFF_ITEMS = ["medication_list_with_reasons", "hold_resume_criteria", "anticoagulant_stop_date",
                  "caregiver_contact", "pending_tasks"]
 
@@ -62,6 +62,7 @@ Fact kinds:
 5. "care_need": a care capability the receiving facility must provide: {", ".join(NEEDS)}. Field: need.
 6. "caregiver_supervision": whether a caregiver is confirmed able to provide supervision/help after discharge. status: confirmed, not_available, unknown (when a document says it is needed or undetermined). Field: value.
 7. "measure": metric is one of {", ".join(MEASURES)}. Use number for an observed numeric reading/score and 1 for an explicitly positive boolean event. Emit separate facts for separate measured readings; never infer a reading or a positive test.
+   Use continuous_oxygen_discontinued only for an explicit stop of continuous oxygen (including a documented switch to intermittent use), not stable vitals or a single room-air measurement.
 8. "handoff": an element explicitly present in the hospital discharge summary. Set handoff_item to one of {", ".join(HANDOFF_ITEMS)}. Do not use medication_list_with_reasons unless the list and reasons for the changes are documented. Do not use caregiver_contact for outreach without contact details.
 9. "sbar": an SBAR note sent back to the hospital or primary care provider. Set recipient to hospital or pcp, and topics to the risks actually covered.
 

@@ -58,6 +58,14 @@ class MonitoringTest(unittest.TestCase):
                 self.fact("hospital_discharge", kind, "Documented finding", **values)
                 self.assertEqual(self.compute()[1]["hospital_discharge"]["tier"], expected)
 
+    def test_continuous_oxygen_persists_until_explicitly_discontinued(self):
+        self.fact("hospital_discharge", "measure", "Start continuous oxygen", metric="new_continuous_oxygen", number=1)
+        self.fact("snf_admission", "monitoring", "Vitals stable on oxygen", factor="vitals", level="stable")
+        self.assertEqual(self.compute()[1]["snf_day4"]["tier"], 1)
+        self.fact("snf_day4", "measure", "Continuous oxygen discontinued",
+                  metric="continuous_oxygen_discontinued", number=1)
+        self.assertEqual(self.compute()[1]["snf_day4"]["tier"], 3)
+
     def test_handoff_checks_source_and_transfer_notification(self):
         for item, label in rules._HANDOFF_ITEMS.items():
             self.fact("hospital_discharge", "handoff", label,

@@ -212,13 +212,18 @@ def score_tier(ctx, stage):
                 or (metric == "spo2_rest" and reading < cutoffs["spo2_rest_below"])
                 or (metric == "spo2_exertion" and reading <= cutoffs["spo2_exertion_at_or_below"])):
             timed.append(f)
+    oxygen = None
     for f in measures:
         if f["number"] != 1:
             continue
-        if ((f["metric"] == "vasopressor" and _recent(f, now, cutoffs["vasopressor_within_hours"]))
-                or (f["metric"] == "new_continuous_oxygen" and cutoffs["new_continuous_oxygen"]
-                    and (not vitals or ctx.stage_index(f["stage"]) >= ctx.stage_index(vitals["stage"])))):
+        if f["metric"] == "vasopressor" and _recent(f, now, cutoffs["vasopressor_within_hours"]):
             timed.append(f)
+        elif f["metric"] == "new_continuous_oxygen":
+            oxygen = f
+        elif f["metric"] == "continuous_oxygen_discontinued":
+            oxygen = None
+    if oxygen and cutoffs["new_continuous_oxygen"]:
+        timed.append(oxygen)
     add(t1, "Vital sign, oxygen or vasopressor threshold met", timed)
     if t1:
         tier, triggered = 1, t1
