@@ -70,6 +70,12 @@ def _openai(rec, question, drug, docs):
 
 BACKENDS = {"stub": _stub, "openai": _openai}
 STOP_TERM = r"\b(?:stop|stopped|stopping|discontinue|discontinued|discontinuing|d/c|dc)\b"
+_MEDICATION_SUFFIX = (
+    r"(?:\s+\d+(?:\.\d+)?\s*(?:mcg|mg|g|ml|units?|iu|u)\b)?"
+    r"(?:\s+(?:daily|nightly|weekly|once daily|twice daily|three times daily|"
+    r"every \d+ hours?|bid|tid|qid|qhs|prn)\b)?"
+    r"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|at|on|now|today|before|after|because|due to|per)\b)"
+)
 
 
 def quotes_stop(quote, drug):
@@ -77,8 +83,7 @@ def quotes_stop(quote, drug):
         name = rf"\b{re.escape(candidate)}\b"
         if re.search(
             rf"{name}\s+(?:(?:was|is|has been|had been)\s+)?(?:permanently\s+)?{STOP_TERM}"
-            rf"|{STOP_TERM}\s+{name}"
-            rf"(?=\s*(?:$|[.,;:!?()\]])|\s+(?:and|at|on|now|today|before|after|because|due to|per)\b)"
+            rf"|{STOP_TERM}\s+{name}{_MEDICATION_SUFFIX}"
             rf"|{name}\s+(?:was\s+)?replaced\s+by\s+\w"
             rf"|\b(?:switched|changed)\s+(?:from\s+)?{name}\s+to\s+\w"
             rf"|\breplaced\s+{name}\s+with\s+\w",

@@ -120,6 +120,26 @@ class SharedExtractionTest(unittest.TestCase):
         self.assertFalse(any(f["type"] == "omission" and f["concerns"] == ["atorvastatin"]
                              for f in output["findings"]))
 
+    def test_shared_imperative_stop_distinguishes_dosage_from_formulation(self):
+        doc = next(d for d in self.record["documents"] if d["id"] == "DOC-06")
+        raw_facts = [f for f in self.raw["facts"] if not (f.get("drug") == "insulin" and f.get("action") == "stop")]
+        for quote, drug, candidate, omitted in (
+            ("Discontinue atorvastatin 40 mg daily.", "atorvastatin", "atorvastatin", False),
+            ("Stop insulin lispro 4 units twice daily.", "insulin lispro", "insulin lispro", False),
+            ("Discontinue insulin glargine.", "insulin", "insulin lispro", True),
+            ("Discontinue insulin glargine 10 units nightly.", "insulin", "insulin lispro", True),
+            ("Discontinue insulin 70/30.", "insulin", "insulin lispro", True),
+        ):
+            with self.subTest(quote=quote):
+                doc["text"] += "\n" + quote
+                fact = {"kind": "medication", "document": doc["id"], "quote": quote,
+                        "drug": drug, "action": "stop"}
+                _, facts, rejected = extract.clean_facts(self.record, {**self.raw, "facts": raw_facts + [fact]})
+                self.assertEqual(rejected, [])
+                output = pipeline.run(self.record, {"facts": facts, "rejected": rejected})
+                self.assertEqual(any(f["type"] == "omission" and f["concerns"] == [candidate]
+                                     for f in output["findings"]), omitted)
+
     def test_monitoring_drops_discontinued_insulin_at_and_after_discharge(self):
         _, facts, rejected = extract.clean_facts(self.record, self.raw)
         self.assertEqual(rejected, [])
