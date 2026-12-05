@@ -1,0 +1,94 @@
+import functools
+import http.server
+import json
+import shutil
+import subprocess
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+from engine import extract, pipeline
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CHROME = shutil.which("google-chrome") or shutil.which("chromium")
+SMOKE = """
+<script>
+const stage = document.querySelector("#stage");
+const assert = (condition, message) => { if (!condition) throw Error(message); };
+const observer = new MutationObserver(() => {
+  if (stage.hidden || !stage.textContent.trim()) return;
+  observer.disconnect();
+  try {
+    assert(document.querySelector(".synthetic").textContent === "Synthetic data", "synthetic label");
+    assert(stage.querySelectorAll(".lane").length === 3, "three risk lanes");
+    assert(stage.querySelector(".medication blockquote").textContent.startsWith("Atorvastatin"), "evidence quote");
+    assert(stage.textContent.includes("10/01/2023 to 09/30/2025"), "CMS outcome period");
+    assert(stage.textContent.includes("Synthetic, for demonstration"), "synthetic capabilities label");
+    assert(stage.querySelectorAll(".facility-card").length === 3, "planned facility and two alternatives");
+    stage.querySelector('[aria-label="Approve M1"]').click();
+    document.querySelector('[data-stage="inpatient"]').click();
+    assert(stage.querySelector('[aria-label="Approve M1"]').getAttribute("aria-pressed") === "true", "shared stage review");
+    stage.querySelector('[aria-label="Dismiss M1"]').click();
+    assert(stage.querySelector(".review-status").textContent === "dismissed", "dismissed review");
+    document.querySelector("#day4").click();
+    assert(stage.textContent.includes("Step-down blocked: COM-1"), "tier block");
+    assert(stage.textContent.includes("Caregiver update missing"), "communication gap");
+    assert(stage.textContent.includes("raise bleeding risk"), "medication alert");
+    assert(stage.textContent.includes("Engine status: overdue"), "overdue task");
+    stage.querySelector('[data-task="T1"]').click();
+    document.querySelector('[data-stage="snf_admission"]').click();
+    document.querySelector('[data-stage="snf_day4"]').click();
+    assert(stage.querySelector('[data-task="T1"]').checked, "task completion recorded");
+    document.body.dataset.appSmoke = "passed";
+  } catch (error) {
+    document.body.dataset.appSmoke = error.message;
+  }
+});
+observer.observe(stage, { childList: true, attributes: true });
+</script>
+"""
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+
+@unittest.skipUnless(CHROME, "Chrome or Chromium is required for the app smoke test")
+class AppTest(unittest.TestCase):
+    def test_review_and_day4_alert(self):
+        record = json.loads((ROOT / "data/synthetic/patient_record.json").read_text())
+        raw = json.loads((ROOT / "engine/fixtures/SYN-001_raw_extraction.json").read_text())
+        _, facts, rejected = extract.clean_facts(record, raw)
+        findings = pipeline.run(
+            record, {"facts": facts, "rejected": rejected}, ROOT / "output/SYN-001.medication.json"
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / "app", root / "app")
+            (root / "engine").mkdir()
+            shutil.copy(ROOT / "engine/rules.json", root / "engine")
+            out = root / "out/SYN-001"
+            out.mkdir(parents=True)
+            (out / "findings.json").write_text(json.dumps(findings))
+            page = root / "app/index.html"
+            page.write_text(page.read_text().replace("</body>", SMOKE + "</body>"))
+            handler = functools.partial(QuietHandler, directory=root)
+            with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+                thread = threading.Thread(target=server.serve_forever)
+                thread.start()
+                try:
+                    result = subprocess.run(
+                        [CHROME, "--headless", "--no-sandbox", "--disable-dev-shm-usage",
+                         "--no-first-run", f"--user-data-dir={root / 'profile'}",
+                         "--virtual-time-budget=3000", "--dump-dom",
+                         f"http://127.0.0.1:{server.server_port}/app/"],
+                        check=True, capture_output=True, text=True, timeout=30,
+                    )
+                finally:
+                    server.shutdown()
+                    thread.join()
+        body_tag = next((line for line in result.stdout.splitlines() if line.startswith("<body")), "")
+        self.assertIn('data-app-smoke="passed"', body_tag)
