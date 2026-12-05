@@ -14,7 +14,8 @@ ASSETS = {"/": ("index.html", "text/html"), "/portal.js": ("portal.js", "text/ja
           "/design/tokens.css": ("../design/tokens.css", "text/css"),
           "/design/components.css": ("../design/components.css", "text/css"),
           "/design/icons.js": ("../design/icons.js", "text/javascript"),
-          "/design/finding-pills.js": ("../design/finding-pills.js", "text/javascript")}
+          "/design/finding-pills.js": ("../design/finding-pills.js", "text/javascript"),
+          **{f"/{filename}": (filename, "application/json") for filename in flow.SAMPLE_PACKETS.values()}}
 
 
 class StaleProfile(Exception):
@@ -26,7 +27,10 @@ class Portal(ThreadingHTTPServer):
         super().__init__(address, Handler)
         self.store = store
         self.lock = Lock()
-        self.profiles = flow.read(store) if store.exists() else {}
+        saved = flow.read(store) if store.exists() else {}
+        self.profiles = {key: {**profile, "reviews": profile.get("reviews") or {},
+                               "completed": profile.get("completed") or {}}
+                         for key, profile in saved.items()}
 
     def save(self, profiles):
         self.store.parent.mkdir(parents=True, exist_ok=True)
@@ -37,7 +41,7 @@ class Portal(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, payload, content_type="application/json"):
-        if content_type == "application/json":
+        if content_type == "application/json" and not isinstance(payload, bytes):
             payload = json.dumps(payload).encode()
         self.send_response(status)
         self.send_header("Content-Type", content_type + "; charset=utf-8")
@@ -100,7 +104,7 @@ class Handler(BaseHTTPRequestHandler):
     def update(self, request):
         action, role = request.get("action"), request.get("role")
         if role == "hospital" and action in ("upload", "epic"):
-            pid = flow.record_for(request.get("record")) if action == "upload" else "SYN-001"
+            pid = flow.record_for(request.get("record")) if action == "upload" else flow.EPIC_PATIENT
             # Each patient ID has one accepted packet, and profiles do not expire.
             existing = next((p for p in self.server.profiles.values() if p["patient_id"] == pid), None)
             if existing is not None:
