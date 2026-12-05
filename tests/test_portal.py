@@ -1003,6 +1003,10 @@ class PortalTest(unittest.TestCase):
                 },
             })
             self.assertEqual(saved["snf_profile"]["max_monitoring_tier"], 1)
+            # Sending the pre-update draft is rejected because facility capabilities changed since drafting.
+            request(payload={"action": "accept-transfer", "id": "SYN-001", "role": "snf",
+                             "facility": "335472", "offer": offer, "reason": "Sending stale draft.",
+                             "use_draft": True, "draft_id": draft1["receipt"]["draft_id"]}, expect=409)
             draft2 = request(payload={"action": "draft-plan", "id": "SYN-001", "role": "snf",
                                       "facility": "335472", "offer": offer, "reason": "After profile update.",
                                       "regenerate": True})

@@ -260,12 +260,13 @@ class Handler(BaseHTTPRequestHandler):
             emit({"error": "Could not refresh the profile. Try again."})
 
     @staticmethod
-    def _plan_context_version(profile):
+    def _plan_context_version(profile, snf_profile=None):
         return json.dumps({
             "stage": profile.get("stage"),
             "epic_synced_at": profile.get("epic_synced_at"),
             "documents": profile.get("assessment", {}).get("documents"),
             "hospital_review": profile.get("hospital_review") or {},
+            "snf_profile": snf_profile or {},
         }, sort_keys=True)
 
     def draft_marketplace_plan(self, request):
@@ -286,8 +287,8 @@ class Handler(BaseHTTPRequestHandler):
             if not offer or request.get("offer") != offer["offer"] or offer["status"] != "pending":
                 return None
             snapshot = deepcopy(profile)
-            context_version = self._plan_context_version(snapshot)
             snf_profile = self.server.snf_profile_for(ccn)
+            context_version = self._plan_context_version(snapshot, snf_profile)
         match = next((item for item in flow.marketplace_candidates(snapshot) if item["ccn"] == ccn), None)
         if match is None:
             return None
@@ -364,11 +365,12 @@ class Handler(BaseHTTPRequestHandler):
                 raise StaleProfile("This offer is no longer open. Review the current inbox.")
             if offer["status"] == "pending":
                 plan = None
-                context_version = self._plan_context_version(profile)
+                snf_profile = self.server.snf_profile_for(ccn)
+                context_version = self._plan_context_version(profile, snf_profile)
                 if draft is not None:
                     plan, draft_version = draft
                     if draft_version != context_version:
-                        raise StaleProfile("The discharge assessment or hospital mitigation notes changed while drafting. Review and try again.")
+                        raise StaleProfile("The discharge assessment, hospital notes, or SNF facility profile changed while drafting. Review and try again.")
                 self.update_marketplace_offer(profile, ccn, offer, action, request, plan=plan, context_version=context_version)
                 return profile, False
         if role != "snf" or not profile["assigned"] or profile["assigned"] != ccn:
