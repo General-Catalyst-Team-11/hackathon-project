@@ -144,6 +144,8 @@ class SharedExtractionTest(unittest.TestCase):
             ("Patient was not only", "was also counseled"),
             ("Patient was not only", "additionally received counseling"),
             ("Patient was not only", "received counseling too"),
+            ("Patient was not only", "was given counseling too before discharge"),
+            ("Patient was not only", "received counseling too at the clinic"),
             ("Patient was not only", "received counseling as well"),
         ))
         for prefix, additive_clause in additive_clauses:
